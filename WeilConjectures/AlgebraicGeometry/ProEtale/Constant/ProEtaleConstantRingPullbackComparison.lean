@@ -132,7 +132,7 @@ The canonical derived comparison for two composable morphisms with constant
 coefficients, in the direction from the iterated pullback to the pullback of
 the composite.
 -/
-noncomputable irreducible_def proEtaleConstantRingPullbackComposition
+@[no_expose] noncomputable def proEtaleConstantRingPullbackComposition
     {V W Z : Scheme.{u}} (h : Z ⟶ W) (k : W ⟶ V)
     (A : Type u) [CommRing A] :
     proEtaleConstantRingDerivedPullback A k ⋙
@@ -163,7 +163,7 @@ theorem proEtaleConstantRingPullbackComposition_eq
       proEtaleRingDerivedPullback (h ≫ k)
         (proEtaleConstantRing V A) (proEtaleConstantRing Z A) c)
       (proEtaleConstantRingCompositeCoefficients_eq h k A)) := by
-  exact proEtaleConstantRingPullbackComposition_def h k A
+  rfl
 
 end AlgebraicGeometry.Scheme
 

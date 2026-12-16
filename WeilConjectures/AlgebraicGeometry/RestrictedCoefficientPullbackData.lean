@@ -48,11 +48,14 @@ its degree-zero comparison, followed by the ordinary cartesian identification. -
 def regularPullback (a : R ⟶ S) [IsMonHom a] {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (L R f).obj (B a Y) ≅ B a X := by
   unfold L CondensedRing.moduleObjectDerivedPullback
-  exact (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory R f).app (B a Y) ≪≫
-    (CondensedRing.upperStar R f).mapDerivedCategoryFactors.app
-      ((CochainComplex.singleFunctor _ 0).obj (B₀ a Y)) ≪≫
+  -- The source is stated without `⋙`: unification with the composite form fails otherwise.
+  let e : DerivedCategory.Q.obj (((CondensedRing.upperStar R f).mapHomologicalComplex (.up ℤ)).obj
+      ((CochainComplex.singleFunctor _ 0).obj (B₀ a Y))) ≅ B a X :=
     DerivedCategory.Q.mapIso
       (((CondensedRing.upperStar R f).mapCochainComplexSingleFunctor 0).app (B₀ a Y) ≪≫
         (CochainComplex.singleFunctor _ 0).mapIso (regularPullback₀ a f))
+  exact (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory R f).app (B a Y) ≪≫
+    (CondensedRing.upperStar R f).mapDerivedCategoryFactors.app
+      ((CochainComplex.singleFunctor _ 0).obj (B₀ a Y)) ≪≫ e
 
 end AlgebraicGeometry.ProEtale.RestrictedCoefficientMate

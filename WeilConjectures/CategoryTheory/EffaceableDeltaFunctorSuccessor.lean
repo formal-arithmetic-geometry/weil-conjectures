@@ -47,8 +47,8 @@ private theorem effacing_candidate
   obtain ⟨hg, heg⟩ := G.exact_right S hS n
   have hz : (F.F n).map S.g ≫ (t.app S.X₃ ≫ G.delta S hS n) = 0 := by
     rw [← Category.assoc, t.naturality, Category.assoc, hg, comp_zero]
-  exact ⟨(CokernelCofork.IsColimit.desc' he.gIsCokernel _ hz).1,
-    (CokernelCofork.IsColimit.desc' he.gIsCokernel _ hz).2⟩
+  exact ⟨(CokernelCofork.IsColimit.desc' he.gIsCokernel _ hz).val,
+    (CokernelCofork.IsColimit.desc' he.gIsCokernel _ hz).property⟩
 
 private theorem candidate_comparison
     {A : Type u₁} {B : Type u₂} [Category.{v₁} A] [Abelian A]

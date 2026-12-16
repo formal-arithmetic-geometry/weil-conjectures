@@ -237,7 +237,7 @@ def towerBaseChangeOpenIso :
   haveI : ∀ M, IsIso ((Functor.whiskerLeft (inclusion l E b q X ⋙
       (realization l E b X (q.abelian X)).functor ⋙ SpTowerShriek.openD l E b (o.openOp c.i))
       (towerBaseChange l E b o e c)).app M) :=
-    fun M ↦ isIso_towerBaseChange_app_openD l E c b o q M.2
+    fun M ↦ isIso_towerBaseChange_app_openD l E c b o q M.property
   haveI := NatIso.isIso_of_isIso_app (Functor.whiskerLeft (inclusion l E b q X ⋙
       (realization l E b X (q.abelian X)).functor ⋙ SpTowerShriek.openD l E b (o.openOp c.i))
       (towerBaseChange l E b o e c))

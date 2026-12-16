@@ -66,7 +66,7 @@ lemma isBasis_preimageAffineOpens : TopologicalSpace.Opens.IsBasis (preimageAffi
   rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
   intro W x hx
   have hr := r.isHomeomorph
-  let O : Y.Opens := ⟨r.base '' W, hr.isOpenMap _ W.2⟩
+  let O : Y.Opens := ⟨r.base '' W, hr.isOpenMap _ W.is_open'⟩
   have hxO : r.base x ∈ O := ⟨x, hx, rfl⟩
   obtain ⟨U, hU, hxU, hUO⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens hxO

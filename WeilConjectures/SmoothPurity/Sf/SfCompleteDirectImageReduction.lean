@@ -989,6 +989,15 @@ attribute [local irreducible] proEtaleConstantModuleDirectImage sfCompletedModul
 attribute [local irreducible] finite_ordinary_comparison completed_ordinary_comparison
   coefficient_restriction_square
 
+/-- A square `a.inv ≫ g₁ ≫ g₂ = c₁ ≫ c₂ ≫ b.inv` with isomorphisms `a`, `b` as vertical edges
+commutes in the other direction. -/
+private lemma hom_comp_comp_eq_of_inv_comp_comp {C : Type*} [Category C] {A A' M N B B' : C}
+    (a : A ≅ A') (b : B ≅ B') (g₁ : A ⟶ M) (g₂ : M ⟶ B) (c₁ : A' ⟶ N) (c₂ : N ⟶ B')
+    (h : a.inv ≫ g₁ ≫ g₂ = c₁ ≫ c₂ ≫ b.inv) : a.hom ≫ c₁ ≫ c₂ = g₁ ≫ g₂ ≫ b.hom := by
+  have h' := congrArg (fun k ↦ a.hom ≫ k ≫ b.hom) h
+  simpa only [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    using h'.symm
+
 private theorem sf_projection_formula (n : ℕ)
     (K : DerivedCategory (scalarReductionSource.{u, u} l E X)) :
     IsIso (C := DerivedCategory (scalarReductionTarget.{u, u} l E Y n))
@@ -1064,16 +1073,14 @@ private theorem sf_projection_formula (n : ℕ)
   have : (completedModuleDirectImage f d).Additive := completedModuleDirectImage_additive f d
   obtain ⟨de, hde⟩ := normalized_equivalence_square_exists.{u + 2, u + 1, u + 2}
     (eqR := by exact hu X) (eqS := by exact hu Y)
-    (addR := by exact pbcRestrict_additive _)
-    (addS := by exact pbcRestrict_additive _)
+    (addR := by exact pbcRestrict_additive _) (addS := by exact pbcRestrict_additive _)
     (limR := by exact pbcRestrict_limits _) (colR := by exact pbcRestrict_colimits _)
     (limS := by exact pbcRestrict_limits _) (colS := by exact pbcRestrict_colimits _)
     (proEtaleConstantModuleDirectImage f (Padic.coefficientExtensionRing l E (n + 1)))
     (completedFiniteModuleDirectImage f d n) U V (finite_ordinary_comparison l E f n)
   obtain ⟨dh, hdh⟩ := normalized_equivalence_square_exists.{u + 2, u + 1, u + 2}
     (eqR := by exact hp X) (eqS := by exact hp Y)
-    (addR := by exact pbcRestrict_additive _)
-    (addS := by exact pbcRestrict_additive _)
+    (addR := by exact pbcRestrict_additive _) (addS := by exact pbcRestrict_additive _)
     (limR := by exact pbcRestrict_limits _) (colR := by exact pbcRestrict_colimits _)
     (limS := by exact pbcRestrict_limits _) (colS := by exact pbcRestrict_colimits _)
     (sfCompletedModuleDirectImage l E f) (completedModuleDirectImage f d)
@@ -1094,34 +1101,21 @@ private theorem sf_projection_formula (n : ℕ)
     (addG := inferInstanceAs ((sfCompletedModuleDirectImage l E f).Additive))
     (addFp := inferInstanceAs ((completedFiniteModuleDirectImage f d n).Additive))
     (addGp := inferInstanceAs ((completedModuleDirectImage f d).Additive))
-    (addR := inferInstanceAs (R.Additive))
-    (addS := inferInstanceAs (S.Additive))
-    (addRp := inferInstanceAs (R'.Additive))
-    (addSp := inferInstanceAs (S'.Additive))
-    (addU := inferInstanceAs (U.Additive))
-    (addV := inferInstanceAs (V.Additive))
-    (addP := inferInstanceAs (P.Additive))
-    (addQ := inferInstanceAs (Q.Additive))
-    (limR := inferInstanceAs (PreservesFiniteLimits R))
-    (colR := inferInstanceAs (PreservesFiniteColimits R))
-    (limS := inferInstanceAs (PreservesFiniteLimits S))
-    (colS := inferInstanceAs (PreservesFiniteColimits S))
-    (limRp := inferInstanceAs (PreservesFiniteLimits R'))
-    (colRp := inferInstanceAs (PreservesFiniteColimits R'))
-    (limSp := inferInstanceAs (PreservesFiniteLimits S'))
-    (colSp := inferInstanceAs (PreservesFiniteColimits S'))
-    (limU := inferInstanceAs (PreservesFiniteLimits U))
-    (colU := inferInstanceAs (PreservesFiniteColimits U))
-    (limV := inferInstanceAs (PreservesFiniteLimits V))
-    (colV := inferInstanceAs (PreservesFiniteColimits V))
-    (limP := inferInstanceAs (PreservesFiniteLimits P))
-    (colP := inferInstanceAs (PreservesFiniteColimits P))
-    (limQ := inferInstanceAs (PreservesFiniteLimits Q))
-    (colQ := inferInstanceAs (PreservesFiniteColimits Q))
+    (addR := inferInstanceAs (R.Additive)) (addS := inferInstanceAs (S.Additive))
+    (addRp := inferInstanceAs (R'.Additive)) (addSp := inferInstanceAs (S'.Additive))
+    (addU := inferInstanceAs (U.Additive)) (addV := inferInstanceAs (V.Additive))
+    (addP := inferInstanceAs (P.Additive)) (addQ := inferInstanceAs (Q.Additive))
+    (limR := ‹PreservesFiniteLimits R›) (colR := ‹PreservesFiniteColimits R›)
+    (limS := ‹PreservesFiniteLimits S›) (colS := ‹PreservesFiniteColimits S›)
+    (limRp := ‹PreservesFiniteLimits R'›) (colRp := ‹PreservesFiniteColimits R'›)
+    (limSp := ‹PreservesFiniteLimits S'›) (colSp := ‹PreservesFiniteColimits S'›)
+    (limU := ‹PreservesFiniteLimits U›) (colU := ‹PreservesFiniteColimits U›)
+    (limV := ‹PreservesFiniteLimits V›) (colV := ‹PreservesFiniteColimits V›)
+    (limP := ‹PreservesFiniteLimits P›) (colP := ‹PreservesFiniteColimits P›)
+    (limQ := ‹PreservesFiniteLimits Q›) (colQ := ‹PreservesFiniteColimits Q›)
     (proEtaleConstantModuleDirectImage f (Padic.coefficientExtensionRing l E (n + 1)))
     (sfCompletedModuleDirectImage l E f)
-    (completedFiniteModuleDirectImage f d n) (completedModuleDirectImage f d)
-    R S R' S' U V P Q
+    (completedFiniteModuleDirectImage f d n) (completedModuleDirectImage f d) R S R' S' U V P Q
     (sfDirectImageRestrictionComparison l E f n)
     (completedRestrictionDirectImageIso f d n).symm
     (finite_ordinary_comparison l E f n) (completed_ordinary_comparison l E f) r s
@@ -1150,25 +1144,10 @@ private theorem sf_projection_formula (n : ℕ)
     exact
       set_option backward.isDefEq.respectTransparency false in
       set_option backward.isDefEq.respectTransparency.types false in
-      by
-        let a := Q.mapDerivedCategory.mapIso
-          ((sfDerivedRestrictionComparison l E f n).app N)
-        let b := (completedDerivedRestrictionDirectImageIso f d n).app
-          (U.mapDerivedCategory.obj N)
-        let c₁ := ds.hom.app ((proEtaleConstantModuleDirectImage f
-          (Padic.coefficientExtensionRing l E (n + 1))).rightDerivedFunctor.obj N)
-        let c₂ := S'.mapDerivedCategory.map (de.hom.app N)
-        let g₁ := dh.hom.app (R.mapDerivedCategory.obj N)
-        let g₂ := (completedModuleDirectImage f d).rightDerivedFunctor.map (dr.hom.app N)
-        let c := c₁ ≫ c₂
-        let g := g₁ ≫ g₂
-        have h₀ : a.inv ≫ g = c ≫ b.inv :=
-          (hc N).trans (Category.assoc c₁ c₂ b.inv).symm
-        have h₁ : g = a.hom ≫ (c ≫ b.inv) := (Iso.inv_comp_eq a).mp h₀
-        have h₂ : g = (a.hom ≫ c) ≫ b.inv :=
-          h₁.trans (Category.assoc a.hom c b.inv).symm
-        have h₃ : g ≫ b.hom = a.hom ≫ c := (Iso.eq_comp_inv b).mp h₂
-        exact h₃.symm.trans (Category.assoc g₁ g₂ b.hom)
+      hom_comp_comp_eq_of_inv_comp_comp
+        (Q.mapDerivedCategory.mapIso ((sfDerivedRestrictionComparison l E f n).app N))
+        ((completedDerivedRestrictionDirectImageIso f d n).app (U.mapDerivedCategory.obj N))
+        _ _ _ _ (hc N)
   have : U.mapDerivedCategory.IsEquivalence := by
     exact Functor.isEquivalence_mapDerivedCategory U
   have : V.mapDerivedCategory.IsEquivalence := by

@@ -90,7 +90,7 @@ theorem isDualizable_singleFunctor_obj_of_shortExact {S : ShortComplex A} (hS : 
     exact ⟨HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia),
       HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)⟩
   exact (isDualizable_Q_obj_independent _ (-1) 0
-      (isDualizable_mappingCone_single_X h₁ h₂ S'.f)).of_iso
+    (isDualizable_mappingCone_single_X h₁ h₂ S'.f)).of_iso
     (asIso (Q.map (CochainComplex.mappingCone.descShortComplex S')) ≪≫
       ((singleFunctorIsoCompQ A 0).app S.X₃).symm)
 

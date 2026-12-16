@@ -28,11 +28,11 @@ private theorem unionBounded_flatOver_of_iso
     {X S : Scheme.{u}} (f : X ⟶ S) {G H : X.Modules} (eGH : G ≅ H)
     (hflat : H.IsFlatOver f) : G.IsFlatOver f := by
   intro V U e
-  let φ := (f.appLE V.1 U.1 e).hom
-  let : Module Γ(S, V.1) Γ(G, U.1) := Module.compHom _ φ
-  let : Module Γ(S, V.1) Γ(H, U.1) := Module.compHom _ φ
+  let φ := (f.appLE V.val U.val e).hom
+  let : Module Γ(S, V.val) Γ(G, U.val) := Module.compHom _ φ
+  let : Module Γ(S, V.val) Γ(H, U.val) := Module.compHom _ φ
   let E := (ModuleCat.restrictScalars φ).mapIso
-    ((SheafOfModules.evaluation (R := X.ringCatSheaf) (Opposite.op U.1)).mapIso eGH)
+    ((SheafOfModules.evaluation (R := X.ringCatSheaf) (Opposite.op U.val)).mapIso eGH)
   exact (Module.Flat.equiv_iff E.toLinearEquiv).mpr (hflat V U e)
 
 set_option backward.isDefEq.respectTransparency false in
@@ -41,20 +41,20 @@ private theorem unionBounded_flatOver_restrict
     {X Y S : Scheme.{u}} (a : X ⟶ Y) [IsOpenImmersion a] (f : Y ⟶ S)
     (F : Y.Modules) (hflat : F.IsFlatOver f) : (F.restrict a).IsFlatOver (a ≫ f) := by
   intro V U e
-  let U' : Y.affineOpens := ⟨a ''ᵁ U.1, U.2.image_of_isOpenImmersion a⟩
-  have e' : U'.1 ≤ f ⁻¹ᵁ V.1 := by
+  let U' : Y.affineOpens := ⟨a ''ᵁ U.val, U.property.image_of_isOpenImmersion a⟩
+  have e' : U'.val ≤ f ⁻¹ᵁ V.val := by
     apply (a.image_mono e).trans
-    exact (a.image_preimage_le (f ⁻¹ᵁ V.1))
+    exact (a.image_preimage_le (f ⁻¹ᵁ V.val))
   have hh := hflat V U' e'
-  have heq : (a ≫ f).appLE V.1 U.1 e ≫ (a.appIso U.1).inv =
-      f.appLE V.1 U'.1 e' := by
+  have heq : (a ≫ f).appLE V.val U.val e ≫ (a.appIso U.val).inv =
+      f.appLE V.val U'.val e' := by
     rw [Scheme.Hom.comp_appLE, Category.assoc, Scheme.Hom.appLE_appIso_inv]
     rfl
   convert hh using 1 <;> try rfl
   ext r m
-  change (F.smul (((a.appIso U.1).inv.hom)
-    (((a ≫ f).appLE V.1 U.1 e).hom r))).asHom.hom m =
-      (F.smul ((f.appLE V.1 U'.1 e').hom r)).asHom.hom m
+  change (F.smul (((a.appIso U.val).inv.hom)
+    (((a ≫ f).appLE V.val U.val e).hom r))).asHom.hom m =
+      (F.smul ((f.appLE V.val U'.val e').hom r)).asHom.hom m
   exact congrArg (fun t ↦ (F.smul t).asHom.hom m) (congrArg (fun t ↦ t.hom r) heq)
 
 set_option backward.isDefEq.respectTransparency false in

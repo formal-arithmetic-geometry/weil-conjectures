@@ -150,17 +150,17 @@ lemma sectionsIsoKer_hom_apply (x : (rootsOfUnitySheaf S N).obj.obj (op U)) :
 /-- The `N`-torsion of `𝔾ₘ(U)` is the group of `N`-th roots of unity of `Γ(U, 𝒪_U)`. -/
 def kerEquivRootsOfUnity :
     ((N • 𝟙 (gmSheaf S)).hom.app (op U)).hom.ker ≃+ Additive (rootsOfUnity N Γ(U.left, ⊤)) where
-  toFun x := Additive.ofMul ⟨Additive.toMul x.1.down, by
+  toFun x := Additive.ofMul ⟨Additive.toMul x.val.down, by
     rw [mem_rootsOfUnity, ← toMul_nsmul]
-    have := x.2
+    have := x.property
     rw [AddMonoidHom.mem_ker, nsmul_id_gmSheaf_app_apply] at this
-    rw [show N • x.1.down = (N • x.1).down from rfl, this]
+    rw [show N • x.val.down = (N • x.val).down from rfl, this]
     rfl⟩
-  invFun ζ := ⟨⟨Additive.ofMul (Additive.toMul ζ).1⟩, by
+  invFun ζ := ⟨⟨Additive.ofMul (Additive.toMul ζ).val⟩, by
     rw [AddMonoidHom.mem_ker, nsmul_id_gmSheaf_app_apply]
     refine ULift.ext ?_
-    change Additive.ofMul ((Additive.toMul ζ).1 ^ N) = 0
-    rw [(mem_rootsOfUnity _ _).1 (Additive.toMul ζ).2]
+    change Additive.ofMul ((Additive.toMul ζ).val ^ N) = 0
+    rw [(mem_rootsOfUnity _ _).1 (Additive.toMul ζ).property]
     rfl⟩
   left_inv _ := rfl
   right_inv _ := rfl

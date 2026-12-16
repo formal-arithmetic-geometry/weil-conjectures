@@ -73,10 +73,10 @@ def finiteRealization (X : Scheme.{u}) (A : Type) [CommRing A] [TopologicalSpace
 
 /-- The actual first constant reduction, with its source and target fixed explicitly. -/
 @[irreducible] def constantFirstReduction (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
     (X : Scheme.{u}) :
     DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.1)) X)) ⥤
+      (condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.val)) X)) ⥤
     DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (discreteObj (completedResidue ℓ E π 0)) X)) := by
   exact (Mod.extendScalars (residueMap ℓ E π X)).leftDerivedFunctor
@@ -85,7 +85,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 attribute [-instance] integralModel_coefficientMonObj in
 /-- The actual first continuous reduction, with its source and target fixed explicitly. -/
 @[irreducible] def continuousFirstReduction (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
     (X : Scheme.{u}) :
     DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (integralCoefficientObject X ℓ E)) ⥤
@@ -97,7 +97,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 attribute [-instance] integralModel_coefficientMonObj in
 /-- The specified realized first reduction, with the intermediate scalar categories hidden. -/
 @[irreducible] def constantResidueRealization (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
     (X : Scheme.{u}) [Finite (completedResidue ℓ E π 0)]
     [DiscreteTopology (completedResidue ℓ E π 0)] :
     letI : HasSheafify (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1} :=
@@ -118,7 +118,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 attribute [-instance] integralModel_coefficientMonObj in
 /-- The specified realized first reduction, with the intermediate scalar categories hidden. -/
 @[irreducible] def continuousResidueRealization (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
     (X : Scheme.{u}) [Finite (completedResidue ℓ E π 0)]
     [DiscreteTopology (completedResidue ℓ E π 0)] :
     letI : HasSheafify (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1} :=

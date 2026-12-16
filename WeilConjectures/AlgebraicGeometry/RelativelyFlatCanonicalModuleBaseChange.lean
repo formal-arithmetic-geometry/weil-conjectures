@@ -86,21 +86,21 @@ theorem exists_isIso_canonicalModuleBaseChange_of_isFlatOver
           (schemeDerivedDirectImage f').map c) := by
   obtain ⟨c, hc⟩ := exists_isDerivedModulePullbackComparison.{u, w} g' G
   refine ⟨c, hc, ?_⟩
-  let I := {p : S.affineOpens × S'.affineOpens | p.2.1 ≤ g ⁻¹ᵁ p.1.1}
-  let U : I → S'.Opens := fun p ↦ p.1.2.1
+  let I := {p : S.affineOpens × S'.affineOpens | p.2.val ≤ g ⁻¹ᵁ p.1.val}
+  let U : I → S'.Opens := fun p ↦ p.val.2.val
   have hcover : ∀ y : S', ∃ i : I, y ∈ U i := by
     intro y
     obtain ⟨_, ⟨V, hV, rfl⟩, hyV, _⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (g.base y)) isOpen_univ
     obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWV⟩ :=
-      S'.isBasis_affineOpens.exists_subset_of_mem_open hyV (g ⁻¹ᵁ V).2
+      S'.isBasis_affineOpens.exists_subset_of_mem_open hyV (g ⁻¹ᵁ V).is_open'
     exact ⟨⟨(⟨V, hV⟩, ⟨W, hW⟩), hWV⟩, hyW⟩
   apply isIso_of_open_restrictions S' _ I U hcover
   intro p
   exact canonicalModuleBaseChange_isIso_on_affine_open_of_affine_cases
     (fun f _ _ g _ G _ hflat c hc ↦
       canonicalModuleBaseChange_isIso_affine_of_isFlatOver f g G hflat c hc)
-    f g g' f' sq G hflat c hc p.1.1 p.1.2 p.2
+    f g g' f' sq G hflat c hc p.val.1 p.val.2 p.property
 
 end AlgebraicGeometry

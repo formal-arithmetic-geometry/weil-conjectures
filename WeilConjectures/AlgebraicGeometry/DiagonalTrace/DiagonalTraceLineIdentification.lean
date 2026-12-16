@@ -54,10 +54,12 @@ private def restrictionEquivalence {C : Type*} [Category* C]
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (CategoryTheory.Equivalence.refl (C := C)) d.hom d.inv
     (by
+      ext1
       change Functor.whiskerRight (𝟙 (𝟭 Cᵒᵖ)) S.obj = d.inv.hom ≫ d.hom.hom
       rw [Functor.whiskerRight_id']
       exact (congrArg (fun f ↦ f.hom) d.inv_hom_id).symm)
     (by
+      ext1
       change d.hom.hom ≫ d.inv.hom ≫ Functor.whiskerRight (𝟙 (𝟭 Cᵒᵖ)) R.obj = 𝟙 _
       rw [Functor.whiskerRight_id']
       change d.hom.hom ≫ d.inv.hom ≫ 𝟙 R.obj = 𝟙 _

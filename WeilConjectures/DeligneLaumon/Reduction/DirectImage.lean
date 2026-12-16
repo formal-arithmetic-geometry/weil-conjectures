@@ -303,7 +303,7 @@ theorem hasDirectImageWeightBound_over_finiteField (ι : PadicAlgCl l →+* ℂ)
   let : (Scheme.IdealSheafData.vanishingIdeal (⊤ : Closeds X)).subscheme.Over
       (Spec (CommRingCat.of k₀)) := ⟨i ≫ X ↘ Spec (CommRingCat.of k₀)⟩
   have : i.IsOver (Spec (CommRingCat.of k₀)) := ⟨rfl⟩
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   have : QuasiCompact (⊥ : X.Opens).ι := inferInstance
   exact .of_openClosed (j := (⊥ : X.Opens).ι) (i := i) (f := f)
     (by rw [Scheme.Opens.range_ι, Scheme.IdealSheafData.range_subschemeι,

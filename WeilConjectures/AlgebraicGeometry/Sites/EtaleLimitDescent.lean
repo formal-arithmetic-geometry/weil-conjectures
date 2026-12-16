@@ -75,9 +75,9 @@ lemma exists_map_map_eq_zero {σ : Type*} {j : J} (p : MvPolynomial σ (F.obj j)
     obtain ⟨m, -, rfl⟩ := MvPolynomial.mem_coeffs_iff.1 hx
     have := congrArg (fun q : MvPolynomial σ c.pt ↦ q.coeff m) hp
     exact (MvPolynomial.coeff_map (c.ι.app j).hom p m).symm.trans
-      (this.trans Finsupp.zero_apply))
+      (this.trans (zero_apply _)))
   refine ⟨k, α, MvPolynomial.ext _ _ fun m ↦ ?_⟩
-  rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, zero_apply]
   by_cases hm : p.coeff m = 0
   · rw [hm, map_zero]
   · exact hα _ (MvPolynomial.coeff_mem_coeffs m hm)
@@ -800,7 +800,7 @@ theorem exists_etale_isPullback_of_isLimit {V : Scheme.{u}} (g : V ⟶ c.pt) [Et
     (fun x ↦ (isPullbackLift D c (j x).hom H ⁻¹ᵁ W x).isOpen)
     (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hx x⟩)
   obtain ⟨j₀, hj₀⟩ := IsCofiltered.inf_objs_exists (T.image j)
-  have φ (x : T) : j₀ ⟶ j x := (hj₀ (Finset.mem_image_of_mem _ x.2)).some
+  have φ (x : T) : j₀ ⟶ j x := (hj₀ (Finset.mem_image_of_mem _ x.property)).some
   -- the étale opens, transported to the common stage `j₀`
   let W' (x : T) : ((baseChangeDiagram D p).obj j₀).Opens :=
     (baseChangeDiagram D p).map (φ x) ⁻¹ᵁ W x

@@ -37,7 +37,7 @@ theorem property_intersection_of_quasiCompact_affine
     P (U ⊓ V) := by
   have hW_qc : IsCompact ((U ⊓ V : X.Opens) : Set X) := by
     change IsCompact ((U : Set X) ∩ (V : Set X))
-    exact QuasiSeparatedSpace.inter_isCompact _ _ U.2 hU V.2 hV.isCompact
+    exact QuasiSeparatedSpace.inter_isCompact _ _ U.is_open' hU V.is_open' hV.isCompact
   let : IsAffine V.toScheme := hV
   let f : (U ⊓ V).toScheme ⟶ V.toScheme :=
     X.homOfLE (show U ⊓ V ≤ V from inf_le_right)

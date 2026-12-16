@@ -105,19 +105,19 @@ theorem zeroLocus_adjointSection_eq_of_iso
     {D : (Limits.pullback (X ↘ Spec (.of k)) T.hom).IdealSheafData}
     (hD : IsHilbertSubscheme (X ↘ Spec (.of k)) (arithmeticGenus k X) T D)
     (N : T.left.Modules) [SheafOfModules.IsInvertible.{u, u, u} N]
-    (e : (fromSkeleton _).obj ℒ.1.1.val ≅
+    (e : (fromSkeleton _).obj ℒ.val.val.val ≅
       D.toModulesᵛ ⊗ (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj N)
     (𝒩 : T.left.Modules) [𝒩.IsInvertible]
     (i : 𝒩 ≅ (Modules.pushforward (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
-      ((fromSkeleton _).obj ℒ.1.1.val))
+      ((fromSkeleton _).obj ℒ.val.val.val))
     (ε : ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj 𝒩)ᵛ ≅
       (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj 𝒩ᵛ) :
     (Modules.Hom.adjointSection
         ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).map i.hom ≫
-          Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1) ≫
-        (fromSkeleton _).obj ℒ.1.1.val ◁ ε.hom).zeroLocus = D := by
-  have := ℒ.1.1.isInvertible
-  have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj ℒ.1.1.val)
+          Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val) ≫
+        (fromSkeleton _).obj ℒ.val.val.val ◁ ε.hom).zeroLocus = D := by
+  have := ℒ.val.val.isInvertible
+  have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj ℒ.val.val.val)
   rw [Modules.Hom.zeroLocus_adjointSection_comp_whiskerLeft,
     ← zeroLocus_directImageCounit_eq_of_iso σ hσ T ℒ hD N e]
   exact Modules.Hom.zeroLocus_eq_of_arrowIso _ _

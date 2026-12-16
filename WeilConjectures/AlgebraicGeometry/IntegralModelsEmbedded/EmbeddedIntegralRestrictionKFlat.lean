@@ -199,8 +199,8 @@ attribute [-instance] integralModel_coefficientMonObj in
 /-- Restriction of embedded integral scalars preserves K-flat cochain complexes. -/
 theorem embeddedIntegralRestrictionKFlat
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X]
     (P : CochainComplex (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (integralCoefficientObject X ℓ E)) ℤ)
@@ -208,7 +208,7 @@ theorem embeddedIntegralRestrictionKFlat
     (HomologicalComplex.quasiIso _ (.up ℤ)).kFlat
       (((Mod.comap (scalarMap ℓ E X)).mapHomologicalComplex (.up ℤ)).obj P) := by
   let φ := scalarMap ℓ E X
-  let R := condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.1)) X
+  let R := condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.val)) X
   let B := integralCoefficientObject X ℓ E
   let J := Scheme.ProEt.topology X
   let eR := InternalAbelianSheafModule.sectionModuleEquivalence.{u + 1, u + 1, u} J R

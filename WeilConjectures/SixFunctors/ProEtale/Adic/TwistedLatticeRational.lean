@@ -318,7 +318,7 @@ lemma toZModPow_upperStarIntegralCocycleLatticeXIso (hγ : IsIntegralCocycle f �
       biproduct.π _ j).hom.app (op ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ f).obj T'))
         (((upperStarLowerStarAdjunction Ab.{u + 1} f).unit.app _).hom.app (op T') s)).down u) =
       towerEquiv l k ((((integralCocycleLatticeXIso hγ).hom ≫ limit.π _ (op k)).hom.app
-        (op T') s).1 ((pullbackSymmetry T'.hom f).hom.base u) j) := by
+        (op T') s).val ((pullbackSymmetry T'.hom f).hom.base u) j) := by
   set U := (MorphismProperty.Over.pullback @WeaklyEtale ⊤ f).obj T'
   have hu := Adjunction.unit_leftAdjointUniq_hom_app (upperStarLowerStarAdjunction Ab.{u + 1} f)
     (localizationRestrictionLowerStarAdjunction Ab.{u + 1} f inferInstance)
@@ -360,7 +360,7 @@ lemma toZModPow_upperStarIntegralCocycleLatticeXIso (hγ : IsIntegralCocycle f �
     frameEvalHom_hom_app_apply]
   rw [ContinuousMap.coe_mk, frameCoord, frameEval, Function.comp_apply]
   erw [ProEtale.localizationRestriction_map_hom_app, hz, hn]
-  exact congrArg (fun x ↦ towerEquiv l k ((g.hom.app (op T') s).1 x j)) hpt
+  exact congrArg (fun x ↦ towerEquiv l k ((g.hom.app (op T') s).val x j)) hpt
 
 omit [Surjective f] [QuasiCompact f] [QuasiSeparated f] in
 /-- The identification `Res (f_* B) ≅ f_* (Res B)` is the identity on underlying sheaves. -/
@@ -434,7 +434,7 @@ lemma homEquiv_comp_descentMap_hom (hγ : IsIntegralCocycle f γ) :
     rw [hp₁, hp₂]
     have hσ := (mem_twistedSubmodule f _).1 (((integralCocycleLatticeXIso hγ).hom ≫
       limit.π (proEtIntegralCocycleTower γ ⋙ sheafCompose (ProEt.topology T)
-        (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) Ab)) (op k)).hom.app (op T') s).2
+        (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) Ab)) (op k)).hom.app (op T') s).property
     rw [hσ.apply_descentPoint w, levelCocycleInt_apply, levelCocycle_apply_eq_sum, map_sum]
     simp only [towerEquiv_smul, hγ.apply_pullbackSymmetry]
   have := congrArg (padicIntToPadicAlgCl l) key

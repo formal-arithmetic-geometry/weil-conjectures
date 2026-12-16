@@ -104,7 +104,7 @@ theorem totalExtendShortComplex_shortExact
     intro n
     let J := {i : ℕ × ℕ // i.1 + i.2 = n}
     have : Finite J := by
-      refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.1, ?_⟩)
+      refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.val, ?_⟩)
         (fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h))
       obtain ⟨⟨p, q⟩, h⟩ := i
       change p + q = n at h

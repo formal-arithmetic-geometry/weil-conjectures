@@ -129,7 +129,7 @@ theorem exists_forall_mem_of_one_tmul_eq_zero {A B : Type*} [CommRing A] [CommRi
   obtain ⟨⟨⟨x, hx⟩, m⟩, h2⟩ := h0
   rw [← map_mul, IsLocalization.eq_iff_exists M] at h2
   obtain ⟨m', h2⟩ := h2
-  obtain ⟨a, ha, ha'⟩ := (m' * m).2
+  obtain ⟨a, ha, ha'⟩ := (m' * m).property
   refine ⟨a, ha, fun q hpq haq ↦ ?_⟩
   have hmem : algebraMap A B a * y ∈ q.asIdeal := by
     rw [ha', Submonoid.coe_mul, mul_assoc, mul_comm _ y, h2]
@@ -168,7 +168,7 @@ theorem exists_isConnected_preimage_inter_zeroLocus [Algebra.FiniteType A B] (s 
     linear_combination (algebraMap A (p.asIdeal.Fiber B) a₀) ^ 2 * he.eq
   obtain ⟨a₁, ha₁, H⟩ := exists_forall_mem_of_one_tmul_eq_zero p hy
   have hmem (x : PrimeSpectrum (p.asIdeal.Fiber B)) :
-      b ∈ (h.symm x).1.asIdeal ↔ e ∈ x.asIdeal := by
+      b ∈ (h.symm x).val.asIdeal ↔ e ∈ x.asIdeal := by
     have hx : algebraMap A _ a₀ ∉ x.asIdeal :=
       fun h' ↦ ha₀ ((Ideal.mem_of_liesOver x.asIdeal p.asIdeal a₀).mpr h')
     rw [← x.isPrime.mul_mem_left_iff hx, ← Algebra.smul_def, hb]
@@ -192,8 +192,8 @@ theorem exists_isConnected_preimage_inter_zeroLocus [Algebra.FiniteType A B] (s 
       exact (hfib q hq).mp (by simpa using hcq)
     · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
       rw [hZ, SetLike.mem_coe, mem_basicOpen, ← hmem] at hx
-      refine ⟨(h.symm x).2, ?_⟩
-      simpa using (hfib _ (h.symm x).2).mpr hx
+      refine ⟨(h.symm x).property, ?_⟩
+      simpa using (hfib _ (h.symm x).property).mpr hx
   refine ⟨a₀ * a₁, fun h' ↦ (p.isPrime.mem_or_mem h').elim ha₀ ha₁, b, c,
     fun q hpq ha ↦ ⟨H q hpq fun h' ↦ ha (Ideal.mul_mem_left _ _ h'), ?_⟩, ?_, ?_⟩
   · rw [sub_sub_cancel]
@@ -204,7 +204,7 @@ theorem exists_isConnected_preimage_inter_zeroLocus [Algebra.FiniteType A B] (s 
     simpa using hσc.2
   · rw [hset]
     exact (isConnected_connectedComponent.image _ h.symm.continuous.continuousOn).image _
-      continuous_subtype_val.continuousOn
+      continuous_subtypeVal.continuousOn
 
 /-- **Spreading out connectedness of a closed piece of the fibres.** Let `A` be noetherian, `B` a
 finite type `A`-algebra with a section `s`, `p` a prime of `A` and `c ∈ B` with `s c ∈ p`. If the

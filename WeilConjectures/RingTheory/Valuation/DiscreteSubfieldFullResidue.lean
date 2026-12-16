@@ -47,7 +47,7 @@ variable {k : Type*} [Field k] {ι : Type*} [Fintype ι] [DecidableEq ι]
 lemma powIndependent_one (b : ι → k) : PowIndependent 1 b := by
   unfold PowIndependent
   intro g hg E
-  have h0 (x : Fin 1) : (x : ℕ) = 0 := Nat.lt_one_iff.1 x.2
+  have h0 (x : Fin 1) : (x : ℕ) = 0 := Nat.lt_one_iff.1 x.isLt
   have hE (E' : ι → Fin 1) : E' = E := funext fun i => Fin.ext (by rw [h0, h0])
   rw [Finset.sum_eq_single E (fun E' _ hE' => (hE' (hE E')).elim)
     (fun h => (h (Finset.mem_univ E)).elim)] at hg
@@ -67,7 +67,7 @@ theorem exists_powIndependent_closure (k : Type u) [Field k] (p : ℕ) [hp : Exp
   have : Fact p.Prime := ⟨hprime⟩
   obtain ⟨I, t, b, hb⟩ := Field.exists_pBasis k p
   have hcoef (c : (frobenius k p).fieldRange) : ∃ a : k, (c : k) = a ^ p := by
-    obtain ⟨a, ha⟩ := c.2
+    obtain ⟨a, ha⟩ := c.property
     exact ⟨a, by rw [← ha, frobenius_def]⟩
   refine ⟨I, t, fun i => ?_, fun x => ?_, fun s _ => ?_⟩
   · have hi : ∀ j, (Finsupp.single i 1 : I →₀ ℕ) j < p := fun j => by
@@ -97,9 +97,9 @@ theorem exists_powIndependent_closure (k : Type u) [Field k] (p : ℕ) [hp : Exp
       dsimp only [ext]
       rw [Finsupp.onFinset_prod _ fun _ => pow_zero _, ← Finset.prod_coe_sort s]
       refine Finset.prod_congr rfl fun i _ => ?_
-      rw [dite_eq_left i.2]
+      rw [dite_eq_left i.property]
     have hinj : Function.Injective ext := fun E E' h => funext fun i => Fin.ext (by
-      have := congrArg (fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.1 i) h
+      have := congrArg (fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.val i) h
       simpa [ext] using this)
     have hli := Fintype.linearIndependent_iff.1 (b.linearIndependent.comp ext hinj)
     unfold PowIndependent
@@ -274,7 +274,7 @@ lemma adjoin_roots_mono (hθs : ∀ i n, θ i (n + 1) ^ ringExpChar (ResidueFiel
   rintro _ ⟨i, rfl⟩
   dsimp only
   rw [← pow_pow_sub_eq_of_succ hθs i hn]
-  exact pow_mem (subset_adjoin K (Set.range fun i : s' => θ i n') ⟨⟨i, hs i.2⟩, rfl⟩) _
+  exact pow_mem (subset_adjoin K (Set.range fun i : s' => θ i n') ⟨⟨i, hs i.property⟩, rfl⟩) _
 
 omit [IsDomain R] [IsDiscreteValuationRing R] [Algebra R Ω] [FaithfulSMul R Ω]
   [Algebra.IsAlgebraic R Ω] [Algebra R K] [IsFractionRing R K] [IsScalarTower R K Ω] in
@@ -414,7 +414,7 @@ theorem exists_valuation_sub_lt_one_of_mem [IsSepClosed (ResidueField R)]
   obtain ⟨_, ⟨x, hx, rfl⟩, hxy⟩ := hψ (residue R r)
   have hres : residue 𝒪 x = residue 𝒪 ⟨y, hy⟩ :=
     iterateFrobenius_inj _ p n (by rw [hxy, ← hr, iterateFrobenius_def])
-  refine ⟨x, hx, x.2, ?_⟩
+  refine ⟨x, hx, x.property, ?_⟩
   have h := ((𝒪).valuation_lt_one_iff (⟨y, hy⟩ - x)).1 (by
     rw [← residue_eq_zero_iff, map_sub, hres, sub_self])
   simpa using h

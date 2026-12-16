@@ -110,7 +110,7 @@ theorem integralMatrix_pivot_cover (ℓ : ℕ) [Fact ℓ.Prime]
     have hcompat : coefficientMap (integralScalarMap ℓ E) (V.X k) ≫ eE =
         e ≫ integralFunctionInclusion ℓ E (V.X k) :=
       chartComparison_naturality (V.X k) (continuousIntegers ℓ E) E
-        (continuousIntegers ℓ E).subtype continuous_subtype_val
+        (continuousIntegers ℓ E).subtype continuous_subtypeVal
     let f : Mod.finiteFree R n ⟶ Mod.finiteFree R t :=
       eA.inv ≫ T.map a ≫ eB.hom
     have hf : f = eA₁.inv ≫ T.map f₀ ≫ eB₁.hom := by

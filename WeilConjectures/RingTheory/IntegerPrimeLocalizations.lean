@@ -51,7 +51,8 @@ theorem prime_localizations_dvr :
   · have : IsLocalization (⊥ : Ideal ℤ).primeCompl ℚ := by
       rw [Ideal.primeCompl_bot]
       infer_instance
-    exact ⟨Localization.algEquiv (⊥ : Ideal ℤ).primeCompl ℚ⟩
+    exact ⟨(IsLocalization.ringEquivOfRingEquiv (M := (⊥ : Ideal ℤ).primeCompl)
+      (T := (⊥ : Ideal ℤ).primeCompl) _ ℚ (RingEquiv.refl ℤ) (by simp)).toIntAlgEquiv⟩
   · intro P _ hP
     obtain ⟨p, hp, hspan⟩ := (Ideal.isPrime_int_iff.mp ‹P.IsPrime›).resolve_left hP
     have : IsNoetherianRing (Localization.AtPrime P) :=

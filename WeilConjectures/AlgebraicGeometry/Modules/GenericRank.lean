@@ -210,7 +210,7 @@ lemma subsingleton_stalk_torsion (M : X.Modules) :
     (h a).trans (h b).symm
   intro a
   obtain ⟨U, hU, s, rfl⟩ := (torsion M).presheaf.exists_germ_eq a
-  obtain ⟨V, hV, hd, hs⟩ := s.2
+  obtain ⟨V, hV, hd, hs⟩ := s.property
   have hVne : (V : Set X).Nonempty := by
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h

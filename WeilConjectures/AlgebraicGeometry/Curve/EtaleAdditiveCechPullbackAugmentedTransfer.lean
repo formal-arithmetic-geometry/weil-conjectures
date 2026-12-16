@@ -51,16 +51,16 @@ private theorem exists_structural_resolution_comparison
       G.map (J.ι.f 0) ≫ G.map (J.cocomplex.d 0 1) = 0
     rw [← G.map_comp, J.ι_f_zero_comp_complex_d, G.map_zero, comp_zero]
   let b₁ := I.exact₀.descToInjective (b₀ ≫ K.d 0 1) hz
-  have hb₁ : b₀ ≫ K.d 0 1 = I.cocomplex.d 0 1 ≫ b₁ :=
-    (I.exact₀.comp_descToInjective _ _).symm
+  have hb₁ : I.cocomplex.d 0 1 ≫ b₁ = b₀ ≫ K.d 0 1 :=
+    I.exact₀.comp_descToInjective _ _
   let b : I.cocomplex ⟶ K := CochainComplex.mkHom _ _ b₀ b₁ hb₁
     (fun n data ↦ by
       rcases data with ⟨f, f', w⟩
       have hz' : I.cocomplex.d n (n + 1) ≫ (f' ≫ K.d (n + 1) (n + 2)) = 0 := by
-        rw [← Category.assoc, ← w, Category.assoc,
+        rw [← Category.assoc, w, Category.assoc,
           HomologicalComplex.d_comp_d, comp_zero]
       exact ⟨(I.exact_succ n).descToInjective _ hz',
-        ((I.exact_succ n).comp_descToInjective _ hz').symm⟩)
+        (I.exact_succ n).comp_descToInjective _ hz'⟩)
   exact ⟨b, hb₀⟩
 
 /-- Pullback and refinement give augmentation-preserving global and total cochain maps. -/

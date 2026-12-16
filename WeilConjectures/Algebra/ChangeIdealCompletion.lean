@@ -32,7 +32,7 @@ theorem powerReductionJI {A : Type*} [CommRing A] (I J : Ideal A) (d k : ℕ)
     J ^ (d * k) • (⊤ : Submodule A M) ≤ I ^ k • (⊤ : Submodule A M) := by
   exact Submodule.smul_mono_left (by
     rw [pow_mul]
-    exact pow_le_pow_left' hJI k)
+    exact pow_le_pow_left hJI k)
 
 /-- `I ^ (c * n) M ⊆ J ^ n M` when `I ^ c ⊆ J`: the inclusion making the reduction
 `M/I^{cn}M → M/J^nM` of the inverse comparison map well defined. -/
@@ -129,6 +129,6 @@ theorem changeIdealCompletionRing
         intro k
         change (θ (x * y)).val k = (θ x * θ y).val k
         rw [hθ, AdicCompletion.val_mul, AdicCompletion.val_mul, hθ, hθ]
-        exact Quotient.inductionOn₂' (x.val (d * k)) (y.val (d * k))
+        exact Quotient.inductionOn₂ (x.val (d * k)) (y.val (d * k))
           (fun _ _ ↦ rfl) }
   exact ⟨e, hθ⟩

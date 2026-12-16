@@ -190,7 +190,7 @@ theorem IsFiniteFreeComplex.isFiniteLocallyFree_homology_one {P : CochainComplex
     have hVW : Set.range V.ι ⊆ Set.range W.ι := by
       rw [Opens.range_ι, Opens.range_ι]
       rintro _ ⟨z, -, rfl⟩
-      exact z.2
+      exact z.property
     set gV := IsOpenImmersion.lift W.ι V.ι hVW
     have hfac : gV ≫ W.ι = V.ι := IsOpenImmersion.lift_fac _ _ _
     have hgV : Set.range gV ⊆ W' := by
@@ -198,7 +198,7 @@ theorem IsFiniteFreeComplex.isFiniteLocallyFree_homology_one {P : CochainComplex
       rw [← Scheme.Hom.preimage_image_eq W.ι W']
       change W.ι (gV z) ∈ W.ι ''ᵁ W'
       rw [← Scheme.Hom.comp_apply, hfac]
-      exact z.2
+      exact z.property
     have hs := hsplit gV hgV
     rw [← map_appTop_comp, ← map_appTop_comp, hfac] at hs
     obtain ⟨I, Pm, σ, τ, s₁, s₂, s₃, s₄⟩ := hs.of_equiv Equiv.ulift.symm

@@ -11,6 +11,7 @@ import WeilConjectures.AlgebraicGeometry.Internal.InternalReductionHomSections
 import WeilConjectures.AlgebraicGeometry.Derived.DerivedNakayamaFirstReduction
 import WeilConjectures.AlgebraicGeometry.InternalPerfectDualTensorFinite
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
+import Mathlib.CategoryTheory.Limits.Types.Images
 
 /-! # Integral models on weakly contractible schemes
 

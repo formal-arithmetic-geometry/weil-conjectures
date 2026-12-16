@@ -55,7 +55,7 @@ variable {X Y : Scheme.{u}}
 structure morphism of the affine blow-up followed by `U.2.fromSpec`. -/
 @[reassoc]
 lemma blowupι_comp_blowupMap (I : X.IdealSheafData) (U : X.affineOpens) :
-    I.blowupι U ≫ I.blowupMap = AffineBlowup.toSpec (I.ideal U) ≫ U.2.fromSpec := by
+    I.blowupι U ≫ I.blowupMap = AffineBlowup.toSpec (I.ideal U) ≫ U.property.fromSpec := by
   rw [blowupι_blowupMap, blowupNatTrans_app]
   exact Category.assoc _ _ _
 
@@ -66,9 +66,9 @@ instance of the uniqueness part of the universal property of the blow-up. -/
 lemma blowupι_comp_of_le_preimage (I : X.IdealSheafData) (f : Y ⟶ X)
     {ρ : (I.comap f).blowup ⟶ I.blowup}
     (hρ : (I.comap f).blowupMap ≫ f = ρ ≫ I.blowupMap)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     (I.comap f).blowupι V ≫ ρ =
-      AffineBlowup.hom (f.appLE U.1 V.1 hVU).hom (I.ideal_comap_appLE f U V hVU).symm ≫
+      AffineBlowup.hom (f.appLE U.val V.val hVU).hom (I.ideal_comap_appLE f U V hVU).symm ≫
         I.blowupι U := by
   refine I.hom_ext_of_isInvertible_comap
     (t := (I.comap f).blowupι V ≫ (I.comap f).blowupMap ≫ f) ?_ ?_ ?_
@@ -76,33 +76,33 @@ lemma blowupι_comp_of_le_preimage (I : X.IdealSheafData) (f : Y ⟶ X)
     exact (isInvertible_comap_blowupMap (I.comap f)).comap_of_isOpenImmersion _
   · rw [Category.assoc, ← hρ]
   · rw [Category.assoc, I.blowupι_comp_blowupMap U, AffineBlowup.hom_toSpec_assoc,
-      CommRingCat.ofHom_hom, IsAffineOpen.SpecMap_appLE_fromSpec f U.2 V.2 hVU,
+      CommRingCat.ofHom_hom, IsAffineOpen.SpecMap_appLE_fromSpec f U.property V.property hVU,
       (I.comap f).blowupι_comp_blowupMap_assoc V]
 
 /-- The affine comparison square attached to an affine open `V` of `Y` lying over an affine
 open `U` of `X`, in the form in which the affine base-change theorem states it. -/
 lemma specMap_ofHom_appLE_fromSpec (f : Y ⟶ X) (U : X.affineOpens)
-    (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    Spec.map (CommRingCat.ofHom (f.appLE U.1 V.1 hVU).hom) ≫ U.2.fromSpec =
-      V.2.fromSpec ≫ f := by
+    (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    Spec.map (CommRingCat.ofHom (f.appLE U.val V.val hVU).hom) ≫ U.property.fromSpec =
+      V.property.fromSpec ≫ f := by
   rw [CommRingCat.ofHom_hom]
-  exact IsAffineOpen.SpecMap_appLE_fromSpec f U.2 V.2 hVU
+  exact IsAffineOpen.SpecMap_appLE_fromSpec f U.property V.property hVU
 
 /-- **The affine chart of the fibre product.** For an affine open `U` of `X` and an affine
 open `V` of `Y` lying over `U`, this is the induced open immersion from the fibre product of
 `Spec Γ(Y, V) ⟶ Spec Γ(X, U)` and the blow-up chart of `Bl_I(X)` at `U` into `Y ×_X Bl_I(X)`.
 -/
 noncomputable def pullbackChart (I : X.IdealSheafData) (f : Y ⟶ X)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    pullback (Spec.map (CommRingCat.ofHom (f.appLE U.1 V.1 hVU).hom))
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    pullback (Spec.map (CommRingCat.ofHom (f.appLE U.val V.val hVU).hom))
         (AffineBlowup.toSpec (I.ideal U)) ⟶ pullback f I.blowupMap :=
-  pullback.map _ _ f I.blowupMap V.2.fromSpec (I.blowupι U) U.2.fromSpec
+  pullback.map _ _ f I.blowupMap V.property.fromSpec (I.blowupι U) U.property.fromSpec
     (specMap_ofHom_appLE_fromSpec f U V hVU) (I.blowupι_comp_blowupMap U).symm
 
 /-- The chart of the fibre product at `(U, V)` is an open immersion, being a base change of
 open immersions along a monomorphism. -/
 instance isOpenImmersion_pullbackChart (I : X.IdealSheafData) (f : Y ⟶ X)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     IsOpenImmersion (pullbackChart I f U V hVU) := by
   unfold pullbackChart
   infer_instance
@@ -110,19 +110,20 @@ instance isOpenImmersion_pullbackChart (I : X.IdealSheafData) (f : Y ⟶ X)
 /-- A point of `Y ×_X Bl_I(X)` lies in the chart at `(U, V)` exactly when its image in `Y`
 lies in `V` and its image in `Bl_I(X)` lies over `U`. -/
 lemma mem_opensRange_pullbackChart (I : X.IdealSheafData) (f : Y ⟶ X)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
     (p : ↥(pullback f I.blowupMap)) :
     p ∈ (pullbackChart I f U V hVU).opensRange ↔
-      pullback.fst f I.blowupMap p ∈ V.1 ∧
-        pullback.snd f I.blowupMap p ∈ I.blowupMap ⁻¹ᵁ U.1 := by
-  have hrange : Set.range (I.blowupι U) = (I.blowupMap ⁻¹ᵁ U.1 : Set ↥I.blowup) := by
+      pullback.fst f I.blowupMap p ∈ V.val ∧
+        pullback.snd f I.blowupMap p ∈ I.blowupMap ⁻¹ᵁ U.val := by
+  have hrange : Set.range (I.blowupι U) = (I.blowupMap ⁻¹ᵁ U.val : Set ↥I.blowup) := by
     rw [I.blowupMap_preimage U]
     rfl
-  have hrangeV : Set.range V.2.fromSpec = (V.1 : Set Y) := V.2.range_fromSpec
+  have hrangeV : Set.range V.property.fromSpec = (V.val : Set Y) := V.property.range_fromSpec
   have hR : Set.range (pullbackChart I f U V hVU) =
-      pullback.fst f I.blowupMap ⁻¹' Set.range V.2.fromSpec ∩
+      pullback.fst f I.blowupMap ⁻¹' Set.range V.property.fromSpec ∩
         pullback.snd f I.blowupMap ⁻¹' Set.range (I.blowupι U) :=
-    Scheme.Pullback.range_map _ _ f I.blowupMap V.2.fromSpec (I.blowupι U) U.2.fromSpec
+    Scheme.Pullback.range_map _ _ f I.blowupMap V.property.fromSpec (I.blowupι U)
+        U.property.fromSpec
       (specMap_ofHom_appLE_fromSpec f U V hVU) (I.blowupι_comp_blowupMap U).symm
   rw [hrangeV, hrange] at hR
   rw [Scheme.Hom.mem_opensRange, ← Set.mem_range, hR]
@@ -134,10 +135,10 @@ base-change morphism of blow-ups followed by the chart of the fibre product at `
 lemma blowupι_comp_pullbackLift (I : X.IdealSheafData) (f : Y ⟶ X)
     {ρ : (I.comap f).blowup ⟶ I.blowup}
     (hρ : (I.comap f).blowupMap ≫ f = ρ ≫ I.blowupMap)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     (I.comap f).blowupι V ≫ pullback.lift (I.comap f).blowupMap ρ hρ =
       pullback.lift (AffineBlowup.toSpec ((I.comap f).ideal V))
-          (AffineBlowup.hom (f.appLE U.1 V.1 hVU).hom (I.ideal_comap_appLE f U V hVU).symm)
+          (AffineBlowup.hom (f.appLE U.val V.val hVU).hom (I.ideal_comap_appLE f U V hVU).symm)
           (AffineBlowup.hom_toSpec _ (I.ideal_comap_appLE f U V hVU).symm).symm ≫
         pullbackChart I f U V hVU := by
   refine pullback.hom_ext ?_ ?_
@@ -153,7 +154,7 @@ lemma blowupι_comp_pullbackLift (I : X.IdealSheafData) (f : Y ⟶ X)
 lemma preimage_opensRange_pullbackChart (I : X.IdealSheafData) (f : Y ⟶ X)
     {ρ : (I.comap f).blowup ⟶ I.blowup}
     (hρ : (I.comap f).blowupMap ≫ f = ρ ≫ I.blowupMap)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     pullback.lift (I.comap f).blowupMap ρ hρ ⁻¹ᵁ
       (pullbackChart I f U V hVU).opensRange = ((I.comap f).blowupι V).opensRange := by
   have hfst (z : ↥(I.comap f).blowup) :
@@ -177,7 +178,7 @@ closed immersion by `AlgebraicGeometry.AffineBlowup.isClosedImmersion_pullbackLi
 private lemma isClosedImmersion_pullbackLift_restrict (I : X.IdealSheafData) (f : Y ⟶ X)
     {ρ : (I.comap f).blowup ⟶ I.blowup}
     (hρ : (I.comap f).blowupMap ≫ f = ρ ≫ I.blowupMap)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     IsClosedImmersion (pullback.lift (I.comap f).blowupMap ρ hρ ∣_
       (pullbackChart I f U V hVU).opensRange) :=
   (MorphismProperty.arrow_mk_iso_iff (P := @IsClosedImmersion)

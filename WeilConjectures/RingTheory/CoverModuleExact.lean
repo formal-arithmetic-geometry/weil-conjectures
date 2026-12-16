@@ -82,7 +82,7 @@ theorem coverModuleExact {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
       (localizationAway_map_units_of_dvd (M := M) a h ha)
   have hinj (x y : M) (heq : ∀ i, loc (f i) x = loc (f i) y) : x = y := by
     apply Module.eq_of_isLocalized_span (Set.range f) hspan
-      (fun r ↦ LocalizedModule.Away r.1 M) (fun r ↦ loc r.1) x y
+      (fun r ↦ LocalizedModule.Away r.val M) (fun r ↦ loc r.val) x y
     rintro ⟨r, ⟨i, rfl⟩⟩
     exact heq i
   refine ⟨fun m hm ↦ hinj m 0 (by simpa [loc] using hm), ?_⟩
@@ -91,7 +91,7 @@ theorem coverModuleExact {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
     ρ (f j) (f i * f j) (dvd_mul_left (f j) (f i)) (s j) at hs
   have hrep (i : Fin n) : ∃ e : ℕ, ∃ m : M, (f i)^e • s i = loc (f i) m := by
     obtain ⟨⟨m, t⟩, ht⟩ := IsLocalizedModule.surj (Submonoid.powers (f i)) (loc (f i)) (s i)
-    obtain ⟨e, he⟩ := t.2
+    obtain ⟨e, he⟩ := t.property
     exact ⟨e, m, by simpa only [← he, Submonoid.smul_def] using ht⟩
   choose e x hx using hrep
   let N := Finset.univ.sup e
@@ -118,7 +118,7 @@ theorem coverModuleExact {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
       rw [← hm, ← hm, map_smul, map_smul, hs, smul_comm]
     obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers (f i * f j))
       (loc (f i * f j))).mp hloc
-    obtain ⟨k, hk⟩ := t.2
+    obtain ⟨k, hk⟩ := t.property
     exact ⟨k, by simpa only [← hk, Submonoid.smul_def] using ht⟩
   choose k hk using heq
   let K := Finset.univ.sup fun p : Fin n × Fin n ↦ k p.1 p.2

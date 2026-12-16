@@ -192,13 +192,15 @@ theorem exists_ne_zero_forall_preconnectedSpace_of_cover {A A' C : Type*} [CommR
   · refine mul_ne_zero (mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ ↦ ha0 i)
       (Finset.prod_ne_zero_iff.mpr fun x hx ↦ hb0 x hx))
       (Finset.prod_ne_zero_iff.mpr fun p _ ↦ hc0 p.1 p.2)
-  simp only [t.2.mul_mem_iff_mem_or_mem, Ideal.IsPrime.prod_mem_iff, Finset.mem_univ, true_and,
+  simp only [t.isPrime.mul_mem_iff_mem_or_mem, Ideal.IsPrime.prod_mem_iff, Finset.mem_univ,
+      true_and,
     not_or, not_exists, Prod.forall] at ht
   obtain ⟨⟨hta, htb⟩, htc⟩ := ht
   set k := t.asIdeal.ResidueField
   let W (i : ι) : Set (PrimeSpectrum (k ⊗[A'] (A' ⊗[A] C))) :=
     PrimeSpectrum.zeroLocus ((I i).map
-      (Algebra.TensorProduct.includeRight : (A' ⊗[A] C) →ₐ[A'] k ⊗[A'] (A' ⊗[A] C)))
+      (Algebra.TensorProduct.includeRight :
+        (A' ⊗[A] C) →ₐ[A'] k ⊗[A'] (A' ⊗[A] C)).toRingHom : Set (k ⊗[A'] (A' ⊗[A] C)))
   refine preconnectedSpace_of_iUnion_eq_univ (W := W) (fun i ↦ ?_) ?_ fun U hU₁ hU₂ ↦ ?_
   · -- each piece is irreducible
     have := ha i t (hta i)
@@ -209,20 +211,25 @@ theorem exists_ne_zero_forall_preconnectedSpace_of_cover {A A' C : Type*} [CommR
         (PrimeSpectrum.comap (S := k ⊗[A'] ((A' ⊗[A] C) ⧸ I i)) φ.toRingHom) = W i := by
       refine (range_comap_of_surjective (S := k ⊗[A'] ((A' ⊗[A] C) ⧸ I i)) φ.toRingHom
         hφ).trans ?_
-      have hk : RingHom.ker φ.toRingHom = RingHom.ker φ := rfl
-      have hk' : RingHom.ker (Ideal.Quotient.mkₐ A' (I i)) = I i := Ideal.Quotient.mkₐ_ker A' _
+      have hk : RingHom.ker φ.toRingHom = RingHom.ker
+          (φ : k ⊗[A'] (A' ⊗[A] C) →+* k ⊗[A'] ((A' ⊗[A] C) ⧸ I i)) := rfl
+      have hk' : RingHom.ker
+          (Ideal.Quotient.mkₐ A' (I i) : A' ⊗[A] C →+* (A' ⊗[A] C) ⧸ I i) = I i :=
+        Ideal.Quotient.mkₐ_ker A' _
       rw [hk, Algebra.TensorProduct.lTensor_ker _ (Ideal.Quotient.mkₐ_surjective A' (I i)), hk']
+      rfl
     rw [← hW, ← Set.image_univ]
     exact IsPreirreducible.isPreconnected ((IrreducibleSpace.isIrreducible_univ _).image _
       (PrimeSpectrum.continuous_comap _).continuousOn).2
   · -- the pieces cover the fibre
     refine Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.mpr ?_
     set P₀ := x.asIdeal.comap
-      (Algebra.TensorProduct.includeRight : (A' ⊗[A] C) →ₐ[A'] k ⊗[A'] (A' ⊗[A] C))
+      (Algebra.TensorProduct.includeRight : (A' ⊗[A] C) →ₐ[A'] k ⊗[A'] (A' ⊗[A] C)).toRingHom
     have hP₀ : P₀.IsPrime := Ideal.comap_isPrime _ _
     have hbP (x' : A' ⊗[A] C) (hx' : x' ∈ T') : algebraMap A' (A' ⊗[A] C) (b x') ∉ P₀ := by
-      rw [Ideal.mem_comap, AlgHom.commutes, IsScalarTower.algebraMap_apply A' k]
-      refine fun h ↦ x.2.ne_top (Ideal.eq_top_of_isUnit_mem _ h
+      rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.commutes,
+        IsScalarTower.algebraMap_apply A' k]
+      refine fun h ↦ x.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h
         ((isUnit_iff_ne_zero.mpr ?_).map _))
       rw [Ne, Ideal.algebraMap_residueField_eq_zero]
       exact fun h ↦ htb x' ⟨hx', h⟩
@@ -240,8 +247,9 @@ theorem exists_ne_zero_forall_preconnectedSpace_of_cover {A A' C : Type*} [CommR
     obtain ⟨P, hP, hPt⟩ := hc i j t (htc i j) hP
     set x := PrimeSpectrum.preimageEquivFiber A' (A' ⊗[A] C) t ⟨P, hPt⟩
     have hx : x.asIdeal.comap
-        (Algebra.TensorProduct.includeRight : (A' ⊗[A] C) →ₐ[A'] k ⊗[A'] (A' ⊗[A] C)) =
-        P.asIdeal := congrArg (fun y ↦ y.1.asIdeal)
+        (Algebra.TensorProduct.includeRight :
+          (A' ⊗[A] C) →ₐ[A'] k ⊗[A'] (A' ⊗[A] C)).toRingHom =
+        P.asIdeal := congrArg (fun y ↦ y.val.asIdeal)
       ((PrimeSpectrum.preimageEquivFiber A' (A' ⊗[A] C) t).left_inv ⟨P, hPt⟩)
     have hxW (l : ι) (hl : I l ≤ P.asIdeal) : x ∈ W l :=
       (PrimeSpectrum.mem_zeroLocus _ _).mpr (Ideal.map_le_iff_le_comap.mpr (hx ▸ hl))
@@ -255,15 +263,17 @@ lemma irreducibleSpace_tensor_quotient {A A' C L : Type*} [CommRing A] [CommRing
     [CommRing C] [Field L] [Algebra A A'] [Algebra A C] [Algebra A' L] [Algebra A L]
     [IsScalarTower A A' L] (I : Ideal (A' ⊗[A] C))
     (hI : (I.map (Algebra.TensorProduct.map (IsScalarTower.toAlgHom A A' L)
-      (AlgHom.id A C))).IsPrime) :
+      (AlgHom.id A C)).toRingHom).IsPrime) :
     IrreducibleSpace (PrimeSpectrum (L ⊗[A'] ((A' ⊗[A] C) ⧸ I))) := by
   set ι' := Algebra.TensorProduct.map (IsScalarTower.toAlgHom A A' L) (AlgHom.id A C)
   let e := Algebra.TensorProduct.cancelBaseChange A A' L L C
   let φ := Algebra.TensorProduct.map (AlgHom.id A' L) (Ideal.Quotient.mkₐ A' I)
   have hφ : Function.Surjective φ := Algebra.TensorProduct.map_surjective _ _
     Function.surjective_id (Ideal.Quotient.mkₐ_surjective A' I)
-  have hk : RingHom.ker φ.toRingHom = RingHom.ker φ := rfl
-  have hk' : RingHom.ker (Ideal.Quotient.mkₐ A' I) = I := Ideal.Quotient.mkₐ_ker A' _
+  have hk : RingHom.ker φ.toRingHom =
+      RingHom.ker (φ : L ⊗[A'] (A' ⊗[A] C) →+* L ⊗[A'] ((A' ⊗[A] C) ⧸ I)) := rfl
+  have hk' : RingHom.ker (Ideal.Quotient.mkₐ A' I : A' ⊗[A] C →+* (A' ⊗[A] C) ⧸ I) = I :=
+    Ideal.Quotient.mkₐ_ker A' _
   have hcomp : (e.toRingEquiv : L ⊗[A'] (A' ⊗[A] C) →+* L ⊗[A] C).comp
       (Algebra.TensorProduct.includeRight : (A' ⊗[A] C) →ₐ[A'] L ⊗[A'] (A' ⊗[A] C)).toRingHom =
       ι'.toRingHom := by
@@ -271,16 +281,15 @@ lemma irreducibleSpace_tensor_quotient {A A' C L : Type*} [CommRing A] [CommRing
     induction x using TensorProduct.inductionOn with
     | tmul a c => simp [e, ι', Algebra.algebraMap_eq_smul_one]
     | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have hmap : I.map ι' = (RingHom.ker φ.toRingHom).map
+  have hmap : I.map ι'.toRingHom = (RingHom.ker φ.toRingHom).map
       (e.toRingEquiv : L ⊗[A'] (A' ⊗[A] C) →+* L ⊗[A] C) := by
     rw [hk, Algebra.TensorProduct.lTensor_ker _ (Ideal.Quotient.mkₐ_surjective A' I), hk']
-    have : I.map ι' = I.map ι'.toRingHom := rfl
-    rw [this, ← hcomp, ← Ideal.map_map]
+    rw [← hcomp, ← Ideal.map_map]
     rfl
   let f := (RingHom.quotientKerEquivOfSurjective (f := φ.toRingHom) hφ).symm.trans
-    (Ideal.quotientEquiv _ (I.map ι') e.toRingEquiv hmap)
+    (Ideal.quotientEquiv _ (I.map ι'.toRingHom) e.toRingEquiv hmap)
   refine GenericIrreducibility.irreducibleSpace_of_comap_surjective
-    (R := L ⊗[A'] ((A' ⊗[A] C) ⧸ I)) (S := (L ⊗[A] C) ⧸ I.map ι') f.toRingHom fun x ↦
+    (R := L ⊗[A'] ((A' ⊗[A] C) ⧸ I)) (S := (L ⊗[A] C) ⧸ I.map ι'.toRingHom) f.toRingHom fun x ↦
       ⟨PrimeSpectrum.comap f.symm.toRingHom x, ?_⟩
   rw [← PrimeSpectrum.comap_comp_apply]
   ext y
@@ -351,12 +360,12 @@ theorem exists_ne_zero_forall_preconnectedSpace_fiber {A C : Type*} [CommRing A]
     exact (algebraMap K L).injective.comp (IsFractionRing.injective A K)
   let ι := minimalPrimes (L ⊗[A] C)
   have : Fintype ι := (minimalPrimes.finite_of_isNoetherianRing _).fintype
-  have hprime (Q : ι) : Q.1.IsPrime := Q.2.isPrime
-  have hcover (P : PrimeSpectrum (L ⊗[A] C)) : ∃ Q : ι, Q.1 ≤ P.asIdeal := by
+  have hprime (Q : ι) : Q.val.IsPrime := Q.property.isPrime
+  have hcover (P : PrimeSpectrum (L ⊗[A] C)) : ∃ Q : ι, Q.val ≤ P.asIdeal := by
     obtain ⟨Q, hQ, hle⟩ := Ideal.exists_minimalPrimes_le (bot_le : ⊥ ≤ P.asIdeal)
     exact ⟨⟨Q, hQ⟩, hle⟩
   -- a finitely generated `A`-subalgebra of `L` over which the minimal primes are defined
-  choose G hG using fun Q : ι ↦ (IsNoetherian.noetherian Q.1 : Q.1.FG)
+  choose G hG using fun Q : ι ↦ (IsNoetherian.noetherian Q.val : Q.val.FG)
   choose Sexp hSexp using fun y : L ⊗[A] C ↦ TensorProduct.exists_finset y
   let T : Finset L := Finset.univ.biUnion fun Q ↦ (G Q).biUnion fun y ↦ (Sexp y).image Prod.fst
   obtain ⟨A', hA'⟩ : ∃ A' : Subalgebra A L, A' = Algebra.adjoin A (T : Set L) := ⟨_, rfl⟩
@@ -370,8 +379,8 @@ theorem exists_ne_zero_forall_preconnectedSpace_fiber {A C : Type*} [CommRing A]
     have hyT : (Sexp y).image Prod.fst ⊆ T := fun l hl ↦ Finset.mem_biUnion.mpr
       ⟨Q, Finset.mem_univ _, Finset.mem_biUnion.mpr ⟨y, hy, hl⟩⟩
     refine ⟨∑ i ∈ (Sexp y).attach,
-      (⟨i.1.1, hTA' (hyT (Finset.mem_image_of_mem _ i.2))⟩ : A') ⊗ₜ i.1.2, ?_⟩
-    calc _ = ∑ i ∈ (Sexp y).attach, i.1.1 ⊗ₜ[A] i.1.2 := by
+      (⟨i.val.1, hTA' (hyT (Finset.mem_image_of_mem _ i.property))⟩ : A') ⊗ₜ i.val.2, ?_⟩
+    calc _ = ∑ i ∈ (Sexp y).attach, i.val.1 ⊗ₜ[A] i.val.2 := by
           rw [map_sum]
           rfl
       _ = ∑ i ∈ Sexp y, i.1 ⊗ₜ[A] i.2 :=
@@ -379,8 +388,9 @@ theorem exists_ne_zero_forall_preconnectedSpace_fiber {A C : Type*} [CommRing A]
       _ = y := (hSexp y).symm
   choose! y' hy' using hlift
   let I (Q : ι) : Ideal (A' ⊗[A] C) := Ideal.span (y' Q '' G Q)
-  have hmap (Q : ι) : (I Q).map ι' = Q.1 := by
-    rw [Ideal.map_span, Set.image_image, Set.image_congr (hy' Q), Set.image_id', ← hG Q]
+  have hmap (Q : ι) : (I Q).map ι'.toRingHom = Q.val := by
+    rw [Ideal.map_span, Set.image_image, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+      Set.image_congr (hy' Q), Set.image_id', ← hG Q]
   have hA : Function.Injective (algebraMap A A') := fun x y h ↦ hAL (by
     rw [IsScalarTower.algebraMap_apply A A' L x, h, ← IsScalarTower.algebraMap_apply])
   -- the minimal primes cover `Spec (L ⊗[A] C)`
@@ -389,14 +399,14 @@ theorem exists_ne_zero_forall_preconnectedSpace_fiber {A C : Type*} [CommRing A]
     intro J hJ
     obtain ⟨Q, hQ⟩ := hcover ⟨J, hJ⟩
     have hxQ : x ∈ I Q := (Finset.inf_le (f := I) (Finset.mem_univ Q)) (Ideal.prod_le_inf hx)
-    exact hQ (hmap Q ▸ Ideal.mem_map_of_mem ι' hxQ)
+    exact hQ (hmap Q ▸ Ideal.mem_map_of_mem ι'.toRingHom hxQ)
   -- the minimal primes form a connected configuration
   have hU (U : Set ι) (hU₁ : U.Nonempty) (hU₂ : Uᶜ.Nonempty) : ∃ i ∈ U, ∃ j ∉ U,
       ∃ P : PrimeSpectrum (A' ⊗[A] C),
         I i ⊔ I j ≤ P.asIdeal ∧ P.asIdeal.comap (algebraMap A' (A' ⊗[A] C)) = ⊥ := by
     obtain ⟨Q₁, hQ₁, Q₂, hQ₂, P, hP₁, hP₂⟩ := exists_inter_nonempty_of_preconnectedSpace
-      (W := fun Q : ι ↦ PrimeSpectrum.zeroLocus (Q.1 : Set (L ⊗[A] C)))
-      (fun Q ↦ PrimeSpectrum.isClosed_zeroLocus _) (fun Q ↦ ⟨⟨Q.1, hprime Q⟩,
+      (W := fun Q : ι ↦ PrimeSpectrum.zeroLocus (Q.val : Set (L ⊗[A] C)))
+      (fun Q ↦ PrimeSpectrum.isClosed_zeroLocus _) (fun Q ↦ ⟨⟨Q.val, hprime Q⟩,
         (PrimeSpectrum.mem_zeroLocus _ _).mpr subset_rfl⟩)
       (Set.eq_univ_of_forall fun P ↦ Set.mem_iUnion.mpr ((hcover P).imp fun Q hQ ↦
         (PrimeSpectrum.mem_zeroLocus _ _).mpr hQ)) hU₁ hU₂
@@ -411,7 +421,7 @@ theorem exists_ne_zero_forall_preconnectedSpace_fiber {A C : Type*} [CommRing A]
       RingHom.coe_coe, hx, Ideal.mem_bot]
     refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
     · by_contra hx0
-      exact P.2.ne_top (Ideal.eq_top_of_isUnit_mem _ h
+      exact P.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h
         ((isUnit_iff_ne_zero.mpr ((map_ne_zero_iff _ hA'L).mpr hx0)).map _))
     · rw [h, map_zero, map_zero]
       exact zero_mem _

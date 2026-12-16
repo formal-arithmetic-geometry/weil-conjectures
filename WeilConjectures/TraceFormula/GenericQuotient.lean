@@ -182,7 +182,7 @@ theorem exists_specAlgOver_isOpenImmersion (X : Over (Spec (.of k))) [LocallyOfF
     rw [Category.assoc, Scheme.Hom.appLE_comp_appLE,
       appLE_of_eq (Over.w eX.hom)]
   let σ : Γ(X.left, W) ≃ₐ[k] Γ(X.left, W) :=
-    AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom s.hom t.hom
+    AlgEquiv.ofCommutes (e := RingEquiv.ofRingHom s.hom t.hom
       (congrArg CommRingCat.Hom.hom hts) (congrArg CommRingCat.Hom.hom hst))
       (fun r ↦ congrArg (fun f : CommRingCat.of k ⟶ Γ(X.left, W) ↦ f.hom r) hφs)
   have hσs : ∀ x, σ x = s.hom x := fun _ ↦ rfl

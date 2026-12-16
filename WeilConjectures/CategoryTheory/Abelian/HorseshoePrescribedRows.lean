@@ -116,10 +116,10 @@ theorem exists_horseshoe_prescribed_rows
   let K := CochainComplex.of X d hd
   let α : IA.cocomplex ⟶ K := CochainComplex.ofHom (fun _ ↦ biprod.inl) (by
     intro n
-    simpa [K] using hd₁ n)
+    simpa [K] using (hd₁ n).symm)
   let β : K ⟶ IC.cocomplex := CochainComplex.ofHom (fun _ ↦ biprod.snd) (by
     intro n
-    simpa [K] using (hd₂ n).symm)
+    simpa [K] using hd₂ n)
   let w : S.X₂ ⟶ K.X 0 := biprod.lift lift (S.g ≫ IC.ι.f 0)
   have hw : w ≫ K.d 0 1 = 0 := by
     apply biprod.hom_ext

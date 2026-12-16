@@ -61,19 +61,19 @@ lemma mem_smul_top_of_limit_π_zero_eq_zero [∀ n, Finite (M.obj (op n))]
     obtain ⟨y, hy⟩ := ((hexact n) (xs (n + 1))).1
       ((limit.w_apply M (homOfLE (Nat.zero_le (n + 1))).op x).trans hx)
     exact ⟨⟨y, hy⟩⟩
-  let r (n : ℕ) : S (n + 1) → S n := fun y ↦ ⟨t n y.1, by
+  let r (n : ℕ) : S (n + 1) → S n := fun y ↦ ⟨t n y.val, by
     rw [hιt]
-    exact (htι (n + 1) y.1).symm.trans
-      ((congrArg (fun z ↦ t (n + 1) z) y.2).trans (hxs (n + 1)))⟩
+    exact (htι (n + 1) y.val).symm.trans
+      ((congrArg (fun z ↦ t (n + 1) z) y.property).trans (hxs (n + 1)))⟩
   let F : ℕᵒᵖ ⥤ Type v := Functor.ofOpSequence (X := S) fun n ↦ TypeCat.ofHom (r n)
   have : ∀ j, Finite (F.obj j) := fun j ↦ Subtype.finite
   have : ∀ j, Nonempty (F.obj j) := fun j ↦ hS j.unop
   obtain ⟨s, hs⟩ := nonempty_sections_of_finite_cofiltered_system F
-  have hs' (n : ℕ) : t n (s (op (n + 1))).1 = (s (op n)).1 := by
+  have hs' (n : ℕ) : t n (s (op (n + 1))).val = (s (op n)).val := by
     have := hs (homOfLE (Nat.le_add_right n 1)).op
     rw [Functor.ofOpSequence_map_homOfLE_succ] at this
     exact congrArg Subtype.val this
-  let Y := CategoryTheory.towerLimitMk (fun n ↦ (s (op n)).1) hs'
+  let Y := CategoryTheory.towerLimitMk (fun n ↦ (s (op n)).val) hs'
   have hxY : x = ϖ • Y := by
     refine Concrete.limit_ext _ _ _ fun ⟨n⟩ ↦ ?_
     rw [map_smul, limit_π_towerLimitMk]
@@ -83,7 +83,7 @@ lemma mem_smul_top_of_limit_π_zero_eq_zero [∀ n, Finite (M.obj (op n))]
       rw [show xs 0 = 0 from hx, ← pow_one ϖ, hkill]
     | succ n =>
       rw [← hιt, hs' n]
-      exact (s (op n)).2.symm
+      exact (s (op n)).property.symm
   rw [hxY]
   exact Submodule.smul_mem_smul (Ideal.mem_span_singleton_self ϖ) Submodule.mem_top
 

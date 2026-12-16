@@ -44,32 +44,32 @@ private noncomputable def coordinateCocone
   pt := AddCommGrpCat.of (X.presheaf.stalk x)
   ι :=
     { app := fun V ↦ AddCommGrpCat.ofHom
-        (((X.presheaf.germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩).hom.toAddMonoidHom).comp
+        (((X.presheaf.germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩).hom.toAddMonoidHom).comp
           (((π.val.app (op (Over.mk
-            (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U)))).hom.toAddMonoidHom).comp
-            (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op).hom))
+            (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U)))).hom.toAddMonoidHom).comp
+            (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op).hom))
       naturality := by
         intro V W f
         ext m
-        let a : W.unop.1 ⊓ U ⟶ V.unop.1 ⊓ U := homOfLE (inf_le_inf f.unop.le le_rfl)
-        let a' : Over.mk (homOfLE inf_le_right : W.unop.1 ⊓ U ⟶ U) ⟶
-            Over.mk (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U) := Over.homMk a
+        let a : W.unop.val ⊓ U ⟶ V.unop.val ⊓ U := homOfLE (inf_le_inf f.unop.le le_rfl)
+        let a' : Over.mk (homOfLE inf_le_right : W.unop.val ⊓ U ⟶ U) ⟶
+            Over.mk (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U) := Over.homMk a
         have hπ := ConcreteCategory.congr_hom (π.val.naturality a'.op)
-          (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op m)
-        change X.presheaf.germ (W.unop.1 ⊓ U) x ⟨W.unop.2, hx⟩
-          ((π.val.app (op (Over.mk (homOfLE inf_le_right : W.unop.1 ⊓ U ⟶ U)))).hom
-            (M.presheaf.map (homOfLE inf_le_left : W.unop.1 ⊓ U ⟶ W.unop.1).op
-              (M.presheaf.map (homOfLE f.unop.le : W.unop.1 ⟶ V.unop.1).op m))) =
-          X.presheaf.germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩
-            ((π.val.app (op (Over.mk (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U)))).hom
-              (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op m))
+          (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op m)
+        change X.presheaf.germ (W.unop.val ⊓ U) x ⟨W.unop.property, hx⟩
+          ((π.val.app (op (Over.mk (homOfLE inf_le_right : W.unop.val ⊓ U ⟶ U)))).hom
+            (M.presheaf.map (homOfLE inf_le_left : W.unop.val ⊓ U ⟶ W.unop.val).op
+              (M.presheaf.map (homOfLE f.unop.le : W.unop.val ⟶ V.unop.val).op m))) =
+          X.presheaf.germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩
+            ((π.val.app (op (Over.mk (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U)))).hom
+              (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op m))
         rw [← M.presheaf.map_comp_apply]
-        have hw : (homOfLE f.unop.le : W.unop.1 ⟶ V.unop.1).op ≫
-            (homOfLE inf_le_left : W.unop.1 ⊓ U ⟶ W.unop.1).op =
-            (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op ≫ a.op :=
+        have hw : (homOfLE f.unop.le : W.unop.val ⟶ V.unop.val).op ≫
+            (homOfLE inf_le_left : W.unop.val ⊓ U ⟶ W.unop.val).op =
+            (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op ≫ a.op :=
           Subsingleton.elim _ _
         rw [hw, M.presheaf.map_comp_apply]
-        rw [← X.presheaf.germ_res_apply a x ⟨W.unop.2, hx⟩]
+        rw [← X.presheaf.germ_res_apply a x ⟨W.unop.property, hx⟩]
         congr 1 }
 
 /-- The additive map on stalks determined by local coordinate germs. -/
@@ -259,42 +259,42 @@ and its cardinality computes stalk finrank at points of that affine chart
 (Stacks, Tags 01R3 and 01C6). -/
 theorem affine_conormal_frame {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [IsClosedImmersion i] (U : Y.affineOpens) (m : ℕ)
-    (b : Module.Basis (Fin m) (Γ(Y, U.1) ⧸ i.ker.ideal U) (i.ker.ideal U).Cotangent) :
+    (b : Module.Basis (Fin m) (Γ(Y, U.val) ⧸ i.ker.ideal U) (i.ker.ideal U).Cotangent) :
     Nonempty ((((Scheme.Modules.tensorPullback i).obj i.ker.toModules).over
-        (i ⁻¹ᵁ U.1)) ≅ SheafOfModules.free (ULift.{u} (Fin m))) ∧
-      ∀ z : Z, i z ∈ U.1 →
+        (i ⁻¹ᵁ U.val)) ≅ SheafOfModules.free (ULift.{u} (Fin m))) ∧
+      ∀ z : Z, i z ∈ U.val →
         Module.finrank (Z.presheaf.stalk z)
           ((RingedSpace.moduleStalkFunctor Z.toRingedSpace z).obj
             ((Scheme.Modules.tensorPullback i).obj i.ker.toModules)) = m := by
   classical
   let C := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
   have hq := (Scheme.Modules.affine_conormal_sections.{u, u} i).1
-  obtain ⟨e, _⟩ := (Scheme.Modules.affine_conormal_sections.{u, u} i).2 U Γ(Y, U.1)
+  obtain ⟨e, _⟩ := (Scheme.Modules.affine_conormal_sections.{u, u} i).2 U Γ(Y, U.val)
     (RingEquiv.refl _) (i.ker.ideal U) (by simp)
   let q := (Ideal.quotEquivOfEq (i.ker_apply U)).trans
-    ((i.app U.1).hom.quotientKerEquivOfSurjective (i.app_surjective U.1 U.2))
-  have hV : IsAffineOpen (i ⁻¹ᵁ U.1) := U.2.preimage i
-  have hqmk (a : Γ(Y, U.1)) :
-      q (Ideal.Quotient.mk (i.ker.ideal U) a) = i.app U.1 a := by
+    ((i.app U.val).hom.quotientKerEquivOfSurjective (i.app_surjective U.val U.property))
+  have hV : IsAffineOpen (i ⁻¹ᵁ U.val) := U.property.preimage i
+  have hqmk (a : Γ(Y, U.val)) :
+      q (Ideal.Quotient.mk (i.ker.ideal U) a) = i.app U.val a := by
     simp [q]
-  let Eadd : (Fin m →₀ Γ(Z, i ⁻¹ᵁ U.1)) ≃+ Γ(C, i ⁻¹ᵁ U.1) :=
+  let Eadd : (Fin m →₀ Γ(Z, i ⁻¹ᵁ U.val)) ≃+ Γ(C, i ⁻¹ᵁ U.val) :=
     (Finsupp.mapRange.addEquiv q.symm.toAddEquiv).trans
       (b.repr.symm.toAddEquiv.trans e.toAddEquiv)
-  let E : (Fin m →₀ Γ(Z, i ⁻¹ᵁ U.1)) ≃ₗ[Γ(Z, i ⁻¹ᵁ U.1)] Γ(C, i ⁻¹ᵁ U.1) :=
+  let E : (Fin m →₀ Γ(Z, i ⁻¹ᵁ U.val)) ≃ₗ[Γ(Z, i ⁻¹ᵁ U.val)] Γ(C, i ⁻¹ᵁ U.val) :=
     { Eadd with
       map_smul' := by
         intro c v
-        obtain ⟨a, rfl⟩ := i.app_surjective U.1 U.2 c
-        have hqa : q.symm (i.app U.1 a) = Ideal.Quotient.mk (i.ker.ideal U) a :=
+        obtain ⟨a, rfl⟩ := i.app_surjective U.val U.property c
+        have hqa : q.symm (i.app U.val a) = Ideal.Quotient.mk (i.ker.ideal U) a :=
           q.symm_apply_eq.mpr (hqmk a).symm
-        have hmap : Finsupp.mapRange q.symm q.symm.map_zero ((i.app U.1 a) • v) =
+        have hmap : Finsupp.mapRange q.symm q.symm.map_zero ((i.app U.val a) • v) =
             (Ideal.Quotient.mk (i.ker.ideal U) a) •
               Finsupp.mapRange q.symm q.symm.map_zero v := by
           ext j
           simp [hqa]
         change e (b.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero
-          ((i.app U.1 a) • v))) = (i.app U.1 a) •
-            (show Γ(C, i ⁻¹ᵁ U.1) from
+          ((i.app U.val a) • v))) = (i.app U.val a) •
+            (show Γ(C, i ⁻¹ᵁ U.val) from
               e (b.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero v)))
         rw [hmap, b.repr.symm.map_smul]
         change e (a • b.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero v)) =
@@ -306,17 +306,17 @@ theorem affine_conormal_frame {Z Y : Scheme.{u}} (i : Z ⟶ Y)
   have : IsIso N.fromTildeΓ := Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent N
   let eN : N ≅ SheafOfModules.free (ULift.{u} (Fin m)) :=
     (asIso N.fromTildeΓ).symm ≪≫
-      (tilde.functor Γ(Z, i ⁻¹ᵁ U.1)).mapIso EN.toModuleIso ≪≫
+      (tilde.functor Γ(Z, i ⁻¹ᵁ U.val)).mapIso EN.toModuleIso ≪≫
       tildeFinsupp (ULift.{u} (Fin m))
-  let eV : C.restrict (i ⁻¹ᵁ U.1).ι ≅ SheafOfModules.free (ULift.{u} (Fin m)) :=
-    Scheme.Modules.restrictCompIso C hV.fromSpec hV.isoSpec.hom (i ⁻¹ᵁ U.1).ι
+  let eV : C.restrict (i ⁻¹ᵁ U.val).ι ≅ SheafOfModules.free (ULift.{u} (Fin m)) :=
+    Scheme.Modules.restrictCompIso C hV.fromSpec hV.isoSpec.hom (i ⁻¹ᵁ U.val).ι
       hV.isoSpec_hom_fromSpec ≪≫
       (Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapIso eN ≪≫
       Scheme.Modules.restrictFreeIso hV.isoSpec.hom (ULift.{u} (Fin m))
-  let eOver := (Scheme.Modules.overIsoFreeEquiv C (i ⁻¹ᵁ U.1)
+  let eOver := (Scheme.Modules.overIsoFreeEquiv C (i ⁻¹ᵁ U.val)
     (ULift.{u} (Fin m))).symm eV
   refine ⟨⟨eOver⟩, fun z hz ↦ ?_⟩
-  let EStalk := Scheme.Modules.localStalkEquiv C z (i ⁻¹ᵁ U.1) hz eOver
+  let EStalk := Scheme.Modules.localStalkEquiv C z (i ⁻¹ᵁ U.val) hz eOver
   change Module.finrank (Z.presheaf.stalk z) (C.presheaf.stalk z) = m
   rw [EStalk.finrank_eq]
   simp

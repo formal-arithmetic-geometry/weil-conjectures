@@ -90,7 +90,7 @@ private lemma coneNegIso_fst (A : Type u) [CommRing A]
     (K L : ChainComplex (ModuleCat.{u} A) ℕ) (a : A)
     (e : ∀ n : ℕ, K.X (n + 1) ≃ₗ[A] L.X (n + 1) × L.X n) (n : ℕ) :
     (coneNegIso A K L a e n).hom ≫
-      (CochainComplex.mappingCone.fst (a • 𝟙 (L.extend ComplexShape.embeddingDownNat))).1.v
+      (CochainComplex.mappingCone.fst (a • 𝟙 (L.extend ComplexShape.embeddingDownNat))).val.v
         (-((n + 1 : ℕ) : ℤ)) (-((n + 1 : ℕ) : ℤ) + 1) rfl ≫
       (L.extendXIso ComplexShape.embeddingDownNat
         (show -(n : ℤ) = -((n + 1 : ℕ) : ℤ) + 1 by omega)).hom =
@@ -117,7 +117,7 @@ private lemma coneNegIso_fst' (A : Type u) [CommRing A]
     (e : ∀ n : ℕ, K.X (n + 1) ≃ₗ[A] L.X (n + 1) × L.X n)
     (n : ℕ) (j : ℤ) (h : -((n + 1 : ℕ) : ℤ) + 1 = j) :
     (coneNegIso A K L a e n).hom ≫
-      (CochainComplex.mappingCone.fst (a • 𝟙 (L.extend ComplexShape.embeddingDownNat))).1.v
+      (CochainComplex.mappingCone.fst (a • 𝟙 (L.extend ComplexShape.embeddingDownNat))).val.v
         (-((n + 1 : ℕ) : ℤ)) j h ≫
       (L.extendXIso ComplexShape.embeddingDownNat
         (show -(n : ℤ) = j by omega)).hom =

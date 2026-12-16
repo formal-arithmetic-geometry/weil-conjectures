@@ -31,35 +31,35 @@ local instance TensorResolutionChartModel_localInst4 (X : Scheme.{u}) (M : X.Mod
 
 /-- The sheafified nonpositive resolution on a specified affine chart. -/
 noncomputable abbrev tensorResolutionChartComplex {Y : Scheme.{u}}
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (P : ProjectiveResolution MA) : CochainComplex (Spec Γ(Y, U.1)).Modules ℤ :=
-  ((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).obj
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (P : ProjectiveResolution MA) : CochainComplex (Spec Γ(Y, U.val)).Modules ℤ :=
+  ((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).obj
     (P.complex.extend ComplexShape.embeddingDownNat)
 
 /-- The augmentation to the literal restriction of the coefficient complex. -/
 noncomputable def tensorResolutionChartAugmentation {Y : Scheme.{u}}
     (M : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1)) (P : ProjectiveResolution MA) :
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val)) (P : ProjectiveResolution MA) :
     tensorResolutionChartComplex U MA P ⟶
-      ((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      ((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor Y.Modules 0).obj M) :=
   tensorResolutionTildeAugmentation _ MA P ≫
-    (CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).map
+    (CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0).map
       (tensorResolutionChartModel M U MA sM).hom ≫
     ((HomologicalComplex.singleMapHomologicalComplex
-      (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app M).inv
+      (Scheme.Modules.restrictFunctor U.property.fromSpec) (.up ℤ) 0).app M).inv
 
 instance tensorResolutionChartAugmentation_quasiIso {Y : Scheme.{u}}
     (M : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1)) (P : ProjectiveResolution MA) :
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val)) (P : ProjectiveResolution MA) :
     QuasiIso (tensorResolutionChartAugmentation M U MA sM P) := by
-  let f := tensorResolutionTildeAugmentation (Γ(Y, U.1) : Type u) MA P
-  let g := (CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).map
+  let f := tensorResolutionTildeAugmentation (Γ(Y, U.val) : Type u) MA P
+  let g := (CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0).map
     (tensorResolutionChartModel M U MA sM).hom
   let t := ((HomologicalComplex.singleMapHomologicalComplex
-    (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app M).inv
+    (Scheme.Modules.restrictFunctor U.property.fromSpec) (.up ℤ) 0).app M).inv
   have : QuasiIso f := tensorResolutionTildeAugmentation_quasiIso _ MA P
   have : IsIso g := by dsimp [g]; infer_instance
   have : IsIso t := by dsimp [t]; infer_instance
@@ -69,29 +69,29 @@ instance tensorResolutionChartAugmentation_quasiIso {Y : Scheme.{u}}
 /-- The affine tensor model, with target the literal restricted second coefficient. -/
 noncomputable def tensorResolutionChartTensorIso {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) :
-    ((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).obj
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val)) (P : ProjectiveResolution MA) :
+    ((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).obj
         ((((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex).extend
           ComplexShape.embeddingDownNat) ≅
       CochainComplex.mapBifunctor (tensorResolutionChartComplex U MA P)
-        (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+        (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
           ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-        (curriedTensor (Spec Γ(Y, U.1)).Modules) := by
-  let A := (Γ(Y, U.1) : Type u)
-  let X := Spec Γ(Y, U.1)
+        (curriedTensor (Spec Γ(Y, U.val)).Modules) := by
+  let A := (Γ(Y, U.val) : Type u)
+  let X := Spec Γ(Y, U.val)
   let E := P.complex.extend ComplexShape.embeddingDownNat
-  let T := tilde.functor Γ(Y, U.1)
+  let T := tilde.functor Γ(Y, U.val)
   letI : T.Additive := ⟨by intros; exact tilde.map_add _ _⟩
   let TC := T.mapHomologicalComplex (.up ℤ)
-  let R := Scheme.Modules.restrictFunctor U.2.fromSpec
+  let R := Scheme.Modules.restrictFunctor U.property.fromSpec
   let S := CochainComplex.singleFunctor X.Modules 0
   let c := tensorResolutionMapExtendIso (tensorRight NA)
     ComplexShape.embeddingDownNat P.complex
   let d := (Functor.mapHomologicalComplexCompIso
     (tensorResolutionTildeTensorRightIso A NA) (.up ℤ)).app E
   let t := (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor X.Modules)
-    (tilde (R := Γ(Y, U.1)) NA) (TC.obj E)).symm
+    (tilde (R := Γ(Y, U.val)) NA) (TC.obj E)).symm
   let eN := S.mapIso (tensorResolutionChartModel N U NA sN) ≪≫
     ((HomologicalComplex.singleMapHomologicalComplex R (.up ℤ) 0).app N).symm
   exact TC.mapIso c.symm ≪≫ d ≪≫ t ≪≫
@@ -100,21 +100,21 @@ noncomputable def tensorResolutionChartTensorIso {Y : Scheme.{u}}
 /-- Ordinary resolution homology in its normalized affine tensor model. -/
 noncomputable def tensorResolutionChartHomologyIso {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) (n : ℕ) :
-    tilde (R := Γ(Y, U.1))
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val)) (P : ProjectiveResolution MA) (n : ℕ) :
+    tilde (R := Γ(Y, U.val))
         ((((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex).homology n) ≅
       (CochainComplex.mapBifunctor (tensorResolutionChartComplex U MA P)
-        (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+        (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
           ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-        (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology (-(n : ℤ)) := by
-  let T := tilde.functor Γ(Y, U.1)
-  letI : T.PreservesHomology := tilde_preservesHomology (Γ(Y, U.1) : Type u)
+        (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology (-(n : ℤ)) := by
+  let T := tilde.functor Γ(Y, U.val)
+  letI : T.PreservesHomology := tilde_preservesHomology (Γ(Y, U.val) : Type u)
   let L := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex
   let h := tensorResolutionExtendLeftHomologyData ComplexShape.embeddingDownNat
     L (i := n) (i' := -(n : ℤ)) rfl (L.sc n).homologyData.left
   exact (h.map T).homologyIso.symm ≪≫
-    (HomologicalComplex.homologyFunctor (Spec Γ(Y, U.1)).Modules (.up ℤ) (-(n : ℤ))).mapIso
+    (HomologicalComplex.homologyFunctor (Spec Γ(Y, U.val)).Modules (.up ℤ) (-(n : ℤ))).mapIso
       (tensorResolutionChartTensorIso N U MA NA sN P)
 
 end AlgebraicGeometry

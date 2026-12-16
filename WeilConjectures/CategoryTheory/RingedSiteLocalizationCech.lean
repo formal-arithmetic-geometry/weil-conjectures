@@ -172,7 +172,7 @@ private theorem localization_over_product
     change e (algebraMap H T (algebraMap A H a)) = φ (algebraMap A H a)
     rw [← IsScalarTower.algebraMap_apply A H T, e.commutes, hφ]
   let e' : T ≃ₐ[H] S :=
-    { e.toRingEquiv with commutes' := fun a ↦ RingHom.congr_fun he a }
+    .ofCommutes e.toRingEquiv fun a ↦ RingHom.congr_fun he a
   exact IsLocalization.isLocalization_of_algEquiv
     (Submonoid.powers (algebraMap A H f)) e'
 

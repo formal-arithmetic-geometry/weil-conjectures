@@ -57,7 +57,7 @@ private theorem rTensor_injective_of_maximal_annihilates
     have hinj := h.comp hN.1
     rw [← LinearMap.coe_comp, ← hcomm, LinearMap.coe_comp] at hinj
     exact hinj.of_comp
-  have hXt : Module.IsTorsionBySet R X I := fun x i ↦ hX i i.2 x
+  have hXt : Module.IsTorsionBySet R X I := fun x i ↦ hX i i.property x
   let := hXt.module
   have hsurj : Function.Surjective (algebraMap R (R ⧸ I)) := Ideal.Quotient.mk_surjective
   have : CompatibleSMul R (R ⧸ I) (N ⧸ PN) X :=

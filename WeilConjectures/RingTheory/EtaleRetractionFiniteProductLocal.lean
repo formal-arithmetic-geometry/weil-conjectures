@@ -61,11 +61,11 @@ private theorem product_local_of_separating_idempotents
       Nonempty (B ≃ₐ[R] ∀ i, A i) := by
   classical
   let J := {i : I // e i ≠ 0}
-  let e' : J → B := fun i ↦ e i.1
+  let e' : J → B := fun i ↦ e i.val
   have he' : CompleteOrthogonalIdempotents e' := by
-    refine ⟨⟨fun i ↦ he.idem i.1, fun i j hij ↦ he.ortho ?_⟩, ?_⟩
+    refine ⟨⟨fun i ↦ he.idem i.val, fun i j hij ↦ he.ortho ?_⟩, ?_⟩
     · exact fun h ↦ hij (Subtype.ext h)
-    · change (∑ i : J, e i.1) = 1
+    · change (∑ i : J, e i.val) = 1
       rw [← he.complete]
       exact (Finset.sum_subtype (Finset.univ.filter (fun i ↦ e i ≠ 0))
         (by simp) e).symm.trans (Finset.sum_filter_ne_zero _)
@@ -73,7 +73,7 @@ private theorem product_local_of_separating_idempotents
   have hnotmem (i : J) : e' i ∉ K i := by
     intro hi
     obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp hi
-    apply i.2
+    apply i.property
     change e' i = 0
     have hh := he'.idem i
     change e' i * e' i = e' i at hh
@@ -106,7 +106,7 @@ private theorem product_local_of_separating_idempotents
     have := hN
     apply Ideal.comap_injective_of_surjective (Ideal.Quotient.mk (K i))
       Ideal.Quotient.mk_surjective
-    exact hsep i.1 _ _
+    exact hsep i.val _ _
       (Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective)
       (Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective) (hav N) (hav M)
   let π : B →ₐ[R] ∀ i, A i := AlgHom.pi fun i ↦ Ideal.Quotient.mkₐ R (K i)

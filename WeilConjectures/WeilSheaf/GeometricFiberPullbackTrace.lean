@@ -137,7 +137,7 @@ theorem traceFunction_eq_trace_galoisGlobalSections_of_iso (F : WeilSheaf k₀ l
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1)))
     {x : Spec (.of (AlgebraicClosure k₀)) ⟶ X}
     (hx : Spec.map (CommRingCat.ofHom
-      (FiniteField.galoisExtension.liftAlgebraicClosure k₀ (n + 1)).toRingHom) ≫ y.1 = x)
+      (FiniteField.galoisExtension.liftAlgebraicClosure k₀ (n + 1)).toRingHom) ≫ y.val = x)
     (h : ((geometricFrobeniusField k₀).pow (n + 1)).hom ≫ x = x) :
     F.traceFunction (n + 1) y =
       LinearMap.trace (PadicAlgCl l) _ ((WeilCoefficients.toModuleCat l).map
@@ -146,8 +146,8 @@ theorem traceFunction_eq_trace_galoisGlobalSections_of_iso (F : WeilSheaf k₀ l
   have hs := Scheme.Hom.geometricFiberPoint_fieldPoints_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) (n + 1) IsAlgClosed.lift y
   have hστ := specGeometricFrobenius_pow_hom_eq_geometricFrobeniusField_pow_hom k₀ (n + 1)
-  have hx' := (Scheme.Hom.geometricFiberPoint_comp_geometricFiberProj _ IsAlgClosed.lift y.1
-    y.2).trans hx
+  have hx' := (Scheme.Hom.geometricFiberPoint_comp_geometricFiberProj _ IsAlgClosed.lift y.val
+    y.property).trans hx
   subst hx'
   have hY := h.trans (Category.comp_id _).symm
   have hc : ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^ (n + 1)).asIso.hom ≫
@@ -164,9 +164,10 @@ theorem traceFunction_eq_trace_galoisGlobalSections_of_iso (F : WeilSheaf k₀ l
       (Nat.le_add_left 1 n) hc) (hστ ▸ hs.symm) hY
   have hiso : IsIso (globalSectionsTransport (WeilCoefficients.{u} l) (τ := (Iso.refl _).hom)
       (Category.id_comp ((X ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint IsAlgClosed.lift
-        y.1 y.2 ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj)) e.inv) :=
+        y.val y.property ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj)) e.inv) :=
     isIso_globalSectionsTransport _ (Iso.refl _) _ _
-  rw [traceFunction, frobeniusEnd_stalkAt, globalSectionsTransport_congr_left _ _ hστ]
+  simp only [traceFunction, frobeniusEnd_stalkAt]
+  rw [globalSectionsTransport_congr_left _ _ hστ]
   refine Eq.trans (WeilCoefficients.trace_toModuleCat_map_eq_of_comp_eq
     (asIso (globalSectionsTransport (WeilCoefficients.{u} l) (τ := (Iso.refl _).hom)
       (Category.id_comp _) e.inv)) comm).symm ?_
@@ -214,7 +215,7 @@ theorem traceFunction_eq_trace_galoisGlobalSections_of_adicIso (F : WeilSheaf k�
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1)))
     {x : Spec (.of (AlgebraicClosure k₀)) ⟶ X}
     (hx : Spec.map (CommRingCat.ofHom
-      (FiniteField.galoisExtension.liftAlgebraicClosure k₀ (n + 1)).toRingHom) ≫ y.1 = x)
+      (FiniteField.galoisExtension.liftAlgebraicClosure k₀ (n + 1)).toRingHom) ≫ y.val = x)
     (h : ((geometricFrobeniusField k₀).pow (n + 1)).hom ≫ x = x) :
     F.traceFunction (n + 1) y =
       LinearMap.trace (PadicAlgCl l) _ ((WeilCoefficients.toModuleCat l).map

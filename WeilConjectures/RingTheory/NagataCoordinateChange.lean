@@ -50,7 +50,7 @@ private lemma lt_up' (vlt : ∀ i, v i < up) : ∀ l ∈ List.ofFn v, l < up := 
   grind
 
 /-- `r` maps `(i : Fin (n + 1))` to `up ^ i`. -/
-local notation3 "r" => fun (i : Fin (n + 1)) ↦ up ^ i.1
+local notation3 "r" => fun (i : Fin (n + 1)) ↦ up ^ i.val
 
 private lemma t1_comp_t1_neg' (c : k) : (T1 f c).comp (T1 f (-c)) = AlgHom.id _ _ := by
   rw [comp_aeval, ← MvPolynomial.aeval_X_left]
@@ -108,7 +108,7 @@ private lemma leadingCoeff_finSuccEquiv_t' :
     have : ∀ j, ((finSuccEquiv k n) ((T1 f) 1 (X j))).leadingCoeff = 1 := fun j ↦ by
       by_cases h : j = 0
       · simp [h, finSuccEquiv_apply]
-      · simp only [aeval_eq_bind₁, bind₁_X_right, ite_eq_right h, one_smul, map_add, map_pow]
+      · simp only [MvPolynomial.aeval_X, ite_eq_right h, one_smul, map_add, map_pow]
         obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.mpr h
         simp [finSuccEquiv_X_succ, finSuccEquiv_X_zero, add_comm]
     simp only [this, one_pow, Finset.prod_const_one, mul_one]
@@ -205,7 +205,7 @@ theorem finite_quotient_comp_rename_succ (p : MvPolynomial (Fin (n + 1)) R)
   have hle : Ideal.span {hp.unit⁻¹ • finSuccEquiv R n p} ≤
       (Ideal.span {p}).comap (finSuccEquiv R n).symm.toRingEquiv.toRingHom := by
     rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap, Units.smul_def, Polynomial.smul_eq_C_mul,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, map_mul]
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_mul]
     exact Ideal.mul_mem_left _ _ (by simp)
   have heq : (Ideal.quotientMap _ _ hle).comp
       ((Ideal.Quotient.mk _).comp Polynomial.C) =
@@ -219,7 +219,7 @@ theorem finite_quotient_comp_rename_succ (p : MvPolynomial (Fin (n + 1)) R)
       simp [finSuccEquiv_apply]
     · simp only [RingHom.coe_comp, Function.comp_apply, Ideal.quotientMap_mk]
       rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, rename_X, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv, ← finSuccEquiv_X_succ,
+        RingHom.coe_coe, AlgEquiv.coe_toRingEquiv, ← finSuccEquiv_X_succ,
         AlgEquiv.symm_apply_apply]
   rw [← heq]
   refine RingHom.Finite.comp (RingHom.Finite.of_surjective _

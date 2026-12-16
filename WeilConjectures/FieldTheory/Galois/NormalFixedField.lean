@@ -71,9 +71,10 @@ theorem Normal.isPurelyInseparable_fixedField [Normal F E] :
         (minpoly.monic (hN.isIntegral _))
     obtain ⟨σ, hσ⟩ := (Normal.minpoly_eq_iff_mem_orbit (F := F) E).mp hy'.symm
     rw [← hσ]
-    exact (mem_fixedField_iff _ _).mp x.2 σ trivial
+    exact (mem_fixedField_iff _ _).mp x.property σ trivial
   have hle : Fintype.card ((minpoly F (x : E)).rootSet E) ≤ 1 :=
-    Fintype.card_le_one_iff.mpr fun a b => Subtype.ext ((hsub a a.2).trans (hsub b b.2).symm)
+    Fintype.card_le_one_iff.mpr fun a b => Subtype.ext ((hsub a a.property).trans (hsub b
+        b.property).symm)
   have hpos := minpoly.natDegree_pos (hN.isIntegral (x : E))
   rw [← hmin]; omega
 

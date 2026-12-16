@@ -100,21 +100,22 @@ theorem isCoherent_kernel_cokernel_biprod_and_submodule
     have hqc := (isCoherent_iff_isQuasicoherent_and_isFiniteType X F).mp hF
     have : F.IsQuasicoherent := hqc.1
     have : F.IsFiniteType := hqc.2
-    have hfinite (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(F', U.1) := by
+    have hfinite (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(F', U.val) := by
       have := IsLocallyNoetherian.component_noetherian U
-      have : (F.over U.1).IsFiniteType :=
-        isFiniteType_over (_root_.Opens.grothendieckTopology X) X.ringCatSheaf F U.1
-      have : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-        ((quasicoherent_finite_type_affine.{u, u} X).2 F hqc.1).1 U.1 U.2 |>.1.mp inferInstance
-      have : _root_.IsNoetherian Γ(X, U.1) Γ(F, U.1) :=
+      have : (F.over U.val).IsFiniteType :=
+        isFiniteType_over (_root_.Opens.grothendieckTopology X) X.ringCatSheaf F U.val
+      have : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+        ((quasicoherent_finite_type_affine.{u, u} X).2 F hqc.1).1 U.val U.property |>.1.mp
+            inferInstance
+      have : _root_.IsNoetherian Γ(X, U.val) Γ(F, U.val) :=
         isNoetherian_of_isNoetherianRing_of_finite _ _
-      let L : Γ(F', U.1) →ₗ[Γ(X, U.1)] Γ(F, U.1) := (i.val.app (.op U.1)).hom
-      have hm : Mono (i.val.app (.op U.1)) :=
-        (SheafOfModules.evaluation X.ringCatSheaf (.op U.1)).map_mono i
+      let L : Γ(F', U.val) →ₗ[Γ(X, U.val)] Γ(F, U.val) := (i.val.app (.op U.val)).hom
+      have hm : Mono (i.val.app (.op U.val)) :=
+        (SheafOfModules.evaluation X.ringCatSheaf (.op U.val)).map_mono i
       exact Module.Finite.of_injective L ((ModuleCat.mono_iff_injective _).mp hm)
     have ht : F'.IsFiniteType :=
       (((quasicoherent_finite_type_affine.{u, u} X).2 F' hq).2.1 X.affineOpens
-        (fun U ↦ U.1) (iSup_affineOpens_eq_top X) (fun U ↦ U.2) hfinite).1
+        (fun U ↦ U.val) (iSup_affineOpens_eq_top X) (fun U ↦ U.property) hfinite).1
     have hc := (isCoherent_iff_isQuasicoherent_and_isFiniteType X F').mpr ⟨hq, ht⟩
     exact ⟨hc, (hclosure.1 F' F i hc hF).2⟩
 

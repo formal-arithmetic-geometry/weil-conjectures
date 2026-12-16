@@ -162,7 +162,7 @@ theorem exists_finite_coefficient_model
   let : IsFractionRing B L := hFrac
   let x : L := algebraMap r.ResidueField L (algebraMap (Polynomial A) r.ResidueField X)
   let g : Polynomial B →ₐ[B] L := aeval x
-  let s := RingHom.ker g
+  let s := RingHom.ker g.toRingHom
   have hs : s.IsPrime := RingHom.ker_isPrime g.toRingHom
   let : s.IsPrime := hs
   have heval : ∀ f : Polynomial A,

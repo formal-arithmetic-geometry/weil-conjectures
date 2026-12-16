@@ -375,7 +375,7 @@ theorem coord_basis {I : Type*} [DecidableEq I] (b : Module.Basis I A B) (i j : 
     (coord J A B (b.coord i)).val.app U (constSection J B (b j) U) =
       (if j = i then 1 else 0 : (constantRing J A).obj.obj U) := by
   rw [coord_constSection, b.coord_apply, b.repr_self, Finsupp.single_apply]
-  split_ifs <;> simp
+  split_ifs <;> simp_all
 
 end Coordinates
 

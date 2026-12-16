@@ -7,30 +7,45 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.InternalScalarMateProjection
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapDualizable
+public import WeilConjectures.CategoryTheory.RingedSiteModulesGrothendieckOfUniverses
 
-/-!
-# The scalar projection map at a dualizable coefficient
+/-! # The scalar projection map is invertible for a dualizable coefficient
 
-For a morphism `a : Λ ⟶ Λ'` of commutative condensed rings and `j : U ⟶ T`, the scalar projection
-map `Rj_* K ⊗ᴸ B ⟶ Rj_*(K ⊗ᴸ B)` with `B = Λ'` is invertible as soon as `B` is dualizable in
-`D(T, Λ)` (`AlgebraicGeometry.ProEtale.QuotientChange.isIso_scalarProjection_of_isDualizable`).
+For a morphism `a : Λ ⟶ Λ'` of commutative condensed rings and a morphism of schemes
+`j : U ⟶ T`, the scalar projection map
+`Rj_* K ⊗ᴸ Λ'_T ⟶ Rj_*(K ⊗ᴸ Λ'_U)` is an isomorphism as soon as `Λ'_T` is dualizable in
+`D(T, Λ)` (Stacks, Tag 0B56).
 -/
 
 @[expose] public section
 
-universe u
+open CategoryTheory Limits MonoidalCategory MonObj
+open AlgebraicGeometry Scheme
 
-open CategoryTheory
+universe u
 
 namespace AlgebraicGeometry.ProEtale.QuotientChange
 
-variable {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
-  [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
+/-- The derived category of `Λ`-modules on the pro-étale site of `T`, as a localization in
+the universe `u + 1`. -/
+@[instance_reducible]
+noncomputable def hasDerivedCategoryModules
+    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
+    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
+  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
+    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
+      (Scheme.ProEt.topology T) _)
 
-/-- The scalar projection map is invertible when the coefficient module `B` is dualizable. -/
-theorem isIso_scalarProjection_of_isDualizable (a : Λ ⟶ Λ') [IsMonHom a]
-    {U T : Scheme.{u}} (j : U ⟶ T) (K : DerivedCategory (Modules Λ U))
-    (hB : IsDualizable (B a T)) :
+attribute [local instance] hasDerivedCategoryModules
+
+/-- The scalar projection map is invertible when the target coefficient is dualizable
+(Stacks, Tag 0B56). -/
+theorem isIso_scalarProjection_of_isDualizable
+    {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
+    [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
+    (a : Λ ⟶ Λ') [IsMonHom a] {U T : Scheme.{u}} (j : U ⟶ T)
+    (K : DerivedCategory (Modules Λ U)) (hB : IsDualizable (B a T)) :
     IsIso (scalarProjection a j K) := by
   obtain ⟨br⟩ := DerivedCategory.nonempty_braidedCategory (Modules Λ T)
   let := br

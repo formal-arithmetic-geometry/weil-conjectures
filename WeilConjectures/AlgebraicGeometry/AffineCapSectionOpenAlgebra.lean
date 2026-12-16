@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
+import Mathlib.RingTheory.Localization.Free
 
 /-!
 # The affine nonvanishing locus of a section of an invertible module
@@ -248,7 +249,8 @@ private theorem exists_dual_not_mem (R : Type u) [CommRing R]
   rw [← ht s, Finsupp.linearCombination_apply, Finsupp.sum]
   apply Submodule.sum_mem
   intro n _
-  exact Submodule.smul_mem_smul (h ((Finsupp.lapply n).comp t)) (Submodule.mem_top)
+  exact Submodule.smul_mem_smul (h ((FunLike.evalLinearMap R (N →₀ R) n).comp t))
+    Submodule.mem_top
 
 -- Normalize that functional in the residue field and take the evaluation kernel.
 private theorem section_mem_range (R : Type u) [CommRing R]

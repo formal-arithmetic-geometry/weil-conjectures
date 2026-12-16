@@ -86,11 +86,11 @@ private lemma coeff_generic (b : Bool) (m : Fin n →₀ ℕ) :
     · intro e _ hne
       rw [ite_eq_right]
       intro h'
-      exact hne (mono_injective (h'.trans hm.symm))
+      exact hne (mono_injective (h'.symm.trans hm.symm))
     · intro hn
       exact absurd he hn
   · push Not at h
-    exact Finset.sum_eq_zero fun e he ↦ by simp [h e he]
+    exact Finset.sum_eq_zero fun e he ↦ by simp [(h e he).symm]
 
 
 private lemma totalDegree_generic_lt (hd : 0 < d) (b : Bool) :
@@ -112,7 +112,7 @@ private lemma map_generic_mul_eq (P : MvPolynomial (Fin n) A)
     map ψ (generic A n d false) * map ψ (generic A n d true) = map (ψ.comp C) P := by
   have h : map ψ (generic A n d false * generic A n d true - map C P) = 0 := by
     ext m
-    rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+    rw [coeff_map, AddMonoidAlgebra.coeff_zero, zero_apply]
     by_cases hm :
         AddMonoidAlgebra.coeff (generic A n d false * generic A n d true - map C P) m = 0
     · rw [hm, map_zero]
@@ -153,7 +153,7 @@ private lemma exists_hom_of_mul_eq (P : MvPolynomial (Fin n) A) (φ : A →+* E)
   rw [SetLike.mem_coe, RingHom.mem_ker, ← coeff_map, RingHom.map_sub, RingHom.map_mul,
     key false F hF (by simp), key true G hG (by simp), map_map]
   have : ψ.comp C = φ := by ext; simp [ψ]
-  rw [this, hFG, sub_self, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [this, hFG, sub_self, AddMonoidAlgebra.coeff_zero, zero_apply]
 
 
 /-- A constructible subset of `Spec R` (`R` a domain) not containing the generic point is
@@ -335,7 +335,7 @@ theorem bertini_noether [IsDomain A] (P : MvPolynomial (Fin n) A)
     rw [hd, ← totalDegree_map_of_injective hinj P]
     exact totalDegree_pos_of_irreducible hP
   have hP0 : P.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, support_eq_empty]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, support_eq_empty]
     rintro rfl
     exact hP.ne_zero (map_zero _)
   obtain ⟨m₀, hm₀, hm₀d⟩ := Finset.exists_mem_eq_sup P.support hP0 fun s ↦ s.sum fun _ e ↦ e

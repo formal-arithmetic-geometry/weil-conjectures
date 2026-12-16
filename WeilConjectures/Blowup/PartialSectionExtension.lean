@@ -95,7 +95,7 @@ theorem exists_admissibleBlowup_extend_partialSection
     rintro _ ⟨u, rfl⟩
     change B₁.I.blowupMap (σ u) ∈ U
     rw [← Scheme.Hom.comp_apply, hσ]
-    exact u.2
+    exact u.property
   set s : U.toScheme ⟶ (B₁.I.blowupMap ⁻¹ᵁ U).toScheme :=
     IsOpenImmersion.lift (B₁.I.blowupMap ⁻¹ᵁ U).ι σ hrange with hsdef
   have hsι : s ≫ (B₁.I.blowupMap ⁻¹ᵁ U).ι = σ := IsOpenImmersion.lift_fac _ _ _
@@ -199,7 +199,7 @@ theorem exists_admissibleBlowup_extend_section
     rintro _ ⟨u, rfl⟩
     change p (f u) ∈ U
     rw [← Scheme.Hom.comp_apply, hf]
-    exact u.2
+    exact u.property
   set f₀ : U.toScheme ⟶ (p ⁻¹ᵁ U).toScheme := IsOpenImmersion.lift (p ⁻¹ᵁ U).ι f hrange
   have hf₀ : f₀ ≫ (p ⁻¹ᵁ U).ι = f := IsOpenImmersion.lift_fac _ _ _
   -- `f₀` is a section of the separated morphism `p ∣_ U`, hence a closed immersion

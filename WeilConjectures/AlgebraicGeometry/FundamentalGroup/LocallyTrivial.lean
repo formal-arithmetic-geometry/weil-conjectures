@@ -74,10 +74,10 @@ theorem exists_etale_isPullback_sigma (P : Y.FiniteEtale) (y : Y) :
     have hpf' : f ∉ p.asIdeal := hpf
     let pf : PrimeSpectrum Rf :=
       ⟨p.asIdeal.map (algebraMap R Rf), IsLocalization.isPrime_of_isPrime_disjoint
-        (Submonoid.powers f) Rf p.asIdeal p.2 (by
+        (Submonoid.powers f) Rf p.asIdeal p.isPrime (by
           rw [Set.disjoint_left]
           rintro _ ⟨k, rfl⟩ hk
-          exact hpf' (p.2.mem_of_pow_mem k hk))⟩
+          exact hpf' (p.isPrime.mem_of_pow_mem k hk))⟩
     obtain ⟨q, hq⟩ := PrimeSpectrum.comap_surjective_of_faithfullyFlat (A := Rf) (B := T) pf
     refine ⟨q, ?_⟩
     have hqp : (Spec.map ψ) q = p := by
@@ -87,11 +87,11 @@ theorem exists_etale_isPullback_sigma (P : Y.FiniteEtale) (y : Y) :
       rw [IsScalarTower.algebraMap_eq R Rf T, ← Ideal.comap_comap]
       change Ideal.comap (algebraMap R Rf) (PrimeSpectrum.comap (algebraMap Rf T) q).asIdeal = _
       rw [hq]
-      exact IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers f) Rf p.2
+      exact IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers f) Rf p.isPrime
         (by
           rw [Set.disjoint_left]
           rintro _ ⟨k, rfl⟩ hk
-          exact hpf' (p.2.mem_of_pow_mem k hk))
+          exact hpf' (p.isPrime.mem_of_pow_mem k hk))
     change hV.fromSpec (Spec.map ψ q) = y
     rw [hqp]
     exact hV.fromSpec_primeIdealOf ⟨y, hyV⟩

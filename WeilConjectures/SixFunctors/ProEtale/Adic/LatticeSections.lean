@@ -159,7 +159,7 @@ affine open of `U`. -/
 lemma sectionsLinearMap_injective_of_compactSpace (s : Fin r → F.X.obj.obj (op (proEtTop X)))
     (h : ∀ (U : X.ProEt) [CompactSpace U.left]
       (a : Fin r → (adicConstantSheaf l X).obj.obj (op U)),
-      (∀ i, (a i).down.1 ∈ finiteIntermediateFieldValued l U.left) →
+      (∀ i, (a i).down.val ∈ finiteIntermediateFieldValued l U.left) →
         sectionsLinearMap F s (op U) a = 0 → a = 0) (U : X.ProEtᵒᵖ) :
     Function.Injective (sectionsLinearMap F s U) := by
   rw [injective_iff_map_eq_zero]
@@ -173,11 +173,11 @@ lemma sectionsLinearMap_injective_of_compactSpace (s : Fin r → F.X.obj.obj (op
     isCompact_iff_compactSpace.1 hW.isCompact
   have h0 := h _ (fun i ↦ (adicConstantSheaf l X).obj.map ιW.op (a i))
     (fun i ↦ mem_finiteIntermediateFieldValued_of_mem_locallyFiniteFunctions
-      ((adicConstantSheaf l X).obj.map ιW.op (a i)).down.2)
+      ((adicConstantSheaf l X).obj.map ιW.op (a i)).down.property)
     (by
       rw [← map_sectionsLinearMap]
       change F.X.obj.map ιW.op (sectionsLinearMap F s U a) = 0
       rw [ha, map_zero])
-  exact congrArg (fun b ↦ (b i).down.1 ⟨x, hxW⟩) h0
+  exact congrArg (fun b ↦ (b i).down.val ⟨x, hxW⟩) h0
 
 end AlgebraicGeometry.ProEtale.AdicSheaf

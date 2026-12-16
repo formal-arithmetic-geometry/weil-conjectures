@@ -410,10 +410,10 @@ theorem exists_levelTor_epi_of_complex [IsDomain A] (π : A) (hπ : π ≠ 0)
       (mem_of_extendRestrictScalarsAdj_unit_app_eq_zero g hg _ this)
     exact ⟨y, v, rfl, hv⟩
   let S := C.sc' (-2) (-1) 0
-  have hl' (c : LinearMap.ker S.g.hom) : ∃ yz : K.X (-1) × K.X 0, IsLift c.1 yz.1 yz.2 := by
-    obtain ⟨y, z, h⟩ := hlift c.1 c.2
+  have hl' (c : LinearMap.ker S.g.hom) : ∃ yz : K.X (-1) × K.X 0, IsLift c.val yz.1 yz.2 := by
+    obtain ⟨y, z, h⟩ := hlift c.val c.property
     exact ⟨(y, z), h⟩
-  have key (c : LinearMap.ker S.g.hom) (y : K.X (-1)) (z : K.X 0) (h : IsLift c.1 y z) :
+  have key (c : LinearMap.ker S.g.hom) (y : K.X (-1)) (z : K.X 0) (h : IsLift c.val y z) :
       θ (hl' c).choose.2 = θ z :=
     wd _ _ _ _ _ (hl' c).choose_spec h
   have lift_add (a b : S.X₂) (y y' : K.X (-1)) (z z' : K.X 0) (h : IsLift a y z)
@@ -436,7 +436,7 @@ theorem exists_levelTor_epi_of_complex [IsDomain A] (π : A) (hπ : π ≠ 0)
         obtain ⟨b, rfl⟩ := hg b
         rw [key (g b • c) _ _ (lift_smul _ b _ _ (hl' c).choose_spec), θ_smul]
         rfl }
-  have ht₀ (c : LinearMap.ker S.g.hom) (y : K.X (-1)) (z : K.X 0) (h : IsLift c.1 y z) :
+  have ht₀ (c : LinearMap.ker S.g.hom) (y : K.X (-1)) (z : K.X 0) (h : IsLift c.val y z) :
       t₀ c = θ z := key c y z h
   have hle : LinearMap.range S.moduleCatToCycles ≤ LinearMap.ker t₀ := by
     rintro _ ⟨x, rfl⟩

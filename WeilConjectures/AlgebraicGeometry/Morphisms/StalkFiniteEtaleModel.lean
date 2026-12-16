@@ -54,16 +54,16 @@ private theorem exists_minimal_boundary (S : Scheme.{u}) (U : S.Opens) (hU : U �
   let x : B := Classical.choice inferInstance
   let s := genericPoints.ofComponent
     (⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩)
-  refine ⟨s.1.1, s.1.2, ?_⟩
+  refine ⟨s.val.val, s.val.property, ?_⟩
   intro t hts ht
   let t' : B := ⟨t, ht⟩
-  have hts' : t' ⤳ s.1 := (Topology.IsInducing.subtypeVal.specializes_iff).mp hts
-  have hcl : closure ({s.1} : Set B) ⊆ closure ({t'} : Set B) :=
+  have hts' : t' ⤳ s.val := (Topology.IsInducing.subtypeVal.specializes_iff).mp hts
+  have hcl : closure ({s.val} : Set B) ⊆ closure ({t'} : Set B) :=
     hts'.closure_subset
-  have heq : closure ({s.1} : Set B) = closure ({t'} : Set B) :=
-    le_antisymm hcl (s.2.2 isIrreducible_singleton.closure hcl)
+  have heq : closure ({s.val} : Set B) = closure ({t'} : Set B) :=
+    le_antisymm hcl (s.property.2 isIrreducible_singleton.closure hcl)
   exact congrArg Subtype.val ((isGenericPoint_closure (x := t')).eq
-    (heq ▸ isGenericPoint_closure (x := s.1)))
+    (heq ▸ isGenericPoint_closure (x := s.val)))
 
 /-- The cover on the open extends after base change to a suitable stalk. -/
 theorem GaloisCover.exists_stalk_finiteEtale_model {S C : Scheme.{u}} [IsNoetherian S]

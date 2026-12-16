@@ -106,11 +106,11 @@ theorem eq_zero_of_map_eq_self {l : ℕ} [Fact l.Prime] {M : Type*} [AddCommGrou
     rw [← map_tmul, ← hcv]
     exact ((map s.toAddMonoidHom).map_smul _ v).trans (congr_arg _ hv)
   have ht : t = 0 := Subtype.ext <|
-    eq_zero_of_mem_tateModule_of_forall_fixed s hfin t.2 fun n ↦
+    eq_zero_of_mem_tateModule_of_forall_fixed s hfin t.property fun n ↦
       congr_fun (congr_arg Subtype.val hfix) n
   rw [ht, TensorProduct.tmul_zero] at hcv
   exact (smul_eq_zero.mp hcv).resolve_left
-    (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors c.2)
+    (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors c.property)
 
 /-- If an automorphism `σ` of an abelian group `M` has finite fixed subgroup, then `σ⁻¹` fixes no
 nonzero vector of the rational Tate module `V_ℓ M`. -/

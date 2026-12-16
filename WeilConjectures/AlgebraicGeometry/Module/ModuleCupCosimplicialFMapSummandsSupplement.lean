@@ -144,7 +144,7 @@ private def crossMap (X X' : Scheme.{v}) (f : X' ⟶ X)
       ((pushforward f).mapHomologicalComplex (.up ℤ)).obj
         (moduleCup_cosimplicialComplex X' A') :=
   CochainComplex.ofHom (crossComponent X X' f A A' g)
-    (crossComponent_comm X X' f A A' g)
+    (fun n ↦ (crossComponent_comm X X' f A A' g n).symm)
 
 end
 end AlgebraicGeometry.Scheme.Modules

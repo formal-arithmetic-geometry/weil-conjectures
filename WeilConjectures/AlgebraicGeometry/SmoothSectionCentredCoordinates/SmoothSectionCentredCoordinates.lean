@@ -65,50 +65,50 @@ structure Chart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     (s : S ⟶ V) [IsClosedImmersion s] where
   T : S.affineOpens
   U : V.affineOpens
-  mapsInto : U.1 ≤ g ⁻¹ᵁ T.1
+  mapsInto : U.val ≤ g ⁻¹ᵁ T.val
   openInBaseChange : IsOpenImmersion
-    (pullback.lift U.1.ι (g.resLE T.1 U.1 mapsInto) (g.resLE_comp_ι mapsInto).symm)
-  sectionInto : T.1 ≤ s ⁻¹ᵁ U.1
-  sectionPreimage : s ⁻¹ᵁ U.1 = T.1
-  e : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) T.1.toScheme
-  over : e ≫ (AffineSpace (ULift.{u} (Fin d)) T.1.toScheme ↘ T.1.toScheme) =
-    g.resLE T.1 U.1 mapsInto
+    (pullback.lift U.val.ι (g.resLE T.val U.val mapsInto) (g.resLE_comp_ι mapsInto).symm)
+  sectionInto : T.val ≤ s ⁻¹ᵁ U.val
+  sectionPreimage : s ⁻¹ᵁ U.val = T.val
+  e : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) T.val.toScheme
+  over : e ≫ (AffineSpace (ULift.{u} (Fin d)) T.val.toScheme ↘ T.val.toScheme) =
+    g.resLE T.val U.val mapsInto
   etale : Etale e
   separated : IsSeparated e
-  zeroFiber : IsPullback (s.resLE U.1 T.1 sectionInto) (𝟙 T.1.toScheme) e
-    (AffineSpace.homOfVector (𝟙 T.1.toScheme) (fun _ ↦ 0))
-  x : Fin d → Γ(V, U.1)
+  zeroFiber : IsPullback (s.resLE U.val T.val sectionInto) (𝟙 T.val.toScheme) e
+    (AffineSpace.homOfVector (𝟙 T.val.toScheme) (fun _ ↦ 0))
+  x : Fin d → Γ(V, U.val)
   coordinates : ∀ j : Fin d,
-    x j = U.1.topIso.hom (e.appTop (AffineSpace.coord T.1.toScheme (ULift.up j)))
-  algebraEtale : (MvPolynomial.eval₂Hom (g.appLE T.1 U.1 mapsInto).hom x).Etale
-  algebraFlat : (MvPolynomial.eval₂Hom (g.appLE T.1 U.1 mapsInto).hom x).Flat
-  sectionIdeal : Ideal.map (MvPolynomial.eval₂Hom (g.appLE T.1 U.1 mapsInto).hom x)
-    (Ideal.span (Set.range (MvPolynomial.X : Fin d → MvPolynomial (Fin d) Γ(S, T.1)))) =
+    x j = U.val.topIso.hom (e.appTop (AffineSpace.coord T.val.toScheme (ULift.up j)))
+  algebraEtale : (MvPolynomial.eval₂Hom (g.appLE T.val U.val mapsInto).hom x).Etale
+  algebraFlat : (MvPolynomial.eval₂Hom (g.appLE T.val U.val mapsInto).hom x).Flat
+  sectionIdeal : Ideal.map (MvPolynomial.eval₂Hom (g.appLE T.val U.val mapsInto).hom x)
+    (Ideal.span (Set.range (MvPolynomial.X : Fin d → MvPolynomial (Fin d) Γ(S, T.val)))) =
       s.ker.ideal U
-  quotient : Γ(V, U.1) ⧸ s.ker.ideal U ≃+* Γ(S, T.1)
-  augmentation : ∀ b : Γ(V, U.1),
-    quotient (Ideal.Quotient.mk (s.ker.ideal U) b) = s.appLE U.1 T.1 sectionInto b
-  regular : RingTheory.Sequence.IsRegular Γ(V, U.1) (List.ofFn x)
-  coordinateLift : Fin d → (ConormalGradedAlgebra.power s 1).val.obj (op U.1)
+  quotient : Γ(V, U.val) ⧸ s.ker.ideal U ≃+* Γ(S, T.val)
+  augmentation : ∀ b : Γ(V, U.val),
+    quotient (Ideal.Quotient.mk (s.ker.ideal U) b) = s.appLE U.val T.val sectionInto b
+  regular : RingTheory.Sequence.IsRegular Γ(V, U.val) (List.ofFn x)
+  coordinateLift : Fin d → (ConormalGradedAlgebra.power s 1).val.obj (op U.val)
   coordinateLift_value : ∀ j : Fin d,
-    (ConormalGradedAlgebra.powerInclusion s 1).val.app (op U.1) (coordinateLift j) = x j
-  conormalBasis : Module.Basis (Fin d) Γ(S, s ⁻¹ᵁ U.1)
-    ((ConormalGradedAlgebra.piece s 1).val.obj (op (s ⁻¹ᵁ U.1)))
+    (ConormalGradedAlgebra.powerInclusion s 1).val.app (op U.val) (coordinateLift j) = x j
+  conormalBasis : Module.Basis (Fin d) Γ(S, s ⁻¹ᵁ U.val)
+    ((ConormalGradedAlgebra.piece s 1).val.obj (op (s ⁻¹ᵁ U.val)))
   conormalBasis_value : ∀ j : Fin d,
-    conormalBasis j = ConormalGradedAlgebra.representative s 1 U.1 (coordinateLift j)
+    conormalBasis j = ConormalGradedAlgebra.representative s 1 U.val (coordinateLift j)
   monomials : ∀ α : Fin d →₀ ℕ,
-    ∃ a : (ConormalGradedAlgebra.power s α.degree).val.obj (op U.1),
-      (ConormalGradedAlgebra.powerInclusion s α.degree).val.app (op U.1) a =
+    ∃ a : (ConormalGradedAlgebra.power s α.degree).val.obj (op U.val),
+      (ConormalGradedAlgebra.powerInclusion s α.degree).val.app (op U.val) a =
           α.prod (fun j k ↦ x j ^ k) ∧
-      (ConormalGradedAlgebra.symmetricComparison s).right.hom.app (op (s ⁻¹ᵁ U.1))
+      (ConormalGradedAlgebra.symmetricComparison s).right.hom.app (op (s ⁻¹ᵁ U.val))
           (α.prod (fun j k ↦
             (@id ((SymmetricAlgebraSheaf.algebra (ConormalGradedAlgebra.piece s 1)).right.obj.obj
-              (op (s ⁻¹ᵁ U.1)))
+              (op (s ⁻¹ᵁ U.val)))
               ((SymmetricAlgebraSheaf.inclusion (ConormalGradedAlgebra.piece s 1)).val.app
-                (op (s ⁻¹ᵁ U.1)) (conormalBasis j))) ^ k)) =
+                (op (s ⁻¹ᵁ U.val)) (conormalBasis j))) ^ k)) =
         ConormalGradedAlgebra.homogeneousClass s
           (ConormalGradedAlgebra.presentation s).algebra
-          (ConormalGradedAlgebra.presentation s).inclusion α.degree U.1 a
+          (ConormalGradedAlgebra.presentation s).inclusion α.degree U.val a
 
 set_option backward.isDefEq.respectTransparency false in
 private def comparisonModuleMap {S : Scheme.{u}} {A B : S.CommAlgebraSheaf}
@@ -160,7 +160,7 @@ theorem exists_centred_coordinates {V S : Scheme.{u}} [IsNoetherian S]
     (d : ℕ) (g : V ⟶ S) [SmoothOfRelativeDimension d g]
     [IsSeparated g] [LocallyOfFiniteType g] [QuasiCompact g]
     (s : S ⟶ V) [IsClosedImmersion s] (hs : s ≫ g = 𝟙 S) :
-    (∃ (A : Type u) (c : A → Chart d g s), ⨆ a, (c a).T.1 = ⊤) ∧
+    (∃ (A : Type u) (c : A → Chart d g s), ⨆ a, (c a).T.val = ⊤) ∧
       IsRegularClosedImmersionWithCodimension s (fun _ ↦ d) ∧
       (ConormalGradedAlgebra.piece s 1).IsFiniteLocallyFreeOfRank d ∧
       IsIso (ConormalGradedAlgebra.symmetricComparison s) := by
@@ -198,11 +198,11 @@ theorem exists_centred_coordinates {V S : Scheme.{u}} [IsNoetherian S]
       conormalBasis := b t
       conormalBasis_value := hb t
       monomials := hm t }
-  have hcover : ⨆ t : S, (c t).T.1 = ⊤ := by
+  have hcover : ⨆ t : S, (c t).T.val = ⊤ := by
     apply eq_top_iff.mpr
     intro t _
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨t, hc t⟩
-  have hprecover : ⨆ t : S, s ⁻¹ᵁ (c t).U.1 = ⊤ := by
+  have hprecover : ⨆ t : S, s ⁻¹ᵁ (c t).U.val = ⊤ := by
     simpa only [(c _).sectionPreimage] using hcover
   have hregular : IsRegularClosedImmersionWithCodimension s (fun _ ↦ d) := by
     refine ⟨inferInstance, fun t ↦ ⟨(c t).U, ?_, List.ofFn (c t).x, ?_,
@@ -215,7 +215,7 @@ theorem exists_centred_coordinates {V S : Scheme.{u}} [IsNoetherian S]
       simpa only [Ideal.ofList, hset, Scheme.Hom.ker_apply] using hI t
   have hfree : (ConormalGradedAlgebra.piece s 1).IsFiniteLocallyFreeOfRank d := by
     apply Scheme.Modules.isFiniteLocallyFreeOfRank_of_restrict_iso_free _
-      (fun t : S ↦ (s ⁻¹ᵁ (c t).U.1).ι)
+      (fun t : S ↦ (s ⁻¹ᵁ (c t).U.val).ι)
     · simpa only [Scheme.Opens.opensRange_ι] using hprecover
     · intro t
       exact ⟨Scheme.Modules.overIsoFreeEquiv _ _ _ (hf t).some⟩
@@ -226,8 +226,8 @@ theorem exists_centred_coordinates {V S : Scheme.{u}} [IsNoetherian S]
   have hdst := (ConormalGradedAlgebra.presentation s).quasicoherent
   have hiso : IsIso (comparisonModuleMap (ConormalGradedAlgebra.symmetricComparison s)) := by
     apply Scheme.Modules.Hom.isIso_of_bijective_on_affine_open_cover _
-      (fun t : S ↦ s ⁻¹ᵁ (c t).U.1) hprecover
-      (fun t ↦ (c t).U.2.preimage s)
+      (fun t : S ↦ s ⁻¹ᵁ (c t).U.val) hprecover
+      (fun t ↦ (c t).U.property.preimage s)
     intro t
     exact hbij t
   exact ⟨⟨S, charts, hcover⟩, hregular, hfree,

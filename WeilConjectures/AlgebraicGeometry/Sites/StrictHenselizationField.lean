@@ -138,7 +138,7 @@ theorem isUniversalHomeomorphism_spec_strictHenselizationEval [Algebra.IsAlgebra
       expChar_of_injective_algebraMap (algebraMap K (separableClosure K Ω)).injective q
     obtain ⟨n, ⟨y, hy⟩⟩ := (isPurelyInseparable_iff_pow_mem (separableClosure K Ω) q).1
       inferInstance x
-    obtain ⟨a, ha⟩ := exists_strictHenselizationEval_eq_of_isSeparable (K := K) y.2
+    obtain ⟨a, ha⟩ := exists_strictHenselizationEval_eq_of_isSeparable (K := K) y.property
     exact ⟨n, a, ha.trans hy⟩
   exact (Algebra.IsUniversalHomeomorphism.of_isPurelyInseparable R Ω).isUniversalHomeomorphism
 

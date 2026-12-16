@@ -217,12 +217,16 @@ theorem finiteCoefficient_etale_bounded_models
         (ULift.ringEquiv : ULift.{t + 1} B ≃+* B).toRingHom
       ).mapHomologicalComplex (.up ℤ)).obj P
     let F := AlgebraicGeometry.Etale.upperStar C h.left
-    exact (Functor.mapDerivedCategoryNatIso
-        (AlgebraicGeometry.Etale.upperStarComp C h.left (𝒰.f i))).app L ≪≫
-      (Functor.mapDerivedCategoryCompIso _ _).symm.app L ≪≫
-      F.mapDerivedCategory.mapIso eP ≪≫ F.mapDerivedCategoryFactors.app _ ≪≫
+    let e₀ : DerivedCategory.Q.obj ((F.mapHomologicalComplex (.up ℤ)).obj
+        (((constantSheaf (𝒰.X i).smallEtaleTopology C).mapHomologicalComplex (.up ℤ)).obj E)) ≅
+        DerivedCategory.Q.obj
+          (((constantSheaf W.left.smallEtaleTopology C).mapHomologicalComplex (.up ℤ)).obj E) :=
       DerivedCategory.Q.mapIso
         ((Functor.mapHomologicalComplexCompIso
           (AlgebraicGeometry.Scheme.upperStarConstantSheafIso C h.left) (.up ℤ)).app E)
+    exact (Functor.mapDerivedCategoryNatIso
+        (AlgebraicGeometry.Etale.upperStarComp C h.left (𝒰.f i))).app L ≪≫
+      (Functor.mapDerivedCategoryCompIso _ _).symm.app L ≪≫
+      F.mapDerivedCategory.mapIso eP ≪≫ F.mapDerivedCategoryFactors.app _ ≪≫ e₀
 
 end AlgebraicGeometry.Scheme

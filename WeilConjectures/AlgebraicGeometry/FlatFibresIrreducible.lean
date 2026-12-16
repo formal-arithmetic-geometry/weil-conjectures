@@ -41,7 +41,7 @@ theorem flat_finitePresentation_dense_irreducible_fibres
   have hfibre (p : PrimeSpectrum R) (hp : p ∈ U) : IsIrreducible (f ⁻¹' {p}) := by
     let e := PrimeSpectrum.preimageHomeomorphFiber R T p
     have h := (hU p hp).image (fun q ↦ (e.symm q).val)
-      (continuous_subtype_val.comp e.symm.continuous).continuousOn
+      (continuous_subtypeVal.comp e.symm.continuous).continuousOn
     have heq : (fun q ↦ (e.symm q).val) '' Set.univ = f ⁻¹' {p} := by
       ext q
       constructor

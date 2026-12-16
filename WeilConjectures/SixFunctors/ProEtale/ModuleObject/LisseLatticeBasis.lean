@@ -67,7 +67,7 @@ lemma integersCoe_injective : Function.Injective (integersCoe l E n) :=
 /-- The `𝒪_E`-span of a lattice. -/
 noncomputable def integersSpan (L : CompactOpenLattice E n) :
     Submodule (integers l E) (Fin n → E) :=
-  Submodule.span (integers l E) (L.1 : Set (Fin n → E))
+  Submodule.span (integers l E) (L.val : Set (Fin n → E))
 
 /-- The box `{v | ∀ k, ‖v k‖ ≤ R}`, an `𝒪_E`-submodule of `Eⁿ`. -/
 noncomputable def integersBox (R : ℝ) (hR : 0 ≤ R) : Submodule (integers l E) (Fin n → E) where
@@ -75,7 +75,7 @@ noncomputable def integersBox (R : ℝ) (hR : 0 ≤ R) : Submodule (integers l E
   add_mem' ha hb k := (IsUltrametricDist.norm_add_le_max _ _).trans (max_le (ha k) (hb k))
   zero_mem' k := by simpa using hR
   smul_mem' c v hv k := by
-    have hc : ‖(c : E)‖ ≤ 1 := (mem_integers_iff_norm_le_one_intermediateField _).1 c.2
+    have hc : ‖(c : E)‖ ≤ 1 := (mem_integers_iff_norm_le_one_intermediateField _).1 c.property
     change ‖(c : E) * v k‖ ≤ R
     rw [norm_mul]
     exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans (hv k)
@@ -86,7 +86,7 @@ omit [FiniteDimensional ℚ_[l] E] in
 /-- The span of a lattice is squeezed between two scalings of `𝒪_Eⁿ`. -/
 lemma exists_pow_bounds_integersSpan (L : CompactOpenLattice E n) :
     ∃ A : ℕ, (∀ x ∈ integersSpan L, ∀ k, ‖(l : E) ^ A * x k‖ ≤ 1) ∧
-      ∀ y : Fin n → integers l E, (fun k ↦ (l : E) ^ A * (y k : E)) ∈ L.1 := by
+      ∀ y : Fin n → integers l E, (fun k ↦ (l : E) ^ A * (y k : E)) ∈ L.val := by
   obtain ⟨r, hr, R, hR, hbox, hbound⟩ := exists_box L
   obtain ⟨A, hA⟩ := exists_congruenceRadius_lt (l := l) (ε := min r (1 / (R + 1)))
     (lt_min hr (by positivity))
@@ -108,7 +108,7 @@ lemma exists_pow_bounds_integersSpan (L : CompactOpenLattice E n) :
     exact (mul_le_mul_of_nonneg_left (hspan hx k) (norm_nonneg _)).trans hR'
   · rw [norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg _)
-      ((mem_integers_iff_norm_le_one_intermediateField _).1 (y k).2)).trans hr'
+      ((mem_integers_iff_norm_le_one_intermediateField _).1 (y k).property)).trans hr'
 
 /-- **The `𝒪_E`-span of a lattice is free**: it is `g 𝒪_Eⁿ` for some `g ∈ GL_n(E)`. The span,
 scaled into `𝒪_Eⁿ`, is a submodule of the free module `𝒪_Eⁿ` over the principal ideal domain
@@ -226,7 +226,7 @@ theorem exists_glBasis_integers (L : CompactOpenLattice E n) :
     rw [hM, ← hw_sum, ← hy_sum]
   · rintro ⟨c, rfl⟩
     refine ⟨∑ j, c j • (bS j : Fin m → O), Submodule.sum_mem _ fun j _ ↦
-      Submodule.smul_mem _ _ (bS j).2, ?_⟩
+      Submodule.smul_mem _ _ (bS j).property, ?_⟩
     rw [hM, hw_sum]
 
 /-- A choice of `g ∈ GL_n(E)` with `𝒪_E L = g 𝒪_Eⁿ`. -/
@@ -246,7 +246,7 @@ lemma mulVec_mem_integersSpan_smul (A : GL (Fin n) E) {L : CompactOpenLattice E 
     (A : Matrix (Fin n) (Fin n) E) *ᵥ x ∈ integersSpan (A • L) := by
   let φ : (Fin n → E) →ₗ[integers l E] (Fin n → E) :=
     (Matrix.mulVecLin (A : Matrix (Fin n) (Fin n) E)).restrictScalars (integers l E)
-  have himage : φ '' (L.1 : Set (Fin n → E)) = ((A • L).1 : Set (Fin n → E)) := by
+  have himage : φ '' (L.val : Set (Fin n → E)) = ((A • L).val : Set (Fin n → E)) := by
     ext v
     simp only [Set.mem_image, SetLike.mem_coe, smul_def, coe_map, AddSubgroup.coe_map,
       Set.mem_image]
@@ -284,6 +284,6 @@ lemma norm_integersBasisGL_inv_mul_mul_le_one (A : GL (Fin n) E) {L L' : Compact
   rw [Matrix.mulVec_single_one] at this
   rw [show ((((g'⁻¹ * A * g : GL (Fin n) E)) : Matrix (Fin n) (Fin n) E) i j) =
     integersCoe l E n y i from this, integersCoe_apply]
-  exact (mem_integers_iff_norm_le_one_intermediateField _).1 (y i).2
+  exact (mem_integers_iff_norm_le_one_intermediateField _).1 (y i).property
 
 end PadicAlgCl.CompactOpenLattice

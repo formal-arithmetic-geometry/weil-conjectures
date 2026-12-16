@@ -55,7 +55,7 @@ lemma exists_fg_le_ker_sup {M : Type*} [AddCommGroup M] [Module k M] (q : V →�
     {N : Submodule k V} (h : (N.map q).FG) : ∃ W : Submodule k V, W.FG ∧ N ≤ ker q ⊔ W := by
   obtain ⟨S, hS⟩ := h
   have hmem : ∀ s : S, ∃ n ∈ N, q n = s := fun s ↦ by
-    have : (s : M) ∈ N.map q := hS ▸ subset_span s.2
+    have : (s : M) ∈ N.map q := hS ▸ subset_span s.property
     simpa using this
   choose g hgN hg using hmem
   refine ⟨span k (Set.range g), fg_span (Set.finite_range g), fun x hx ↦ ?_⟩

@@ -25,9 +25,6 @@ shifted-cone coordinates `(u,v)`, giving `d(x,y)=(dx,(1-s)x-dy)`.
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
 
 universe uC vC r uD vD s wA wB
 
@@ -239,8 +236,7 @@ def StrictLimitAssertions (F : A ⥤ B) [F.Additive]
         _ _ _ ↦ inferInstance⟩)) ⋙ LB),
       -- The signed coordinates are pinned to the actual shifted cone, in both categories.
       (∀ (X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (p : ℤ), (chiA X p).hom =
-        (eqToIso (congrArg (fun V : CochainComplex (A) ℤ ↦ V.X (p +
-          1)) (hAobj X))).hom ≫
+        (eqToIso (congrArg (fun V : CochainComplex (A) ℤ ↦ V.X (p + 1)) (hAobj X))).hom ≫
         ((CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦
           (X).asFunctor.obj (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ
           n)).op))).shiftFunctorObjXIso (-1) (p + 1) p (add_neg_cancel_right p 1).symm).hom ≫
@@ -249,8 +245,7 @@ def StrictLimitAssertions (F : A ⥤ B) [F.Additive]
           p (p + 1) rfl).hom ≫
         biprod.map (𝟙 _) (-𝟙 _)) ∧
       (∀ (X : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) (p : ℤ), (chiB X p).hom =
-        (eqToIso (congrArg (fun V : CochainComplex (B) ℤ ↦ V.X (p +
-          1)) (hBobj X))).hom ≫
+        (eqToIso (congrArg (fun V : CochainComplex (B) ℤ ↦ V.X (p + 1)) (hBobj X))).hom ≫
         ((CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦
           (X).asFunctor.obj (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ
           n)).op))).shiftFunctorObjXIso (-1) (p + 1) p (add_neg_cancel_right p 1).symm).hom ≫
@@ -260,29 +255,25 @@ def StrictLimitAssertions (F : A ⥤ B) [F.Additive]
         biprod.map (𝟙 _) (-𝟙 _)) ∧
       -- Roos maps are the product map on each signed coordinate.
       (∀ {X Y : CochainComplex (ℕᵒᵖ ⥤ A) ℤ} (f : X ⟶ Y) (p : ℤ),
-        (HA.map f).f (p + 1) ≫ (chiA Y p).hom = (chiA X p).hom ≫
-        biprod.map
+        (HA.map f).f (p + 1) ≫ (chiA Y p).hom = (chiA X p).hom ≫ biprod.map
           ((Limits.Pi.map (fun n : ℕ ↦ (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map
             f).app (op n))).f (p + 1))
           ((Limits.Pi.map (fun n : ℕ ↦ (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map
             f).app (op n))).f p)) ∧
       (∀ {X Y : CochainComplex (ℕᵒᵖ ⥤ B) ℤ} (f : X ⟶ Y) (p : ℤ),
-        (HB.map f).f (p + 1) ≫ (chiB Y p).hom = (chiB X p).hom ≫
-        biprod.map
+        (HB.map f).f (p + 1) ≫ (chiB Y p).hom = (chiB X p).hom ≫ biprod.map
           ((Limits.Pi.map (fun n : ℕ ↦ (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map
             f).app (op n))).f (p + 1))
           ((Limits.Pi.map (fun n : ℕ ↦ (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map
             f).app (op n))).f p)) ∧
       -- K-injective normalization of the same thetaA and thetaB.
-      (∀ (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) [I.IsKInjective] (_hIinj :
-        ∀ p : ℤ, Injective (I.X p)),
+      (∀ (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) [I.IsKInjective] (_hIinj : ∀ p : ℤ, Injective (I.X p)),
         ∃ iota : limit I.asFunctor ⟶ HA.obj I,
           QuasiIso iota ∧
           (∀ p : ℤ, iota.f (p + 1) ≫ (chiA I p).hom =
             biprod.lift ((Pi.lift (fun n : ℕ ↦ limit.π I.asFunctor (op n))).f (p + 1)) 0) ∧
           etaA.app I ≫ thetaA.hom.app I = DerivedCategory.Q.{wA}.map iota) ∧
-      (∀ (I : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) [I.IsKInjective] (_hIinj :
-        ∀ p : ℤ, Injective (I.X p)),
+      (∀ (I : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) [I.IsKInjective] (_hIinj : ∀ p : ℤ, Injective (I.X p)),
         ∃ iota : limit I.asFunctor ⟶ HB.obj I,
           QuasiIso iota ∧
           (∀ p : ℤ, iota.f (p + 1) ≫ (chiB I p).hom =
@@ -324,8 +315,7 @@ def StrictLimitAssertions (F : A ⥤ B) [F.Additive]
         ℤ)).obj I).asFunctor (op n) =
         (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (limit.π I.asFunctor (op n))) ∧
       -- Every pair of K-injective resolutions computes this same lambda.
-      (∀ (X I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : X ⟶ I) [QuasiIso q]
-        [I.IsKInjective]
+      (∀ (X I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : X ⟶ I) [QuasiIso q] [I.IsKInjective]
         (Jt : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) (r :
           (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           I ⟶ Jt) [QuasiIso r] [Jt.IsKInjective],

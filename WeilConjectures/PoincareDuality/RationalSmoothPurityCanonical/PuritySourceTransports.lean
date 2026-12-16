@@ -47,8 +47,7 @@ attribute [local irreducible] HasDerivedCategory.standard SheafOfModules.monoida
   CategoryTheory.Functor.leftAdjoint
 attribute [-instance] WeilConjectures.integralOperationsSiteSmall
   WeilConjectures.integralReductionSiteEssentiallySmall
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
-  WeilConjectures.integralTowerHasDerivedCategory
+attribute [local implicit_reducible] WeilConjectures.integralTowerHasDerivedCategory
 attribute [local instance 3000] WeilConjectures.integralTowerHasDerivedCategory
   Algebra.toModule CategoryTheory.HasSheafify.isRightAdjoint
 universe u v

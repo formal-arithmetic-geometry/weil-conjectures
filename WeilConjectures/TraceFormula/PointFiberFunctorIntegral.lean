@@ -64,32 +64,32 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (k : Type u) [Field k] (E : FiniteIntermed
 `s = Spec k`, the ambient category of `Dᵇc(s)⟦𝒪̲_E⟧`. -/
 abbrev PointModIntegral : Type _ :=
   Mod (Sheaf (Scheme.ProEt.topology (point k).left) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (point k).left)
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (point k).left)
 
 /-- The constant global sections `𝒪_E →+* Γ 𝒪̲_E` of the condensed ring `𝒪̲_E = C(-, 𝒪_E)`. -/
 noncomputable def padicIntegersConstRingHom :
-    integers ℓ E.1 →+* Γ (Profinite.padicIntegersRingObj.{u} ℓ E.1) :=
-  letI := normedFieldOfAlgebra ℓ E.1
-  Profinite.continuousMapConstRingHom (integers ℓ E.1)
+    integers ℓ E.val →+* Γ (Profinite.padicIntegersRingObj.{u} ℓ E.val) :=
+  letI := normedFieldOfAlgebra ℓ E.val
+  Profinite.continuousMapConstRingHom (integers ℓ E.val)
 
 /-- The scalars `𝒪_E` acting on the unit of `Mod_{𝒪̲_E,s}`: a scalar `a` acts by the
 multiplication by the constant global section `a`. -/
 noncomputable def pointIntegersUnitEndRingHom :
-    integers ℓ E.1 →+* End (𝟙_ (PointModIntegral ℓ k E)) :=
+    integers ℓ E.val →+* End (𝟙_ (PointModIntegral ℓ k E)) :=
   (Mod.regularEndRingHom.comp (Γ.mapFunctor (upperStarFromPoint (point k).left))).comp
     (padicIntegersConstRingHom ℓ E)
 
 /-- The scalars `𝒪_E` acting on the unit of `Mod_{𝒪̲_E,s}`, as a ring homomorphism to the
 opposite of its endomorphism ring, from the universe `u + 1` copy of `𝒪_E`. -/
 noncomputable def pointIntegersScalarsOp :
-    Shrink.{u + 1} (integers ℓ E.1) →+* (End (𝟙_ (PointModIntegral ℓ k E)))ᵐᵒᵖ :=
+    Shrink.{u + 1} (integers ℓ E.val) →+* (End (𝟙_ (PointModIntegral ℓ k E)))ᵐᵒᵖ :=
   ((pointIntegersUnitEndRingHom ℓ k E).toOpposite fun x y ↦ by
     rw [Commute, SemiconjBy, ← map_mul, ← map_mul, mul_comm]).comp
-      (shrinkRingEquiv ℓ E.1).symm.toRingHom
+      (shrinkRingEquiv ℓ E.val).symm.toRingHom
 
 /-- The global sections `Γ = Hom(𝒪̲_E,s, -) : Mod_{𝒪̲_E,s} ⥤ Mod_{𝒪_E}` over the point. -/
 noncomputable def pointSectionsIntegral :
-    PointModIntegral ℓ k E ⥤ ModuleCat.{u + 1} (Shrink.{u + 1} (integers ℓ E.1)) :=
+    PointModIntegral ℓ k E ⥤ ModuleCat.{u + 1} (Shrink.{u + 1} (integers ℓ E.val)) :=
   coyonedaSections (pointIntegersScalarsOp ℓ k E)
 
 instance : (pointSectionsIntegral ℓ k E).Additive := by
@@ -114,12 +114,12 @@ instance : PreservesFiniteColimits (pointSectionsIntegral ℓ k E) := by
 `𝒪_E`. -/
 theorem surjective_pointIntegersUnitEndRingHom :
     Function.Surjective (pointIntegersUnitEndRingHom ℓ k E) := by
-  let Λ := Profinite.padicIntegersRingObj.{u} ℓ E.1
+  let Λ := Profinite.padicIntegersRingObj.{u} ℓ E.val
   have := isEquivalence_upperStarFromPointMod (Ω := k) Λ
   have hE := (upperStarFromPoint (Spec (.of k))).bijective_regularEndRingHom_comp_mapFunctor Λ
     (Functor.FullyFaithful.ofFullyFaithful (upperStarFromPointMod Λ (Spec (.of k))))
-  let := normedFieldOfAlgebra ℓ E.1
-  exact hE.2.comp (Profinite.continuousMapConstRingHom_surjective (integers ℓ E.1))
+  let := normedFieldOfAlgebra ℓ E.val
+  exact hE.2.comp (Profinite.continuousMapConstRingHom_surjective (integers ℓ E.val))
 
 end AlgebraicGeometry.ProEtale.CondensedRing
 
@@ -146,14 +146,14 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (k : Type u) [Field k] (E : FiniteIntermed
 
 /-- The constant global sections of `𝒪̲_E` are sent to the constant global sections of `ℚ̲̄_ℓ`
 by the inclusions `𝒪̲_E ⟶ E̲ ⟶ ℚ̲̄_ℓ`. -/
-lemma Γ_map_padicIntegersConstRingHom (r : integers ℓ E.1) :
+lemma Γ_map_padicIntegersConstRingHom (r : integers ℓ E.val) :
     Γ.map (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         (Γ.map (padicIntegersRingObjToContinuousMapRingObj ℓ E) (padicIntegersConstRingHom ℓ E r)) =
-      Profinite.PadicAlgCl.constRingHom ℓ (algebraMap E.1 (PadicAlgCl ℓ) r) := by
+      Profinite.PadicAlgCl.constRingHom ℓ (algebraMap E.val (PadicAlgCl ℓ) r) := by
   have h : Γ.map (padicIntegersRingObjToContinuousMapRingObj ℓ E)
-      (padicIntegersConstRingHom ℓ E r) = Profinite.continuousMapConstRingHom E.1 (r : E.1) :=
+      (padicIntegersConstRingHom ℓ E r) = Profinite.continuousMapConstRingHom E.val (r : E.val) :=
     Sheaf.Γ_map_ringHomΓSheafCompose _
-      (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing ℓ E.1) _ (fun _ _ ↦ rfl) _
+      (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing ℓ E.val) _ (fun _ _ ↦ rfl) _
       (fun _ _ ↦ rfl) fun _ ↦ rfl
   rw [h]
   exact Sheaf.Γ_map_ringHomΓSheafCompose _
@@ -174,24 +174,24 @@ noncomputable def pointModExtendScalarsUnitIso :
 
 /-- The extension of scalars `ℚ̄_ℓ ⊗_{𝒪_E} -` sends the multiplication by a scalar `a ∈ 𝒪_E` on
 the unit to the multiplication by its image in `ℚ̄_ℓ`. -/
-lemma pointModExtendScalarsUnitIso_inv_comp_map (a : Shrink.{u + 1} (integers ℓ E.1)) :
+lemma pointModExtendScalarsUnitIso_inv_comp_map (a : Shrink.{u + 1} (integers ℓ E.val)) :
     (pointModExtendScalarsUnitIso ℓ k E).inv ≫
         (pointModExtendScalars ℓ k E).map (pointIntegersScalarsOp ℓ k E a).unop.asHom =
-      (pointScalarsOp ℓ k (integersToULift ℓ E.1 a)).unop.asHom ≫
+      (pointScalarsOp ℓ k (integersToULift ℓ E.val a)).unop.asHom ≫
         (pointModExtendScalarsUnitIso ℓ k E).inv := by
-  let r := (shrinkRingEquiv ℓ E.1).symm a
+  let r := (shrinkRingEquiv ℓ E.val).symm a
   have h₁ : (pointIntegersScalarsOp ℓ k E a).unop = Mod.regularEndRingHom
       (Γ.mapFunctor (upperStarFromPoint (point k).left) (padicIntegersConstRingHom ℓ E r)) :=
     rfl
-  have h₂ : (pointScalarsOp ℓ k (integersToULift ℓ E.1 a)).unop = Mod.regularEndRingHom
+  have h₂ : (pointScalarsOp ℓ k (integersToULift ℓ E.val a)).unop = Mod.regularEndRingHom
       (Γ.mapFunctor (upperStarFromPoint (point k).left)
-        (Profinite.PadicAlgCl.constRingHom ℓ (algebraMap E.1 (PadicAlgCl ℓ) r))) :=
+        (Profinite.PadicAlgCl.constRingHom ℓ (algebraMap E.val (PadicAlgCl ℓ) r))) :=
     rfl
   have h : Γ.map (padicSubfieldRingObjToPadicAlgCl (point k).left ℓ E)
       (Γ.map (padicIntegersToPadicSubfield (point k).left ℓ E)
         (Γ.mapFunctor (upperStarFromPoint (point k).left) (padicIntegersConstRingHom ℓ E r))) =
       Γ.mapFunctor (upperStarFromPoint (point k).left)
-        (Profinite.PadicAlgCl.constRingHom ℓ (algebraMap E.1 (PadicAlgCl ℓ) r)) := by
+        (Profinite.PadicAlgCl.constRingHom ℓ (algebraMap E.val (PadicAlgCl ℓ) r)) := by
     rw [Γ.map_map_mapFunctor, Γ.map_map_mapFunctor, Γ_map_padicIntegersConstRingHom]
   rw [h₁, h₂, ← h]
   exact Mod.extendScalarsCompObjRegularIso_inv_comp_map _ _ _
@@ -200,9 +200,9 @@ lemma pointModExtendScalarsUnitIso_inv_comp_map (a : Shrink.{u + 1} (integers �
 of the sections over the point and the sections of the extension of scalars, adjoint to
 `m ↦ ℚ̄_ℓ ⊗ m`. -/
 noncomputable def pointSectionsExtendScalarsComparison :
-    pointSectionsIntegral ℓ k E ⋙ ModuleCat.extendScalars (integersToULift ℓ E.1) ⟶
+    pointSectionsIntegral ℓ k E ⋙ ModuleCat.extendScalars (integersToULift ℓ E.val) ⟶
       pointModExtendScalars ℓ k E ⋙ pointSections ℓ k :=
-  coyonedaSectionsExtendScalarsComparison (integersToULift ℓ E.1) (pointIntegersScalarsOp ℓ k E)
+  coyonedaSectionsExtendScalarsComparison (integersToULift ℓ E.val) (pointIntegersScalarsOp ℓ k E)
     (pointScalarsOp ℓ k) (pointModExtendScalars ℓ k E) (pointModExtendScalarsUnitIso ℓ k E)
     (pointModExtendScalarsUnitIso_inv_comp_map ℓ k E)
 
@@ -215,8 +215,8 @@ instance isIso_pointSectionsExtendScalarsComparison_app_unit :
   refine isIso_coyonedaSectionsExtendScalarsComparison_app_self _ _ _ _ _ _ (fun t ↦ ?_)
     ((bijective_pointUnitEndRingHom ℓ k).comp Equiv.ulift.bijective)
   obtain ⟨r, hr⟩ := surjective_pointIntegersUnitEndRingHom ℓ k E (End.of t)
-  exact ⟨shrinkRingEquiv ℓ E.1 r, (congrArg (pointIntegersUnitEndRingHom ℓ k E)
-    ((shrinkRingEquiv ℓ E.1).symm_apply_apply r)).trans hr⟩
+  exact ⟨shrinkRingEquiv ℓ E.val r, (congrArg (pointIntegersUnitEndRingHom ℓ k E)
+    ((shrinkRingEquiv ℓ E.val).symm_apply_apply r)).trans hr⟩
 
 /-- For `k` separably closed, the comparison is an isomorphism at every finitely presented
 `𝒪̲_E,s`-module. -/
@@ -225,7 +225,7 @@ lemma isIso_pointSectionsExtendScalarsComparison_app {M : PointModIntegral ℓ k
     IsIso ((pointSectionsExtendScalarsComparison ℓ k E).app M) := by
   obtain ⟨n, m, g, ⟨e⟩⟩ := hM
   have : IsIso ((pointSectionsExtendScalarsComparison ℓ k E).app
-      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (point k).left))) :=
+      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (point k).left))) :=
     isIso_pointSectionsExtendScalarsComparison_app_unit ℓ k E
   have := NatTrans.isIso_app_cokernel_biproduct_fin (pointSectionsExtendScalarsComparison ℓ k E)
     _ g
@@ -234,8 +234,8 @@ lemma isIso_pointSectionsExtendScalarsComparison_app {M : PointModIntegral ℓ k
 /-- **The integral point fibre functor** `Fib_s : Dᵇc(s)⟦𝒪̲_E⟧ ⥤ D(𝒪_E)`, induced by the exact
 global sections functor over the point. -/
 noncomputable def pointFiberFunctorIntegral :
-    Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
-      DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (integers ℓ E.1))) :=
+    Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
+      DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (integers ℓ E.val))) :=
   (boundedConstructible _).ι ⋙ (pointSectionsIntegral ℓ k E).mapDerivedCategory
 
 noncomputable instance : (pointFiberFunctorIntegral ℓ k E).CommShift ℤ := by
@@ -249,23 +249,23 @@ instance : (pointFiberFunctorIntegral ℓ k E).Additive := by
 /-- The comparison `ℚ̄_ℓ ⊗ᴸ_{𝒪_E} RΓ(s, K) ⟶ RΓ(s, ℚ̄_ℓ ⊗ᴸ_{𝒪_E} K)` on derived categories,
 induced by `pointSectionsExtendScalarsComparison`. -/
 noncomputable def pointSectionsDerivedExtendScalarsComparison :
-    have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.1)
+    have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.val)
     (pointSectionsIntegral ℓ k E ⋙
-        ModuleCat.extendScalars (integersToULift ℓ E.1)).mapDerivedCategory ⟶
+        ModuleCat.extendScalars (integersToULift ℓ E.val)).mapDerivedCategory ⟶
       (pointModExtendScalars ℓ k E ⋙ pointSections ℓ k).mapDerivedCategory :=
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.1)
+  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.val)
   Functor.mapDerivedCategoryNatTrans (pointSectionsExtendScalarsComparison ℓ k E)
 
 /-- The derived comparison is an isomorphism on bounded constructible complexes: their
 cohomology sheaves are finitely presented over the separably closed point. -/
 instance isIso_pointSectionsDerivedExtendScalarsComparison_app
-    (K : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     IsIso ((pointSectionsDerivedExtendScalarsComparison ℓ k E).app K.obj) := by
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.1)
+  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.val)
   refine Functor.isIso_mapDerivedCategoryNatTrans_app (pointSectionsExtendScalarsComparison ℓ k E)
     K.obj fun n ↦ ?_
   obtain ⟨p, q, g, ⟨e⟩⟩ := isFinitelyPresented_upperStar_of_isConstructibleModuleObject
-    (Profinite.padicIntegersRingObj ℓ E.1) (Field.toIsField k) IsField.isSepClosed_toField
+    (Profinite.padicIntegersRingObj ℓ E.val) (Field.toIsField k) IsField.isSepClosed_toField
     (((mem_boundedConstructible_iff _ _).1 K.property).2 n) (𝟙 _)
   exact isIso_pointSectionsExtendScalarsComparison_app ℓ k E
     ⟨p, q, g, ⟨((upperStarId _ _).app _).symm ≪≫ e⟩⟩
@@ -279,13 +279,13 @@ noncomputable def pointFiberFunctorIntegralExtendScalarsIso :
     boundedConstructibleExtendScalars (point k).left ℓ E ⋙
         constructibleToPadicAlgCl (point k).left ℓ E ⋙ pointFiberFunctor ℓ k ≅
       pointFiberFunctorIntegral ℓ k E ⋙
-        ModuleCat.derivedExtendScalars (integersToULift.{u} ℓ E.1)
-          (flat_integersToULift.{u} ℓ E.1) :=
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.1)
+        ModuleCat.derivedExtendScalars (integersToULift.{u} ℓ E.val)
+          (flat_integersToULift.{u} ℓ E.val) :=
+  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_integersToULift.{u} ℓ E.val)
   let Fφ := Mod.extendScalars (padicIntegersToPadicSubfield (point k).left ℓ E)
   let Fψ := Mod.extendScalars (padicSubfieldRingObjToPadicAlgCl (point k).left ℓ E)
   let incl := (boundedConstructible
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (point k).left)).ι
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (point k).left)).ι
   have : IsIso (Functor.whiskerLeft incl (pointSectionsDerivedExtendScalarsComparison ℓ k E)) :=
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _
       fun K ↦ isIso_pointSectionsDerivedExtendScalarsComparison_app ℓ k E K

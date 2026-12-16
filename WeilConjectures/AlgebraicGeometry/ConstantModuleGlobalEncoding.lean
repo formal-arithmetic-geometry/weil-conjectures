@@ -116,8 +116,8 @@ private theorem smallEquivalence (X : Scheme.{u})
     (J := Scheme.ProEt.topology X)
     (K := Scheme.coefficientProEtaleModelTopology.{u, u} X)
     (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 A) (𝟙 B)
-    (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [A.obj.map_id]; rfl)
+    (by ext U x; exact ConcreteCategory.congr_hom (B.obj.map_id _) x)
+    (by ext U x; exact ConcreteCategory.congr_hom (A.obj.map_id _) x)
   have : e.inverse.IsEquivalence := e.isEquivalence_inverse
   exact inferInstanceAs
     ((InternalAbelianSheafModule.sectionModuleEquivalence.{u + 1, u + 1, u}

@@ -136,11 +136,11 @@ theorem isFinite_fromNormalization_of_apply_genericPoint {k : Type u} [Field k] 
     { (P.germToFunctionField (f ⁻¹ᵁ U)).hom with commutes' _ := rfl }
   let ψ : integralClosure Γ(X, U) Γ(P, f ⁻¹ᵁ U) →ₗ[Γ(X, U)]
       integralClosure Γ(X, U) P.functionField :=
-    { toFun x := ⟨e x, x.2.map e⟩
-      map_add' x y := Subtype.ext (map_add e x.1 y.1)
-      map_smul' a x := Subtype.ext (map_smul e a x.1) }
+    { toFun x := ⟨e x, x.property.map e⟩
+      map_add' x y := Subtype.ext (map_add e x.val y.val)
+      map_smul' a x := Subtype.ext (map_smul e a x.val) }
   refine Module.Finite.of_injective ψ fun x y h ↦ ?_
-  exact Subtype.ext (P.germToFunctionField_injective (f ⁻¹ᵁ U) congr($h.1))
+  exact Subtype.ext (P.germToFunctionField_injective (f ⁻¹ᵁ U) congr(($h).val))
 
 /-- Let `f = p ≫ kV : P ⟶ X` be an integral morphism `p : P ⟶ V` followed by an open immersion
 `kV : V ⟶ X`. Then `f.toNormalization : P ⟶ f.normalization` is an open immersion whose image

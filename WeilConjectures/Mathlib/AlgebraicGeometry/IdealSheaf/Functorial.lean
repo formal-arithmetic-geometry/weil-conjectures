@@ -142,17 +142,18 @@ lemma comap_inf_of_isOpenImmersion (K : T.IdealSheafData) :
 transport of the ideal of sections on the image along the isomorphism of section rings. -/
 lemma ideal_comap_eq_map_appIso (U : Z.affineOpens) :
     (I.comap j).ideal U =
-      (I.ideal ⟨j ''ᵁ U.1, U.2.image_of_isOpenImmersion j⟩).map (j.appIso U.1).hom.hom := by
+      (I.ideal ⟨j ''ᵁ U.val, U.property.image_of_isOpenImmersion j⟩).map (j.appIso U.val).hom.hom :=
+          by
   rw [ideal_comap_of_isOpenImmersion, CommRingCat.comap_inv_eq_map]
 
 /-- Finite generation of the ideal of sections is detected on either side of an open
 immersion. -/
 lemma fg_ideal_comap_iff (U : Z.affineOpens) :
     ((I.comap j).ideal U).FG ↔
-      (I.ideal ⟨j ''ᵁ U.1, U.2.image_of_isOpenImmersion j⟩).FG := by
+      (I.ideal ⟨j ''ᵁ U.val, U.property.image_of_isOpenImmersion j⟩).FG := by
   rw [ideal_comap_eq_map_appIso]
   refine ⟨fun h ↦ ?_, fun h ↦ h.map _⟩
-  have h' := h.map (j.appIso U.1).inv.hom
+  have h' := h.map (j.appIso U.val).inv.hom
   rwa [Ideal.map_map, ← CommRingCat.hom_comp, Iso.hom_inv_id, CommRingCat.hom_id,
     Ideal.map_id] at h'
 
@@ -160,9 +161,9 @@ lemma fg_ideal_comap_iff (U : Z.affineOpens) :
 computed on an affine open of the source lying over an affine open `V` of the target: it
 is the extension of the ideal of sections on `V` along the restriction map `appLE`. -/
 lemma ideal_comap_eq_map_appLE (V : T.affineOpens) (U : Z.affineOpens)
-    (h : U.1 ≤ j ⁻¹ᵁ V.1) :
-    (I.comap j).ideal U = (I.ideal V).map (j.appLE V.1 U.1 h).hom := by
-  have himg : (⟨j ''ᵁ U.1, U.2.image_of_isOpenImmersion j⟩ : T.affineOpens) ≤ V :=
+    (h : U.val ≤ j ⁻¹ᵁ V.val) :
+    (I.comap j).ideal U = (I.ideal V).map (j.appLE V.val U.val h).hom := by
+  have himg : (⟨j ''ᵁ U.val, U.property.image_of_isOpenImmersion j⟩ : T.affineOpens) ≤ V :=
     Subtype.coe_le_coe.mp <| (j.image_mono h).trans <| by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf]
       exact inf_le_right
@@ -176,21 +177,21 @@ lemma ideal_comap_eq_map_appLE (V : T.affineOpens) (U : Z.affineOpens)
 compare the ideals of sections on a family of affine opens contained in the range whose
 preimages cover the source. -/
 lemma comap_le_comap_of_ideal_le {I K : T.IdealSheafData} {ι : Type*} (U : ι → T.affineOpens)
-    (hran : ∀ i, (U i).1 ≤ j.opensRange) (hcov : j.opensRange ≤ ⨆ i, (U i).1)
+    (hran : ∀ i, (U i).val ≤ j.opensRange) (hcov : j.opensRange ≤ ⨆ i, (U i).val)
     (H : ∀ i, I.ideal (U i) ≤ K.ideal (U i)) :
     I.comap j ≤ K.comap j := by
   refine le_of_iSup_eq_top
-    (fun i ↦ ⟨j ⁻¹ᵁ (U i).1, (U i).2.preimage_of_isOpenImmersion j (hran i)⟩) ?_ fun i ↦ ?_
+    (fun i ↦ ⟨j ⁻¹ᵁ (U i).val, (U i).property.preimage_of_isOpenImmersion j (hran i)⟩) ?_ fun i ↦ ?_
   · rw [eq_top_iff]
     intro x _
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov ⟨x, rfl⟩)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
   · rw [ideal_comap_of_isOpenImmersion, ideal_comap_of_isOpenImmersion]
     refine Ideal.comap_mono ?_
-    have himg : j ''ᵁ (j ⁻¹ᵁ (U i).1) = (U i).1 := by
+    have himg : j ''ᵁ (j ⁻¹ᵁ (U i).val) = (U i).val := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, inf_eq_right.mpr (hran i)]
-    have hcongr : (⟨j ''ᵁ (j ⁻¹ᵁ (U i).1),
-        ((U i).2.preimage_of_isOpenImmersion j (hran i)).image_of_isOpenImmersion j⟩ :
+    have hcongr : (⟨j ''ᵁ (j ⁻¹ᵁ (U i).val),
+        ((U i).property.preimage_of_isOpenImmersion j (hran i)).image_of_isOpenImmersion j⟩ :
         T.affineOpens) = U i := Subtype.ext himg
     have hle := H i
     rw [← hcongr] at hle
@@ -239,20 +240,20 @@ section FlatPullback
 /-- Pullback of ideal sheaves along a flat morphism commutes with finite intersections. -/
 lemma comap_iInf_of_flat (f : X ⟶ Y) [Flat f] {ι : Type*} [Finite ι]
     (I : ι → Y.IdealSheafData) : (⨅ i, I i).comap f = ⨅ i, (I i).comap f := by
-  refine ext_of_iSup_eq_top (ι := {p : Y.affineOpens × X.affineOpens // p.2.1 ≤ f ⁻¹ᵁ p.1.1})
-    (fun p ↦ p.1.2) ?_ fun p ↦ ?_
+  refine ext_of_iSup_eq_top (ι := {p : Y.affineOpens × X.affineOpens // p.2.val ≤ f ⁻¹ᵁ p.1.val})
+    (fun p ↦ p.val.2) ?_ fun p ↦ ?_
   · rw [eq_top_iff]
     intro x _
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := x) hxV (f ⁻¹ᵁ V).2
+      (a := x) hxV (f ⁻¹ᵁ V).is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨(⟨V, hV⟩, ⟨W, hW⟩), hWV⟩, hxW⟩
   · obtain ⟨⟨V, W⟩, h⟩ := p
-    have := f.flat_appLE V.2 W.2 h
-    algebraize [(f.appLE V.1 W.1 h).hom]
+    have := f.flat_appLE V.property W.property h
+    algebraize [(f.appLE V.val W.val h).hom]
     simp only [ideal_iInf, iInf_apply, ideal_comap_appLE _ f V W h]
-    exact Ideal.map_iInf_of_flat (S := Γ(X, W.1)) _
+    exact Ideal.map_iInf_of_flat (S := Γ(X, W.val)) _
 
 /-- **Descent of ideal sheaves along a finite flat quasi-compact family.** Let `q k : W k ⟶ V`
 be finitely many flat quasi-compact morphisms and `I k` ideal sheaves on the `W k` whose
@@ -277,16 +278,16 @@ section Gluing
 /-- Two ideal sheaves on `Z` coincide as soon as their restrictions to every affine open of `Z`
 mapping into an affine open of `Y` along `f : Z ⟶ Y` coincide. -/
 theorem eq_of_comap_ι_eq {Z : Scheme.{u}} (f : Z ⟶ Y) {A B : Z.IdealSheafData}
-    (H : ∀ (U : Y.affineOpens) (W : Z.affineOpens), W.1 ≤ f ⁻¹ᵁ U.1 →
-      A.comap W.1.ι = B.comap W.1.ι) : A = B := by
-  refine ext_of_iSup_eq_top (ι := {p : Y.affineOpens × Z.affineOpens // p.2.1 ≤ f ⁻¹ᵁ p.1.1})
-    (fun p ↦ p.1.2) ?_ fun p ↦ ?_
+    (H : ∀ (U : Y.affineOpens) (W : Z.affineOpens), W.val ≤ f ⁻¹ᵁ U.val →
+      A.comap W.val.ι = B.comap W.val.ι) : A = B := by
+  refine ext_of_iSup_eq_top (ι := {p : Y.affineOpens × Z.affineOpens // p.2.val ≤ f ⁻¹ᵁ p.1.val})
+    (fun p ↦ p.val.2) ?_ fun p ↦ ?_
   · rw [eq_top_iff]
     intro x _
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ := Z.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := x) hxV (f ⁻¹ᵁ V).2
+      (a := x) hxV (f ⁻¹ᵁ V).is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨(⟨V, hV⟩, ⟨W, hW⟩), hWV⟩, hxW⟩
   · obtain ⟨⟨U, W⟩, h⟩ := p
     rw [← map_topIso_ideal_top_comap_ι A W, ← map_topIso_ideal_top_comap_ι B W, H U W h]
@@ -294,14 +295,14 @@ theorem eq_of_comap_ι_eq {Z : Scheme.{u}} (f : Z ⟶ Y) {A B : Z.IdealSheafData
 /-- **Gluing ideal sheaves.** A family of ideal sheaves `K U` on the affine opens `U` of `X`
 which is compatible with restriction to basic opens is the family of restrictions of a single
 ideal sheaf on `X`. -/
-theorem exists_comap_ι_eq (K : ∀ U : X.affineOpens, U.1.toScheme.IdealSheafData)
+theorem exists_comap_ι_eq (K : ∀ U : X.affineOpens, U.val.toScheme.IdealSheafData)
     (hK : ∀ (U : X.affineOpens) (f : Γ(X, U)),
       (K U).comap (X.homOfLE (X.basicOpen_le f)) = K (X.affineBasicOpen f)) :
-    ∃ J : X.IdealSheafData, ∀ U, J.comap U.1.ι = K U := by
-  have (U : X.affineOpens) : IsAffine U.1.toScheme := U.2
-  have key (U V : X.affineOpens) (h : V.1 ≤ U.1) :
-      (((K U).comap (X.homOfLE h)).ideal ⟨⊤, isAffineOpen_top _⟩).map V.1.topIso.hom.hom =
-        (((K U).ideal ⟨⊤, isAffineOpen_top _⟩).map U.1.topIso.hom.hom).map
+    ∃ J : X.IdealSheafData, ∀ U, J.comap U.val.ι = K U := by
+  have (U : X.affineOpens) : IsAffine U.val.toScheme := U.property
+  have key (U V : X.affineOpens) (h : V.val ≤ U.val) :
+      (((K U).comap (X.homOfLE h)).ideal ⟨⊤, isAffineOpen_top _⟩).map V.val.topIso.hom.hom =
+        (((K U).ideal ⟨⊤, isAffineOpen_top _⟩).map U.val.topIso.hom.hom).map
           (X.presheaf.map (homOfLE h).op).hom := by
     rw [ideal_comap_appLE _ _ ⟨⊤, isAffineOpen_top _⟩ ⟨⊤, isAffineOpen_top _⟩
       (X.homOfLE h).preimage_top.ge, Ideal.map_map, Ideal.map_map, ← CommRingCat.hom_comp,
@@ -312,18 +313,18 @@ theorem exists_comap_ι_eq (K : ∀ U : X.affineOpens, U.1.toScheme.IdealSheafDa
     exact (X.presheaf.map_comp _ _).symm.trans
       ((congrArg X.presheaf.map (Subsingleton.elim _ _)).trans (X.presheaf.map_comp _ _))
   let J : X.IdealSheafData :=
-    { ideal U := ((K U).ideal ⟨⊤, isAffineOpen_top _⟩).map U.1.topIso.hom.hom
+    { ideal U := ((K U).ideal ⟨⊤, isAffineOpen_top _⟩).map U.val.topIso.hom.hom
       map_ideal_basicOpen U f := by
         have := key U (X.affineBasicOpen f) (X.basicOpen_le f)
-        have e : (K U).comap (X.homOfLE (show (X.affineBasicOpen f).1 ≤ U.1 from
+        have e : (K U).comap (X.homOfLE (show (X.affineBasicOpen f).val ≤ U.val from
           X.basicOpen_le f)) = K (X.affineBasicOpen f) := hK U f
         rw [e] at this
         exact this.symm }
   refine ⟨J, fun U ↦ ext_of_isAffine ?_⟩
-  have h : ((J.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩).map U.1.topIso.hom.hom =
-      ((K U).ideal ⟨⊤, isAffineOpen_top _⟩).map U.1.topIso.hom.hom :=
+  have h : ((J.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top _⟩).map U.val.topIso.hom.hom =
+      ((K U).ideal ⟨⊤, isAffineOpen_top _⟩).map U.val.topIso.hom.hom :=
     map_topIso_ideal_top_comap_ι J U
-  have := congrArg (Ideal.map U.1.topIso.inv.hom) h
+  have := congrArg (Ideal.map U.val.topIso.inv.hom) h
   rwa [Ideal.map_map, Ideal.map_map, ← CommRingCat.hom_comp, Iso.hom_inv_id, CommRingCat.hom_id,
     Ideal.map_id, Ideal.map_id] at this
 
@@ -334,17 +335,17 @@ section Sections
 /-- Sections of an ideal sheaf `K` over an affine open `V` restrict into the ideal of the
 pullback `K.comap g` over every affine open `U ≤ g ⁻¹ᵁ V`. -/
 lemma ideal_map_appLE_le_ideal_comap (K : Y.IdealSheafData) (g : X ⟶ Y) (V : Y.affineOpens)
-    (U : X.affineOpens) (h : U.1 ≤ g ⁻¹ᵁ V.1) :
-    (K.ideal V).map (g.appLE V.1 U.1 h).hom ≤ (K.comap g).ideal U := by
+    (U : X.affineOpens) (h : U.val ≤ g ⁻¹ᵁ V.val) :
+    (K.ideal V).map (g.appLE V.val U.val h).hom ≤ (K.comap g).ideal U := by
   have hK : K ≤ ((K.comap g).subschemeι ≫ g).ker := by
     rw [← subschemeMap_subschemeι (K.comap g) K g (K.le_map_comap g)]
     exact le_of_eq_of_le K.ker_subschemeι.symm (Scheme.Hom.le_ker_comp _ K.subschemeι)
   rw [Ideal.map_le_iff_le_comap]
   intro s hs
-  have h1 : ((((K.comap g).subschemeι ≫ g).app V.1)).hom s = 0 :=
+  have h1 : ((((K.comap g).subschemeι ≫ g).app V.val)).hom s = 0 :=
     RingHom.mem_ker.mp (Scheme.Hom.ideal_ker_le _ V (le_def.mp hK V hs))
-  have key := Scheme.Hom.appLE_comp_appLE (K.comap g).subschemeι g V.1 U.1
-    ((K.comap g).subschemeι ⁻¹ᵁ U.1) h le_rfl
+  have key := Scheme.Hom.appLE_comp_appLE (K.comap g).subschemeι g V.val U.val
+    ((K.comap g).subschemeι ⁻¹ᵁ U.val) h le_rfl
   rw [Ideal.mem_comap, ← ker_subschemeι_app, RingHom.mem_ker, ← CommRingCat.comp_apply,
     Scheme.Hom.app_eq_appLE, key]
   simp only [Scheme.Hom.appLE, CommRingCat.comp_apply, h1, map_zero]
@@ -352,9 +353,9 @@ lemma ideal_map_appLE_le_ideal_comap (K : Y.IdealSheafData) (g : X ⟶ Y) (V : Y
 /-- Membership in the kernel ideal of a composite `w ≫ g` over an affine open `V` is
 detected on the preimage `g ⁻¹ᵁ V`, provided the latter is affine. -/
 lemma _root_.AlgebraicGeometry.Scheme.Hom.mem_ker_comp {W : Scheme.{u}} (w : W ⟶ X) (g : X ⟶ Y)
-    [QuasiCompact w] [QuasiCompact g] (V : Y.affineOpens) (hV : IsAffineOpen (g ⁻¹ᵁ V.1))
-    (s : Γ(Y, V.1)) :
-    s ∈ (w ≫ g).ker.ideal V ↔ (g.app V.1).hom s ∈ w.ker.ideal ⟨g ⁻¹ᵁ V.1, hV⟩ := by
+    [QuasiCompact w] [QuasiCompact g] (V : Y.affineOpens) (hV : IsAffineOpen (g ⁻¹ᵁ V.val))
+    (s : Γ(Y, V.val)) :
+    s ∈ (w ≫ g).ker.ideal V ↔ (g.app V.val).hom s ∈ w.ker.ideal ⟨g ⁻¹ᵁ V.val, hV⟩ := by
   rw [Scheme.Hom.ker_apply, Scheme.Hom.ker_apply, RingHom.mem_ker, RingHom.mem_ker,
     Scheme.Hom.comp_app, CommRingCat.hom_comp, RingHom.comp_apply]
   exact Iff.rfl
@@ -367,14 +368,14 @@ section Mul
 sheaves is the product of their pullbacks. -/
 theorem comap_mul (f : X ⟶ Y) (I J : Y.IdealSheafData) :
     (I * J).comap f = I.comap f * J.comap f := by
-  let ι := Σ' (U : Y.affineOpens) (V : X.affineOpens), V.1 ≤ f ⁻¹ᵁ U.1
+  let ι := Σ' (U : Y.affineOpens) (V : X.affineOpens), V.val ≤ f ⁻¹ᵁ U.val
   refine ext_of_iSup_eq_top (ι := ι) (fun i ↦ i.2.1) ?_ fun ⟨U, V, e⟩ ↦ ?_
   · rw [eq_top_iff]
     intro x _
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) (ou := (f ⁻¹ᵁ U).2) hxU
+      X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) (ou := (f ⁻¹ᵁ U).is_open') hxU
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨U, hU⟩, ⟨V, hV⟩, hVU⟩, hxV⟩
   · simp only [ideal_mul, Pi.mul_apply]
     rw [ideal_comap_appLE _ f U V e, ideal_comap_appLE _ f U V e, ideal_comap_appLE _ f U V e,
@@ -459,7 +460,7 @@ lemma le_of_forall_comap_le {ι : Type*} {Z : ι → Scheme.{u}} (j : ∀ i, Z i
     [∀ i, IsOpenImmersion (j i)] (hj : ⨆ i, (j i).opensRange = ⊤) {A B : X.IdealSheafData}
     (H : ∀ i, A.comap (j i) ≤ B.comap (j i)) : A ≤ B := by
   refine le_of_iSup_eq_top (ι := Σ i, (Z i).affineOpens)
-    (fun p ↦ ⟨j p.1 ''ᵁ p.2.1, p.2.2.image_of_isOpenImmersion _⟩) ?_ fun p ↦ ?_
+    (fun p ↦ ⟨j p.1 ''ᵁ p.2.val, p.2.property.image_of_isOpenImmersion _⟩) ?_ fun p ↦ ?_
   · rw [eq_top_iff]
     intro x _
     obtain ⟨i, z, rfl⟩ := TopologicalSpace.Opens.mem_iSup.mp (hj.ge (Set.mem_univ x))
@@ -469,7 +470,7 @@ lemma le_of_forall_comap_le {ι : Type*} {Z : ι → Scheme.{u}} (j : ∀ i, Z i
   · have h := H p.1 p.2
     rw [ideal_comap_of_isOpenImmersion, ideal_comap_of_isOpenImmersion] at h
     exact (Ideal.comap_le_comap_iff_of_surjective _
-      (j p.1 |>.appIso p.2.1).commRingCatIsoToRingEquiv.symm.surjective _ _).mp h
+      (j p.1 |>.appIso p.2.val).commRingCatIsoToRingEquiv.symm.surjective _ _).mp h
 
 end Kernel
 

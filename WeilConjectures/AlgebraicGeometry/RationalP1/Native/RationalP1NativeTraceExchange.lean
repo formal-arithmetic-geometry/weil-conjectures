@@ -44,17 +44,17 @@ def finiteSecondTraceExchange
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (k : Type u) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (hpl : p ≠ l)
     (Y : Scheme.{u}) [Y.Over (Spec (.of k))] :
-    (moduleObjectDerivedPullback (Profinite.continuousMapRingObj.{u} E.1)
+    (moduleObjectDerivedPullback (Profinite.continuousMapRingObj.{u} E.val)
       (ProjectiveLine Y ↘ Y)).obj
-      ((moduleObjectDerivedPushforward (Profinite.continuousMapRingObj.{u} E.1)
+      ((moduleObjectDerivedPushforward (Profinite.continuousMapRingObj.{u} E.val)
       (ProjectiveLine Y ↘ Y)).obj
         (((DerivedCategory.singleFunctor
-          (Modules (Profinite.continuousMapRingObj.{u} E.1) (ProjectiveLine Y)) 0).obj
+          (Modules (Profinite.continuousMapRingObj.{u} E.val) (ProjectiveLine Y)) 0).obj
           (spRationalTwist (ProjectiveLine Y) l E)) ⟦(2 : ℤ)⟧)) ⟶
-    (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj.{u} E.1)
+    (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj.{u} E.val)
       (secondProjection Y)).obj
       (((DerivedCategory.singleFunctor
-        (Modules (Profinite.continuousMapRingObj.{u} E.1) (diagonalSurface Y)) 0).obj
+        (Modules (Profinite.continuousMapRingObj.{u} E.val) (diagonalSurface Y)) 0).obj
         (spRationalTwist (diagonalSurface Y) l E)) ⟦(2 : ℤ)⟧) :=
   secondTraceExchange l (some E) k p hpl Y
 

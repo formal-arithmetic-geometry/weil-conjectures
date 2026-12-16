@@ -139,7 +139,7 @@ theorem exists_supported_overlap_restriction_data
     rw [he]
     exact hV.isCompact.inter_of_isOpen hW V.isOpen W.isOpen
   have hcT : IsClosed (Subtype.val ⁻¹' T : Set V.toScheme) :=
-    hT.preimage continuous_subtype_val
+    hT.preimage continuous_subtypeVal
   have hcTc : IsCompact (Subtype.val ⁻¹' T : Set V.toScheme)ᶜ := by
     apply (Topology.IsEmbedding.subtypeVal.isCompact_iff).mpr
     have he : Subtype.val '' (Subtype.val ⁻¹' T : Set V.toScheme)ᶜ =

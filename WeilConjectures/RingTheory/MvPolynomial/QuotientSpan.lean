@@ -114,10 +114,12 @@ theorem span_range_mk_map_eq_top_iff (φ : A →+* B) (I : Ideal (MvPolynomial n
           rfl
         · simp [Θ₀]
       exact congr($this f)
-    let Θ := Ideal.Quotient.liftₐ (I.map (map φ)) Θ₀ fun x hx ↦
-      (Ideal.map_le_iff_le_comap.mpr (fun f hf ↦ by
-        rw [Ideal.mem_comap, RingHom.mem_ker, hΘ₀, Ideal.Quotient.eq_zero_iff_mem.mpr hf,
-          tmul_zero]) : I.map (map φ) ≤ RingHom.ker Θ₀) hx
+    have hΘ₀I : I.map (map φ) ≤
+        RingHom.ker (Θ₀ : MvPolynomial n B →+* B ⊗[A] (MvPolynomial n A ⧸ I)) :=
+      Ideal.map_le_iff_le_comap.mpr fun f hf ↦ by
+        rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.coe_coe, hΘ₀,
+          Ideal.Quotient.eq_zero_iff_mem.mpr hf, tmul_zero]
+    let Θ := Ideal.Quotient.liftₐ (I.map (map φ)) Θ₀ fun x hx ↦ hΘ₀I hx
     have hΘ : Function.Surjective Θ := by
       intro y
       induction y using TensorProduct.inductionOn with
@@ -234,7 +236,7 @@ theorem exists_monomials_annihilator_not_le (I : Ideal (MvPolynomial n A))
   obtain ⟨m, hm, s, hms⟩ := (Submodule.mem_localized' _ _ _ _ _).mp hx
   rw [IsLocalizedModule.mk'_eq_iff, Submonoid.smul_def, ← map_smul] at hms
   obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := p.asIdeal.primeCompl) hms
-  refine ⟨c * s, (c * s).2, ?_⟩
+  refine ⟨c * s, (c * s).property, ?_⟩
   rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, mul_smul,
     ← Submonoid.smul_def, ← hc]
   exact Submodule.smul_of_tower_mem _ c hm

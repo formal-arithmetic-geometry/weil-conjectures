@@ -88,7 +88,7 @@ theorem mem_range_fractionRingMap_of_isSeparable {π : R} (hπ : Irreducible π)
   let := isLocalHom_algebraMap_integralClosure R P L
   -- the ring `B` maps to the integrally closed ring `k⟦t⟧`
   have hmem (b : B) : ((b : L) : Q) ∈ (algebraMap (PowerSeries k) Q).range := by
-    have hb : IsIntegral R ((b : L) : Q) := b.2.map (L.val.restrictScalars R)
+    have hb : IsIntegral R ((b : L) : Q) := b.property.map (L.val.restrictScalars R)
     have hb' : IsIntegral (PowerSeries k) ((b : L) : Q) :=
       IsIntegral.map_of_comp_eq ι (RingHom.id Q) rfl hb
     obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hb'

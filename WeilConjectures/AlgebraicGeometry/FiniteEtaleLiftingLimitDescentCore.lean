@@ -66,8 +66,7 @@ theorem exists_finiteEtale_lift_of_henselianPair_of_gRing_lifting_core
       Over.mk (pullback.snd (pullback.snd T.hom jB) k) :=
     Over.isoMk (a ≪≫ d ≪≫ b.symm) (by
       dsimp [a, d, b]
-      simp [U, jA, jB, qA, qB]
-      rfl)
+      simp [U, jA, jB, qA, qB])
   exact ea ≪≫ (Over.pullback k).mapIso eT ≪≫ e
 
 end AlgebraicGeometry.Scheme

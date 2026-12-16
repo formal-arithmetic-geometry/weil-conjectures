@@ -26,7 +26,7 @@ variable {k C : Type*} [CommRing k] [CommRing C] [Algebra k C]
 /-- The automorphism of `C[1/s]` induced by an automorphism `e` of `C` fixing `s`. -/
 noncomputable def awayAlgEquiv (e : C ≃ₐ[k] C) (s : C) (hs : e s = s) :
     Localization.Away s ≃ₐ[k] Localization.Away s :=
-  AlgEquiv.ofRingEquiv (f := IsLocalization.ringEquivOfRingEquiv (M := Submonoid.powers s)
+  AlgEquiv.ofCommutes (e := IsLocalization.ringEquivOfRingEquiv (M := Submonoid.powers s)
     (T := Submonoid.powers s) (Localization.Away s) (Localization.Away s) e.toRingEquiv (by
       rw [Submonoid.map_powers]; exact congrArg _ hs)) (fun r ↦ by
     rw [IsScalarTower.algebraMap_apply k C, IsLocalization.ringEquivOfRingEquiv_eq]
@@ -46,12 +46,12 @@ namespace IsLocalization.Away
 lemma ker_mapₐ_le_nilradical {R C D Cₚ Dₚ : Type*} [CommRing R] [CommRing C] [CommRing D]
     [CommRing Cₚ] [CommRing Dₚ] [Algebra R C] [Algebra R D] [Algebra R Cₚ] [Algebra R Dₚ]
     [Algebra C Cₚ] [Algebra D Dₚ] [IsScalarTower R C Cₚ] [IsScalarTower R D Dₚ] (f : C →ₐ[R] D)
-    (hf : RingHom.ker f ≤ nilradical C) (a : C) [IsLocalization.Away a Cₚ]
+    (hf : RingHom.ker (f : C →+* D) ≤ nilradical C) (a : C) [IsLocalization.Away a Cₚ]
     [IsLocalization.Away (f a) Dₚ] :
-    RingHom.ker (mapₐ Cₚ Dₚ f a) ≤ nilradical Cₚ := by
+    RingHom.ker (mapₐ Cₚ Dₚ f a : Cₚ →+* Dₚ) ≤ nilradical Cₚ := by
   intro x hx
   obtain ⟨⟨y, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers a) x
-  rw [RingHom.mem_ker, mapₐ_apply, map, IsLocalization.map_mk',
+  rw [RingHom.mem_ker, RingHom.coe_coe, mapₐ_apply, map, IsLocalization.map_mk',
     IsLocalization.mk'_eq_zero_iff] at hx
   obtain ⟨⟨_, n, rfl⟩, hn⟩ := hx
   have hy : IsNilpotent (a ^ n * y) := mem_nilradical.1 (hf (by

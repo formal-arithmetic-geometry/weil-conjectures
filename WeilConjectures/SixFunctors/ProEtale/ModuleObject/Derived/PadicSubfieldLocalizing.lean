@@ -66,7 +66,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 /-- The leg `p_Y^*(ℓ⁻ᵏ φ) : 𝒪_{E,Y} ⟶ E_Y` as a map of `𝒪_{E,Y}`-modules; it is linear by
 `Mod.linear_of_isColimit` and the commutativity of `E_Y`. -/
 private noncomputable def coeffLeg (k : ℕ) :
-    Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y) ⟶
+    Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y) ⟶
       QuotientChange.B₀ (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y :=
   Mod.Hom.mk' (padicIntegersToPadicSubfieldInvPow ℓ E Y k) (by
     have hlin := Mod.linear_of_isColimit _
@@ -75,7 +75,7 @@ private noncomputable def coeffLeg (k : ℕ) :
         (Profinite.padicIntegersRingObjToContinuousMapRingObjInvPow_zero ℓ E)) k
     change μ ≫ padicIntegersToPadicSubfieldInvPow ℓ E Y k =
       _ ◁ padicIntegersToPadicSubfieldInvPow ℓ E Y k ≫ padicIntegersToPadicSubfield Y ℓ E ▷ _ ≫ μ
-    rw [← IsCommMonObj.mul_comm (condensedRingObj (Profinite.continuousMapRingObj E.1) Y),
+    rw [← IsCommMonObj.mul_comm (condensedRingObj (Profinite.continuousMapRingObj E.val) Y),
       BraidedCategory.braiding_naturality_left_assoc,
       BraidedCategory.braiding_naturality_right_assoc, hlin, ← Category.assoc,
       IsCommMonObj.mul_comm])
@@ -92,7 +92,7 @@ forgetful functor. -/
 private noncomputable def isColimitCoeffLegCocone :
     IsColimit (Mod.smulSequenceCocone ℓ (coeffLeg ℓ E Y) (nsmul_coeffLeg_succ ℓ E Y)) := by
   let F := Mod.forget (D := Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)
   refine isColimitOfReflects F ((IsColimit.precomposeHomEquiv
     (Mod.smulSequenceCompIso F (Mod.regular _) ℓ) _).symm
       (isColimitPadicIntegersToPadicSubfieldSmulSequenceCocone ℓ E Y) |>.ofIsoColimit ?_)
@@ -102,10 +102,10 @@ private noncomputable def isColimitCoeffLegCocone :
 /-- The coefficient `E_Y`, viewed as an `𝒪_{E,Y}`-module in degree `0`, lies in the localizing
 closure `Loc(Dᵇc(Y, 𝒪_E))`. -/
 theorem localizingBoundedConstructible_padicSubfieldCoefficient :
-    localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) Y
+    localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) Y
       (QuotientChange.B (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y) := by
   have := AB5OfSize_of_univLE.{0, 0} (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))
   exact DerivedCategory.prop_singleFunctor_of_isColimit _ (isColimitCoeffLegCocone ℓ E Y)
     fun _ ↦ le_localizingBoundedConstructible _ Y _ ((boundedConstructible _).prop_of_iso
       (DerivedCategory.singleFunctorObjUnitIso _).symm (boundedConstructible_tensorUnit _ Y))

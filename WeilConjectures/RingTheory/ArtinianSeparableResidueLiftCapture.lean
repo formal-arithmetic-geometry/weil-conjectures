@@ -86,8 +86,8 @@ theorem exists_finiteEtale_artinian_residue_lift_capture
   have hg (x : E) : IsLocalRing.residue S (g x) = ψ x :=
     FormallySmooth.mk_lift (IsLocalRing.maximalIdeal S) hnil ψ x
   -- Select its local factor; localization of an Artinian ring is surjective.
-  let q : Ideal E := RingHom.ker ψ
-  let : q.IsPrime := RingHom.ker_isPrime ψ
+  let q : Ideal E := RingHom.ker (ψ : E →+* K)
+  let : q.IsPrime := RingHom.ker_isPrime (ψ : E →+* K)
   let D' := Localization.AtPrime q
   have hsurj : Function.Surjective (algebraMap E D') :=
     IsArtinianRing.localization_surjective q.primeCompl D'

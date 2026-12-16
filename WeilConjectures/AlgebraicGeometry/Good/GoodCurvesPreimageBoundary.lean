@@ -141,7 +141,7 @@ theorem goodCurvesPreimage_boundary
     apply ((v i ≫ p i).fiberHomeo s).nonempty_congr.mpr
     exact ⟨⟨w, by
       change (j i ≫ p i) ((j i ≫ p i).fiberι s z) = s
-      exact ((j i ≫ p i).fiberHomeo s z).2⟩⟩
+      exact ((j i ≫ p i).fiberHomeo s z).property⟩⟩
   have hC : ∀ i s, Nonempty ((p i).fiber s) ∧
       GeometricallyConnected ((p i).fiberToSpecResidueField s) ∧
       topologicalKrullDim ((p i).fiber s) ≤ 1 := by
@@ -157,7 +157,7 @@ theorem goodCurvesPreimage_boundary
       change (v i ≫ Sigma.ι Ybar i) y ∈ Set.range q
       have hy : Sigma.ι Y i ((U i).ι y) ∈ Set.range (pullback.fst ν W.ι) := by
         rw [Scheme.Pullback.range_fst]
-        exact ⟨⟨(ν (Sigma.ι Y i ((U i).ι y))), y.2⟩, rfl⟩
+        exact ⟨⟨(ν (Sigma.ι Y i ((U i).ι y))), y.property⟩, rfl⟩
       obtain ⟨z, hz⟩ := hy
       refine ⟨z, ?_⟩
       change a (pullback.fst ν W.ι z) = _
@@ -175,7 +175,7 @@ theorem goodCurvesPreimage_boundary
         have he := congrArg (fun g ↦ g z) (pullback.condition (f := ν) (g := W.ι))
         change ν (pullback.fst ν W.ι z) = W.ι (pullback.snd ν W.ι z) at he
         rw [he]
-        exact (pullback.snd ν W.ι z).2
+        exact (pullback.snd ν W.ι z).property
       refine ⟨i, ⟨y, hw⟩, ?_⟩
       change (v i ≫ Sigma.ι Ybar i) ⟨y, hw⟩ = a (pullback.fst ν W.ι z)
       rw [← hy]

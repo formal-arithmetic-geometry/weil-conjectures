@@ -82,26 +82,26 @@ private theorem isIso_kunnethMap_coordinateSliceTrait_of_isIso_sliceFst
     {A : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj 𝔽 X))}
     (hA : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) M.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) M.generic
       ((finiteCoefficientDerivedEquivalence M.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj (L((M.ε)^*⟦𝔽⟧).obj A)))
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj (L((M.ε)^*⟦𝔽⟧).obj A)))
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj 𝔽 Y))}
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) N.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) N.generic
       ((finiteCoefficientDerivedEquivalence N.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj (L((N.ε)^*⟦𝔽⟧).obj B)))
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj (L((N.ε)^*⟦𝔽⟧).obj B)))
     (h : IsIso (kunnethMap 𝔽 (sliceFst hM hP hb) (sliceSnd hN hpb hP hgen hb) A B)) :
     IsIso (kunnethMap 𝔽 (coordinateSliceTraitMap φ₁ b D)
       (coordinateSliceTraitSnd hP hb D (φ₂ := φ₂))
       ((L((coordinateSliceTraitGeneric hM b hb D)^*⟦𝔽⟧)).obj ((L((M.ε)^*⟦𝔽⟧)).obj A))
       ((L((N.ε)^*⟦𝔽⟧)).obj B)) := by
   have hAS : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1)))
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val)))
       (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))
       ((finiteCoefficientDerivedEquivalence
         (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj
           ((L((coordinateSliceTraitGeneric hM b hb D)^*⟦𝔽⟧)).obj ((L((M.ε)^*⟦𝔽⟧)).obj A))) :=
     ProEtale.plusEtaleOrigin_finiteCoefficientDerivedEquivalence_leftDerivedUpperStar_obj
       _ (coordinateSliceTraitGeneric hM b hb D) hA
@@ -109,11 +109,11 @@ private theorem isIso_kunnethMap_coordinateSliceTrait_of_isIso_sliceFst
       ((L((coordinateSliceTraitGeneric hM b hb D)^*⟦𝔽⟧)).obj ((L((M.ε)^*⟦𝔽⟧)).obj A))) :=
     isIso_pullbackExchange_coordinateSliceTraitChangeHom_residueField hM b hb D E hAS
   have hBP : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1)))
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val)))
       (pullback (pullback.snd (φ₁.total ≫ b) D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))
       ((finiteCoefficientDerivedEquivalence
         (pullback (pullback.snd (φ₁.total ≫ b) D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj
           ((L((coordinateSliceTraitMapGeneric φ₁ b D)^*⟦𝔽⟧)).obj
             ((L((coordinateSliceTraitGeneric hM b hb D)^*⟦𝔽⟧)).obj ((L((M.ε)^*⟦𝔽⟧)).obj A)) ⊗
           (L((coordinateSliceTraitGeneric hP (φ₁.total ≫ b) (comp_coordinate_fst hb) D ≫

@@ -42,14 +42,14 @@ written out, for `isIso_projectionMap_padicAlgClRingObj_of_integral`. It is priv
 large statement is skipped by the export of library-suggestion data. -/
 private theorem isIso_projectionMap_app_app_padicSubfield_of_padicIntegers_aux
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (M₀ : DerivedCategory (Mod (Sheaf (ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)))
     (n m : ℤ) (hn : K₀.IsGE n)
     (hm : (((curriedTensor _).obj K₀).obj
-      (((f)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).leftDerivedFunctor.obj M₀)).IsGE m)
-    (h : IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.1) f).app K₀).app M₀)) :
-    IsIso (((projectionMap (Profinite.continuousMapRingObj E.1) f).app
+      (((f)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).leftDerivedFunctor.obj M₀)).IsGE m)
+    (h : IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.val) f).app K₀).app M₀)) :
+    IsIso (((projectionMap (Profinite.continuousMapRingObj E.val) f).app
       ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
         X)).leftDerivedFunctor.obj K₀)).app
       ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
@@ -59,7 +59,7 @@ private theorem isIso_projectionMap_app_app_padicSubfield_of_padicIntegers_aux
     (by exact_mod_proofs isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E f K₀ n)
     (by exact_mod_proofs (isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E f
       (((curriedTensor _).obj K₀).obj
-        (((f)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).leftDerivedFunctor.obj M₀)) m))
+        (((f)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).leftDerivedFunctor.obj M₀)) m))
     (by exact_mod_proofs h)
   exact_mod_proofs e
 

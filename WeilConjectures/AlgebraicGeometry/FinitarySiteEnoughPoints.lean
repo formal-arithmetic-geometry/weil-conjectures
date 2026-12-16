@@ -121,7 +121,7 @@ private theorem small_family_of_section_separation
   let s (i : D) := sheafSectionEquiv J (Q i) i.1 (a i)
   let t (i : D) := sheafSectionEquiv J (Q i) i.1 (b i)
   let ι := {i : D // s i ≠ t i}
-  choose p x hp using fun i : ι ↦ hsep (Q i.1) i.1.1 (s i.1) (t i.1) i.2
+  choose p x hp using fun i : ι ↦ hsep (Q i.val) i.val.1 (s i.val) (t i.val) i.property
   refine ⟨ι, p, ?_⟩
   have hc := point_family_conservative.{u, u, w, max u w} J ι p ?_
   · intro F G f hf

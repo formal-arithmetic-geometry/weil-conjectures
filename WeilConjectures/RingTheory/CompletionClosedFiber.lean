@@ -46,8 +46,9 @@ theorem isGeometricallyRegular_closedFiber
   let qk : (A ⧸ m) ≃ₐ[A] k := AlgEquiv.ofBijective (IsScalarTower.toAlgHom A (A ⧸ m) k)
     m.bijective_algebraMap_quotient_residueField
   let eq : (B ⧸ m.map (algebraMap A B)) ≃ₐ[A] (A ⧸ m) :=
-    (Ideal.quotientEquivAlgOfEq A
-      (AdicCompletion.ker_evalOneₐ_eq_map m m.fg_of_isNoetherianRing).symm).trans
+    (Ideal.quotientEquivAlgOfEq A (J := RingHom.ker (AdicCompletion.evalOneₐ m : B →+* A ⧸ m))
+      (by rw [← AlgHom.toRingHom_eq_coe,
+        AdicCompletion.ker_evalOneₐ_eq_map m m.fg_of_isNoetherianRing])).trans
       (Ideal.quotientKerAlgEquivOfSurjective (AdicCompletion.evalOneₐ_surjective m))
   let eA : (k ⊗[A] B) ≃ₐ[A] k :=
     (Algebra.TensorProduct.congr qk.symm (AlgEquiv.refl : B ≃ₐ[A] B)).trans

@@ -12,6 +12,7 @@ public import Mathlib.Topology.Baire.Lemmas
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import WeilConjectures.RepresentationTheory.WeilGroupBoundedExtension
 public import Mathlib.Analysis.Normed.Field.Approximation
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Stable lattices for bounded `ℚ̄_ℓ`-representations
@@ -127,7 +128,7 @@ theorem coe_restrictOrbitLattice_apply (ρ : W →* (M ≃ₗ[ℚ_[ℓ]] M))
 /-- The coordinates of a vector of the orbit lattice, as a `ℤ_ℓ`-linear map. -/
 noncomputable def orbitLatticeCoord (ρ : W →* (M ≃ₗ[ℚ_[ℓ]] M)) (c : κ → M →ₗ[ℚ_[ℓ]] ℚ_[ℓ]) :
     ρ.orbitLattice c →ₗ[ℤ_[ℓ]] κ → ℤ_[ℓ] where
-  toFun x i := ⟨c i x, by simpa using x.2 1 i⟩
+  toFun x i := ⟨c i x, by simpa using x.property 1 i⟩
   map_add' x y := by
     ext i
     simp
@@ -316,7 +317,7 @@ theorem ofSubalgebraCoord_restrictOver {F : V ≃ₗ[Ω] V} {b : Basis ι Ω V} 
     (h : F.IsDefinedOver b A) (x : ι → A) :
     b.ofSubalgebraCoord A (restrictOver h x) = F (b.ofSubalgebraCoord A x) := by
   apply b.equivFun.injective
-  rw [Basis.equivFun_ofSubalgebraCoord, Basis.equivFun_apply, ← coe_coe (e := F),
+  rw [Basis.equivFun_ofSubalgebraCoord, Basis.equivFun_apply, ← coe_toLinearMap F,
     ← LinearMap.toMatrix_mulVec_repr b b,
     ← Basis.equivFun_apply, Basis.equivFun_ofSubalgebraCoord, ← matrixOver_map_val h]
   funext i

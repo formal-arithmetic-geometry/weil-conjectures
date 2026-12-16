@@ -49,8 +49,8 @@ noncomputable def P0Index.map (R : Type u) [CommRing R]
     (K : WeilFilteredObject (CochainComplex (ModuleCat.{u} R) ℤ))
     (n : ℤ) : P0Index R K n → K.obj.X n := fun z =>
   match z with
-  | Sum.inl z => z.1
-  | Sum.inr z => z.2.1
+  | Sum.inl z => z.val
+  | Sum.inr z => z.2.val
 
 /-- The cochain complex which is free on `ι n` in degree `n`, with zero differential.
 Stacks Project, More on Algebra, Tag 0H7X. -/
@@ -172,7 +172,7 @@ noncomputable abbrev P0StepComplex (i : ℤ) : CochainComplex (ModuleCat.{u} R) 
 
 /-- The inclusion of the model of `F^i P₀` into `P₀`. -/
 noncomputable abbrev P0StepComplex.ι (i : ℤ) : P0StepComplex R K i ⟶ P0Complex R K :=
-  freeZeroComplexMap R fun _ z ↦ Sum.inr z.1
+  freeZeroComplexMap R fun _ z ↦ Sum.inr z.val
 
 instance (i : ℤ) : Mono (P0StepComplex.ι R K i) :=
   mono_freeZeroComplexMap R _ fun _ ↦ Sum.inr_injective.comp Subtype.val_injective
@@ -180,7 +180,7 @@ instance (i : ℤ) : Mono (P0StepComplex.ι R K i) :=
 /-- The inclusion of the model of `F^{i'} P₀` into the model of `F^i P₀` for `i ≤ i'`. -/
 noncomputable abbrev P0StepComplex.ofLE {i i' : ℤ} (h : i ≤ i') :
     P0StepComplex R K i' ⟶ P0StepComplex R K i :=
-  freeZeroComplexMap R fun _ z ↦ ⟨z.1, h.trans z.2⟩
+  freeZeroComplexMap R fun _ z ↦ ⟨z.val, h.trans z.property⟩
 
 instance {i i' : ℤ} (h : i ≤ i') : Mono (P0StepComplex.ofLE R K h) :=
   mono_freeZeroComplexMap R _ fun _ _ _ hzz ↦ Subtype.ext (Subtype.mk.inj hzz)
@@ -215,10 +215,10 @@ noncomputable def P0Map : P0Complex R K ⟶ K.obj where
       cases z with
       | inl z =>
         simp only [P0Index.map, map_smul]
-        exact (congrArg (a • ·) z.2).trans (smul_zero a)
+        exact (congrArg (a • ·) z.property).trans (smul_zero a)
       | inr z =>
         simp only [P0Index.map, map_smul]
-        exact (congrArg (a • ·) z.2.2.2).trans (smul_zero a)
+        exact (congrArg (a • ·) z.2.property.2).trans (smul_zero a)
     refine h.trans ?_
     rw [freeZeroComplex_d]
     exact zero_comp.symm
@@ -235,14 +235,15 @@ theorem P0Map_preserves (i : ℤ) : ∃ lift : ((P0Filtered R K).filtration.F i 
   obtain ⟨ψ, hψ⟩ := HomologicalComplex.exists_lift_of_degreewise_lift
     (K.filtration.F i).arrow (P0StepComplex.ι R K i ≫ P0Map R K)
     (fun n ↦ ModuleCat.ofHom (Finsupp.linearCombination R fun z : P0StepIndex R K i n ↦
-      (Subobject.ofLE (K.filtration.F z.1.1) (K.filtration.F i)
-        (K.filtration.antitone z.2)).f n z.1.2.2.1.choose))
+      (Subobject.ofLE (K.filtration.F z.val.1) (K.filtration.F i)
+        (K.filtration.antitone z.property)).f n z.val.2.property.1.choose))
     (fun n ↦ ModuleCat.hom_ext (Finsupp.lhom_ext fun z a ↦ by
       obtain ⟨⟨j, v, hv, hd⟩, hij⟩ := z
       have h := Subobject.ofLE_arrow_f_apply (K.filtration.antitone hij) n hv.choose
       have e0 : (ModuleCat.ofHom (Finsupp.linearCombination R fun z : P0StepIndex R K i n ↦
-          (Subobject.ofLE (K.filtration.F z.1.1) (K.filtration.F i)
-            (K.filtration.antitone z.2)).f n z.1.2.2.1.choose) ≫ (K.filtration.F i).arrow.f n)
+          (Subobject.ofLE (K.filtration.F z.val.1) (K.filtration.F i)
+            (K.filtration.antitone z.property)).f n z.val.2.property.1.choose) ≫ (K.filtration.F
+                i).arrow.f n)
           (Finsupp.single ⟨⟨j, v, hv, hd⟩, hij⟩ a) = a • v := by
         erw [ModuleCat.comp_apply, ModuleCat.ofHom_apply, Finsupp.linearCombination_single,
           map_smul]

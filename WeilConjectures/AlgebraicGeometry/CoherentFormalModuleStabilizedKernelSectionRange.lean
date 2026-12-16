@@ -36,32 +36,32 @@ theorem coherentFormalModule_stabilized_kernel_section_range
           (Abelian.image.ι (kernel.ι (α.hom.app (op (m + c))) ≫
             F.obj.map (homOfLE (Nat.le_add_right m c)).op)))
     (U : X.affineOpens)
-    (M N : ModuleCat.{u} (AdicCompletion (I.ideal U) Γ(X, U.1)))
-    (f : M ⟶ N) (hN : Module.Finite (AdicCompletion (I.ideal U) Γ(X, U.1)) N)
+    (M N : ModuleCat.{u} (AdicCompletion (I.ideal U) Γ(X, U.val)))
+    (f : M ⟶ N) (hN : Module.Finite (AdicCompletion (I.ideal U) Γ(X, U.val)) N)
     (p : ∀ n : ℕ,
       ((ModuleCat.restrictScalars
-        (algebraMap Γ(X, U.1) (AdicCompletion (I.ideal U) Γ(X, U.1)))).obj M)
-          →ₗ[Γ(X, U.1)] Γ(F.obj.obj (op n), U.1))
-    (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.1))
+        (algebraMap Γ(X, U.val) (AdicCompletion (I.ideal U) Γ(X, U.val)))).obj M)
+          →ₗ[Γ(X, U.val)] Γ(F.obj.obj (op n), U.val))
+    (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.val))
     (hp : ∀ n : ℕ, Function.Surjective (p n))
     (hpk : ∀ (n : ℕ) (x : M), p n x = 0 ↔
       x ∈ ((I.ideal U).map
-        (algebraMap Γ(X, U.1) (AdicCompletion (I.ideal U) Γ(X, U.1)))) ^ (n + 1) •
-          (⊤ : Submodule (AdicCompletion (I.ideal U) Γ(X, U.1)) M))
+        (algebraMap Γ(X, U.val) (AdicCompletion (I.ideal U) Γ(X, U.val)))) ^ (n + 1) •
+          (⊤ : Submodule (AdicCompletion (I.ideal U) Γ(X, U.val)) M))
     (hqk : ∀ (n : ℕ) (y : N), q n y = 0 ↔
       y ∈ ((I.ideal U).map
-        (algebraMap Γ(X, U.1) (AdicCompletion (I.ideal U) Γ(X, U.1)))) ^ (n + 1) •
-          (⊤ : Submodule (AdicCompletion (I.ideal U) Γ(X, U.1)) N))
-    (hf : ∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.1 (p n x))
+        (algebraMap Γ(X, U.val) (AdicCompletion (I.ideal U) Γ(X, U.val)))) ^ (n + 1) •
+          (⊤ : Submodule (AdicCompletion (I.ideal U) Γ(X, U.val)) N))
+    (hf : ∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.val (p n x))
     (ht : ∀ (l m : ℕ) (h : m ≤ l) (x : M),
-      p m x = (F.obj.map (homOfLE h).op).app U.1 (p l x)) :
+      p m x = (F.obj.map (homOfLE h).op).app U.val (p l x)) :
     ∀ m : ℕ, Set.range (fun z : f.hom.ker ↦ p m (f.hom.ker.subtype z)) =
       Set.range ((Abelian.image.ι (kernel.ι (α.hom.app (op (m + c))) ≫
-        F.obj.map (homOfLE (Nat.le_add_right m c)).op)).app U.1) := by
+        F.obj.map (homOfLE (Nat.le_add_right m c)).op)).app U.val) := by
   classical
-  let R := AdicCompletion (I.ideal U) Γ(X, U.1)
-  let K := (I.ideal U).map (algebraMap Γ(X, U.1) R)
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  let R := AdicCompletion (I.ideal U) Γ(X, U.val)
+  let K := (I.ideal U).map (algebraMap Γ(X, U.val) R)
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   have : IsNoetherianRing R := AdicCompletion.isNoetherianRing (I.ideal U)
   obtain ⟨d, hd⟩ := LinearMap.adic_kernel_image_bound K f.hom
   intro m
@@ -92,18 +92,18 @@ theorem coherentFormalModule_stabilized_kernel_section_range
   have hs : Subobject.mk (Abelian.image.ι a) = Subobject.mk (Abelian.image.ι b) :=
     hc l m hl
   let e := Subobject.isoOfMkEqMk (Abelian.image.ι a) (Abelian.image.ι b) hs
-  have hr : Set.range ((Abelian.image.ι a).app U.1) =
-      Set.range ((Abelian.image.ι b).app U.1) := by
+  have hr : Set.range ((Abelian.image.ι a).app U.val) =
+      Set.range ((Abelian.image.ι b).app U.val) := by
     ext x
     constructor
     · rintro ⟨z, rfl⟩
-      refine ⟨e.hom.app U.1 z, ?_⟩
+      refine ⟨e.hom.app U.val z, ?_⟩
       have hw : e.hom ≫ Abelian.image.ι b = Abelian.image.ι a := by simp [e]
-      exact congrArg (fun t ↦ t.app U.1 z) hw
+      exact congrArg (fun t ↦ t.app U.val z) hw
     · rintro ⟨z, rfl⟩
-      refine ⟨e.inv.app U.1 z, ?_⟩
+      refine ⟨e.inv.app U.val z, ?_⟩
       have hw : e.inv ≫ Abelian.image.ι a = Abelian.image.ι b := by simp [e]
-      exact congrArg (fun t ↦ t.app U.1 z) hw
+      exact congrArg (fun t ↦ t.app U.val z) hw
   have hk : Set.image (fun x : M ↦ p m x) (f.hom.ker : Set M) =
       Set.range (fun z : f.hom.ker ↦ p m (f.hom.ker.subtype z)) := by
     ext x
@@ -113,7 +113,7 @@ theorem coherentFormalModule_stabilized_kernel_section_range
     · rintro ⟨z, rfl⟩
       exact ⟨z.val, z.property, rfl⟩
   have hh : Set.image (fun x : M ↦ p m x) (f.hom.ker : Set M) =
-      Set.range (a.app U.1) := heq.symm.trans htrans
+      Set.range (a.app U.val) := heq.symm.trans htrans
   exact hk.symm.trans (hh.trans (him.1.symm.trans hr))
 
 end AlgebraicGeometry

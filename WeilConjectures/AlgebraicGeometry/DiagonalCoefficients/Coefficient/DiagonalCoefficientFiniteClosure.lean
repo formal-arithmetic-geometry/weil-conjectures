@@ -137,7 +137,7 @@ private theorem rationalLine_triangle
 private theorem bottomField_le
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l) :
     bottomField l ≤ E :=
-  show (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1 from bot_le
+  show (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val from bot_le
 
 private theorem zlRationalLine_triangle
     (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
@@ -244,10 +244,10 @@ theorem diagonalCoefficient_finiteClosure
     (hY : IsUnit (l : Γ(Y, ⊤)))
     (d : Diagram (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y (zlLine l))
     (i : ∀ E : PadicAlgCl.FiniteIntermediateField l,
-      Diagram (Profinite.padicIntegersRingObj.{u} l E.1) Y
+      Diagram (Profinite.padicIntegersRingObj.{u} l E.val) Y
         (fun X ↦ spIntegralTwist X l E))
     (r : ∀ E : PadicAlgCl.FiniteIntermediateField l,
-      Diagram (Profinite.continuousMapRingObj.{u} E.1) Y
+      Diagram (Profinite.continuousMapRingObj.{u} E.val) Y
         (fun X ↦ spRationalTwist X l E))
     (hi : ∀ E : PadicAlgCl.FiniteIntermediateField l,
       ScalarCompatibility (integralMap l E) Y (zlLine l)

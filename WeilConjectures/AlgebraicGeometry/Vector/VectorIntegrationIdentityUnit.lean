@@ -170,8 +170,8 @@ namespace AlgebraicGeometry.Etale
 attribute [local implicit_reducible] ordinaryFiniteSingleFunctor
 
 -- Reuse the abelian and derived-category instance proofs captured by this category.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 -- The argument of ConstantPullbackIdentityCoherence works for general abelian coefficients.
 end AlgebraicGeometry.Etale

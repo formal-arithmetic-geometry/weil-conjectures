@@ -46,7 +46,7 @@ private theorem fraction_at_generic {S : Scheme.{u}} [IsAffine S] [IsIntegral S]
     RingEquiv.ofBijective (S.residue (genericPoint S)).hom
       ⟨RingHom.injective _, S.residue_surjective (genericPoint S)⟩
   let ea : S.functionField ≃ₐ[Γ(S, ⊤)] S.residueField (genericPoint S) :=
-    { er with commutes' a := rfl }
+    .ofCommutes er fun _ ↦ rfl
   exact IsFractionRing.of_algEquiv ea
 
 
@@ -88,7 +88,8 @@ private theorem polynomial_quotient_base_change
   let e : K ⊗[A] MvPolynomial σ A ≃ₐ[K] MvPolynomial σ K :=
     MvPolynomial.algebraTensorAlgEquiv A K
   have hmap : Ideal.span {MvPolynomial.map (algebraMap A K) P} =
-      (Ideal.span {P} |>.map (includeRight (A := K) (R := A))).map e := by
+      (Ideal.span {P} |>.map (includeRight (A := K) (R := A) (B := MvPolynomial σ A)).toRingHom).map
+        (e : K ⊗[A] MvPolynomial σ A →+* MvPolynomial σ K) := by
     change Ideal.span {MvPolynomial.map (algebraMap A K) P} =
       ((Ideal.span {P}).map (includeRight (A := K) (R := A)).toRingHom).map e.toRingEquiv.toRingHom
     rw [Ideal.map_map, Ideal.map_span]

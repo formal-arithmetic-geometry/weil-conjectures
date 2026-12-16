@@ -41,8 +41,8 @@ topological groups `A ≃ₜ+ B`. -/
 @[simps]
 noncomputable def continuousSheafMapIso (e : A ≃ₜ+ B) :
     continuousSheaf S A ≅ continuousSheaf S B where
-  hom := continuousSheafMap S (e : ContinuousAddMonoidHom A B)
-  inv := continuousSheafMap S (e.symm : ContinuousAddMonoidHom B A)
+  hom := continuousSheafMap S e.toContinuousAddMonoidHom
+  inv := continuousSheafMap S e.symm.toContinuousAddMonoidHom
   hom_inv_id := by
     ext V x
     exact congrArg ULift.up (ContinuousMap.ext fun t ↦ e.symm_apply_apply _)

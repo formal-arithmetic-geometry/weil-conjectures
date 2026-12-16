@@ -141,12 +141,16 @@ theorem finitePerfectAdic_quotient_coordinate_tower
     obtain ⟨e⟩ := completedAdicDerivedChange_kFlat_iso X (completedAdicCommProjection X d n) P hPi
     let SR := finiteCoefficientSliceRestriction X (A ⧸ d.ideal ^ (n + 1))
       (completedAdicFiniteCommRing X d n) (φ n) V
+    let F := completedAdicChange X (completedAdicCommProjection X d n)
+    let e₁ : DerivedCategory.Q.obj ((SR.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≅
+        DerivedCategory.Q.obj (((finitePerfectAdicQuotientStrictCoordinates X d φ V
+          n).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
+      DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso
+        (F := F) (G := SR) (Iso.refl _) (ComplexShape.up ℤ)).app P)
     exact ⟨SR.mapDerivedCategory.mapIso
       ((completedAdicQuotientReduction X d n).mapIso eP.symm ≪≫ e) ≪≫
-      SR.mapDerivedCategoryFactors.app _ ≪≫
-      DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso
-        (F := completedAdicChange X (completedAdicCommProjection X d n)) (G := SR)
-        (Iso.refl _) (ComplexShape.up ℤ)).app P)⟩
+      SR.mapDerivedCategoryFactors.app _ ≪≫ e₁⟩
   let εJ (n : ℕ) := (hJ n).some
   -- the reduction tower is computed by the strict tower of `P`
   have hT : Nonempty (DerivedCategory.Q.obj

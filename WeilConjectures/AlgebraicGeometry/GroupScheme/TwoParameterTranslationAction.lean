@@ -157,7 +157,7 @@ private theorem translation_double_factor (v : infPoints G)
     (hp : f ≫ G.left.dualNumbersProj =
       G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj)
     (hk : f ≫ G.hom.dualNumbers = G.hom.dualNumbers.dualNumbers ≫ h.left) :
-    (translationDoublePoint G * (translationDoubleParameters G ≫ h ≫ v.1)).left =
+    (translationDoublePoint G * (translationDoubleParameters G ≫ h ≫ v.val)).left =
       f ≫ infinitesimalRightTranslation G v := by
   let Y := Over.mk (G.left.dualNumbersProj ≫ G.hom)
   let F : translationDoubleSource G ⟶ Y := Over.homMk f (by
@@ -165,13 +165,13 @@ private theorem translation_double_factor (v : infPoints G)
     rw [← Category.assoc, hp]
     rfl)
   let p : Y ⟶ G := Over.homMk G.left.dualNumbersProj rfl
-  let q : Y ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.1.left) (by
-    rw [Category.assoc, Over.w v.1]
+  let q : Y ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.val.left) (by
+    rw [Category.assoc, Over.w v.val]
     exact Scheme.Hom.dualNumbers_comp_proj G.hom)
   have hp' : F ≫ p = translationDoublePoint G := Over.OverMorphism.ext hp
-  have hq : F ≫ q = translationDoubleParameters G ≫ h ≫ v.1 := by
+  have hq : F ≫ q = translationDoubleParameters G ≫ h ≫ v.val := by
     apply Over.OverMorphism.ext
-    change f ≫ G.hom.dualNumbers ≫ v.1.left = _
+    change f ≫ G.hom.dualNumbers ≫ v.val.left = _
     rw [← Category.assoc, hk, Category.assoc]
     rfl
   have hh := congrArg Over.Hom.left (MonObj.comp_mul F p q)
@@ -181,7 +181,7 @@ private theorem translation_double_factor (v : infPoints G)
 
 /-- Forgetting δ gives the usual ε-translation. -/
 private theorem liftedTwoParameterTranslation_epsilon_proj (v : infPoints G) :
-    liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.1) ≫
+    liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.val) ≫
       G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj =
         G.left.dualNumbers.dualNumbersProj ≫ infinitesimalRightTranslation G v := by
   rw [liftedTwoParameterTranslation_proj]
@@ -191,7 +191,7 @@ private theorem liftedTwoParameterTranslation_epsilon_proj (v : infPoints G) :
 
 /-- Forgetting ε gives the usual δ-translation. -/
 private theorem liftedTwoParameterTranslation_delta_proj (v : infPoints G) :
-    liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.1) ≫
+    liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.val) ≫
       G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj =
         G.left.dualNumbersProj.dualNumbers ≫ infinitesimalRightTranslation G v := by
   rw [liftedTwoParameterTranslation_proj]
@@ -211,7 +211,7 @@ private theorem infinitesimal_translation_base (v : infPoints G) :
 
 /-- The ε-translation lift acts identically on the underlying space. -/
 private theorem liftedTwoParameterTranslation_epsilon_base (v : infPoints G) :
-    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.1)).base =
+    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.val)).base =
       𝟙 _ := by
   have h := congrArg (fun f : G.left.dualNumbers.dualNumbers ⟶ G.left ↦ f.base)
     (liftedTwoParameterTranslation_epsilon_proj G v)
@@ -224,7 +224,7 @@ private theorem liftedTwoParameterTranslation_epsilon_base (v : infPoints G) :
 
 /-- The δ-translation lift acts identically on the underlying space. -/
 private theorem liftedTwoParameterTranslation_delta_base (v : infPoints G) :
-    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.1)).base =
+    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.val)).base =
       𝟙 _ := by
   have h := congrArg (fun f : G.left.dualNumbers.dualNumbers ⟶ G.left ↦ f.base)
     (liftedTwoParameterTranslation_delta_proj G v)
@@ -287,10 +287,10 @@ private theorem lift_preimage (z : Scheme.dualNumbers₂Over S ⟶ G)
 
 private theorem lifted_epsilon_constants (v : infPoints G) (U : G.left.Opens)
     (a : Γ(G.left, U)) :
-    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.1)).appLE U U
+    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.val)).appLE U U
       (lift_preimage G _ (liftedTwoParameterTranslation_epsilon_base G v) U)
       (inl (inl a)) = inl ⟨a, invariantCoefficient G v U a⟩ := by
-  let F := liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.1)
+  let F := liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.val)
   have eF := lift_preimage G _ (liftedTwoParameterTranslation_epsilon_base G v) U
   have h := ConcreteCategory.congr_hom (Scheme.Hom.appLE_comp_appLE F
     (G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj) U U U le_rfl eF) a
@@ -315,10 +315,10 @@ private theorem lifted_epsilon_constants (v : infPoints G) (U : G.left.Opens)
 
 private theorem lifted_delta_constants (v : infPoints G) (U : G.left.Opens)
     (a : Γ(G.left, U)) :
-    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.1)).appLE U U
+    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.val)).appLE U U
       (lift_preimage G _ (liftedTwoParameterTranslation_delta_base G v) U)
       (inl (inl a)) = ⟨inl a, inl (invariantCoefficient G v U a)⟩ := by
-  let F := liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.1)
+  let F := liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.val)
   have eF := lift_preimage G _ (liftedTwoParameterTranslation_delta_base G v) U
   have h := ConcreteCategory.congr_hom (Scheme.Hom.appLE_comp_appLE F
     (G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj) U U U le_rfl eF) a
@@ -435,7 +435,7 @@ private theorem delta_formula {R : Type u} [CommRing R]
 
 private theorem lifted_epsilon_app (v : infPoints G) (U : G.left.Opens)
     (x : DualNumber (DualNumber Γ(G.left, U))) :
-    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.1)).appLE U U
+    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjεOver S ≫ v.val)).appLE U U
       (lift_preimage G _ (liftedTwoParameterTranslation_epsilon_base G v) U) x =
       epsilonSectionAction (invariantCoefficient G v U) x := by
   have hp := double_parameters G _ (liftedTwoParameterTranslation_over G _)
@@ -445,7 +445,7 @@ private theorem lifted_epsilon_app (v : infPoints G) (U : G.left.Opens)
 
 private theorem lifted_delta_app (v : infPoints G) (U : G.left.Opens)
     (x : DualNumber (DualNumber Γ(G.left, U))) :
-    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.1)).appLE U U
+    (liftedTwoParameterTranslation G (Scheme.dualNumbersProjδOver S ≫ v.val)).appLE U U
       (lift_preimage G _ (liftedTwoParameterTranslation_delta_base G v) U) x =
       deltaSectionAction (invariantCoefficient G v U) x := by
   have hp := double_parameters G _ (liftedTwoParameterTranslation_over G _)
@@ -483,14 +483,14 @@ private theorem appLE_comp_same {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 private theorem lifted_commutator_base (v w : infPoints G) :
     (liftedTwoParameterTranslation G
-      ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1) *
-        (Scheme.dualNumbersProjεOver S ≫ v.1)⁻¹ *
-          (Scheme.dualNumbersProjδOver S ≫ w.1)⁻¹)).base = 𝟙 _ := by
+      ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val) *
+        (Scheme.dualNumbersProjεOver S ≫ v.val)⁻¹ *
+          (Scheme.dualNumbersProjδOver S ≫ w.val)⁻¹)).base = 𝟙 _ := by
   rw [← GrpObj.comp_inv, ← GrpObj.comp_inv]
   change (liftedTwoParameterTranslation G
-    ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1) *
-      (Scheme.dualNumbersProjεOver S ≫ (v⁻¹).1) *
-        (Scheme.dualNumbersProjδOver S ≫ (w⁻¹).1))).base = _
+    ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val) *
+      (Scheme.dualNumbersProjεOver S ≫ (v⁻¹).val) *
+        (Scheme.dualNumbersProjδOver S ≫ (w⁻¹).val))).base = _
   rw [← liftedTwoParameterTranslation_comp, ← liftedTwoParameterTranslation_comp,
     ← liftedTwoParameterTranslation_comp]
   simp only [Scheme.Hom.comp_base, liftedTwoParameterTranslation_epsilon_base,
@@ -523,22 +523,22 @@ private theorem lift_mul_app (z t : Scheme.dualNumbers₂Over S ⟶ G)
 
 private theorem lift_word_app (v₁ v₂ v₃ v₄ : infPoints G) (U : G.left.Opens)
     (e : U ≤ liftedTwoParameterTranslation G
-      ((Scheme.dualNumbersProjεOver S ≫ v₁.1) * (Scheme.dualNumbersProjδOver S ≫ v₂.1) *
-        (Scheme.dualNumbersProjεOver S ≫ v₃.1) *
-          (Scheme.dualNumbersProjδOver S ≫ v₄.1)) ⁻¹ᵁ U)
+      ((Scheme.dualNumbersProjεOver S ≫ v₁.val) * (Scheme.dualNumbersProjδOver S ≫ v₂.val) *
+        (Scheme.dualNumbersProjεOver S ≫ v₃.val) *
+          (Scheme.dualNumbersProjδOver S ≫ v₄.val)) ⁻¹ᵁ U)
     (x : DualNumber (DualNumber Γ(G.left, U))) :
     (liftedTwoParameterTranslation G
-      ((Scheme.dualNumbersProjεOver S ≫ v₁.1) * (Scheme.dualNumbersProjδOver S ≫ v₂.1) *
-        (Scheme.dualNumbersProjεOver S ≫ v₃.1) *
-          (Scheme.dualNumbersProjδOver S ≫ v₄.1))).appLE U U e x =
+      ((Scheme.dualNumbersProjεOver S ≫ v₁.val) * (Scheme.dualNumbersProjδOver S ≫ v₂.val) *
+        (Scheme.dualNumbersProjεOver S ≫ v₃.val) *
+          (Scheme.dualNumbersProjδOver S ≫ v₄.val))).appLE U U e x =
       epsilonSectionAction (invariantCoefficient G v₁ U)
         (deltaSectionAction (invariantCoefficient G v₂ U)
           (epsilonSectionAction (invariantCoefficient G v₃ U)
             (deltaSectionAction (invariantCoefficient G v₄ U) x))) := by
-  let z₁ := Scheme.dualNumbersProjεOver S ≫ v₁.1
-  let z₂ := Scheme.dualNumbersProjδOver S ≫ v₂.1
-  let z₃ := Scheme.dualNumbersProjεOver S ≫ v₃.1
-  let z₄ := Scheme.dualNumbersProjδOver S ≫ v₄.1
+  let z₁ := Scheme.dualNumbersProjεOver S ≫ v₁.val
+  let z₂ := Scheme.dualNumbersProjδOver S ≫ v₂.val
+  let z₃ := Scheme.dualNumbersProjεOver S ≫ v₃.val
+  let z₄ := Scheme.dualNumbersProjδOver S ≫ v₄.val
   have h₁ := liftedTwoParameterTranslation_epsilon_base G v₁
   have h₂ := liftedTwoParameterTranslation_delta_base G v₂
   have h₃ := liftedTwoParameterTranslation_epsilon_base G v₃
@@ -562,26 +562,26 @@ coefficientwise square-zero operators, before extracting any mixed coefficient. 
 theorem twoParameterRightTranslation_commutator_app
     (v w : infPoints G) (U : G.left.Opens)
     (e : U ≤ (twoParameterRightTranslation G
-      ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1) *
-        (Scheme.dualNumbersProjεOver S ≫ v.1)⁻¹ *
-          (Scheme.dualNumbersProjδOver S ≫ w.1)⁻¹)) ⁻¹ᵁ U)
+      ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val) *
+        (Scheme.dualNumbersProjεOver S ≫ v.val)⁻¹ *
+          (Scheme.dualNumbersProjδOver S ≫ w.val)⁻¹)) ⁻¹ᵁ U)
     (a : Γ(G.left, U)) :
     (twoParameterRightTranslation G
-      ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1) *
-        (Scheme.dualNumbersProjεOver S ≫ v.1)⁻¹ *
-          (Scheme.dualNumbersProjδOver S ≫ w.1)⁻¹)).appLE U U e a =
+      ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val) *
+        (Scheme.dualNumbersProjεOver S ≫ v.val)⁻¹ *
+          (Scheme.dualNumbersProjδOver S ≫ w.val)⁻¹)).appLE U U e a =
       epsilonSectionAction (invariantCoefficient G v U)
         (deltaSectionAction (invariantCoefficient G w U)
           (epsilonSectionAction (-invariantCoefficient G v U)
             (deltaSectionAction (-invariantCoefficient G w U) (inl (inl a))))) := by
-  let z := (Scheme.dualNumbersProjεOver S ≫ v.1) *
-    (Scheme.dualNumbersProjδOver S ≫ w.1) *
-      (Scheme.dualNumbersProjεOver S ≫ v.1)⁻¹ *
-        (Scheme.dualNumbersProjδOver S ≫ w.1)⁻¹
-  let z' := (Scheme.dualNumbersProjεOver S ≫ v.1) *
-    (Scheme.dualNumbersProjδOver S ≫ w.1) *
-      (Scheme.dualNumbersProjεOver S ≫ (v⁻¹).1) *
-        (Scheme.dualNumbersProjδOver S ≫ (w⁻¹).1)
+  let z := (Scheme.dualNumbersProjεOver S ≫ v.val) *
+    (Scheme.dualNumbersProjδOver S ≫ w.val) *
+      (Scheme.dualNumbersProjεOver S ≫ v.val)⁻¹ *
+        (Scheme.dualNumbersProjδOver S ≫ w.val)⁻¹
+  let z' := (Scheme.dualNumbersProjεOver S ≫ v.val) *
+    (Scheme.dualNumbersProjδOver S ≫ w.val) *
+      (Scheme.dualNumbersProjεOver S ≫ (v⁻¹).val) *
+        (Scheme.dualNumbersProjδOver S ≫ (w⁻¹).val)
   have hz : z = z' := by
     dsimp only [z, z']
     rw [← GrpObj.comp_inv, ← GrpObj.comp_inv]

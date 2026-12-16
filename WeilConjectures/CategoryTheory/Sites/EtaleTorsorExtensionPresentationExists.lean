@@ -63,20 +63,23 @@ private abbrev integers : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{u + 1} :=
 
 /-- Augmentation of the free abelian presheaf. -/
 private def augmentation : T.sheaf.obj ⋙ AddCommGrpCat.free ⟶ integers X where
-  app U := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ ↦ (⟨1⟩ : ULift.{u + 1, 0} ℤ))
+  app U := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ ↦ (⟨1⟩ : ULift.{u + 1, 0} ℤ))
   naturality U V f := by
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun t ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of t)) = _
-    simp only [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of]
+    refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
+    change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj V ↦ (⟨1⟩ : ULift.{u + 1, 0} ℤ))
+      (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
+    simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     rfl
 
 private lemma difference_augmentation : T.pairsDiff ≫ augmentation X T = 0 := by
   ext U : 2
   ext : 1
-  refine FreeAbelianGroup.lift_ext _ _ fun p ↦ ?_
-  change FreeAbelianGroup.lift _ (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p)) = 0
-  simp only [FreeAbelianGroup.lift_apply_of, map_sub, _root_.sub_self]
+  refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
+  change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj U ↦ (⟨1⟩ : ULift.{u + 1, 0} ℤ))
+    (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦
+      (.of p.snd - .of p.fst : FreeAddCommGroup (T.sheaf.obj.obj U))) (FreeAddCommGroup.of p)) = 0
+  simp only [FreeAddCommGroup.lift_apply_of, map_sub, _root_.sub_self]
 
 /-- Augmentation of the free abelian sheaf. -/
 private noncomputable abbrev degree : freeSheaf X T ⟶
@@ -104,7 +107,7 @@ private noncomputable def generator (U : X.Etaleᵒᵖ) (t : T.sheaf.obj.obj U) 
     (extension X T).obj.obj U :=
   (generators X T).hom.app U
     ((toSheafify X.smallEtaleTopology
-      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAbelianGroup.of t))
+      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAddCommGroup.of t))
 
 end EtaleFreeExtension
 
@@ -117,17 +120,17 @@ private lemma free_generator_naturality (X : Scheme.{u})
   unfold EtaleFreeExtension.generator
   have h₁ := congr_arg (fun η ↦ η
     ((toSheafify X.smallEtaleTopology
-      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAbelianGroup.of t)))
+      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAddCommGroup.of t)))
     ((EtaleFreeExtension.generators X T).hom.naturality f)
-  have h₂ := congr_arg (fun η ↦ η (FreeAbelianGroup.of t))
+  have h₂ := congr_arg (fun η ↦ η (FreeAddCommGroup.of t))
     ((toSheafify X.smallEtaleTopology
       (T.sheaf.obj ⋙ AddCommGrpCat.free)).naturality f)
   change (EtaleFreeExtension.generators X T).hom.app V
     ((EtaleFreeExtension.freeSheaf X T).obj.map f _) = _ at h₁
   change (toSheafify X.smallEtaleTopology
     (T.sheaf.obj ⋙ AddCommGrpCat.free)).app V
-    (FreeAbelianGroup.map (T.sheaf.obj.map f) (FreeAbelianGroup.of t)) = _ at h₂
-  rw [FreeAbelianGroup.map_of_apply] at h₂
+    (FreeAddCommGroup.map (T.sheaf.obj.map f) (FreeAddCommGroup.of t)) = _ at h₂
+  rw [FreeAddCommGroup.map_of_apply] at h₂
   exact h₁.symm.trans (congr_arg ((EtaleFreeExtension.generators X T).hom.app V) h₂.symm)
 
 private lemma free_generator_degree (X : Scheme.{u})
@@ -142,7 +145,7 @@ private lemma free_generator_degree (X : Scheme.{u})
     EtaleFreeExtension.projection X T).hom.app U) _ = _
   unfold EtaleFreeExtension.projection
   rw [pushout.inl_desc]
-  have h := congr_arg (fun η ↦ η.app U (FreeAbelianGroup.of t))
+  have h := congr_arg (fun η ↦ η.app U (FreeAddCommGroup.of t))
     (toSheafify_naturality X.smallEtaleTopology
       (EtaleFreeExtension.augmentation X T))
   exact h.symm
@@ -156,14 +159,14 @@ private lemma free_generator_vadd (X : Scheme.{u})
   have h := congr_arg (fun η ↦ η.hom.app U
     ((toSheafify X.smallEtaleTopology
       (T.pairs ⋙ AddCommGrpCat.free)).app U
-        (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U))))
+        (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U))))
     (pushout.condition (f := EtaleFreeExtension.difference X T)
       (g := EtaleFreeExtension.displacement X T))
   have hd := congr_arg (fun η ↦ η.app U
-    (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
+    (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
     (toSheafify_naturality X.smallEtaleTopology T.pairsDiff)
   have hs := congr_arg (fun η ↦ η.app U
-    (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
+    (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
     (toSheafify_sheafifyLift X.smallEtaleTopology T.pairsSub G.property)
   change (EtaleFreeExtension.generators X T).hom.app U
     ((EtaleFreeExtension.difference X T).hom.app U _) =
@@ -181,10 +184,10 @@ private lemma free_generator_vadd (X : Scheme.{u})
   change (EtaleFreeExtension.generators X T).hom.app U
     ((toSheafify X.smallEtaleTopology
       (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U
-      (FreeAbelianGroup.lift _ (FreeAbelianGroup.of _))) =
+      (FreeAddCommGroup.lift _ (FreeAddCommGroup.of _))) =
         (EtaleFreeExtension.inclusion X T).hom.app U
-          (FreeAbelianGroup.lift _ (FreeAbelianGroup.of _)) at h
-  simp only [FreeAbelianGroup.lift_apply_of, Torsor.sub_vadd_eq, map_sub] at h
+          (FreeAddCommGroup.lift _ (FreeAddCommGroup.of _)) at h
+  simp only [FreeAddCommGroup.lift_apply_of, Torsor.sub_vadd_eq, map_sub] at h
   exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
 
 private def freeLift (X : Scheme.{u})
@@ -194,14 +197,14 @@ private def freeLift (X : Scheme.{u})
     (hn : ∀ ⦃U V : X.Etaleᵒᵖ⦄ (f : U ⟶ V) (t : T.sheaf.obj.obj U),
       A.obj.map f (j U t) = j V (T.sheaf.obj.map f t)) :
     T.sheaf.obj ⋙ AddCommGrpCat.free ⟶ A.obj where
-  app U := AddCommGrpCat.ofHom (FreeAbelianGroup.lift (j U))
+  app U := AddCommGrpCat.ofHom (FreeAddCommGroup.lift (j U))
   naturality U V f := by
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun t ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of t)) = _
-    simp only [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of]
+    refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
+    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
+    simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     simpa only [AddCommGrpCat.hom_comp, AddCommGrpCat.hom_ofHom, AddMonoidHom.comp_apply,
-      FreeAbelianGroup.lift_apply_of] using (hn f t).symm
+      FreeAddCommGroup.lift_apply_of] using (hn f t).symm
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem freeUniversal (X : Scheme.{u})
@@ -237,13 +240,15 @@ private theorem freeUniversal (X : Scheme.{u})
     rw [← Category.assoc, toSheafify_sheafifyLift]
     ext U : 2
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun p ↦ ?_
-    change β.app U (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p)) =
-      k.hom.app U (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p))
-    simp only [FreeAbelianGroup.lift_apply_of, map_sub]
+    refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
+    change β.app U (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦
+        (.of p.snd - .of p.fst : FreeAddCommGroup (T.sheaf.obj.obj U))) (FreeAddCommGroup.of p)) =
+      k.hom.app U (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦ T.sub p.fst p.snd)
+        (FreeAddCommGroup.of p))
+    simp only [FreeAddCommGroup.lift_apply_of, map_sub]
     dsimp only [β, freeLift]
     simp only [AddCommGrpCat.hom_ofHom]
-    erw [FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of]
+    erw [FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of]
     change j U p.2 - j U p.1 = k.hom.app U (T.sub p.1 p.2)
     have hh := ha U (T.sub p.1 p.2) p.1
     rw [T.sub_vadd] at hh
@@ -255,10 +260,10 @@ private theorem freeUniversal (X : Scheme.{u})
       l.hom.app U (EtaleFreeExtension.generator X T U t) = j U t := by
     change ((EtaleFreeExtension.generators X T ≫ l).hom.app U) _ = _
     rw [show EtaleFreeExtension.generators X T ≫ l = b from pushout.inl_desc _ _ _]
-    have h := congrArg (fun η ↦ η.app U (FreeAbelianGroup.of t)) hb
+    have h := congrArg (fun η ↦ η.app U (FreeAddCommGroup.of t)) hb
     simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, β, freeLift,
       AddCommGrpCat.hom_ofHom, AddCommGrpCat.ofHom_apply] using
-      h.trans (FreeAbelianGroup.lift_apply_of (j U) t)
+      h.trans (FreeAddCommGroup.lift_apply_of (j U) t)
   refine ⟨l, ⟨hl, hj⟩, ?_⟩
   intro l' hl'
   apply pushout.hom_ext
@@ -266,7 +271,7 @@ private theorem freeUniversal (X : Scheme.{u})
     apply sheafify_hom_ext X.smallEtaleTopology _ _ A.property
     ext U : 2
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun t ↦ ?_
+    refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
     change l'.hom.app U (EtaleFreeExtension.generator X T U t) =
       l.hom.app U (EtaleFreeExtension.generator X T U t)
     rw [hl'.2, hj]

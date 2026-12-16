@@ -46,20 +46,20 @@ bounded below of étale origin are bounded below of étale origin. -/
 lemma plusEtaleOrigin_extendScalars_integersModPow_leftDerivedUpperStar_obj {ℓ : ℕ}
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) {W Y : Scheme.{u}} (f : W ⟶ Y)
     {C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))}
     (hC : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) Y
-      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.1 n)).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.1 n)).obj C))) :
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) Y
+      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.val n)).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.val n)).obj C))) :
     DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) W
-      ((finiteCoefficientDerivedEquivalence W (integersModPow ℓ E.1 n)).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction W ℓ E.1 n)).obj
-          ((L((f)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj C))) :=
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) W
+      ((finiteCoefficientDerivedEquivalence W (integersModPow ℓ E.val n)).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction W ℓ E.val n)).obj
+          ((L((f)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj C))) :=
   ObjectProperty.prop_of_iso _
-    ((finiteCoefficientDerivedEquivalence W (integersModPow ℓ E.1 n)).functor.mapIso
+    ((finiteCoefficientDerivedEquivalence W (integersModPow ℓ E.val n)).functor.mapIso
       ((derivedUpperStarExtendScalarsIso
-        (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n) f).app C).symm)
+        (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n) f).app C).symm)
     (plusEtaleOrigin_finiteCoefficientDerivedEquivalence_leftDerivedUpperStar_obj _ f hC)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
@@ -157,15 +157,15 @@ theorem isSplitMono_unit_toCartesian_generic_of_traitChange_padicIntegers [IsAlg
     [CompactSpace Y] [QuasiSeparatedSpace Y] [CompactSpace φ.cartesianModel.generic]
     [QuasiSeparatedSpace φ.cartesianModel.generic]
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)))
     (hC : derivedCompleteIntegers ℓ E Y C) (m : ℤ) [C.IsGE m]
     (hred : ∀ n : ℕ, DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 (n + 1)))) Y
-      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.1 (n + 1))).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.1 (n + 1))).obj C))) :
-    IsSplitMono ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val (n + 1)))) Y
+      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.val (n + 1))).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.val (n + 1))).obj C))) :
+    IsSplitMono ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
       φ.toCartesian.generic).unit.app
-        ((L((φ.cartesianModel.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj C)) := by
+        ((L((φ.cartesianModel.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj C)) := by
   have := isUniversalHomeomorphism_traitChangeInsepMap hq hM hN hg
   have : QuasiSeparatedSpace (φ.traitChangeGaloisBase Ω q q₁ g₁ hN.w hq) :=
     quasiSeparatedSpace_of_quasiSeparated (pullback.fst _ _)
@@ -174,11 +174,11 @@ theorem isSplitMono_unit_toCartesian_generic_of_traitChange_padicIntegers [IsAlg
   refine isSplitMono_derivedUpperStarLowerStarAdjunction_unit_app_comp₃ _
     (φ.traitChangeInsepMap Ω q g q₁ g₁ hN.w hq hM.w hg) (φ.traitChangeGaloisMap Ω q q₁ g₁ hN.w hq)
     (φ.traitChangeThickening Ω q q₁ g₁ hN.w hq) _ ?_
-  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1)
+  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val)
     φ.cartesianModel.ε C m
-  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1)
+  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val)
     (φ.traitChangeThickening Ω q q₁ g₁ hN.w hq)
-    ((L((φ.cartesianModel.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj C) m
+    ((L((φ.cartesianModel.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj C) m
   exact isSplitMono_derivedUnit_galois_padicIntegers E (φ.traitChangeResidue Ω q q₁ g₁ hN.w hq)
     hp _
     (derivedCompleteIntegers_leftDerivedUpperStar_obj _

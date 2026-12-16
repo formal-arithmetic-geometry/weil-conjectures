@@ -107,7 +107,7 @@ private lemma mono_open_lan (A : Type*) [Category.{u + 1} A] [Abelian A]
       infer_instance
     · have : IsEmpty (CostructuredArrow (openLocalization j).op V) :=
         not_nonempty_iff.mp h
-      have hP := (isColimitEquivIsInitialOfIsEmpty A _).1
+      have hP := (isColimitEquivIsInitialOfIsEmpty A _).toFun
         ((openLocalization j).op.isPointwiseLeftKanExtensionLeftKanExtensionUnit P V)
       exact (hP.isZero).mono _
   exact NatTrans.mono_of_mono_app ψ

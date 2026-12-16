@@ -44,7 +44,7 @@ private theorem baseChangeQuotient
       ∀ p, e (Algebra.TensorProduct.includeRight (Ideal.Quotient.mk J p)) =
         Ideal.Quotient.mk _ (MvPolynomial.map (algebraMap S B) p) := by
   let t := MvPolynomial.algebraTensorAlgEquiv S B (σ := σ)
-  let K := J.map (Algebra.TensorProduct.includeRight (R := S) (A := B))
+  let K := J.map (Algebra.TensorProduct.includeRightRingHom (R := S) (A := B))
   have ht : t.toRingHom.comp
       (Algebra.TensorProduct.includeRight (R := S) (A := B)).toRingHom =
       MvPolynomial.map (algebraMap S B) := by
@@ -83,8 +83,9 @@ private theorem iteratedQuotient
   have hq : Function.Surjective q :=
     MvPolynomial.map_surjective _ Ideal.Quotient.mk_surjective
   have hφ : Function.Surjective φ := Ideal.Quotient.mk_surjective.comp hq
-  have hker : RingHom.ker φ.toRingHom = D := by
-    rw [show φ.toRingHom = (Ideal.Quotient.mk E).comp q.toRingHom from rfl,
+  have hker : RingHom.ker (φ : MvPolynomial σ A →+* MvPolynomial σ (A ⧸ F) ⧸ E) = D := by
+    rw [show (φ : MvPolynomial σ A →+* MvPolynomial σ (A ⧸ F) ⧸ E) =
+        (Ideal.Quotient.mk E).comp q.toRingHom from rfl,
       ← RingHom.comap_ker, Ideal.mk_ker]
     dsimp only [E]
     rw [Ideal.comap_map_of_surjective q.toRingHom hq, ← RingHom.ker_eq_comap_bot]

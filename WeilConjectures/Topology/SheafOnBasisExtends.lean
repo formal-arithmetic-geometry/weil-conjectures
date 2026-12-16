@@ -68,7 +68,7 @@ theorem exists_sheaf_extension_of_basis_gluing
               ((Fext.presheaf.map (homOfLE (show V.val ≤ U.val from hVU)).op).hom t) =
             (F.map (homOfLE hVU).op).hom ((iota U).hom.hom t) := by
   classical
-  let G : B ⥤ Opens X := (Subtype.mono_coe (· ∈ B)).functor
+  let G : B ⥤ Opens X := (Subtype.val_monotone (· ∈ B)).functor
   have hGB : IsBasis (Set.range G.obj) := by
     convert hB using 1
     ext U
@@ -85,14 +85,14 @@ theorem exists_sheaf_extension_of_basis_gluing
     rw [Functor.mem_inducedTopology_iff_of_isCoverDense] at hS
     intro s hs
     let I := ULift.{max u v w} (Σ V : B, {f : V ⟶ U // S f})
-    let V : I → {W : B // W ≤ U} := fun i ↦ ⟨i.down.1, i.down.2.1.le⟩
+    let V : I → {W : B // W ≤ U} := fun i ↦ ⟨i.down.1, i.down.2.val.le⟩
     have hcover : (⨆ i, (V i).val.val) = U.val := by
       apply le_antisymm
       · exact iSup_le fun i ↦ (V i).property
       · intro x hx
         obtain ⟨W, f, ⟨Z, g, k, hg, hk⟩, hxW⟩ := hS x hx
         exact Opens.mem_iSup.mpr ⟨⟨⟨Z, ⟨g, hg⟩⟩⟩, k.le hxW⟩
-    let ss : ∀ i, F.obj (op (V i).val) := fun i ↦ s i.down.2.1 i.down.2.2
+    let ss : ∀ i, F.obj (op (V i).val) := fun i ↦ s i.down.2.val i.down.2.property
     have hcompat : ∀ i j,
         (F.map (homOfLE
           (show (⟨(V i).val.val ⊓ (V j).val.val, hcap (V i).val (V j).val⟩ : B) ≤
@@ -103,7 +103,7 @@ theorem exists_sheaf_extension_of_basis_gluing
             (V j).val from
               inf_le_right (a := (V i).val.val) (b := (V j).val.val))).op).hom (ss j) := by
       intro i j
-      exact hs _ _ i.down.2.2 j.down.2.2 (Subsingleton.elim _ _)
+      exact hs _ _ i.down.2.property j.down.2.property (Subsingleton.elim _ _)
     obtain ⟨t, ht, hu⟩ := hglue U I V hcover ss hcompat
     refine ⟨t, ?_, ?_⟩
     · intro W f hf
@@ -111,7 +111,7 @@ theorem exists_sheaf_extension_of_basis_gluing
     · intro t' ht'
       apply hu t'
       intro i
-      exact ht' i.down.2.1 i.down.2.2
+      exact ht' i.down.2.val i.down.2.property
   let E := G.sheafInducedTopologyEquivOfIsCoverDense
     (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}
   let FB : CategoryTheory.Sheaf J AddCommGrpCat.{max u v} := ⟨F, hF⟩

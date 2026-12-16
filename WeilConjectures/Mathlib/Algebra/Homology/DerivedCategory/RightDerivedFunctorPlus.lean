@@ -143,7 +143,7 @@ instance (X : HomotopyCategory.Plus (InjectiveObject C)) :
   obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective X
   obtain ⟨n, hn⟩ := (HomotopyCategory.plus_quotient_obj_iff _).mp hX
   let L := ((InjectiveObject.ι C).mapHomologicalComplex (.up ℤ)).obj K
-  have (m : ℤ) : Injective (L.X m) := (K.X m).2
+  have (m : ℤ) : Injective (L.X m) := (K.X m).property
   exact CochainComplex.isKInjective_of_injective L n
 
 variable (C) in
@@ -166,7 +166,7 @@ instance : (injectiveObjectFunctor C).Faithful where
 
 instance : (injectiveObjectFunctor C).EssSurj where
   mem_essImage K := by
-    obtain ⟨n, hn⟩ := K.2
+    obtain ⟨n, hn⟩ := K.property
     have : K.IsGE n := (K.isGE_ι_obj_iff n).1 hn
     obtain ⟨L, _, ⟨e⟩⟩ := exists_injective_nonempty_iso K n
     exact ⟨(HomotopyCategory.Plus.quotient _).obj L,

@@ -127,7 +127,7 @@ lemma supportedInMap_ι {Z Z' : Set X} (h : Z ⊆ Z') :
 @[simps]
 noncomputable def supportedInFunctor (𝒵 : Set (Set X)) :
     𝒵 ⥤ CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} where
-  obj Z := supportedIn F Z.1
+  obj Z := supportedIn F Z.val
   map h := supportedInMap F (leOfHom h)
   map_id _ := (cancel_mono (kernel.ι _)).1 (by simp)
   map_comp _ _ := (cancel_mono (kernel.ι _)).1 (by simp)
@@ -144,24 +144,24 @@ lemma subsingleton_H_of_directedOn {𝒵 : Set (Set X)} (hne : 𝒵.Nonempty)
     (hH : ∀ Z ∈ 𝒵, Subsingleton (Sheaf.H (supportedIn F Z) n)) : Subsingleton (Sheaf.H F n) := by
   have : Nonempty 𝒵 := hne.to_subtype
   have : IsDirectedOrder 𝒵 := ⟨fun a b ↦ by
-    obtain ⟨c, hc, hac, hbc⟩ := hdir a.1 a.2 b.1 b.2
+    obtain ⟨c, hc, hac, hbc⟩ := hdir a.val a.property b.val b.property
     exact ⟨⟨c, hc⟩, hac, hbc⟩⟩
   let D : 𝒵 ⥤ TopCat.Sheaf AddCommGrpCat.{u} X := supportedInFunctor F 𝒵
   let c : Cocone D :=
     { pt := F
       ι :=
-        { app Z := kernel.ι (toGodementOn (Z.1)ᶜ F)
+        { app Z := kernel.ι (toGodementOn (Z.val)ᶜ F)
           naturality _ _ h := (supportedInMap_ι F (leOfHom h)).trans (Category.comp_id _).symm } }
   let φ : colimit D ⟶ F := colimit.desc D c
-  have hφ (Z : 𝒵) {V : Opens X} (t : (supportedIn F Z.1).obj.obj (op V)) :
+  have hφ (Z : 𝒵) {V : Opens X} (t : (supportedIn F Z.val).obj.obj (op V)) :
       φ.hom.app (op V) (((colimit.cocone D).ι.app Z).hom.app (op V) t) =
-        (kernel.ι (toGodementOn (Z.1)ᶜ F)).hom.app (op V) t :=
+        (kernel.ι (toGodementOn (Z.val)ᶜ F)).hom.app (op V) t :=
     ConcreteCategory.congr_hom (congr_arg (fun f ↦ f.hom.app (op V)) (colimit.ι_desc c Z)) t
   have hbij (V : Opens X) : Function.Bijective (φ.hom.app (op V)) := by
     refine ⟨(injective_iff_map_eq_zero _).2 fun x hx ↦ ?_, fun s ↦ ?_⟩
     · obtain ⟨Z, t, rfl⟩ := exists_app_eq_of_isColimit (colimit.isColimit D) x
       obtain rfl : t = 0 := (injective_iff_map_eq_zero _).1
-        (injective_app_of_mono (F := supportedIn F Z.1) (kernel.ι _) _) t
+        (injective_app_of_mono (F := supportedIn F Z.val) (kernel.ι _) _) t
         ((hφ Z t).symm.trans hx)
       exact map_zero _
     · obtain ⟨Z, hZ, hs⟩ := hF s
@@ -175,7 +175,7 @@ lemma subsingleton_H_of_directedOn {𝒵 : Set (Set X)} (hne : 𝒵.Nonempty)
   obtain ⟨ψ, -, hψ⟩ := ((fullyFaithfulSheafToPresheaf _ _).isIso_of_isIso_map φ).out
   refine subsingleton_H_of_comp_eq_id hψ fun x ↦ ?_
   obtain ⟨Z, y, hy⟩ := (hColimitProp n D).1 (Sheaf.H.map ψ n x)
-  exact hy.symm.trans (H_map_eq_zero_of_subsingleton (colimit.ι D Z) (hH Z.1 Z.2) y)
+  exact hy.symm.trans (H_map_eq_zero_of_subsingleton (colimit.ι D Z) (hH Z.val Z.property) y)
 
 end Colimit
 

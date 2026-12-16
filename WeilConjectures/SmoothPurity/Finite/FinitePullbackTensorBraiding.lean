@@ -54,7 +54,6 @@ namespace WeilConjectures
 section SignedBraiding
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 attribute [local instance 4000] HomologicalComplex.monoidalCategoryStruct
   HomologicalComplex.monoidalCategory
 attribute [local irreducible] CochainComplex.Monoidal.braiding

@@ -44,7 +44,7 @@ isomorphism, where `G` is the slice-site extension by zero of `F|_U`. -/
 theorem slice_open_extension_closure_unit_isIso
     (X : TopCat.{u}) (U : Opens X) (F : TopCat.Sheaf AddCommGrpCat.{u} X) :
     IsIso ((TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ :
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
         TopCat.of ↥(closure (U : Set X)) ⟶ X)).unit.app
       ((presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
         ((siteExtensionByZeroPresheaf U).obj (F.over U).obj))) := by
@@ -53,7 +53,7 @@ theorem slice_open_extension_closure_unit_isIso
   let G : TopCat.Sheaf AddCommGrpCat.{u} X :=
     (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj P
   let i : TopCat.of ↥(closure (U : Set X)) ⟶ X :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let F' := (TopCat.Sheaf.pullback AddCommGrpCat.{u} i).obj G
   let η := (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u} i).unit.app G
   have hzero (x : X) (hx : x ∉ U) : IsZero (TopCat.Presheaf.stalk G.obj x) := by

@@ -101,7 +101,7 @@ theorem exists_finset_isConstructible_comap_eq {s : Set (PrimeSpectrum A)}
   have hg (C) (hC : C ∈ S) (i) : C.g i ∈ B :=
     Algebra.subset_adjoin (Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨C, hC, by simp⟩))
   let lift : S → BasicConstructibleSetData B := fun C ↦
-    ⟨⟨C.1.f, hf _ C.2⟩, C.1.n, fun i ↦ ⟨C.1.g i, hg _ C.2 i⟩⟩
+    ⟨⟨C.val.f, hf _ C.property⟩, C.val.n, fun i ↦ ⟨C.val.g i, hg _ C.property i⟩⟩
   let S' : ConstructibleSetData B := S.attach.image lift
   refine ⟨F, S'.toSet, S'.isConstructible_toSet, ?_⟩
   rw [← ConstructibleSetData.toSet_map]
@@ -201,8 +201,8 @@ theorem _root_.PrimeSpectrum.exists_finset_eq_iUnion_basicOpen_inter_zeroLocus {
   -- a finite union of basic opens between `U ∩ Z` and `U`
   obtain ⟨f, hf⟩ := PrimeSpectrum.exists_finset_subset_iUnion_of_isConstructible hs
     (fun a : {a : R // (basicOpen a : Set (PrimeSpectrum R)) ⊆ U} ↦
-      (basicOpen a.1 : Set (PrimeSpectrum R)))
-    (fun a ↦ (basicOpen a.1).isOpen) (fun a ↦ PrimeSpectrum.isCompact_basicOpen a.1)
+      (basicOpen a.val : Set (PrimeSpectrum R)))
+    (fun a ↦ (basicOpen a.val).isOpen) (fun a ↦ PrimeSpectrum.isCompact_basicOpen a.val)
     (fun x hx ↦ by
       obtain ⟨_, ⟨a, rfl⟩, hxa, haU⟩ :=
         isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx.1 hU
@@ -211,17 +211,17 @@ theorem _root_.PrimeSpectrum.exists_finset_eq_iUnion_basicOpen_inter_zeroLocus {
   have hU'U : U' ⊆ U := by
     simp only [U', Set.iUnion₂_subset_iff, Finset.mem_image]
     rintro _ ⟨a, -, rfl⟩
-    exact a.2
+    exact a.property
   have hsU' : U ∩ Z ⊆ U' := fun x hx ↦ by
     obtain ⟨a, ha, hxa⟩ := Set.mem_iUnion₂.1 (hf hx)
-    exact Set.mem_iUnion₂.2 ⟨a.1, Finset.mem_image_of_mem _ ha, hxa⟩
+    exact Set.mem_iUnion₂.2 ⟨a.val, Finset.mem_image_of_mem _ ha, hxa⟩
   have hU'c : IsConstructible U' :=
     .biUnion (Finset.finite_toSet _) fun a _ ↦
       (PrimeSpectrum.isCompact_basicOpen a).isConstructible (basicOpen a).isOpen
   -- finitely many equations cutting out `U ∩ Z` inside `U'`
   obtain ⟨g, hg⟩ := PrimeSpectrum.exists_finset_subset_iUnion_of_isConstructible (hU'c.sdiff hs)
-    (fun b : {b : R // b ∈ vanishingIdeal Z} ↦ (basicOpen b.1 : Set (PrimeSpectrum R)))
-    (fun b ↦ (basicOpen b.1).isOpen) (fun b ↦ PrimeSpectrum.isCompact_basicOpen b.1)
+    (fun b : {b : R // b ∈ vanishingIdeal Z} ↦ (basicOpen b.val : Set (PrimeSpectrum R)))
+    (fun b ↦ (basicOpen b.val).isOpen) (fun b ↦ PrimeSpectrum.isCompact_basicOpen b.val)
     (fun x hx ↦ by
       have hxZ : x ∉ Z := fun h ↦ hx.2 ⟨hU'U hx.1, h⟩
       rw [← hZ.closure_eq, ← zeroLocus_vanishingIdeal_eq_closure] at hxZ
@@ -232,7 +232,7 @@ theorem _root_.PrimeSpectrum.exists_finset_eq_iUnion_basicOpen_inter_zeroLocus {
   · refine fun x hx ↦ ⟨hsU' hx, ?_⟩
     simp only [mem_zeroLocus, Finset.coe_image, Set.image_subset_iff]
     rintro b -
-    exact (mem_vanishingIdeal Z b.1).1 b.2 x hx.2
+    exact (mem_vanishingIdeal Z b.val).1 b.property x hx.2
   · rintro x ⟨hxU', hxg⟩
     by_contra hx
     obtain ⟨b, hb, hxb⟩ := Set.mem_iUnion₂.1 (hg ⟨hxU', hx⟩)
@@ -348,10 +348,10 @@ theorem exists_finset_stratification (S : Topology.Stratification (PrimeSpectrum
   have hmem (i) (a : A) (ha : a ∈ f i ∪ g i) : a ∈ B₀ :=
     Algebra.subset_adjoin (Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, ha⟩))
   let t₀ (i : Fin S.n) : Set (PrimeSpectrum B₀) :=
-    (⋃ a : f i, (basicOpen (⟨a.1, hmem i a.1 (Finset.mem_union_left _ a.2)⟩ : B₀) :
+    (⋃ a : f i, (basicOpen (⟨a.val, hmem i a.val (Finset.mem_union_left _ a.property)⟩ : B₀) :
       Set (PrimeSpectrum B₀))) ∩
       zeroLocus (Set.range fun b : g i ↦
-        (⟨b.1, hmem i b.1 (Finset.mem_union_right _ b.2)⟩ : B₀))
+        (⟨b.val, hmem i b.val (Finset.mem_union_right _ b.property)⟩ : B₀))
   have ht₀ (i) : comap B₀.val.toRingHom ⁻¹' t₀ i = S.stratum i := by
     rw [hfg i]
     ext p
@@ -367,8 +367,8 @@ theorem exists_finset_stratification (S : Topology.Stratification (PrimeSpectrum
     refine .inter (.iUnion fun a ↦
       (PrimeSpectrum.isCompact_basicOpen _).isConstructible (basicOpen _).isOpen) ?_
     rw [show zeroLocus (Set.range fun b : g i ↦
-        (⟨b.1, hmem i b.1 (Finset.mem_union_right _ b.2)⟩ : B₀)) =
-        ⋂ b : g i, ((basicOpen (⟨b.1, hmem i b.1 (Finset.mem_union_right _ b.2)⟩ : B₀) :
+        (⟨b.val, hmem i b.val (Finset.mem_union_right _ b.property)⟩ : B₀)) =
+        ⋂ b : g i, ((basicOpen (⟨b.val, hmem i b.val (Finset.mem_union_right _ b.property)⟩ : B₀) :
           Set (PrimeSpectrum B₀)))ᶜ by
       ext p
       simp [mem_zeroLocus, Set.range_subset_iff]]

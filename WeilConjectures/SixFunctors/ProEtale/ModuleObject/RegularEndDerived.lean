@@ -105,7 +105,7 @@ theorem isIso_zsmul_id_of_isZero_leftDerivedFunctor_extendScalars
   let e₃ : DerivedCategory.Q.obj
       (((extendScalars φ ⋙ comap φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅
       (comap φ).mapDerivedCategory.obj ((extendScalars φ).leftDerivedFunctor.obj K) :=
-    ((comap φ).mapDerivedCategoryFactors.app
+    ((Functor.mapDerivedCategoryFactors.{v, v} (comap φ)).app
         (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).symm ≪≫
       (comap φ).mapDerivedCategory.mapIso
         ((DerivedCategory.quotientCompQhIso (Mod C S)).app
@@ -151,29 +151,29 @@ namespace Profinite
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
 
 /-- The multiplication by a constant on `𝒪̲_E` is additive in the constant. -/
-lemma padicIntegersRingObjMulLeft_add (a b : PadicAlgCl.integers ℓ E.1) :
-    padicIntegersRingObjMulLeft.{u} ℓ E.1 (a + b) =
-      padicIntegersRingObjMulLeft ℓ E.1 a + padicIntegersRingObjMulLeft ℓ E.1 b := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+lemma padicIntegersRingObjMulLeft_add (a b : PadicAlgCl.integers ℓ E.val) :
+    padicIntegersRingObjMulLeft.{u} ℓ E.val (a + b) =
+      padicIntegersRingObjMulLeft ℓ E.val a + padicIntegersRingObjMulLeft ℓ E.val b := by
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   ext S x
   exact ULift.ext (ContinuousMap.ext fun s ↦ add_mul a b (x.down s))
 
 /-- The multiplication by `1` on `𝒪̲_E` is the identity. -/
 lemma padicIntegersRingObjMulLeft_one :
-    padicIntegersRingObjMulLeft.{u} ℓ E.1 1 = 𝟙 _ := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+    padicIntegersRingObjMulLeft.{u} ℓ E.val 1 = 𝟙 _ := by
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   ext S x
   exact ULift.ext (ContinuousMap.ext fun s ↦ one_mul (x.down s))
 
 /-- The multiplication by a constant on `𝒪̲_E`, as an additive map in the constant. -/
 noncomputable def padicIntegersRingObjMulLeftAddHom :
-    PadicAlgCl.integers ℓ E.1 →+
-      (padicIntegersRingObj.{u} ℓ E.1 ⟶ padicIntegersRingObj ℓ E.1) :=
-  AddMonoidHom.mk' (padicIntegersRingObjMulLeft ℓ E.1) (padicIntegersRingObjMulLeft_add ℓ E)
+    PadicAlgCl.integers ℓ E.val →+
+      (padicIntegersRingObj.{u} ℓ E.val ⟶ padicIntegersRingObj ℓ E.val) :=
+  AddMonoidHom.mk' (padicIntegersRingObjMulLeft ℓ E.val) (padicIntegersRingObjMulLeft_add ℓ E)
 
 /-- The multiplication by an integer on `𝒪̲_E` is the integer multiple of the identity. -/
 lemma padicIntegersRingObjMulLeft_intCast (m : ℤ) :
-    padicIntegersRingObjMulLeft.{u} ℓ E.1 m = m • 𝟙 _ := by
+    padicIntegersRingObjMulLeft.{u} ℓ E.val m = m • 𝟙 _ := by
   have h := map_zsmul (padicIntegersRingObjMulLeftAddHom.{u} ℓ E) m 1
   rwa [padicIntegersRingObjMulLeftAddHom, AddMonoidHom.mk'_apply,
     zsmul_one, padicIntegersRingObjMulLeft_one] at h
@@ -188,7 +188,7 @@ variable (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteInt
 
 /-- The multiplication by `1` on the regular `𝒪_{E,X}`-module is the identity. -/
 lemma padicIntegersRegularEndOfAlgebra_one :
-    padicIntegersRegularEndOfAlgebra X ℓ E.1 1 = 𝟙 _ :=
+    padicIntegersRegularEndOfAlgebra X ℓ E.val 1 = 𝟙 _ :=
   Mod.hom_ext _ _ (by
     rw [padicIntegersRegularEnd_hom, padicIntegersMulLeft,
       Profinite.padicIntegersRingObjMulLeft_one, CategoryTheory.Functor.map_id]
@@ -197,7 +197,7 @@ lemma padicIntegersRegularEndOfAlgebra_one :
 /-- The multiplication by an integer on the regular `𝒪_{E,X}`-module is the integer multiple of
 the identity. -/
 lemma padicIntegersRegularEndOfAlgebra_intCast (m : ℤ) :
-    padicIntegersRegularEndOfAlgebra X ℓ E.1 m = m • 𝟙 _ :=
+    padicIntegersRegularEndOfAlgebra X ℓ E.val m = m • 𝟙 _ :=
   Mod.hom_ext _ _ (by
     rw [padicIntegersRegularEnd_hom, padicIntegersMulLeft,
       Profinite.padicIntegersRingObjMulLeft_intCast, Functor.map_zsmul,
@@ -206,11 +206,11 @@ lemma padicIntegersRegularEndOfAlgebra_intCast (m : ℤ) :
 
 /-- The multiplication by a power `a ^ n` of a constant of `𝒪_E` on the regular `𝒪_{E,X}`-module,
 followed by an endomorphism `x`, is `x` preceded by `n` multiplications by `a`. -/
-lemma padicIntegersRegularEndOfAlgebra_pow_comp (a : PadicAlgCl.integers ℓ E.1) (n : ℕ)
+lemma padicIntegersRegularEndOfAlgebra_pow_comp (a : PadicAlgCl.integers ℓ E.val) (n : ℕ)
     (x : 𝟙_ (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) ⟶ 𝟙_ _) :
-    padicIntegersRegularEndOfAlgebra X ℓ E.1 (a ^ n) ≫ x =
-      (padicIntegersRegularEndOfAlgebra X ℓ E.1 a ≫ ·)^[n] x := by
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) ⟶ 𝟙_ _) :
+    padicIntegersRegularEndOfAlgebra X ℓ E.val (a ^ n) ≫ x =
+      (padicIntegersRegularEndOfAlgebra X ℓ E.val a ≫ ·)^[n] x := by
   induction n with
   | zero =>
     rw [pow_zero, padicIntegersRegularEndOfAlgebra_one, Category.id_comp,
@@ -220,9 +220,9 @@ lemma padicIntegersRegularEndOfAlgebra_pow_comp (a : PadicAlgCl.integers ℓ E.1
       Function.iterate_succ_apply']
 
 /-- The multiplication by a unit of `𝒪_E` on the regular `𝒪_{E,X}`-module is an isomorphism. -/
-instance isIso_padicIntegersRegularEndOfAlgebra_unit (c : (PadicAlgCl.integers ℓ E.1)ˣ) :
-    IsIso (padicIntegersRegularEndOfAlgebra X ℓ E.1 c) :=
-  ⟨padicIntegersRegularEndOfAlgebra X ℓ E.1 ↑c⁻¹, by
+instance isIso_padicIntegersRegularEndOfAlgebra_unit (c : (PadicAlgCl.integers ℓ E.val)ˣ) :
+    IsIso (padicIntegersRegularEndOfAlgebra X ℓ E.val c) :=
+  ⟨padicIntegersRegularEndOfAlgebra X ℓ E.val ↑c⁻¹, by
     rw [← padicIntegersRegularEndOfAlgebra_mul, Units.mul_inv,
       padicIntegersRegularEndOfAlgebra_one], by
     rw [← padicIntegersRegularEndOfAlgebra_mul, Units.inv_mul,
@@ -234,7 +234,7 @@ open ZeroObject in
 by the reduction triangle `K --ϖ--> K ⟶ K ⊗ᴸ 𝔽_{E,X} ⟶ K[1]`. -/
 theorem isIso_zsmul_id_of_isZero_derivedReduction
     (C : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (hC : IsZero ((derivedReduction X ℓ E).obj C)) :
     IsIso ((ℓ : ℤ) • 𝟙 C) := by
   have : (derivedReduction X ℓ E).PreservesZeroMorphisms := by
@@ -250,20 +250,20 @@ theorem isIso_zsmul_id_of_isZero_derivedReduction
       (isZero_zero _)).of_iso (asIso
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.map
           (0 : C ⟶ 0)))
-  have : IsDiscreteValuationRing (PadicAlgCl.integers ℓ E.1) :=
-    ⟨PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.1⟩
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  have : IsDiscreteValuationRing (PadicAlgCl.integers ℓ E.val) :=
+    ⟨PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.val⟩
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   have hirr : Irreducible ϖ := (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).2 hϖ
-  have hℓ : ((ℓ : ℤ) : PadicAlgCl.integers ℓ E.1) ≠ 0 := by
+  have hℓ : ((ℓ : ℤ) : PadicAlgCl.integers ℓ E.val) ≠ 0 := by
     rw [Int.cast_natCast]
     exact Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero
   obtain ⟨e, c, hc⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hℓ hirr
-  have w := padicIntegersRegularEnd_hom_comp_residueField X ℓ E.1 ϖ
+  have w := padicIntegersRegularEnd_hom_comp_residueField X ℓ E.val ϖ
     (hϖ ▸ Ideal.mem_span_singleton_self ϖ)
   refine Mod.isIso_zsmul_id_of_isZero_leftDerivedFunctor_extendScalars w
-    (shortExact_padicIntegersRegularEnd X ℓ E.1 ϖ hϖ) hz
-    (v := padicIntegersRegularEndOfAlgebra X ℓ E.1 c) (e := e) ?_
+    (shortExact_padicIntegersRegularEnd X ℓ E.val ϖ hϖ) hz
+    (v := padicIntegersRegularEndOfAlgebra X ℓ E.val c) (e := e) ?_
   rw [← padicIntegersRegularEndOfAlgebra_intCast, hc, mul_comm,
     padicIntegersRegularEndOfAlgebra_mul,
     padicIntegersRegularEndOfAlgebra_pow_comp]

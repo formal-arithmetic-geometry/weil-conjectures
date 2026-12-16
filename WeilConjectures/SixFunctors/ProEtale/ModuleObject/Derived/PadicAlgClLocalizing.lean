@@ -45,13 +45,13 @@ theorem exists_monotone_cofinal_finiteIntermediateField (E : FiniteIntermediateF
       ∀ K : FiniteIntermediateField ℓ, ∃ m, K ≤ F m := by
   obtain ⟨E', hmono, hfin, hcov⟩ := exists_monotone_finiteDimensional_cover (ℓ := ℓ)
   have := hfin
-  refine ⟨fun m ↦ ⟨E.1 ⊔ E' m, inferInstance⟩,
-    fun a b h ↦ sup_le_sup_left (hmono h) E.1, fun m ↦ le_sup_left (a := E.1), fun K ↦ ?_⟩
+  refine ⟨fun m ↦ ⟨E.val ⊔ E' m, inferInstance⟩,
+    fun a b h ↦ sup_le_sup_left (hmono h) E.val, fun m ↦ le_sup_left (a := E.val), fun K ↦ ?_⟩
   obtain ⟨t, ht⟩ := IntermediateField.essFiniteType_iff.1
     (inferInstance : Algebra.EssFiniteType ℚ_[ℓ] K.1)
   choose n hn using hcov
   exact ⟨t.sup n, Subtype.coe_le_coe.1 (ht ▸ IntermediateField.adjoin_le_iff.2 fun x hx ↦
-    le_sup_right (a := E.1) (hmono (Finset.le_sup hx) (hn x)))⟩
+    le_sup_right (a := E.val) (hmono (Finset.le_sup hx) (hn x)))⟩
 
 end PadicAlgCl
 
@@ -63,7 +63,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 lemma padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl :
     AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E ≫
         padicSubfieldRingObjToPadicAlgCl ℓ E =
-      padicIntegersRingObjToPadicAlgCl ℓ E.1 := by
+      padicIntegersRingObjToPadicAlgCl ℓ E.val := by
   rw [AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj,
     padicSubfieldRingObjToPadicAlgCl, padicIntegersRingObjToPadicAlgCl, ← Functor.map_comp]
   rfl
@@ -176,10 +176,10 @@ private noncomputable def isColimitIntegralStageCocone :
 /-- The coefficient `ℚ̄_{ℓ,Y}`, viewed as an `𝒪_{E,Y}`-module in degree `0`, lies in the localizing
 closure `Loc(Dᵇc(Y, 𝒪_E))`. -/
 theorem localizingBoundedConstructible_padicIntegersPadicAlgClCoefficient :
-    localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) Y
-      (QuotientChange.B (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.1) Y) := by
+    localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) Y
+      (QuotientChange.B (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.val) Y) := by
   have := AB5OfSize_of_univLE.{0, 0} (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))
   have hc :=
     Profinite.padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl ℓ E
   refine (localizingBoundedConstructible _ Y).prop_of_iso

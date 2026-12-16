@@ -50,9 +50,9 @@ theorem IsPunctuallyPureOfWeight.isPureOfWeight_stalk_directImage
     [LocallyOfFiniteType (C ↘ Spec (CommRingCat.of k₀))]
     (j : U ⟶ C) [IsOpenImmersion j] [QuasiCompact j] [j.IsOver (Spec (CommRingCat.of k₀))]
     {F : WeilSheaf k₀ l U} (hw : F.IsPunctuallyPureOfWeight ι w) (y : U.finitePoints)
-    (x : C.finitePoints) (hxy : j.base y.1 = x.1) :
+    (x : C.finitePoints) (hxy : j.base y.val = x.val) :
     (((directImage j).obj F).stalk x).IsPureOfWeight ι
-      ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w := by
+      ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w := by
   obtain ⟨E⟩ := nonempty_equiv_stalk_directImage j F y x hxy
   have h := (hw y).of_equiv E
   rwa [Scheme.Hom.residueCard, degreeOver_eq_of_isOpenImmersion j, hxy,
@@ -71,10 +71,10 @@ theorem IsPunctuallyPureOfWeight.isPureOfWeight_stalk_directImage_of_isLisse
     [j.IsOver (Spec (CommRingCat.of k₀))] {F : WeilSheaf k₀ l U}
     (hw : F.IsPunctuallyPureOfWeight ι w) (x : C.finitePoints) {X' : Scheme.{u}}
     [X'.Over (Spec (CommRingCat.of k₀))] (i : X' ⟶ C) [IsOpenImmersion i]
-    [i.IsOver (Spec (CommRingCat.of k₀))] (hx : x.1 ∈ Set.range i.base)
+    [i.IsOver (Spec (CommRingCat.of k₀))] (hx : x.val ∈ Set.range i.base)
     (hL : ((WeilSheaf.upperStar i).obj ((directImage j).obj F)).IsLisse) :
     (((directImage j).obj F).stalk x).IsPureOfWeight ι
-      ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w := by
+      ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w := by
   have : Smooth (C ↘ Spec (CommRingCat.of k₀)) :=
     SmoothOfRelativeDimension.smooth 1 (C ↘ Spec (CommRingCat.of k₀))
   have hjp : j ≫ C ↘ Spec (CommRingCat.of k₀) = U ↘ Spec (CommRingCat.of k₀) := comp_over j _
@@ -111,25 +111,26 @@ theorem IsPunctuallyPureOfWeight.isPureOfWeight_stalk_directImage_of_isLisse
   have hres : ((WeilSheaf.upperStar (Limits.pullback.snd j i)).obj ((WeilSheaf.upperStar i).obj
       ((directImage j).obj F))).IsPunctuallyPureOfWeight ι w := by
     intro z
-    have hz : j.base ((Limits.pullback.fst j i).base z.1) =
-        i.base ((Limits.pullback.snd j i).base z.1) := by
+    have hz : j.base ((Limits.pullback.fst j i).base z.val) =
+        i.base ((Limits.pullback.snd j i).base z.val) := by
       rw [← Scheme.Hom.comp_apply, Limits.pullback.condition, Scheme.Hom.comp_apply]
-    have hz₁ := Scheme.Hom.map_mem_finitePoints (Limits.pullback.snd j i) z.2
+    have hz₁ := Scheme.Hom.map_mem_finitePoints (Limits.pullback.snd j i) z.property
     have hz₂ := Scheme.Hom.map_mem_finitePoints i hz₁
     have h₁ := hw.isPureOfWeight_stalk_directImage j
-      ⟨(Limits.pullback.fst j i).base z.1, Scheme.Hom.map_mem_finitePoints _ z.2⟩ ⟨_, hz₂⟩ hz
+      ⟨(Limits.pullback.fst j i).base z.val, Scheme.Hom.map_mem_finitePoints _ z.property⟩ ⟨_, hz₂⟩
+          hz
     have h₂ := (isPureOfWeight_stalk_upperStar_iff i ((directImage j).obj F) ⟨_, hz₁⟩).2 h₁
     exact (isPureOfWeight_stalk_upperStar_iff (Limits.pullback.snd j i) _ z).2 h₂
   have hpure := hL.isPunctuallyPureOfWeight_of_upperStar (Limits.pullback.snd j i) hres
   have hy : y₀ ∈ X'.finitePoints := by
     rw [← Scheme.Hom.mem_finitePoints_iff_of_isIso i y₀, hy₀]
-    exact x.2
+    exact x.property
   have key := (isPureOfWeight_stalk_upperStar_iff i _ ⟨_, hy⟩).1 (hpure ⟨_, hy⟩)
-  have hx' : ∀ x' : C.finitePoints, x'.1 = x.1 →
+  have hx' : ∀ x' : C.finitePoints, x'.val = x.val →
       (((directImage j).obj F).stalk x').IsPureOfWeight ι
-        ((C ↘ Spec (CommRingCat.of k₀)).residueCard x'.1) w →
+        ((C ↘ Spec (CommRingCat.of k₀)).residueCard x'.val) w →
       (((directImage j).obj F).stalk x).IsPureOfWeight ι
-        ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w := by
+        ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w := by
     rintro x' h hp
     obtain rfl := Subtype.ext h
     exact hp

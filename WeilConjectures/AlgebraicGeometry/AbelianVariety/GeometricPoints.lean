@@ -139,7 +139,7 @@ theorem finite_torsionBy_geometricPoints (ℓ : ℕ) [Fact ℓ.Prime] [Fact (rin
   let e := geometricPointsAddEquivBaseChangePoints A
   refine Finite.of_injective (fun x ↦ f ⟨e x, ?_⟩) fun x y h ↦ ?_
   · rw [Nat.cast_pow]
-    exact AddSubgroup.apply_mem_torsionBy e x.2
+    exact AddSubgroup.apply_mem_torsionBy e x.property
   · exact Subtype.ext (e.injective (congrArg Subtype.val (f.injective h)))
 
 

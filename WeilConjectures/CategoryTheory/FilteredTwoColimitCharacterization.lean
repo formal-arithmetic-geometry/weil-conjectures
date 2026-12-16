@@ -40,7 +40,8 @@ theorem comparison_characterization
     (c.toCategoryCocone.IsFilteredTwoColimit ↔ (comparison c).IsEquivalence) := by
   have map_class {a b : Object c} (k : CommonStage a.1 b.1) (g : HomAt c a b k) :
       (comparison c).map (homClass c k g) =
-        (c.iso k.2.1).inv.app a.2 ≫ (c.Φ k.1).map g ≫ (c.iso k.2.2).hom.app b.2 := rfl
+        (c.iso k.property.1).inv.app a.2 ≫ (c.Φ k.val).map g ≫ (c.iso k.property.2).hom.app b.2 :=
+            rfl
   have hobj : (comparison c).EssSurj ↔ c.toCategoryCocone.EssSurjObj := by
     constructor
     · intro h d
@@ -57,7 +58,7 @@ theorem comparison_characterization
       obtain ⟨g, hg⟩ := h.map_surjective (X := ⟨i, x⟩) (Y := ⟨j, y⟩) f
       obtain ⟨k, g, rfl⟩ :=
         (homDiagram c ⟨i, x⟩ ⟨j, y⟩).ιColimitType_jointly_surjective g
-      exact ⟨k.1, k.2.1, k.2.2, g, hg.symm⟩
+      exact ⟨k.val, k.property.1, k.property.2, g, hg.symm⟩
     · intro h
       constructor
       intro a b f
@@ -80,7 +81,7 @@ theorem comparison_characterization
         rw [image g, image g', hg]
       obtain ⟨m, hm, hm', he⟩ :=
         (homClass_eq_iff c (a := a) (b := b) kk kk _ _).mp heq
-      refine ⟨m.1, hm, ?_⟩
+      refine ⟨m.val, hm, ?_⟩
       have transition (f : x ⟶ y) :
           homTransition c (a := a) (b := b) (k := kk) (l := m) hm
               ((c.T (le_refl k)).map f) = (c.T hm).map f := by
@@ -91,8 +92,8 @@ theorem comparison_characterization
       intro a b f g hfg
       obtain ⟨k, f, rfl⟩ := (homDiagram c a b).ιColimitType_jointly_surjective f
       obtain ⟨l, g, rfl⟩ := (homDiagram c a b).ιColimitType_jointly_surjective g
-      obtain ⟨m, hkm, hlm⟩ := exists_ge_ge k.1 l.1
-      let mm : CommonStage a.1 b.1 := ⟨m, k.2.1.trans hkm, k.2.2.trans hkm⟩
+      obtain ⟨m, hkm, hlm⟩ := exists_ge_ge k.val l.val
+      let mm : CommonStage a.1 b.1 := ⟨m, k.property.1.trans hkm, k.property.2.trans hkm⟩
       let f' : HomAt c a b mm := homTransition c hkm f
       let g' : HomAt c a b mm := homTransition c hlm g
       have hf : homClass c mm f' = homClass c k f := homClass_transition c hkm f
@@ -104,7 +105,7 @@ theorem comparison_characterization
           exact hfg
         simpa only [map_class, cancel_epi, cancel_mono] using he
       obtain ⟨n, hmn, hn⟩ := h m _ _ f' g' he
-      let nn : CommonStage a.1 b.1 := ⟨n, mm.2.1.trans hmn, mm.2.2.trans hmn⟩
+      let nn : CommonStage a.1 b.1 := ⟨n, mm.property.1.trans hmn, mm.property.2.trans hmn⟩
       have heq : homClass c mm f' = homClass c mm g' := by
         apply (homClass_eq_iff c mm mm f' g').mpr
         refine ⟨nn, hmn, hmn, ?_⟩

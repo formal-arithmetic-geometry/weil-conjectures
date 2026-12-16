@@ -136,7 +136,7 @@ theorem exists_artinSchreier_root (p : ℕ) [Fact p.Prime] [CharP Ω p] {β : D.
   -- the residue field of `𝒪` is purely inseparable over that of `R'`
   have hint : ∀ y : 𝒪, _root_.IsIntegral (ResidueField D.R) (residue 𝒪 y) := by
     intro y
-    obtain ⟨f, hfm, hfy⟩ : _root_.IsIntegral D.R (y : D.Ω) := y.2
+    obtain ⟨f, hfm, hfy⟩ : _root_.IsIntegral D.R (y : D.Ω) := y.property
     refine ⟨f.map (residue D.R), hfm.map _, ?_⟩
     have h0 : Polynomial.eval₂ ρ y f = 0 := Subtype.ext (by
       simp only [ZeroMemClass.coe_zero]
@@ -265,7 +265,7 @@ theorem exists_frobeniusLift_approx (p : ℕ) [Fact p.Prime] [CharP Ω p] {x : (
   · obtain ⟨i, hi, hci⟩ := hci
     obtain ⟨N, y, hy, hyv⟩ := hpb (∑ j ∈ s, Finsupp.single (some (j, 0)) (c j))
       (sum_single_some_mem _ s hc) (fun j ↦ by
-        rw [Finsupp.finsetSum_apply]
+        rw [sum_apply]
         refine (𝒟).valuationSubring.valuation.map_sum_le fun j' hj' ↦ ?_
         rw [Finsupp.single_apply]
         split_ifs
@@ -403,7 +403,7 @@ theorem exists_artinSchreier_root_of_charP (p : ℕ) [Fact p.Prime] [CharP Ω₁
       refine lt_of_le_of_lt (v₂.map_add _ _) (max_lt ?_ ?_)
       · rw [map_mul]; exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
       · rw [map_mul, map_pow]
-        exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
+        exact (mul_le_of_le_one_left zero_le (pow_le_one hT _)).trans_lt hST
   have hres' : ∀ z ∈ L₂, v₂ z ≤ 1 → ∀ (s' : Finset ιw) (c' : ιw → (𝒟₂).Ω), (∀ i ∈ s', c' i ∈ K) →
       (∀ i ∈ s', v₂ (c' i) ≤ 1) → v₂ (z ^ p - ∑ i ∈ s', c' i * Γ (w i)) < 1 →
         ∀ i ∈ s', v₂ (c' i) < 1 := by
@@ -428,21 +428,21 @@ theorem exists_artinSchreier_root_of_charP (p : ℕ) [Fact p.Prime] [CharP Ω₁
     have hZL : Z ∈ L₂ := sum_mem fun k _ ↦ mul_mem (H.ΩMap_mem_compositum _ (hy k).1) (pow_mem hz _)
     have hZ1 : v₂ Z ≤ 1 := v₂.map_sum_le fun k _ ↦ by
       rw [map_mul, map_pow]
-      exact mul_le_one' ((H.valuation_ΩMap_le_one_iff _).2 (hy k).2) (pow_le_one' hz1 _)
+      exact mul_le_one ((H.valuation_ΩMap_le_one_iff _).2 (hy k).2) (pow_le_one hz1 _)
     have hZp : Z ^ p = ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k := by
       rw [hZdef, sum_pow_char]
       exact Finset.sum_congr rfl fun k _ ↦ by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k p]
     have hS1 : v₂ S ≤ 1 := by
       have : S = z ^ p - (z ^ p - S) := by ring
       rw [this]
-      exact v₂.map_sub_le (by rw [map_pow]; exact pow_le_one' hz1 _) hlt.le
+      exact v₂.map_sub_le (by rw [map_pow]; exact pow_le_one hz1 _) hlt.le
     have h2 : v₂ (∑ k ∈ Finset.range N, Γ (y k) ^ p * S ^ k - Z ^ p) < 1 := by
       rw [hZp, ← Finset.sum_sub_distrib]
       refine v₂.map_sum_lt one_ne_zero fun k _ ↦ ?_
       rw [← mul_sub, map_mul, map_pow]
       refine (mul_le_of_le_one_left zero_le
-        (pow_le_one' ((H.valuation_ΩMap_le_one_iff _).2 (hy k).2) _)).trans_lt ?_
-      refine hpowcong S (z ^ p) hS1 (by rw [map_pow]; exact pow_le_one' hz1 _) ?_ k
+        (pow_le_one ((H.valuation_ΩMap_le_one_iff _).2 (hy k).2) _)).trans_lt ?_
+      refine hpowcong S (z ^ p) hS1 (by rw [map_pow]; exact pow_le_one hz1 _) ?_ k
       rw [← v₂.map_neg, neg_sub]; exact hlt
     have h3 : v₂ ((𝒟₂).a x₂ - Z ^ p) < 1 := by
       have : (𝒟₂).a x₂ - Z ^ p = ((𝒟₂).a x₂ - Γ ((𝒟₁).a x₁)) +

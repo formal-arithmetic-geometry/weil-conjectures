@@ -223,7 +223,7 @@ private theorem finiteFreeOrdinary_exact
     have : PreservesFiniteColimits (U ⋙ SheafOfModules.toSheaf A) :=
       inferInstanceAs (PreservesFiniteColimits (SheafOfModules.toSheaf.{u} B))
     have : ReflectsFiniteColimits (SheafOfModules.toSheaf.{u} A) :=
-      reflectsFiniteColimitsOfReflectsIsomorphisms _
+      reflectsFiniteColimits_of_reflectsIsomorphisms _
     exact preservesFiniteColimits_of_reflects_of_preserves U (SheafOfModules.toSheaf A)
   have : U.ReflectsIsomorphisms := by
     have : (U ⋙ SheafOfModules.toSheaf A).ReflectsIsomorphisms :=
@@ -234,7 +234,7 @@ private theorem finiteFreeOrdinary_exact
   have : PreservesFiniteLimits (F ⋙ U) := preservesFiniteLimits_of_natIso α.symm
   have : PreservesFiniteColimits (F ⋙ U) := preservesFiniteColimits_of_natIso α.symm
   have : ReflectsFiniteLimits U := reflectsFiniteLimits_of_reflectsIsomorphisms _
-  have : ReflectsFiniteColimits U := reflectsFiniteColimitsOfReflectsIsomorphisms _
+  have : ReflectsFiniteColimits U := reflectsFiniteColimits_of_reflectsIsomorphisms _
   exact ⟨preservesFiniteLimits_of_reflects_of_preserves F U,
     preservesFiniteColimits_of_reflects_of_preserves F U⟩
 

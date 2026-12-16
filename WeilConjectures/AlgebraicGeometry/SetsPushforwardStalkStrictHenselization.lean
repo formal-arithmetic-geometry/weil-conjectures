@@ -44,9 +44,9 @@ theorem strictHenselizationBaseChange_condition
         (strictHenselizationAffineCone y).π.app (op (op j)) ≫
           Spec.map (ΓSpecIso
             ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj
-              j).1.left.unop).inv) ≫
+              j).obj.left.unop).inv) ≫
         ((AffineEtale.Spec Y).obj
-          ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1).hom =
+          ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj).hom =
       pullback.snd (strictLocalizationToBase y) f ≫ f := by
   rw [Category.assoc, Category.assoc]
   rw [strictHenselizationStructuralMap_eq y j]
@@ -60,13 +60,13 @@ noncomputable def strictHenselizationBaseChangeMap
     (j : SmallModel.{v} (strictHenselizationNeighbourhoods y)) :
     pullback (strictLocalizationToBase y) f ⟶
       pullback ((AffineEtale.Spec Y).obj
-        ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1).hom f :=
+        ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj).hom f :=
   pullback.lift
     (pullback.fst (strictLocalizationToBase y) f ≫
       (strictHenselizationAffineCone y).π.app (op (op j)) ≫
         Spec.map (ΓSpecIso
           ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj
-            j).1.left.unop).inv)
+            j).obj.left.unop).inv)
     (pullback.snd (strictLocalizationToBase y) f)
     (strictHenselizationBaseChange_condition f y j)
 
@@ -80,7 +80,7 @@ noncomputable def strictHenselizationSectionMap
         (pullback.snd (strictLocalizationToBase y) f)).obj
           ((MorphismProperty.Over.pullback @Etale ⊤ f).obj
             ((AffineEtale.Spec Y).obj
-              ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)) :=
+              ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj)) :=
   MorphismProperty.Over.homMk
     (pullback.lift (strictHenselizationBaseChangeMap f y j) (𝟙 _)
       (pullback.lift_snd _ _ _)) (pullback.lift_snd _ _ _)
@@ -104,9 +104,9 @@ theorem sets_pushforward_stalk_strictHenselization
       (((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous (Type (v + 1))
         (Y.smallGrothendieckTopology @Etale) (X.smallGrothendieckTopology @Etale)).obj H)),
       ∃ (n : ObjectProperty.FullSubcategory
-        (fun n : (pointSmallEtale y).fiber.Elements => IsAffine n.1.left))
-        (s : H.obj.obj (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj n.obj.1))),
-        (pointSmallEtale y).toPresheafFiber n.obj.1 n.obj.2
+        (fun n : (pointSmallEtale y).fiber.Elements => IsAffine n.obj.left))
+        (s : H.obj.obj (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj n.obj.obj))),
+        (pointSmallEtale y).toPresheafFiber n.obj.obj n.obj.val
           (((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
             (Type (v + 1)) (Y.smallGrothendieckTopology @Etale)
             (X.smallGrothendieckTopology @Etale)).obj H).obj s = t) ∧
@@ -118,11 +118,11 @@ theorem sets_pushforward_stalk_strictHenselization
       (∀ (j : SmallModel.{v} (strictHenselizationNeighbourhoods y))
         (s : H.obj.obj (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj
           ((AffineEtale.Spec Y).obj
-            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)))),
+            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj)))),
         Θ ((pointSmallEtale y).toPresheafFiber
             ((AffineEtale.Spec Y).obj
-              ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)
-            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).2
+              ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj)
+            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).val
           (((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
             (Type (v + 1)) (Y.smallGrothendieckTopology @Etale)
             (X.smallGrothendieckTopology @Etale)).obj H).obj s) =
@@ -136,7 +136,8 @@ theorem sets_pushforward_stalk_strictHenselization
                 @Etale)).unit.app H).hom.app
                 (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj
                   ((AffineEtale.Spec Y).obj
-                    ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)))
+                    ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj
+                        j).obj)))
                 s)) ∧
       Function.Bijective Θ ∧
       ∀ Θ' : ((pointSmallEtale y).sheafFiber.obj
@@ -147,11 +148,11 @@ theorem sets_pushforward_stalk_strictHenselization
         (∀ (j : SmallModel.{v} (strictHenselizationNeighbourhoods y))
         (s : H.obj.obj (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj
           ((AffineEtale.Spec Y).obj
-            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)))),
+            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj)))),
         Θ' ((pointSmallEtale y).toPresheafFiber
             ((AffineEtale.Spec Y).obj
-              ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)
-            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).2
+              ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj)
+            ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).val
           (((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
             (Type (v + 1)) (Y.smallGrothendieckTopology @Etale)
             (X.smallGrothendieckTopology @Etale)).obj H).obj s) =
@@ -165,7 +166,8 @@ theorem sets_pushforward_stalk_strictHenselization
                 @Etale)).unit.app H).hom.app
                 (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj
                   ((AffineEtale.Spec Y).obj
-                    ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj j).1)))
+                    ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj
+                        j).obj)))
                 s)) →
         Θ' = Θ := by
   classical
@@ -174,7 +176,7 @@ theorem sets_pushforward_stalk_strictHenselization
     (X.smallGrothendieckTopology @Etale)).obj H).obj
   let F := (equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse ⋙
     strictHenselizationAffineInclusion y ⋙ ObjectProperty.ι
-      (fun n : (pointSmallEtale y).fiber.Elements ↦ IsAffine n.1.left)
+      (fun n : (pointSmallEtale y).fiber.Elements ↦ IsAffine n.obj.left)
   let : F.Initial := (strictHenselizationAffineProperties y).1
   let B := strictHenselizationEtaleDiagram y ⋙
     MorphismProperty.Over.pullback @Etale ⊤ f

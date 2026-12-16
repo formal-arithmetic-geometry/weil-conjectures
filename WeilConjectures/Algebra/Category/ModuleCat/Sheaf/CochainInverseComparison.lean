@@ -1149,6 +1149,344 @@ private theorem transposePair_lift [F.Monoidal]
 
 attribute [local irreducible] CochainScalarConstruction.pure
 
+set_option backward.isDefEq.respectTransparency false in
+omit [PreservesFiniteLimits F] in
+/-- The transported pure pairing is additive in the left variable. -/
+private theorem transportedPure_add_left_sections
+    (M N Q : SheafOfModules.{u} (CochainScalarConstruction.ringSheaf R))
+    (e : (CochainScalarConstruction.underlying R).obj Q ≅ V.obj
+      ((CochainScalarConstruction.underlying RI).obj
+        ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (hadd : madd R Q ≫ e.hom = prod.map e.hom e.hom ≫
+      inv (prodComparison V ((CochainScalarConstruction.underlying RI).obj
+          ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)))
+        ((CochainScalarConstruction.underlying RI).obj
+          ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)))) ≫
+        V.map (madd RI ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (φ : (CochainScalarConstruction.underlying R).obj M ⊗
+      (CochainScalarConstruction.underlying R).obj N ⟶
+        (CochainScalarConstruction.underlying R).obj Q)
+    (hφ : ∀ Z (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (y : Z ⟶ (CochainScalarConstruction.underlying R).obj N),
+      CartesianMonoidalCategory.lift x y ≫ φ =
+        mateIsoEquiv adj (Iso.refl _) e
+          (CartesianMonoidalCategory.lift
+            (F.map x ≫ I.moduleUnderlying.inv.app M)
+            (F.map y ≫ I.moduleUnderlying.inv.app N) ≫
+              pureSheaf RI (I.modules.obj M) (I.modules.obj N))) :
+    ∀ W (x y : M.val.obj W) (n : N.val.obj W),
+      φ.hom.app W (x + y, n) =
+        (show Q.val.obj W from φ.hom.app W (x, n)) +
+        (show Q.val.obj W from φ.hom.app W (y, n)) := by
+  let H := (monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)
+  let β := pureSheaf RI (I.modules.obj M) (I.modules.obj N)
+  have hAdd Z (x y : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
+      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (hs : ∀ W t, s.hom.app W t =
+        (show M.val.obj W from x.hom.app W t) +
+          (show M.val.obj W from y.hom.app W t)) :
+      CartesianMonoidalCategory.lift s n ≫ φ =
+        CartesianMonoidalCategory.lift
+          (CartesianMonoidalCategory.lift x n ≫ φ)
+          (CartesianMonoidalCategory.lift y n ≫ φ) ≫ addition R Q := by
+    refine (hφ Z s n).trans (Eq.trans ?_
+      ((mateAdd_cartesian R RI F V adj H Q e
+        hadd
+        (CartesianMonoidalCategory.lift
+          (F.map x ≫ I.moduleUnderlying.inv.app M)
+          (F.map n ≫ I.moduleUnderlying.inv.app N) ≫ β)
+        (CartesianMonoidalCategory.lift
+          (F.map y ≫ I.moduleUnderlying.inv.app M)
+          (F.map n ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
+    rotate_left
+    · exact congrArg₂ (fun a b ↦ CartesianMonoidalCategory.lift a b ≫
+        addition R Q) (hφ Z x n).symm (hφ Z y n).symm
+    apply congrArg (mateIsoEquiv adj (Iso.refl _) e)
+    ext W t
+    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map s ≫ I.moduleUnderlying.inv.app
+      M).hom.app W t)
+        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
+      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map x ≫ I.moduleUnderlying.inv.app
+        M).hom.app W t)
+        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t) +
+      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map y ≫ I.moduleUnderlying.inv.app
+        M).hom.app W t)
+        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)
+    have ht : (F.map s ≫ I.moduleUnderlying.inv.app M).hom.app W t =
+        (show (I.modules.obj M).val.obj W from
+          (F.map x ≫ I.moduleUnderlying.inv.app M).hom.app W t) +
+        (show (I.modules.obj M).val.obj W from
+          (F.map y ≫ I.moduleUnderlying.inv.app M).hom.app W t) :=
+      I.moduleAdd M Z x y s hs W t
+    exact (congrArg (fun v : (I.modules.obj M).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
+      N) W v
+      ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)) ht).trans
+        (pure_add_left RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
+  intro W x y n
+  let X := (CochainScalarConstruction.underlying R).obj M
+  let Y := (CochainScalarConstruction.underlying R).obj M
+  let Z := (CochainScalarConstruction.underlying R).obj N
+  let Z' := (X ⊗ Y) ⊗ Z
+  let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.fst X Y
+  let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.snd X Y
+  let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
+  have hh := hAdd Z' a b c (CartesianMonoidalCategory.lift a b ≫ addition R M)
+    (fun _ _ ↦ rfl)
+  exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj Q ↦
+    f.hom.app W ((x, y), n)) hh
+
+set_option backward.isDefEq.respectTransparency false in
+omit [PreservesFiniteLimits F] in
+/-- The transported pure pairing is additive in the right variable. -/
+private theorem transportedPure_add_right_sections
+    (M N Q : SheafOfModules.{u} (CochainScalarConstruction.ringSheaf R))
+    (e : (CochainScalarConstruction.underlying R).obj Q ≅ V.obj
+      ((CochainScalarConstruction.underlying RI).obj
+        ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (hadd : madd R Q ≫ e.hom = prod.map e.hom e.hom ≫
+      inv (prodComparison V ((CochainScalarConstruction.underlying RI).obj
+          ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)))
+        ((CochainScalarConstruction.underlying RI).obj
+          ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)))) ≫
+        V.map (madd RI ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (φ : (CochainScalarConstruction.underlying R).obj M ⊗
+      (CochainScalarConstruction.underlying R).obj N ⟶
+        (CochainScalarConstruction.underlying R).obj Q)
+    (hφ : ∀ Z (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (y : Z ⟶ (CochainScalarConstruction.underlying R).obj N),
+      CartesianMonoidalCategory.lift x y ≫ φ =
+        mateIsoEquiv adj (Iso.refl _) e
+          (CartesianMonoidalCategory.lift
+            (F.map x ≫ I.moduleUnderlying.inv.app M)
+            (F.map y ≫ I.moduleUnderlying.inv.app N) ≫
+              pureSheaf RI (I.modules.obj M) (I.modules.obj N))) :
+    ∀ W (x y : N.val.obj W) (n : M.val.obj W),
+      φ.hom.app W (n, x + y) =
+        (show Q.val.obj W from φ.hom.app W (n, x)) +
+        (show Q.val.obj W from φ.hom.app W (n, y)) := by
+  let H := (monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)
+  let β := pureSheaf RI (I.modules.obj M) (I.modules.obj N)
+  have hAddR Z (x y : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
+      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
+      (hs : ∀ W t, s.hom.app W t =
+        (show N.val.obj W from x.hom.app W t) +
+          (show N.val.obj W from y.hom.app W t)) :
+      CartesianMonoidalCategory.lift n s ≫ φ =
+        CartesianMonoidalCategory.lift
+          (CartesianMonoidalCategory.lift n x ≫ φ)
+          (CartesianMonoidalCategory.lift n y ≫ φ) ≫ addition R Q := by
+    refine (hφ Z n s).trans (Eq.trans ?_
+      ((mateAdd_cartesian R RI F V adj H Q e
+        hadd
+        (CartesianMonoidalCategory.lift
+          (F.map n ≫ I.moduleUnderlying.inv.app M)
+          (F.map x ≫ I.moduleUnderlying.inv.app N) ≫ β)
+        (CartesianMonoidalCategory.lift
+          (F.map n ≫ I.moduleUnderlying.inv.app M)
+          (F.map y ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
+    rotate_left
+    · exact congrArg₂ (fun a b ↦ CartesianMonoidalCategory.lift a b ≫
+        addition R Q) (hφ Z n x).symm (hφ Z n y).symm
+    apply congrArg (mateIsoEquiv adj (Iso.refl _) e)
+    ext W t
+    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
+      M).hom.app W t)
+        ((F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
+      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
+        M).hom.app W t)
+        ((F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t) +
+      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
+        M).hom.app W t)
+        ((F.map y ≫ I.moduleUnderlying.inv.app N).hom.app W t)
+    have ht : (F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t =
+        (show (I.modules.obj N).val.obj W from
+          (F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t) +
+        (show (I.modules.obj N).val.obj W from
+          (F.map y ≫ I.moduleUnderlying.inv.app N).hom.app W t) :=
+      I.moduleAdd N Z x y s hs W t
+    exact (congrArg (fun v : (I.modules.obj N).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
+      N) W
+      ((F.map n ≫ I.moduleUnderlying.inv.app M).hom.app W t) v) ht).trans
+        (pure_add_right RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
+  intro W x y n
+  let X := (CochainScalarConstruction.underlying R).obj N
+  let Y := (CochainScalarConstruction.underlying R).obj N
+  let Z := (CochainScalarConstruction.underlying R).obj M
+  let Z' := (X ⊗ Y) ⊗ Z
+  let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.fst X Y
+  let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.snd X Y
+  let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
+  have hh := hAddR Z' a b c (CartesianMonoidalCategory.lift a b ≫ addition R N)
+    (fun _ _ ↦ rfl)
+  exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj Q ↦
+    f.hom.app W ((x, y), n)) hh
+
+set_option backward.isDefEq.respectTransparency false in
+omit [PreservesFiniteLimits F] in
+/-- The transported pure pairing is linear in the left variable. -/
+private theorem transportedPure_smul_left_sections
+    (M N Q : SheafOfModules.{u} (CochainScalarConstruction.ringSheaf R))
+    (e : (CochainScalarConstruction.underlying R).obj Q ≅ V.obj
+      ((CochainScalarConstruction.underlying RI).obj
+        ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (hsmul : msmul R Q ≫ e.hom =
+      prod.map (adj.homEquiv _ _ I.ringUnderlying.hom) e.hom ≫
+        inv (prodComparison V (rset RI) ((CochainScalarConstruction.underlying RI).obj
+          ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)))) ≫
+          V.map (msmul RI ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (φ : (CochainScalarConstruction.underlying R).obj M ⊗
+      (CochainScalarConstruction.underlying R).obj N ⟶
+        (CochainScalarConstruction.underlying R).obj Q)
+    (hφ : ∀ Z (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (y : Z ⟶ (CochainScalarConstruction.underlying R).obj N),
+      CartesianMonoidalCategory.lift x y ≫ φ =
+        mateIsoEquiv adj (Iso.refl _) e
+          (CartesianMonoidalCategory.lift
+            (F.map x ≫ I.moduleUnderlying.inv.app M)
+            (F.map y ≫ I.moduleUnderlying.inv.app N) ≫
+              pureSheaf RI (I.modules.obj M) (I.modules.obj N))) :
+    ∀ W (x : R.obj.obj W) (y : M.val.obj W)
+      (n : N.val.obj W),
+      φ.hom.app W (x • y, n) =
+        x • (show Q.val.obj W from φ.hom.app W (y, n)) := by
+  let H := (monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)
+  let β := pureSheaf RI (I.modules.obj M) (I.modules.obj N)
+  have hSmul Z (a : Z ⟶ rset R) (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
+      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (hs : ∀ W t, s.hom.app W t =
+        (show R.obj.obj W from a.hom.app W t) •
+          (show M.val.obj W from x.hom.app W t)) :
+      CartesianMonoidalCategory.lift s n ≫ φ =
+        CartesianMonoidalCategory.lift a
+          (CartesianMonoidalCategory.lift x n ≫ φ) ≫ action R Q := by
+    refine (hφ Z s n).trans (Eq.trans ?_
+      ((mateSMul_cartesian R RI F V adj I H Q e
+        hsmul a (CartesianMonoidalCategory.lift
+          (F.map x ≫ I.moduleUnderlying.inv.app M)
+          (F.map n ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
+    rotate_left
+    · exact congrArg (fun b ↦ CartesianMonoidalCategory.lift a b ≫
+        action R Q) (hφ Z x n).symm
+    apply congrArg (mateIsoEquiv adj (Iso.refl _) e)
+    ext W t
+    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map s ≫ I.moduleUnderlying.inv.app
+      M).hom.app W t)
+        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
+      (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
+        pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map x ≫ I.moduleUnderlying.inv.app
+          M).hom.app W t)
+          ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)
+    have ht : (F.map s ≫ I.moduleUnderlying.inv.app M).hom.app W t =
+        (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
+        (show (I.modules.obj M).val.obj W from
+          (F.map x ≫ I.moduleUnderlying.inv.app M).hom.app W t) :=
+      I.moduleSMul M Z a x s hs W t
+    exact (congrArg (fun v : (I.modules.obj M).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
+      N) W v
+      ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)) ht).trans
+        (pure_smul_left RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
+  intro W x y n
+  let X := rset R
+  let Y := (CochainScalarConstruction.underlying R).obj M
+  let Z := (CochainScalarConstruction.underlying R).obj N
+  let Z' := (X ⊗ Y) ⊗ Z
+  let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.fst X Y
+  let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.snd X Y
+  let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
+  have hh := hSmul Z' a b c (CartesianMonoidalCategory.lift a b ≫ action R M)
+    (fun _ _ ↦ rfl)
+  exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj Q ↦
+    f.hom.app W ((x, y), n)) hh
+
+set_option backward.isDefEq.respectTransparency false in
+omit [PreservesFiniteLimits F] in
+/-- The transported pure pairing is linear in the right variable. -/
+private theorem transportedPure_smul_right_sections
+    (M N Q : SheafOfModules.{u} (CochainScalarConstruction.ringSheaf R))
+    (e : (CochainScalarConstruction.underlying R).obj Q ≅ V.obj
+      ((CochainScalarConstruction.underlying RI).obj
+        ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (hsmul : msmul R Q ≫ e.hom =
+      prod.map (adj.homEquiv _ _ I.ringUnderlying.hom) e.hom ≫
+        inv (prodComparison V (rset RI) ((CochainScalarConstruction.underlying RI).obj
+          ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)))) ≫
+          V.map (msmul RI ((monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N))))
+    (φ : (CochainScalarConstruction.underlying R).obj M ⊗
+      (CochainScalarConstruction.underlying R).obj N ⟶
+        (CochainScalarConstruction.underlying R).obj Q)
+    (hφ : ∀ Z (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (y : Z ⟶ (CochainScalarConstruction.underlying R).obj N),
+      CartesianMonoidalCategory.lift x y ≫ φ =
+        mateIsoEquiv adj (Iso.refl _) e
+          (CartesianMonoidalCategory.lift
+            (F.map x ≫ I.moduleUnderlying.inv.app M)
+            (F.map y ≫ I.moduleUnderlying.inv.app N) ≫
+              pureSheaf RI (I.modules.obj M) (I.modules.obj N))) :
+    ∀ W (x : R.obj.obj W) (y : N.val.obj W)
+      (n : M.val.obj W),
+      φ.hom.app W (n, x • y) =
+        x • (show Q.val.obj W from φ.hom.app W (n, y)) := by
+  let H := (monoidalCategory RI).tensorObj (I.modules.obj M) (I.modules.obj N)
+  let β := pureSheaf RI (I.modules.obj M) (I.modules.obj N)
+  have hSmulR Z (a : Z ⟶ rset R) (x : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
+      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
+      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
+      (hs : ∀ W t, s.hom.app W t =
+        (show R.obj.obj W from a.hom.app W t) •
+          (show N.val.obj W from x.hom.app W t)) :
+      CartesianMonoidalCategory.lift n s ≫ φ =
+        CartesianMonoidalCategory.lift a
+          (CartesianMonoidalCategory.lift n x ≫ φ) ≫ action R Q := by
+    refine (hφ Z n s).trans (Eq.trans ?_
+      ((mateSMul_cartesian R RI F V adj I H Q e
+        hsmul a (CartesianMonoidalCategory.lift
+          (F.map n ≫ I.moduleUnderlying.inv.app M)
+          (F.map x ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
+    rotate_left
+    · exact congrArg (fun b ↦ CartesianMonoidalCategory.lift a b ≫
+        action R Q) (hφ Z n x).symm
+    apply congrArg (mateIsoEquiv adj (Iso.refl _) e)
+    ext W t
+    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
+      M).hom.app W t)
+        ((F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
+      (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
+        pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
+          M).hom.app W t)
+          ((F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t)
+    have ht : (F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t =
+        (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
+        (show (I.modules.obj N).val.obj W from
+          (F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t) :=
+      I.moduleSMul N Z a x s hs W t
+    exact (congrArg (fun v : (I.modules.obj N).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
+      N) W
+      ((F.map n ≫ I.moduleUnderlying.inv.app M).hom.app W t) v) ht).trans
+        (pure_smul_right RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
+  intro W x y n
+  let X := rset R
+  let Y := (CochainScalarConstruction.underlying R).obj N
+  let Z := (CochainScalarConstruction.underlying R).obj M
+  let Z' := (X ⊗ Y) ⊗ Z
+  let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.fst X Y
+  let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.snd X Y
+  let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
+  have hh := hSmulR Z' a b c (CartesianMonoidalCategory.lift a b ≫ action R N)
+    (fun _ _ ↦ rfl)
+  exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj Q ↦
+    f.hom.app W ((x, y), n)) hh
+
 -- The tensor construction is already locally irreducible.
 
 -- The proof checks transported module structures in four bilinear identities and two inverses.
@@ -1277,9 +1615,8 @@ private theorem inverseImageTensorPairing_isIso
   let β := pureSheaf RI (I.modules.obj M) (I.modules.obj N)
   let α := inv (Functor.LaxMonoidal.μ F _ _) ≫
     (I.moduleUnderlying.inv.app M ⊗ₘ I.moduleUnderlying.inv.app N) ≫ β
-  obtain ⟨φ, hφdef⟩ : ∃ φ :
-      (CochainScalarConstruction.underlying R).obj M ⊗ (CochainScalarConstruction.underlying
-        R).obj N ⟶
+  obtain ⟨φ, hφdef⟩ : ∃ φ : (CochainScalarConstruction.underlying R).obj M ⊗
+      (CochainScalarConstruction.underlying R).obj N ⟶
         (CochainScalarConstruction.underlying R).obj (P.obj H),
       φ = mateIsoEquiv adj (Iso.refl _) (eP.app H) α := ⟨_, rfl⟩
   have hφ Z (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
@@ -1291,234 +1628,14 @@ private theorem inverseImageTensorPairing_isIso
             (F.map y ≫ I.moduleUnderlying.inv.app N) ≫ β) := by
     rw [hφdef]
     exact transposePair_lift R RI F V adj I M N H (P.obj H) (eP.app H) β Z x y
-  set_option backward.isDefEq.respectTransparency false in
-  have hAdd Z (x y : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
-      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
-      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
-      (hs : ∀ W t, s.hom.app W t =
-        (show M.val.obj W from x.hom.app W t) +
-          (show M.val.obj W from y.hom.app W t)) :
-      CartesianMonoidalCategory.lift s n ≫ φ =
-        CartesianMonoidalCategory.lift
-          (CartesianMonoidalCategory.lift x n ≫ φ)
-          (CartesianMonoidalCategory.lift y n ≫ φ) ≫ addition R (P.obj H) := by
-    refine (hφ Z s n).trans (Eq.trans ?_
-      ((mateAdd_cartesian R RI F V adj H (P.obj H) (eP.app H)
-        (hOps H).1
-        (CartesianMonoidalCategory.lift
-          (F.map x ≫ I.moduleUnderlying.inv.app M)
-          (F.map n ≫ I.moduleUnderlying.inv.app N) ≫ β)
-        (CartesianMonoidalCategory.lift
-          (F.map y ≫ I.moduleUnderlying.inv.app M)
-          (F.map n ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
-    rotate_left
-    · exact congrArg₂ (fun a b ↦ CartesianMonoidalCategory.lift a b ≫
-        addition R (P.obj H)) (hφ Z x n).symm (hφ Z y n).symm
-    apply congrArg (mateIsoEquiv adj (Iso.refl _) (eP.app H))
-    ext W t
-    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map s ≫ I.moduleUnderlying.inv.app
-      M).hom.app W t)
-        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
-      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map x ≫ I.moduleUnderlying.inv.app
-        M).hom.app W t)
-        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t) +
-      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map y ≫ I.moduleUnderlying.inv.app
-        M).hom.app W t)
-        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)
-    have ht : (F.map s ≫ I.moduleUnderlying.inv.app M).hom.app W t =
-        (show (I.modules.obj M).val.obj W from
-          (F.map x ≫ I.moduleUnderlying.inv.app M).hom.app W t) +
-        (show (I.modules.obj M).val.obj W from
-          (F.map y ≫ I.moduleUnderlying.inv.app M).hom.app W t) :=
-      I.moduleAdd M Z x y s hs W t
-    exact (congrArg (fun v : (I.modules.obj M).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
-      N) W v
-      ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)) ht).trans
-        (pure_add_left RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
-  set_option backward.isDefEq.respectTransparency false in
-  have hAddR Z (x y : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
-      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
-      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
-      (hs : ∀ W t, s.hom.app W t =
-        (show N.val.obj W from x.hom.app W t) +
-          (show N.val.obj W from y.hom.app W t)) :
-      CartesianMonoidalCategory.lift n s ≫ φ =
-        CartesianMonoidalCategory.lift
-          (CartesianMonoidalCategory.lift n x ≫ φ)
-          (CartesianMonoidalCategory.lift n y ≫ φ) ≫ addition R (P.obj H) := by
-    refine (hφ Z n s).trans (Eq.trans ?_
-      ((mateAdd_cartesian R RI F V adj H (P.obj H) (eP.app H)
-        (hOps H).1
-        (CartesianMonoidalCategory.lift
-          (F.map n ≫ I.moduleUnderlying.inv.app M)
-          (F.map x ≫ I.moduleUnderlying.inv.app N) ≫ β)
-        (CartesianMonoidalCategory.lift
-          (F.map n ≫ I.moduleUnderlying.inv.app M)
-          (F.map y ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
-    rotate_left
-    · exact congrArg₂ (fun a b ↦ CartesianMonoidalCategory.lift a b ≫
-        addition R (P.obj H)) (hφ Z n x).symm (hφ Z n y).symm
-    apply congrArg (mateIsoEquiv adj (Iso.refl _) (eP.app H))
-    ext W t
-    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
-      M).hom.app W t)
-        ((F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
-      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
-        M).hom.app W t)
-        ((F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t) +
-      pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
-        M).hom.app W t)
-        ((F.map y ≫ I.moduleUnderlying.inv.app N).hom.app W t)
-    have ht : (F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t =
-        (show (I.modules.obj N).val.obj W from
-          (F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t) +
-        (show (I.modules.obj N).val.obj W from
-          (F.map y ≫ I.moduleUnderlying.inv.app N).hom.app W t) :=
-      I.moduleAdd N Z x y s hs W t
-    exact (congrArg (fun v : (I.modules.obj N).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
-      N) W
-      ((F.map n ≫ I.moduleUnderlying.inv.app M).hom.app W t) v) ht).trans
-        (pure_add_right RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
-  set_option backward.isDefEq.respectTransparency false in
-  have hSmul Z (a : Z ⟶ rset R) (x : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
-      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
-      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
-      (hs : ∀ W t, s.hom.app W t =
-        (show R.obj.obj W from a.hom.app W t) •
-          (show M.val.obj W from x.hom.app W t)) :
-      CartesianMonoidalCategory.lift s n ≫ φ =
-        CartesianMonoidalCategory.lift a
-          (CartesianMonoidalCategory.lift x n ≫ φ) ≫ action R (P.obj H) := by
-    refine (hφ Z s n).trans (Eq.trans ?_
-      ((mateSMul_cartesian R RI F V adj I H (P.obj H) (eP.app H)
-        (hOps H).2 a (CartesianMonoidalCategory.lift
-          (F.map x ≫ I.moduleUnderlying.inv.app M)
-          (F.map n ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
-    rotate_left
-    · exact congrArg (fun b ↦ CartesianMonoidalCategory.lift a b ≫
-        action R (P.obj H)) (hφ Z x n).symm
-    apply congrArg (mateIsoEquiv adj (Iso.refl _) (eP.app H))
-    ext W t
-    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map s ≫ I.moduleUnderlying.inv.app
-      M).hom.app W t)
-        ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
-      (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
-        pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map x ≫ I.moduleUnderlying.inv.app
-          M).hom.app W t)
-          ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)
-    have ht : (F.map s ≫ I.moduleUnderlying.inv.app M).hom.app W t =
-        (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
-        (show (I.modules.obj M).val.obj W from
-          (F.map x ≫ I.moduleUnderlying.inv.app M).hom.app W t) :=
-      I.moduleSMul M Z a x s hs W t
-    exact (congrArg (fun v : (I.modules.obj M).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
-      N) W v
-      ((F.map n ≫ I.moduleUnderlying.inv.app N).hom.app W t)) ht).trans
-        (pure_smul_left RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
-  set_option backward.isDefEq.respectTransparency false in
-  have hSmulR Z (a : Z ⟶ rset R) (x : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
-      (n : Z ⟶ (CochainScalarConstruction.underlying R).obj M)
-      (s : Z ⟶ (CochainScalarConstruction.underlying R).obj N)
-      (hs : ∀ W t, s.hom.app W t =
-        (show R.obj.obj W from a.hom.app W t) •
-          (show N.val.obj W from x.hom.app W t)) :
-      CartesianMonoidalCategory.lift n s ≫ φ =
-        CartesianMonoidalCategory.lift a
-          (CartesianMonoidalCategory.lift n x ≫ φ) ≫ action R (P.obj H) := by
-    refine (hφ Z n s).trans (Eq.trans ?_
-      ((mateSMul_cartesian R RI F V adj I H (P.obj H) (eP.app H)
-        (hOps H).2 a (CartesianMonoidalCategory.lift
-          (F.map n ≫ I.moduleUnderlying.inv.app M)
-          (F.map x ≫ I.moduleUnderlying.inv.app N) ≫ β)).trans ?_))
-    rotate_left
-    · exact congrArg (fun b ↦ CartesianMonoidalCategory.lift a b ≫
-        action R (P.obj H)) (hφ Z n x).symm
-    apply congrArg (mateIsoEquiv adj (Iso.refl _) (eP.app H))
-    ext W t
-    change pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
-      M).hom.app W t)
-        ((F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t) =
-      (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
-        pure RI (I.modules.obj M) (I.modules.obj N) W ((F.map n ≫ I.moduleUnderlying.inv.app
-          M).hom.app W t)
-          ((F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t)
-    have ht : (F.map s ≫ I.moduleUnderlying.inv.app N).hom.app W t =
-        (show RI.obj.obj W from (F.map a ≫ I.ringUnderlying.hom).hom.app W t) •
-        (show (I.modules.obj N).val.obj W from
-          (F.map x ≫ I.moduleUnderlying.inv.app N).hom.app W t) :=
-      I.moduleSMul N Z a x s hs W t
-    exact (congrArg (fun v : (I.modules.obj N).val.obj W ↦ pure RI (I.modules.obj M) (I.modules.obj
-      N) W
-      ((F.map n ≫ I.moduleUnderlying.inv.app M).hom.app W t) v) ht).trans
-        (pure_smul_right RI (I.modules.obj M) (I.modules.obj N) W _ _ _)
-  have hAddSections W (x y : M.val.obj W) (n : N.val.obj W) :
-      φ.hom.app W (x + y, n) =
-        (show (P.obj H).val.obj W from φ.hom.app W (x, n)) +
-        (show (P.obj H).val.obj W from φ.hom.app W (y, n)) := by
-    let X := (CochainScalarConstruction.underlying R).obj M
-    let Y := (CochainScalarConstruction.underlying R).obj M
-    let Z := (CochainScalarConstruction.underlying R).obj N
-    let Z' := (X ⊗ Y) ⊗ Z
-    let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.fst X Y
-    let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.snd X Y
-    let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
-    have hh := hAdd Z' a b c (CartesianMonoidalCategory.lift a b ≫ addition R M)
-      (fun _ _ ↦ rfl)
-    exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj (P.obj H) ↦
-      f.hom.app W ((x, y), n)) hh
-  have hAddRSections W (x y : N.val.obj W) (n : M.val.obj W) :
-      φ.hom.app W (n, x + y) =
-        (show (P.obj H).val.obj W from φ.hom.app W (n, x)) +
-        (show (P.obj H).val.obj W from φ.hom.app W (n, y)) := by
-    let X := (CochainScalarConstruction.underlying R).obj N
-    let Y := (CochainScalarConstruction.underlying R).obj N
-    let Z := (CochainScalarConstruction.underlying R).obj M
-    let Z' := (X ⊗ Y) ⊗ Z
-    let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.fst X Y
-    let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.snd X Y
-    let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
-    have hh := hAddR Z' a b c (CartesianMonoidalCategory.lift a b ≫ addition R N)
-      (fun _ _ ↦ rfl)
-    exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj (P.obj H) ↦
-      f.hom.app W ((x, y), n)) hh
-  have hSmulSections W (x : R.obj.obj W) (y : M.val.obj W)
-      (n : N.val.obj W) :
-      φ.hom.app W (x • y, n) =
-        x • (show (P.obj H).val.obj W from φ.hom.app W (y, n)) := by
-    let X := rset R
-    let Y := (CochainScalarConstruction.underlying R).obj M
-    let Z := (CochainScalarConstruction.underlying R).obj N
-    let Z' := (X ⊗ Y) ⊗ Z
-    let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.fst X Y
-    let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.snd X Y
-    let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
-    have hh := hSmul Z' a b c (CartesianMonoidalCategory.lift a b ≫ action R M)
-      (fun _ _ ↦ rfl)
-    exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj (P.obj H) ↦
-      f.hom.app W ((x, y), n)) hh
-  have hSmulRSections W (x : R.obj.obj W) (y : N.val.obj W)
-      (n : M.val.obj W) :
-      φ.hom.app W (n, x • y) =
-        x • (show (P.obj H).val.obj W from φ.hom.app W (n, y)) := by
-    let X := rset R
-    let Y := (CochainScalarConstruction.underlying R).obj N
-    let Z := (CochainScalarConstruction.underlying R).obj M
-    let Z' := (X ⊗ Y) ⊗ Z
-    let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.fst X Y
-    let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.snd X Y
-    let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
-    have hh := hSmulR Z' a b c (CartesianMonoidalCategory.lift a b ≫ action R N)
-      (fun _ _ ↦ rfl)
-    exact congrArg (fun f : Z' ⟶ (CochainScalarConstruction.underlying R).obj (P.obj H) ↦
-      f.hom.app W ((x, y), n)) hh
+  have hAddSections := transportedPure_add_left_sections R RI F V adj I M N (P.obj H)
+    (eP.app H) (hOps H).1 φ hφ
+  have hAddRSections := transportedPure_add_right_sections R RI F V adj I M N (P.obj H)
+    (eP.app H) (hOps H).1 φ hφ
+  have hSmulSections := transportedPure_smul_left_sections R RI F V adj I M N (P.obj H)
+    (eP.app H) (hOps H).2 φ hφ
+  have hSmulRSections := transportedPure_smul_right_sections R RI F V adj I M N (P.obj H)
+    (eP.app H) (hOps H).2 φ hφ
   let β' (W : Cᵒᵖ) : M.val.obj W →ₗ[R.obj.obj W]
       N.val.obj W →ₗ[R.obj.obj W] (P.obj H).val.obj W :=
     LinearMap.mk₂ _ (fun m n ↦ φ.hom.app W (m, n))

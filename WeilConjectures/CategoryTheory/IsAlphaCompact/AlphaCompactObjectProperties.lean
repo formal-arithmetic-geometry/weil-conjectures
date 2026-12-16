@@ -119,7 +119,7 @@ theorem IsAlphaSmall.coproduct (α : Cardinal.{v}) [Fact α.IsRegular]
   have hL : HasCardinalLT L α := hasCardinalLT_iUnion K hI hK
   let k (i : I) : (∐ fun j : K i ↦ Y j) ⟶ ∐ fun j : L ↦ Y j :=
     Sigma.desc (fun j ↦ Sigma.ι (fun j : L ↦ Y j)
-      ⟨j.1, Set.mem_iUnion.mpr ⟨i, j.2⟩⟩)
+      ⟨j.val, Set.mem_iUnion.mpr ⟨i, j.property⟩⟩)
   refine ⟨L, hL, Sigma.desc (fun i ↦ g i ≫ k i), ?_⟩
   apply Sigma.hom_ext
   intro i
@@ -303,9 +303,9 @@ theorem IsAlphaSmall.extension (α : Cardinal.{v}) [Fact α.IsRegular]
     (Cardinal.IsRegular.aleph0_le Fact.out) hJ hK
   let l : (∐ fun x : L ↦ Y x) ⟶ ∐ Y := Sigma.desc (fun x : L ↦ Sigma.ι Y x)
   let jL : (∐ fun x : J ↦ Y x) ⟶ ∐ fun x : L ↦ Y x :=
-    Sigma.desc (fun x : J ↦ Sigma.ι (fun x : L ↦ Y x) ⟨x.1, Or.inl x.2⟩)
+    Sigma.desc (fun x : J ↦ Sigma.ι (fun x : L ↦ Y x) ⟨x.val, Or.inl x.property⟩)
   let kL : (∐ fun x : K ↦ Y x) ⟶ ∐ fun x : L ↦ Y x :=
-    Sigma.desc (fun x : K ↦ Sigma.ι (fun x : L ↦ Y x) ⟨x.1, Or.inr x.2⟩)
+    Sigma.desc (fun x : K ↦ Sigma.ι (fun x : L ↦ Y x) ⟨x.val, Or.inr x.property⟩)
   have hjL : jL ≫ l = j := by
     apply Sigma.hom_ext
     intro x

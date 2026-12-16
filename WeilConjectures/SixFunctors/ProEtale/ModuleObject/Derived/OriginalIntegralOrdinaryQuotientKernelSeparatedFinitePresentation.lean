@@ -100,10 +100,12 @@ private theorem separated_cokernel_sections
       fun i ↦ e.symm (.of (c ≫ biproduct.π (fun _ ↦ P) i)), fun i ↦ ?_⟩
     apply e.injective
     apply End.ext
+    have hns (k' : ℕ) (f : End P) : (k' • f).asHom = k' • f.asHom :=
+      map_nsmul End.addEquiv k' f
     rw [map_add, show (r : R) ^ k • e.symm (.of (c ≫ biproduct.π (fun _ ↦ P) i)) =
       r ^ k • e.symm (.of (c ≫ biproduct.π (fun _ ↦ P) i)) by
         rw [← Nat.cast_pow, Nat.cast_smul_eq_nsmul], map_nsmul,
-      End.add_asHom, End.nsmul_asHom, happ, ← Category.assoc, hza,
+      End.add_asHom, hns, happ, ← Category.assoc, hza,
       Preadditive.sub_comp, Preadditive.nsmul_comp]
     simp only [b, RingEquiv.apply_symm_apply, sub_add_cancel]
   obtain ⟨a, ha⟩ := ContinuousMap.exists_matrix_solution_of_forall_pow t b (r : R) hr hb

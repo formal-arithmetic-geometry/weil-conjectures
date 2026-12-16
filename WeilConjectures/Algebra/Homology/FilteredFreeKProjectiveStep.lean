@@ -56,7 +56,7 @@ private theorem coproduct_projective {C : Type*} [Category* C] [Abelian C]
   let c (n : ℤ) := Cofan.mk ((∐ F).X n) (fun i ↦ (Sigma.ι F i).f n)
   let hc (n : ℤ) : IsColimit (c n) :=
     (Cofan.isColimitMapCoconeEquiv (HomologicalComplex.eval C (.up ℤ) n) F
-      (Cofan.mk (∐ F) (Sigma.ι F))).1
+      (Cofan.mk (∐ F) (Sigma.ι F))).toFun
         (isColimitOfPreserves (HomologicalComplex.eval C (.up ℤ) n)
           (coproductIsCoproduct F))
   let H (n m : ℤ) : (∐ F).X n ⟶ N.X m :=

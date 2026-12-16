@@ -262,8 +262,8 @@ noncomputable def derivedRestrictCoextendScalarsAdj :
 `AlgebraicGeometry.Etale.derivedCoextendRestrictScalarsAdj`. -/
 lemma isDerivedBaseChange_derivedCoextendRestrictScalarsAdj_unit (K : 𝐃(X, Λ)) :
     IsDerivedBaseChange ((derivedCoextendRestrictScalarsAdj b φ hφ X).unit.app K) := fun N ↦ by
-  convert ((derivedCoextendRestrictScalarsAdj b φ hφ X).homEquiv K N).bijective using 1
-  ext g
+  refine (congrArg Function.Bijective (funext fun g ↦ ?_)).mpr
+    ((derivedCoextendRestrictScalarsAdj b φ hφ X).homEquiv K N).bijective
   exact ((derivedCoextendRestrictScalarsAdj b φ hφ X).homEquiv_unit K N g).symm
 
 end Frobenius

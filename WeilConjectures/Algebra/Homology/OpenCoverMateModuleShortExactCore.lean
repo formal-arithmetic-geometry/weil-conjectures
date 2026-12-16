@@ -12,6 +12,7 @@ public import Mathlib.Geometry.RingedSpace.Basic
 import WeilConjectures.Algebra.Homology.OpenExtensionCounitStalk
 import WeilConjectures.AlgebraicGeometry.ModuleSheavesColimitsForgetful
 import Mathlib.Topology.Sheaves.Abelian
+import Mathlib.Algebra.Category.Grp.Abelian
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.HasSheafComposeForgetCommRingCat
 

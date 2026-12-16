@@ -38,7 +38,7 @@ noncomputable def padicIntToPadicAlgCl : ℤ_[l] →+* PadicAlgCl l :=
   (algebraMap ℚ_[l] (PadicAlgCl l)).comp PadicInt.Coe.ringHom
 
 lemma continuous_padicIntToPadicAlgCl : Continuous (padicIntToPadicAlgCl l) :=
-  (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp continuous_subtype_val
+  (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp continuous_subtypeVal
 
 /-- The inclusion `ℤ_ℓ,X ⟶ ℚ̄_ℓ,X` of commutative ring objects of abelian sheaves on `X_proét`. -/
 noncomputable def padicIntSheafToPadicAlgClSheaf :

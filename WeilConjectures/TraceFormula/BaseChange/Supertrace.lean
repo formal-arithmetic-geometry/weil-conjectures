@@ -92,8 +92,7 @@ lemma ι_map_homologyUnitEndRingHom
         (homologyUnitEndRingHom ℓ X x).asHom =
       (DerivedCategory.singleFunctorUnitEndRingHom _ x).asHom := by
   unfold homologyUnitEndRingHom
-  simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom]
+  simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe]
   have hb : Function.Bijective ((ObjectProperty.ι (boundedConstructible
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X.left))).mapEndRingHom (𝟙_
           (Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧))) :=

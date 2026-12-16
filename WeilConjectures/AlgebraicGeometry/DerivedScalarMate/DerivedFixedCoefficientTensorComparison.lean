@@ -44,7 +44,6 @@ open scoped ChangeOfRings
 namespace AlgebraicGeometry.Scheme.DerivedScalarMate
 attribute [local irreducible] SheafOfModules.monoidalCategory ordinaryTensorIso
   CategoryTheory.Functor.leftAdjoint CategoryTheory.presheafToSheaf HomologicalComplex₂.total
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 
 private theorem coefficientResolution {W : Scheme.{u}}
     {A B : Sheaf (ProEt.topology W) CommRingCat.{u + 1}} (φ : A ⟶ B) :

@@ -155,8 +155,8 @@ lemma etaleIsoTorsor_restrict_equiv (M : modulesPseudofunctor.obj (.mk (op Y)))
   let G := toProEt X ⋙ ProEt.forget X
   let ψ (U : X.Etaleᵒᵖ) (x : ((etaleIsoTorsor M).restrict f).sheaf.obj.obj U) :
       (etaleIsoTorsor ((modulesPseudofunctor.map f.op.toLoc).toFunctor.obj M)).sheaf.obj.obj U :=
-    haveI : IsIso x.down.1 := x.down.2
-    etaleIsoTorsorMk _ (presheafHomRestrict f M (G.obj U.unop) x.down.1) inferInstance
+    haveI : IsIso x.down.val := x.down.property
+    etaleIsoTorsorMk _ (presheafHomRestrict f M (G.obj U.unop) x.down.val) inferInstance
   refine ⟨Sheaf.Torsor.Iso.ofHom ⟨{
       app U := TypeCat.ofHom (ψ U)
       naturality U V g := ?_ }⟩ fun U a x ↦ ?_⟩

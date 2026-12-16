@@ -184,8 +184,8 @@ isomorphism (`isIso_boundedConstructibleLowerShriekBaseChange_padicSubfield`). -
 noncomputable def ContinuousMapRingObj.lowerShriekBaseChangeIso (E : FiniteIntermediateField ℓ)
     (sq : IsPullback g' f' f g) :
     ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E f ⋙
-        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g ≅
-      boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g' ⋙
+        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g ≅
+      boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g' ⋙
         ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E f' :=
   asIso (boundedConstructibleLowerShriekBaseChange_padicSubfield ℓ E sq)
 
@@ -195,8 +195,8 @@ finite subextension `E ⊆ ℚ̄_ℓ`: the mate of the inverse of compact-suppor
 noncomputable def ContinuousMapRingObj.upperShriekBaseChange (E : FiniteIntermediateField ℓ)
     (sq : IsPullback g' f' f g) :
     ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f ⋙
-        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g' ⟶
-      boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g ⋙
+        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g' ⟶
+      boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g ⋙
         ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f' :=
   (mateEquiv (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
@@ -229,26 +229,26 @@ for every functor `G`, if `G` inverts `T` of the former at `P`, then it inverts 
 `T P`. -/
 theorem isIso_map_upperShriekBaseChange_padicSubfield_of_isIso_map
     (E : FiniteIntermediateField ℓ) (sq : IsPullback g' f' f g)
-    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) {C : Type*} [Category* C]
-    (G : Dᵇc(X'.left)⟦Profinite.continuousMapRingObj E.1⟧ ⥤ C)
+    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) {C : Type*} [Category* C]
+    (G : Dᵇc(X'.left)⟦Profinite.continuousMapRingObj E.val⟧ ⥤ C)
     (hG : IsIso (G.map ((boundedConstructibleExtendScalars X'.left ℓ E).map
-      ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.1 sq).app P)))) :
+      ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.val sq).app P)))) :
     IsIso (G.map ((ContinuousMapRingObj.upperShriekBaseChange ℓ E sq).app
       ((boundedConstructibleExtendScalars Y.left ℓ E).obj P))) := by
-  have e : (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E.1 sq).hom =
-      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.1 sq := rfl
+  have e : (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E.val sq).hom =
+      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.val sq := rfl
   have e' : (ContinuousMapRingObj.lowerShriekBaseChangeIso ℓ E sq).hom =
       boundedConstructibleLowerShriekBaseChange_padicSubfield ℓ E sq := rfl
   have h := Adjunction.map_mateEquiv_app_comp_of_hom_eq
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f')
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g')
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g)
-    (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E.1 sq)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f')
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g')
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g)
+    (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E.val sq)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
-    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g')
-    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g)
+    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g')
+    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g)
     (ContinuousMapRingObj.lowerShriekBaseChangeIso ℓ E sq)
     (boundedConstructibleExtendScalars Y.left ℓ E) (boundedConstructibleExtendScalars X.left ℓ E)
     (boundedConstructibleExtendScalars X'.left ℓ E)
@@ -258,13 +258,13 @@ theorem isIso_map_upperShriekBaseChange_padicSubfield_of_isIso_map
     (boundedConstructibleUpperStarExtendScalarsIso ℓ E g')
     (boundedConstructibleUpperStarExtendScalarsIso ℓ E g) e e'
     (by with_reducible exact boundedConstructibleLowerShriekBaseChange_extendScalars ℓ E sq) P
-  have : IsIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+  have : IsIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
       (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
       (TwoSquare.mk _ _ _ _
         (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).inv)) :=
     isIso_boundedConstructibleUpperShriekExtendScalars ℓ E f
   have : IsIso (mateEquiv
-      (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f')
+      (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f')
       (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
       (TwoSquare.mk _ _ _ _
         (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f').inv)) :=
@@ -282,7 +282,7 @@ for every functor `G`, if `G` inverts `T` of the former at `P`, then it inverts 
 `T P`. -/
 theorem isIso_map_upperShriekBaseChange_of_isIso_map_padicSubfield
     (E : FiniteIntermediateField ℓ) (sq : IsPullback g' f' f g)
-    (P : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.1⟧) {C : Type*} [Category* C]
+    (P : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.val⟧) {C : Type*} [Category* C]
     (G : Dᵇc(X'.left)⟦Profinite.padicAlgClRingObj ℓ⟧ ⥤ C)
     (hG : IsIso (G.map ((boundedConstructibleToPadicAlgCl X'.left ℓ E).map
       ((ContinuousMapRingObj.upperShriekBaseChange ℓ E sq).app P)))) :
@@ -295,8 +295,8 @@ theorem isIso_map_upperShriekBaseChange_of_isIso_map_padicSubfield
   have h := Adjunction.map_mateEquiv_app_comp_of_hom_eq
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
-    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g')
-    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g)
+    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g')
+    (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g)
     (ContinuousMapRingObj.lowerShriekBaseChangeIso ℓ E sq)
     (boundedConstructibleUpperShriekAdjunction ℓ f)
     (boundedConstructibleUpperShriekAdjunction ℓ f')
@@ -337,15 +337,16 @@ with `𝒪_E`-coefficients is an isomorphism, then so is `Lo^*` of the one with 
 theorem isIso_upperStar_map_upperShriekBaseChange_of_forall_integral
     (sq : IsPullback g' f' f g) {Z : Over (Spec (.of k))} [LocallyOfFiniteType Z.hom]
     [QuasiCompact Z.hom] [IsSeparated Z.hom] (o : Z ⟶ X')
-    (h : ∀ (E : FiniteIntermediateField ℓ) (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
-      IsIso ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ o).map
-        ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.1 sq).app P)))
+    (h : ∀ (E : FiniteIntermediateField ℓ) (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ
+        E.val⟧),
+      IsIso ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ o).map
+        ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.val sq).app P)))
     (L : Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     IsIso ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ o).map
       (upperShriekBaseChange ℓ sq L)) := by
   have := noetherianSpace_left_of_over Y
   obtain ⟨E, P, ⟨e⟩⟩ := exists_padicAlgCl_iso_integralModel (X := Y.left) ℓ L
-  have h₁ : IsIso ((boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ o).map
+  have h₁ : IsIso ((boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ o).map
       ((ContinuousMapRingObj.upperShriekBaseChange ℓ E sq).app
         ((boundedConstructibleExtendScalars Y.left ℓ E).obj P))) := by
     refine isIso_map_upperShriekBaseChange_padicSubfield_of_isIso_map ℓ E sq P _ ?_
@@ -367,8 +368,9 @@ exceptional base change map with `𝒪_E`-coefficients is an isomorphism, then s
 `ℚ̄_ℓ`-coefficients (`isIso_upperStar_map_upperShriekBaseChange_of_forall_integral` for
 `o = 𝟙`). -/
 theorem isIso_upperShriekBaseChange_of_forall_isIso_integral (sq : IsPullback g' f' f g)
-    (h : ∀ (E : FiniteIntermediateField ℓ) (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
-      IsIso ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.1 sq).app P))
+    (h : ∀ (E : FiniteIntermediateField ℓ) (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ
+        E.val⟧),
+      IsIso ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.val sq).app P))
     (L : Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     IsIso (upperShriekBaseChange ℓ sq L) := by
   have h' := isIso_upperStar_map_upperShriekBaseChange_of_forall_integral ℓ sq (𝟙 X')
@@ -418,6 +420,83 @@ def EtaleReductionLowerShriekBaseChangeCompatible (sq : IsPullback g' f' f g)
       (Etale.rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n) sq.overLeft).app
         ((etaleReduction ℓ E n X).obj M)
 
+/-- **The reduction of the exceptional base change map with `𝒪_E`-coefficients is the étale
+exceptional base change map**, through the transposes `ζ` of comparisons `γ_f`, `γ_{f'}` of the
+reduction modulo `ℓⁿ` with `Rf_!` and `Rf'_!` compatible with compact-support base change
+(`EtaleReductionLowerShriekBaseChangeCompatible`) and the pullback comparisons
+(`etaleReductionUpperStarIso`):
+`red(BC P) ≫ ζ_{f'} ≫ Rf'^!(υ_g) = υ_{g'} ≫ Lg'^*(ζ_f) ≫ BC(red P)`. -/
+theorem etaleReduction_map_upperShriekBaseChange_app_comp (sq : IsPullback g' f' f g)
+    [HasCompactification f.left] [HasCompactification f'.left]
+    (γf : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f ⋙ etaleReduction ℓ E n Y ≅
+      etaleReduction ℓ E n X ⋙
+        Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f.left)
+    (γf' : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f' ⋙ etaleReduction ℓ E n Y' ≅
+      etaleReduction ℓ E n X' ⋙
+        Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f'.left)
+    (hσ : EtaleReductionLowerShriekBaseChangeCompatible ℓ E n sq γf γf')
+    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReduction ℓ E n X').map ((PadicIntegersRingObj.upperShriekBaseChange ℓ E sq).app P) ≫
+        (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
+          (Etale.rightDerivedUpperShriekAdjunction _ f'.left) (TwoSquare.mk _ _ _ _ γf'.inv)).app
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj P) ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E n) f'.left).map
+          ((etaleReductionUpperStarIso ℓ E n g).hom.app P) =
+      (etaleReductionUpperStarIso ℓ E n g').hom.app
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E f).obj P) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g'.left)).map
+          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
+            (Etale.rightDerivedUpperShriekAdjunction _ f.left)
+            (TwoSquare.mk _ _ _ _ γf.inv)).app P) ≫
+        (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n)
+          sq.overLeft).app ((etaleReduction ℓ E n Y).obj P) := by
+  have := Etale.isIso_rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n)
+    sq.overLeft
+  have e : (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq).hom =
+      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E sq := rfl
+  have e' : (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
+      (integersModPowCoeff.{u} ℓ E n) sq.overLeft)).hom =
+      Etale.rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n) sq.overLeft := rfl
+  unfold EtaleReductionLowerShriekBaseChangeCompatible at hσ
+  exact Adjunction.map_mateEquiv_app_comp_of_hom_eq
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
+    (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq)
+    (Etale.rightDerivedUpperShriekAdjunction _ f.left)
+    (Etale.rightDerivedUpperShriekAdjunction _ f'.left)
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g'.left))
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left))
+    (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
+      (integersModPowCoeff.{u} ℓ E n) sq.overLeft))
+    (etaleReduction ℓ E n Y) (etaleReduction ℓ E n X) (etaleReduction ℓ E n X')
+    (etaleReduction ℓ E n Y') γf γf' (etaleReductionUpperStarIso ℓ E n g')
+    (etaleReductionUpperStarIso ℓ E n g) e e' (by with_reducible exact hσ) P
+
+/-- `etaleReduction_map_upperShriekBaseChange_app_comp` for the canonical comparisons
+`ζ = etaleReductionUpperShriekIso` of `Rf^!` and `Rf'^!`, the transposes of the comparisons `γ` of
+the chosen compactifications (`etaleReductionLowerShriekIsoOfCompactification`). -/
+theorem etaleReduction_map_upperShriekBaseChange_app_comp_etaleReductionUpperShriekIso
+    (sq : IsPullback g' f' f g) [HasCompactification f.left] [HasCompactification f'.left]
+    (hσ : EtaleReductionLowerShriekBaseChangeCompatible ℓ E n sq
+        (etaleReductionLowerShriekIsoOfCompactification ℓ E n (compactificationOverField f))
+        (etaleReductionLowerShriekIsoOfCompactification ℓ E n (compactificationOverField f')))
+    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReduction ℓ E n X').map ((PadicIntegersRingObj.upperShriekBaseChange ℓ E sq).app P) ≫
+        (etaleReductionUpperShriekIso ℓ E n f').hom.app
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj P) ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E n) f'.left).map
+          ((etaleReductionUpperStarIso ℓ E n g).hom.app P) =
+      (etaleReductionUpperStarIso ℓ E n g').hom.app
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E f).obj P) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g'.left)).map
+          ((etaleReductionUpperShriekIso ℓ E n f).hom.app P) ≫
+        (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n)
+          sq.overLeft).app ((etaleReduction ℓ E n Y).obj P) := by
+  rw [etaleReductionUpperShriekIso_hom, etaleReductionUpperShriekIso_hom]
+  exact etaleReduction_map_upperShriekBaseChange_app_comp ℓ E n sq _ _ hσ P
+
 /-- **The reduction of the exceptional base change map with `𝒪_E`-coefficients**: for
 comparisons `γ_f`, `γ_{f'}` of the reduction modulo `ℓ` with `Rf_!` and `Rf'_!` whose transposes
 `(Rf^! K)_{𝒪_E ⧸ ℓ} ⟶ Rf^! (K_{𝒪_E ⧸ ℓ})` are invertible and which are compatible with
@@ -446,34 +525,7 @@ theorem isIso_map_etaleReduction_map_upperShriekBaseChange_integral (sq : IsPull
       (integersModPowCoeff.{u} ℓ E 1) sq.overLeft).app ((etaleReduction ℓ E 1 Y).obj P)))) :
     IsIso (G.map ((etaleReduction ℓ E 1 X').map
       ((PadicIntegersRingObj.upperShriekBaseChange ℓ E sq).app P))) := by
-  have := Etale.isIso_rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E 1)
-    sq.overLeft
-  have e : (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq).hom =
-      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E sq := rfl
-  have e' : (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
-      (integersModPowCoeff.{u} ℓ E 1) sq.overLeft)).hom =
-      Etale.rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E 1) sq.overLeft := rfl
-  unfold EtaleReductionLowerShriekBaseChangeCompatible at hσ
-  have h := Adjunction.map_mateEquiv_app_comp_of_hom_eq
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
-    (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq)
-    (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-    (Etale.rightDerivedUpperShriekAdjunction _ f'.left)
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E 1)) g'.left))
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E 1)) g.left))
-    (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
-      (integersModPowCoeff.{u} ℓ E 1) sq.overLeft))
-    (etaleReduction ℓ E 1 Y) (etaleReduction ℓ E 1 X) (etaleReduction ℓ E 1 X')
-    (etaleReduction ℓ E 1 Y') γf γf' (etaleReductionUpperStarIso ℓ E 1 g')
-    (etaleReductionUpperStarIso ℓ E 1 g) e e' (by with_reducible exact hσ) P
-  have hG' : IsIso (G.map ((mateEquiv (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-      (Etale.rightDerivedUpperShriekAdjunction _ f'.left)
-      (TwoSquare.mk _ _ _ _ (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
-        (integersModPowCoeff.{u} ℓ E 1) sq.overLeft)).inv)).app
-          ((etaleReduction ℓ E 1 Y).obj P))) := hG
+  have h := etaleReduction_map_upperShriekBaseChange_app_comp ℓ E 1 sq γf γf' hσ P
   have h₁ := congrArg G.map h
   simp only [Functor.map_comp] at h₁
   have hR := cast (congrArg IsIso h₁.symm) inferInstance
@@ -544,14 +596,15 @@ comparisons with `Rf_!` and `Rf'_!` (with invertible transposes) compatible with
 base change (`HasEtaleReductionLowerShriekBaseChangeCompatible`). -/
 theorem isIso_upperShriekBaseChange_of_etaleReductionCompatible (sq : IsPullback g' f' f g)
     (d : ℕ) [SmoothOfRelativeDimension d f.left]
-    (h : ∀ E : FiniteIntermediateField ℓ, HasEtaleReductionLowerShriekBaseChangeCompatible ℓ E.1 sq)
+    (h : ∀ E : FiniteIntermediateField ℓ, HasEtaleReductionLowerShriekBaseChangeCompatible ℓ E.val
+        sq)
     (L : Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     IsIso (upperShriekBaseChange ℓ sq L) := by
   have := HasCompactification.of_over f
   have := HasCompactification.of_over f'
   refine isIso_upperShriekBaseChange_of_forall_isIso_integral ℓ sq (fun E P ↦ ?_) L
   obtain ⟨γf, γf', hγf, hγf', hσ⟩ := h E
-  exact isIso_upperShriekBaseChange_integral_of_compatible ℓ E.1 sq d γf γf' hγf hγf' hσ P
+  exact isIso_upperShriekBaseChange_integral_of_compatible ℓ E.val sq d γf γf' hγf hγf' hσ P
 
 /-! ### Reduction to proper morphisms -/
 
@@ -581,7 +634,7 @@ the exceptional base change map `Lg'^* Rf^! L ⟶ Rf'^! Lg^* L` with `ℚ̄_ℓ`
 isomorphism for every `L`. -/
 theorem isIso_upperShriekBaseChange_of_etaleReductionProperCompatible
     (sq : IsPullback g' f' f g) (d : ℕ) [SmoothOfRelativeDimension d f.left]
-    (h : ∀ E : FiniteIntermediateField ℓ, EtaleReductionProperBaseChangeCompatible ℓ E.1
+    (h : ∀ E : FiniteIntermediateField ℓ, EtaleReductionProperBaseChangeCompatible ℓ E.val
       (IsPullback.of_hasPullback (compactificationOverField f).overG g))
     (L : Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     IsIso (upperShriekBaseChange ℓ sq L) := by
@@ -600,7 +653,7 @@ theorem isIso_upperShriekBaseChange_of_etaleReductionProperCompatible
   refine isIso_upperStar_map_upperShriekBaseChange_of_forall_integral ℓ sqp o (fun E P ↦ ?_) L
   have := isNoetherian_of_locallyOfFiniteType Y.hom
   have := isNoetherian_of_locallyOfFiniteType c.overObj.hom
-  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 1) X.left :=
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val 1) X.left :=
     HasInvertibleExponent.of_hom X.hom
   have : IsProper (pullback.snd c.overG g).left :=
     MorphismProperty.of_isPullback sqp.overLeft inferInstance
@@ -615,16 +668,16 @@ theorem isIso_upperShriekBaseChange_of_etaleReductionProperCompatible
     infer_instance
   have hét :=
     Etale.isIso_leftDerivedUpperStar_map_rightDerivedUpperShriekBaseChangeMap_of_isOpenImmersion
-    (integersModPowCoeff.{u} ℓ E.1 1) c.overI.left c.overG.left d sqp.overLeft sqo.overLeft
-    ((etaleReduction ℓ E.1 1 Y).obj P)
-  refine isIso_of_isIso_etaleReduction_map ℓ E.1 one_ne_zero _
-    ((NatIso.isIso_map_iff (etaleReductionUpperStarIso ℓ E.1 1 o) _).2 ?_)
-  exact isIso_map_etaleReduction_map_upperShriekBaseChange_integral ℓ E.1 sqp
-    (etaleReductionLowerShriekIso ℓ E.1 1 c.overG)
-    (etaleReductionLowerShriekIso ℓ E.1 1 (pullback.snd c.overG g))
-    (isIso_mateEquiv_etaleReductionLowerShriekIso ℓ E.1 1 c.overG)
-    (isIso_mateEquiv_etaleReductionLowerShriekIso ℓ E.1 1 (pullback.snd c.overG g)) (h E) P
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 1)) o.left)) hét
+    (integersModPowCoeff.{u} ℓ E.val 1) c.overI.left c.overG.left d sqp.overLeft sqo.overLeft
+    ((etaleReduction ℓ E.val 1 Y).obj P)
+  refine isIso_of_isIso_etaleReduction_map ℓ E.val one_ne_zero _
+    ((NatIso.isIso_map_iff (etaleReductionUpperStarIso ℓ E.val 1 o) _).2 ?_)
+  exact isIso_map_etaleReduction_map_upperShriekBaseChange_integral ℓ E.val sqp
+    (etaleReductionLowerShriekIso ℓ E.val 1 c.overG)
+    (etaleReductionLowerShriekIso ℓ E.val 1 (pullback.snd c.overG g))
+    (isIso_mateEquiv_etaleReductionLowerShriekIso ℓ E.val 1 c.overG)
+    (isIso_mateEquiv_etaleReductionLowerShriekIso ℓ E.val 1 (pullback.snd c.overG g)) (h E) P
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val 1)) o.left)) hét
 
 variable (k) in
 /-- **The canonical reduction comparisons for proper morphisms are compatible with compact-support
@@ -636,7 +689,7 @@ def EtaleReductionProperBaseChangeCompatibleAll : Prop :=
     [QuasiCompact S.hom] [IsSeparated S.hom] [LocallyOfFiniteType S'.hom] [QuasiCompact S'.hom]
     [IsSeparated S'.hom] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom]
     (p : Z ⟶ S) [IsProper p.left] (g : S' ⟶ S),
-    EtaleReductionProperBaseChangeCompatible ℓ E.1 (IsPullback.of_hasPullback p g)
+    EtaleReductionProperBaseChangeCompatible ℓ E.val (IsPullback.of_hasPullback p g)
 
 /-- **Smooth base change for `Rf^!`, modulo the compatibility of the reduction with
 compact-support base change**: if the canonical reduction comparisons for proper morphisms are

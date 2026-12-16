@@ -369,7 +369,8 @@ private theorem sectionwiseModules_equivalence
         _ = φ ≫ 𝟙 _ ≫ c := congrArg (fun h ↦ φ ≫ h ≫ c) ht
         _ = _ := by simp [φ]
     exact congrArg (fun f ↦ f.hom) hh
-  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ H₁ H₂
+  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ
+    (by ext1; exact H₁) (by ext1; exact H₂)
   exact EM.isEquivalence_functor
 
 set_option backward.isDefEq.respectTransparency false in

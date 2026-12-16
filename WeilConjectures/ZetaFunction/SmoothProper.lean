@@ -184,7 +184,7 @@ theorem exists_isWeilFactorization_of_prime (d : ℕ) [IsProper (X ↘ Spec (Com
   -- purity for every embedding, hence universal purity
   obtain ⟨ι⟩ := PadicAlgCl.nonempty_ringHom_complex l
   have hpure (ι' : PadicAlgCl l →+* ℂ) (i : Fin (2 * d + 1)) :
-      ((D.P i).map ι').IsPureOfWeight (Nat.card k₀) i.1 :=
+      ((D.P i).map ι').IsPureOfWeight (Nat.card k₀) i.val :=
     isPureOfWeight_map_frobeniusCharpolyRev k₀ l X d ι' i
   have hupure := D.isUniversallyPureOfWeight_map_P hq
     (fun _ _ hβ hz ↦ PadicAlgCl.exists_ringHom_complex_apply_eq l hβ hz) hpure hZ hint ι

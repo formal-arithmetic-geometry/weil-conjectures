@@ -33,7 +33,7 @@ theorem exteriorSheaf_affine_unit_bijective {X : Scheme.{u}} (M : X.Modules)
     [M.IsQuasicoherent] (n : ℕ) (U : X.affineOpens) :
     Function.Bijective
       (((PresheafOfModules.sheafificationAdjunction.{u} (𝟙 X.ringCatSheaf.obj)).unit.app
-        (_root_.PresheafOfModules.exteriorPower (R := _) M.val n)).app (op U.1)) := by
+        (_root_.PresheafOfModules.exteriorPower (R := _) M.val n)).app (op U.val)) := by
   have hlocal (W : X.Opens) (hW : IsAffineOpen W) (a : Γ(X, W)) :
       IsLocalizedModule.Away a
         ((_root_.PresheafOfModules.exteriorPower (R := _) M.val n).map
@@ -50,7 +50,7 @@ theorem exteriorSheaf_affine_unit_bijective {X : Scheme.{u}} (M : X.Modules)
       ((_root_.PresheafOfModules.exteriorPower (R := _) M.val n).map f)
       ((_root_.PresheafOfModules.exteriorPower_map_ιMulti (R := _) M.val n f))
   let := isIso_sheafificationUnit_app_of_affine_localizing X
-    (_root_.PresheafOfModules.exteriorPower (R := _) M.val n) hlocal U.1 U.2
+    (_root_.PresheafOfModules.exteriorPower (R := _) M.val n) hlocal U.val U.property
   exact ConcreteCategory.bijective_of_isIso _
 
 end AlgebraicGeometry.Scheme.Modules

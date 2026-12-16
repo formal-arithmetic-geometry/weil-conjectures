@@ -336,7 +336,10 @@ private theorem normalizedDVRKFlatUnit (n : ℕ)
       DerivedCategory.Qh.map_id, Category.id_comp, Category.comp_id]
   dsimp only [DerivedCategory.Qh, HomologicalComplexUpToQuasiIso.Qh,
     Functor.mapHomotopyCategory, CategoryTheory.Quotient.lift, Functor.comp_obj] at h' ⊢
-  exact h'.trans (congrArg DerivedCategory.Q.map hg.symm)
+  simp only [Category.comp_id]
+  refine Eq.trans ?_ (h'.trans (congrArg DerivedCategory.Q.map hg.symm))
+  erw [Category.comp_id]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

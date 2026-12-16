@@ -93,11 +93,11 @@ theorem det_cons_of_exact (hfg : Function.Exact f g) (b₁ : Basis (Fin 1) R L)
       refine b.ext fun j ↦ ?_
       ext i
       refine Fin.cases ?_ (fun k ↦ ?_) j
-      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, repr_self,
+      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, repr_self,
           LinearMap.funLeft_apply, Finsupp.lcoeFun_apply]
         rw [hb, Fin.cons_zero, hfg.apply_apply_eq_zero]
         simp
-      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, repr_self,
+      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, repr_self,
           LinearMap.funLeft_apply, Finsupp.lcoeFun_apply]
         rw [hb, Fin.cons_succ, ht, repr_self]
         simp [Finsupp.single_apply, Fin.succ_inj]
@@ -106,7 +106,7 @@ theorem det_cons_of_exact (hfg : Function.Exact f g) (b₁ : Basis (Fin 1) R L)
   rw [det_apply, Matrix.det_succ_column_zero, Fin.sum_univ_succ, Finset.sum_eq_zero]
   · rw [add_zero, det_apply]
     simp only [Fin.val_zero, pow_zero, one_mul, toMatrix_apply, Fin.cons_zero, hl,
-      map_smul, repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
+      map_smul, repr_self, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
       Fin.succAbove_zero]
     congr 1
     congr 1
@@ -114,7 +114,7 @@ theorem det_cons_of_exact (hfg : Function.Exact f g) (b₁ : Basis (Fin 1) R L)
     simp only [Matrix.submatrix_apply, toMatrix_apply, Fin.cons_succ, Function.comp_apply,
       hrepr]
   · intro i _
-    simp only [toMatrix_apply, Fin.cons_zero, hl, map_smul, repr_self, Finsupp.smul_apply,
-      Finsupp.single_apply, (Fin.succ_ne_zero i).symm, ite_false, smul_zero, mul_zero, zero_mul]
+    simp only [toMatrix_apply, Fin.cons_zero, hl, map_smul, repr_self, smul_apply,
+      Finsupp.single_apply, Fin.succ_ne_zero, ite_false, smul_zero, mul_zero, zero_mul]
 
 end Module.Basis

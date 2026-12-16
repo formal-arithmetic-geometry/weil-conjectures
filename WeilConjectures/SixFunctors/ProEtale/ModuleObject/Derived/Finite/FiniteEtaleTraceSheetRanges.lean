@@ -197,7 +197,7 @@ private def coordinateSubmodule :
       zero_mem' := by intro z; simp
       add_mem' := by
         intro x y hx hy z
-        simpa only [map_add, ContinuousMap.add_apply] using N.add_mem (hx z) (hy z)
+        simpa only [map_add, add_apply] using N.add_mem (hx z) (hy z)
       smul_mem' := by
         intro a x hx z
         rw [c.smul]

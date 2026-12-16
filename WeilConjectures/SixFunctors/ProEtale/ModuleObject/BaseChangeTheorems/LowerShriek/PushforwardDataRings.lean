@@ -117,6 +117,7 @@ lemma boundedConstructibleLowerShriekBaseChange_padicAlgCl_eq_pushforwardData
       BoundedConstructiblePushforwardData.lowerShriekBaseChange
         (isIsoRefinementPushforward_padicAlgClPushforwardData ℓ k) sq := by
   rw [boundedConstructibleLowerShriekBaseChange_padicAlgCl_def]
+  unfold boundedConstructibleLowerShriekBaseChange_padicAlgClImpl
   unfold boundedConstructibleLowerShriekOfCompactificationBaseChangePasting
   simp only [boundedConstructibleBaseChange_def]
   rfl

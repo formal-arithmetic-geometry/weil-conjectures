@@ -46,15 +46,15 @@ private theorem glue_relative_pullback
     {X S : Scheme.{u}} (f : X ⟶ S) {V : Over X}
     (d : Scheme.Cover.RelativeGluingData S.directedAffineCover)
     (r : ∀ U : S.affineOpens,
-      pullback V.hom (pullback.fst f U.1.ι) ⟶ d.functor.obj U)
-    (hp : ∀ U, IsPullback (r U) (pullback.snd V.hom (pullback.fst f U.1.ι))
-      (d.natTrans.app U) (pullback.snd f U.1.ι))
+      pullback V.hom (pullback.fst f U.val.ι) ⟶ d.functor.obj U)
+    (hp : ∀ U, IsPullback (r U) (pullback.snd V.hom (pullback.fst f U.val.ι))
+      (d.natTrans.app U) (pullback.snd f U.val.ι))
     (tr : ∀ {U B : S.affineOpens} (i : U ⟶ B),
       Scheme.Cover.trans ((S.directedAffineCover.pullback₁ f).pullback₁ V.hom) i ≫ r B =
         r U ≫ d.functor.map i) :
     ∃ q : V.left ⟶ d.glued, IsPullback q V.hom d.toBase f ∧
       ∀ U : S.affineOpens,
-        pullback.fst V.hom (pullback.fst f U.1.ι) ≫ q =
+        pullback.fst V.hom (pullback.fst f U.val.ι) ≫ q =
           r U ≫ colimit.ι d.functor U := by
   let C : V.left.OpenCover := (S.directedAffineCover.pullback₁ f).pullback₁ V.hom
   have hc : ∀ {U B : S.affineOpens} (i : U ⟶ B),
@@ -65,7 +65,7 @@ private theorem glue_relative_pullback
   let q : V.left ⟶ d.glued :=
     C.glueMorphismsOfLocallyDirected (fun U => r U ≫ colimit.ι d.functor U) hc
   have hq (U : S.affineOpens) :
-      pullback.fst V.hom (pullback.fst f U.1.ι) ≫ q = r U ≫ colimit.ι d.functor U :=
+      pullback.fst V.hom (pullback.fst f U.val.ι) ≫ q = r U ≫ colimit.ι d.functor U :=
     C.map_glueMorphismsOfLocallyDirected _ hc U
   refine ⟨q, ?_, hq⟩
   apply IsPullback.flip
@@ -73,9 +73,9 @@ private theorem glue_relative_pullback
     (S.directedAffineCover.pullback₁ f)
   intro U
   have H := ((hp U).paste_horiz (d.isPullback_natTrans_ι_toBase U).flip).flip
-  change IsPullback (pullback.snd V.hom (pullback.fst f U.1.ι))
-    (pullback.fst V.hom (pullback.fst f U.1.ι) ≫ q)
-    (pullback.fst f U.1.ι ≫ f) d.toBase
+  change IsPullback (pullback.snd V.hom (pullback.fst f U.val.ι))
+    (pullback.fst V.hom (pullback.fst f U.val.ι) ≫ q)
+    (pullback.fst f U.val.ι ≫ f) d.toBase
   rw [hq]
   simpa only [Scheme.directedAffineCover_f, ← pullback.condition] using H
 
@@ -88,39 +88,39 @@ theorem fpqc_affine_effective_models_glue
     (hf : Presieve.singleton f ∈ Scheme.fpqcPrecoverage S)
     {V : Over X} (D : Over.DescentDatum f V)
     (hlocal : ∀ U : S.affineOpens,
-      ∃ E : Over.DescentDatum (pullback.snd f U.1.ι)
-          (Over.mk (pullback.snd V.hom (pullback.fst f U.1.ι))),
+      ∃ E : Over.DescentDatum (pullback.snd f U.val.ι)
+          (Over.mk (pullback.snd V.hom (pullback.fst f U.val.ι))),
         E.IsEffective ∧
-        ∀ {T : Scheme.{u}} (a b : T ⟶ pullback f U.1.ι)
-          (hab : a ≫ pullback.snd f U.1.ι = b ≫ pullback.snd f U.1.ι)
-          (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.1.ι))),
-          (D.transport (a ≫ pullback.fst f U.1.ι) (b ≫ pullback.fst f U.1.ι)
+        ∀ {T : Scheme.{u}} (a b : T ⟶ pullback f U.val.ι)
+          (hab : a ≫ pullback.snd f U.val.ι = b ≫ pullback.snd f U.val.ι)
+          (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.val.ι))),
+          (D.transport (a ≫ pullback.fst f U.val.ι) (b ≫ pullback.fst f U.val.ι)
             (by simp only [Category.assoc, pullback.condition]; rw [← Category.assoc,
               ← Category.assoc, hab])
-            (Over.homMk (x.left ≫ pullback.fst V.hom (pullback.fst f U.1.ι))
+            (Over.homMk (x.left ≫ pullback.fst V.hom (pullback.fst f U.val.ι))
               (by simpa [Category.assoc, pullback.condition] using
-                  congrArg (fun z ↦ z ≫ pullback.fst f U.1.ι) (Over.w x)))).left =
-            (E.transport a b hab x).left ≫ pullback.fst V.hom (pullback.fst f U.1.ι)) :
+                  congrArg (fun z ↦ z ≫ pullback.fst f U.val.ι) (Over.w x)))).left =
+            (E.transport a b hab x).left ≫ pullback.fst V.hom (pullback.fst f U.val.ι)) :
     ∃ (W : Over S) (q : V.left ⟶ W.left), IsPullback q V.hom W.hom f ∧
-      ∀ (U : S.affineOpens) {T : Scheme.{u}} (a b : T ⟶ pullback f U.1.ι)
-        (hab : a ≫ pullback.snd f U.1.ι = b ≫ pullback.snd f U.1.ι)
-        (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.1.ι))),
-        (D.transport (a ≫ pullback.fst f U.1.ι) (b ≫ pullback.fst f U.1.ι)
+      ∀ (U : S.affineOpens) {T : Scheme.{u}} (a b : T ⟶ pullback f U.val.ι)
+        (hab : a ≫ pullback.snd f U.val.ι = b ≫ pullback.snd f U.val.ι)
+        (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.val.ι))),
+        (D.transport (a ≫ pullback.fst f U.val.ι) (b ≫ pullback.fst f U.val.ι)
           (by simp only [Category.assoc, pullback.condition]; rw [← Category.assoc,
             ← Category.assoc, hab])
-          (Over.homMk (x.left ≫ pullback.fst V.hom (pullback.fst f U.1.ι))
+          (Over.homMk (x.left ≫ pullback.fst V.hom (pullback.fst f U.val.ι))
             (by simpa [Category.assoc, pullback.condition] using
-              congrArg (fun z ↦ z ≫ pullback.fst f U.1.ι) (Over.w x)))).left ≫ q =
-          x.left ≫ pullback.fst V.hom (pullback.fst f U.1.ι) ≫ q := by
+              congrArg (fun z ↦ z ≫ pullback.fst f U.val.ι) (Over.w x)))).left ≫ q =
+          x.left ≫ pullback.fst V.hom (pullback.fst f U.val.ι) ≫ q := by
   classical
   choose E hE hcompat using hlocal
   choose W r hp hinv using hE
   let C : V.left.OpenCover := (S.directedAffineCover.pullback₁ f).pullback₁ V.hom
   have hepi (U : S.affineOpens) : Epi (r U) := by
-    have hU := fpqc_singleton_base_change f hf (pullback.snd f U.1.ι)
-      (pullback.fst f U.1.ι) U.1.ι (IsPullback.of_hasPullback f U.1.ι).flip
-    have hr := fpqc_singleton_base_change (pullback.snd f U.1.ι) hU (r U)
-      (pullback.snd V.hom (pullback.fst f U.1.ι)) (W U).hom (hp U)
+    have hU := fpqc_singleton_base_change f hf (pullback.snd f U.val.ι)
+      (pullback.fst f U.val.ι) U.val.ι (IsPullback.of_hasPullback f U.val.ι).flip
+    have hr := fpqc_singleton_base_change (pullback.snd f U.val.ι) hU (r U)
+      (pullback.snd V.hom (pullback.fst f U.val.ι)) (W U).hom (hp U)
     have : EffectiveEpi (r U) := effectiveEpi_of_fpqc_singleton (r U) hr
     infer_instance
   have ht : ∀ (U B : S.affineOpens) (i : U ⟶ B),

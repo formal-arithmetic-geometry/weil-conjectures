@@ -165,7 +165,7 @@ theorem exists_map_eq_weilStratumPoly {C : ℤ[X]} (hC : C.coeff 0 = 1) :
   have hrint : IsIntegral ℤ r := by
     have h : IsIntegral ℤ (algebraMap ℚ (AlgebraicClosure ℚ) r) := by
       rw [hr, ← hs]
-      exact s.2
+      exact s.property
     exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ ℚ (AlgebraicClosure ℚ))
       (algebraMap ℚ (AlgebraicClosure ℚ)).injective).1 h
   obtain ⟨m, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.1 hrint

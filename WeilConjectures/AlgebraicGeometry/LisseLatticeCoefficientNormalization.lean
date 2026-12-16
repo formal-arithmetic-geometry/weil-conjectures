@@ -32,7 +32,7 @@ set_option backward.isDefEq.respectTransparency false
 
 private noncomputable def coefficientLiftAlgEquiv (l : ℕ) [Fact l.Prime] (E : Type) [Field E]
     [Algebra ℚ_[l] E] : ULift.{u} E ≃ₐ[ℚ_[l]] E :=
-  { ULift.ringEquiv with commutes' := fun _ ↦ rfl }
+  .ofCommutes ULift.ringEquiv fun _ ↦ rfl
 
 private theorem coefficientLiftAbsoluteValue (l : ℕ) [Fact l.Prime] (E : Type) [Field E]
     [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (x : ULift.{u} E) :

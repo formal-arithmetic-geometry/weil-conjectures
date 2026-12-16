@@ -161,7 +161,7 @@ noncomputable abbrev F : Scheme.{u} := pullback D.π (M.yB.openComplement.ι ≫
 
 lemma range_ι_b_subset : Set.range (M.yB.openComplement.ι ≫ M.b) ⊆ M.O₂ := by
   rintro _ ⟨z, rfl⟩
-  exact M.b_mem_O₂ _ z.2
+  exact M.b_mem_O₂ _ z.property
 
 instance : Etale (pullback.snd D.π (M.yB.openComplement.ι ≫ M.b)) :=
   etale_pullback_snd_of_range D.π M.O₂ _ (range_ι_b_subset (M := M))
@@ -185,7 +185,7 @@ lemma α_snd : D.α ≫ pullback.snd _ _ = D.πUo :=
 lemma exists_β : ∃ β : D.F ⟶ D.B'o.toScheme,
     β ≫ D.B'o.ι ≫ D.dB' = pullback.fst D.π (M.yB.openComplement.ι ≫ M.b) := by
   have hrange (w : D.F) : D.π (pullback.fst D.π (M.yB.openComplement.ι ≫ M.b) w) =
-      M.b ((pullback.snd D.π (M.yB.openComplement.ι ≫ M.b) w).1) := by
+      M.b ((pullback.snd D.π (M.yB.openComplement.ι ≫ M.b) w).val) := by
     rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply,
       Scheme.Hom.comp_apply]
     rfl
@@ -199,7 +199,7 @@ lemma exists_β : ∃ β : D.F ⟶ D.B'o.toScheme,
   · rintro _ ⟨w, rfl⟩
     rw [Opens.range_ι]
     have hO := M.openComplement_yB_le_preimage_O
-      (pullback.snd D.π (M.yB.openComplement.ι ≫ M.b) w).2
+      (pullback.snd D.π (M.yB.openComplement.ι ≫ M.b) w).property
     rintro hmem
     rw [← Scheme.Hom.comp_apply, hγ₁, D.range_dD', Set.mem_preimage, hrange] at hmem
     rcases hmem with h | h
@@ -234,7 +234,7 @@ theorem exists_puncturedDiagonal_finite_etale' :
   · rw [Nat.card_congr ((Scheme.Hom.geometricFiberCompIsoEquiv _ _ s).trans
       ((Scheme.Hom.GeometricFiber.pullbackEquiv _ _ s).trans (D.geometricFiberπEquiv _))),
       Nat.card_prod, sq]
-    have hO := M.b_mem_O₂ _ (s default).2
+    have hO := M.b_mem_O₂ _ (s default).property
     congr 1
     · exact D.natCard_geometricFiber_ρ _ hO.1
     · exact D.natCard_geometricFiber_ρ _ hO.2

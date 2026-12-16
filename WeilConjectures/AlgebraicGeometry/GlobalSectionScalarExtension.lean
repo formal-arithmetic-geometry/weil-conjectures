@@ -66,7 +66,9 @@ theorem ringFamilyGlobalIdeal_map (r : ℕ)
     (f : Fin r → (O.obj ⋙ forget CommRingCat).sections) (X : Cᵒᵖ) :
     (ringFamilyGlobalIdeal O r f).val.map ((ringFamilyGlobalEvaluation O).app X).hom =
       (ringFamilySectionIdeal O r f X).val := by
-  rw [ringFamilyGlobalIdeal, Ideal.map_span, ← Set.range_comp]
+  rw [ringFamilyGlobalIdeal]
+  dsimp only
+  rw [Ideal.map_span, ← Set.range_comp]
   rfl
 
 /-- Regard a one-point module as a constant module presheaf on `C` (Stacks, Tag 099E). -/

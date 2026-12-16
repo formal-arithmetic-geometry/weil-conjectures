@@ -418,11 +418,12 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_uniformizer
     (f₀ : overRestrict X W₀ ⟶ polyAffine k 1) [Smooth f₀.left]
     (hf₀ : Irreducible (X.left.presheaf.germ (W₀.ι ''ᵁ ⊤) (I.subschemeι ζ)
       ⟨⟨I.subschemeι ζ, hζW₀⟩, trivial, rfl⟩ (f₀.left.appTop (polyAffineCoord k (Fin.last 0))))) :
-    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
+    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
       ((D(((overRestrictι X I.support.compl).left)_!open⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj (𝟙_ _)) :=
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj (𝟙_ _)) :=
   nearbyCyclesVanishNear_lowerShriek_unit_of_uniformizer_finiteCoefficient
-    (integersResidueField ℓ E.1) k' (PadicAlgCl.natCast_eq_zero_integersResidueField ℓ E.1) hX hh
+    (integersResidueField ℓ E.val) k' (PadicAlgCl.natCast_eq_zero_integersResidueField ℓ E.val) hX
+        hh
     hI ζ hζ W₀ hζW₀ f₀ hf₀
 
 end Residue

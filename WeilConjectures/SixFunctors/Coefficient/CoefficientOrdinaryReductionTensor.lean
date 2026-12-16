@@ -400,7 +400,7 @@ theorem OrdinaryModel.quotientTensor_exists (M : OrdinaryModel l E W) :
   conv_rhs => rw [← Category.comp_id (coefficientScalarTensorIso l E W n P Q).hom]
   congr 1
   rw [← Functor.map_comp, prod_comp]
-  simp
+  simp [← prod_id]
 
 end
 end OrdinaryQuotient

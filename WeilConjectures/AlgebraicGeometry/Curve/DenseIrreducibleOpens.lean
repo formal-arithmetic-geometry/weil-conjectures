@@ -42,32 +42,32 @@ theorem exists_dense_irreducible_opens {k : Type u} [Field k] {X : Scheme.{u}}
   have : Finite I := NoetherianSpace.finite_irreducibleComponents
   let : Fintype I := Fintype.ofFinite I
   let O : I → X.Opens := fun a ↦
-    ⟨(⋃₀ (irreducibleComponents X \ {a.1}))ᶜ, by
+    ⟨(⋃₀ (irreducibleComponents X \ {a.val}))ᶜ, by
       rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
       exact NoetherianSpace.finite_irreducibleComponents.sdiff.isClosed_biUnion
         (fun Z hZ ↦ isClosed_of_mem_irreducibleComponents Z hZ.1)⟩
-  have hOcl (a : I) : closure (O a : Set X) = a.1 :=
+  have hOcl (a : I) : closure (O a : Set X) = a.val :=
     closure_sUnion_irreducibleComponents_sdiff_singleton
-      NoetherianSpace.finite_irreducibleComponents a.1 a.2
-  have hOsub (a : I) : (O a : Set X) ⊆ a.1 := by
+      NoetherianSpace.finite_irreducibleComponents a.val a.property
+  have hOsub (a : I) : (O a : Set X) ⊆ a.val := by
     rw [← hOcl a]
     exact subset_closure
   have hOne (a : I) : (O a : Set X).Nonempty := by
     by_contra! he
-    have : a.1 = ∅ := by rw [← hOcl a, he, closure_empty]
-    exact a.2.1.nonempty.ne_empty this
+    have : a.val = ∅ := by rw [← hOcl a, he, closure_empty]
+    exact a.property.1.nonempty.ne_empty this
   let T : I → X.Opens := fun a ↦ V ⊓ O a
   have hTne (a : I) : (T a : Set X).Nonempty := by
     simpa only [T, TopologicalSpace.Opens.coe_inf, Set.inter_comm] using
       hV.inter_open_nonempty (O a : Set X) (O a).isOpen (hOne a)
-  have hTsub (a : I) : (T a : Set X) ⊆ a.1 :=
+  have hTsub (a : I) : (T a : Set X) ⊆ a.val :=
     fun _ hx ↦ hOsub a hx.2
   have hTirr (a : I) : IsIrreducible (T a : Set X) :=
-    a.2.1.2.subset_irreducible (hTne a) (T a).isOpen subset_rfl (hTsub a)
-  have hTcl (a : I) : closure (T a : Set X) = a.1 := by
+    a.property.1.2.subset_irreducible (hTne a) (T a).isOpen subset_rfl (hTsub a)
+  have hTcl (a : I) : closure (T a : Set X) = a.val := by
     apply subset_antisymm
-    · exact closure_minimal (hTsub a) (isClosed_of_mem_irreducibleComponents a.1 a.2)
-    · exact subset_closure_inter_of_isPreirreducible_of_isOpen a.2.1.2 (T a).isOpen
+    · exact closure_minimal (hTsub a) (isClosed_of_mem_irreducibleComponents a.val a.property)
+    · exact subset_closure_inter_of_isPreirreducible_of_isOpen a.property.1.2 (T a).isOpen
         (by simpa only [inter_eq_right.mpr (hTsub a)] using hTne a)
         |>.trans (by rw [inter_eq_right.mpr (hTsub a)])
   have hTdisj : Pairwise (fun a b ↦ Disjoint (T a : Set X) (T b)) := by
@@ -75,8 +75,8 @@ theorem exists_dense_irreducible_opens {k : Type u} [Field k] {X : Scheme.{u}}
     rw [Set.disjoint_left]
     intro x hxa hxb
     exact hxa.2 (Set.mem_sUnion_of_mem (hTsub b hxb)
-      ⟨b.2, by simpa only [Set.mem_singleton_iff] using
-        (show b.1 ≠ a.1 from fun he ↦ hab (Subtype.ext he.symm))⟩)
+      ⟨b.property, by simpa only [Set.mem_singleton_iff] using
+        (show b.val ≠ a.val from fun he ↦ hab (Subtype.ext he.symm))⟩)
   have hdense : Dense (⋃ a, (T a : Set X)) := by
     intro x
     let a : I := ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
@@ -91,8 +91,8 @@ theorem exists_dense_irreducible_opens {k : Type u} [Field k] {X : Scheme.{u}}
         ∃ z ∈ (Set.univ : Set X), z ⤳ w ∧ z ∉ (⋃ a, (T a : Set X))ᶜ := by
       intro w _
       let a : I := ⟨irreducibleComponent w, irreducibleComponent_mem_irreducibleComponents w⟩
-      obtain ⟨z, hz⟩ := QuasiSober.sober a.2.1
-        (isClosed_of_mem_irreducibleComponents a.1 a.2)
+      obtain ⟨z, hz⟩ := QuasiSober.sober a.property.1
+        (isClosed_of_mem_irreducibleComponents a.val a.property)
       obtain ⟨y, hy⟩ := hTne a
       have hzT : z ∈ (T a : Set X) := (hz.specializes (hTsub a hy)).mem_open (T a).isOpen hy
       exact ⟨z, Set.mem_univ _, hz.specializes mem_irreducibleComponent,
@@ -107,13 +107,13 @@ theorem exists_dense_irreducible_opens {k : Type u} [Field k] {X : Scheme.{u}}
       IsIrreducible (connectedComponentIn (⋃ a, (T a : Set X)) x) := by
     intro x hx
     obtain ⟨a, hxa⟩ := Set.mem_iUnion.mp hx
-    let B : Set X := ⋃ b : {b : I // b ≠ a}, (T b.1 : Set X)
-    have hB : IsOpen B := isOpen_iUnion (fun b ↦ (T b.1).isOpen)
+    let B : Set X := ⋃ b : {b : I // b ≠ a}, (T b.val : Set X)
+    have hB : IsOpen B := isOpen_iUnion (fun b ↦ (T b.val).isOpen)
     have hAB : Disjoint (T a : Set X) B := by
       rw [Set.disjoint_left]
       intro y hya hyB
       obtain ⟨b, hyb⟩ := Set.mem_iUnion.mp hyB
-      exact Set.disjoint_left.mp (hTdisj b.2.symm) hya hyb
+      exact Set.disjoint_left.mp (hTdisj b.property.symm) hya hyb
     have hcover : (⋃ b, (T b : Set X)) ⊆ (T a : Set X) ∪ B := by
       intro y hy
       obtain ⟨b, hyb⟩ := Set.mem_iUnion.mp hy

@@ -53,8 +53,8 @@ private theorem smallModulesEquivalence (X : Scheme.{u})
     (J := Scheme.ProEt.topology X)
     (K := Scheme.coefficientProEtaleModelTopology.{u, u} X)
     (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 A) (𝟙 B)
-    (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [A.obj.map_id]; rfl)
+    (by ext U x; exact ConcreteCategory.congr_hom (B.obj.map_id _) x)
+    (by ext U x; exact ConcreteCategory.congr_hom (A.obj.map_id _) x)
   have : e.inverse.IsEquivalence := e.isEquivalence_inverse
   exact inferInstanceAs
     ((InternalAbelianSheafModule.sectionModuleEquivalence.{u + 1, u + 1, u}
@@ -126,8 +126,8 @@ attribute [-instance] integralModel_coefficientMonObj in
 theorem embeddedIntegralCompletenessTransport
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (e : Mon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ≅
       sfbCondensedIntegers ℓ (ULift.{u} E.val))
     (X : Scheme.{u}) [IsNoetherian X]
@@ -145,7 +145,7 @@ theorem embeddedIntegralCompletenessTransport
           K))) := by
   obtain ⟨a, hsquare, hkernel⟩ := embeddedIntegralScalarKernelSquare ℓ E π hπ e X
   let R := condensedRingObj
-    (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.1)) X
+    (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.val)) X
   let S := condensedRingObj (IntegralModelsStacks.discreteObj
     (Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val))) X
   let φ := IntegralModelsEmbedded.scalarMap ℓ E X

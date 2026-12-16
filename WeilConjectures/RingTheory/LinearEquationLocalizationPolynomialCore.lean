@@ -44,8 +44,8 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
     letI : Algebra Af Bf := (Localization.awayMap (algebraMap A B) (f i)).toAlgebra
     let x : Fin r → Bf := fun j ↦ algebraMap B Bf (q (X j))
     ∃ e : MvPolynomial {j : Fin r // j ≠ i} Af ≃ₐ[Af] Bf,
-      e.toAlgHom = aeval (fun j ↦ x j.1) ∧
-      (∀ j : {j : Fin r // j ≠ i}, e.symm (x j.1) = X j) := by
+      e.toAlgHom = aeval (fun j ↦ x j.val) ∧
+      (∀ j : {j : Fin r // j ≠ i}, e.symm (x j.val) = X j) := by
   classical
   dsimp only
   let I : Ideal (MvPolynomial (Fin r) A) :=
@@ -55,7 +55,7 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
   let Bf := Localization.Away (algebraMap A B (f i))
   let : Algebra Af Bf := (Localization.awayMap (algebraMap A B) (f i)).toAlgebra
   let x : Fin r → Bf := fun j ↦ algebraMap B Bf (Ideal.Quotient.mk I (X j))
-  let F := aeval (R := Af) (fun j : {j : Fin r // j ≠ i} ↦ x j.1)
+  let F := aeval (R := Af) (fun j : {j : Fin r // j ≠ i} ↦ x j.val)
   have hinj : Function.Injective F := by
     let I : Ideal (MvPolynomial (Fin r) A) :=
       Ideal.span {(∑ j : Fin r, C (f j) * X j) - 1}
@@ -66,11 +66,11 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
     let P := MvPolynomial {j : Fin r // j ≠ i} Af
     let coeff : A →+* P := C.comp (algebraMap A Af)
     let z : P := C (IsLocalization.Away.invSelf (S := Af) (f i)) *
-      (1 - ∑ j : {j : Fin r // j ≠ i}, coeff (f j.1) * X j)
+      (1 - ∑ j : {j : Fin r // j ≠ i}, coeff (f j.val) * X j)
     let y : Fin r → P := fun j ↦ if h : j = i then z else X ⟨j, h⟩
     let g : MvPolynomial (Fin r) A →+* P := eval₂Hom coeff y
     have hgi : g (X i) = z := by simp [g, y]
-    have hgj (j : {j : Fin r // j ≠ i}) : g (X j.1) = X j := by
+    have hgj (j : {j : Fin r // j ≠ i}) : g (X j.val) = X j := by
       simp [g, y, j.property]
     have hgC (a : A) : g (C a) = coeff a := by simp [g]
     have hinv : coeff (f i) * C (IsLocalization.Away.invSelf (S := Af) (f i)) = 1 := by
@@ -81,8 +81,8 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
         Fintype.sum_eq_add_sum_subtype_ne (fun j ↦ g (C (f j) * X j)) i]
       simp only [map_mul, hgC, hgi, hgj]
       change coeff (f i) * (C _ * (1 - ∑ j : {j : Fin r // j ≠ i},
-        coeff (f j.1) * X j)) + (∑ j : {j : Fin r // j ≠ i},
-        coeff (f j.1) * X j) - 1 = 0
+        coeff (f j.val) * X j)) + (∑ j : {j : Fin r // j ≠ i},
+        coeff (f j.val) * X j) - 1 = 0
       rw [← mul_assoc, hinv, one_mul]
       ring
     have hker : I ≤ RingHom.ker g := by
@@ -114,7 +114,7 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
       rw [hcoeff, hback, hgC]
       rfl
     let F := aeval (R := Af) (fun j : {j : Fin r // j ≠ i} ↦
-      algebraMap B Bf (Ideal.Quotient.mk I (X j.1)))
+      algebraMap B Bf (Ideal.Quotient.mk I (X j.val)))
     have hleft : back.comp F.toRingHom = RingHom.id P := by
       apply MvPolynomial.ringHom_ext
       · intro a
@@ -139,7 +139,7 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
     let q := Ideal.Quotient.mk I
     let x : Fin r → Bf := fun j ↦ algebraMap B Bf (q (X j))
     let P := MvPolynomial {j : Fin r // j ≠ i} Af
-    let F : P →ₐ[Af] Bf := aeval (fun j ↦ x j.1)
+    let F : P →ₐ[Af] Bf := aeval (fun j ↦ x j.val)
     have hcoeff (a : A) : algebraMap Af Bf (algebraMap A Af a) =
         algebraMap B Bf (q (C a)) := by
       change Localization.awayMap (algebraMap A B) (f i) (algebraMap A Af a) = _
@@ -160,12 +160,12 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
     rw [Fintype.sum_eq_add_sum_subtype_ne
       (fun j ↦ algebraMap Af Bf (algebraMap A Af (f j)) * x j) i] at hrel
     let z : P := C v *
-      (1 - ∑ j : {j : Fin r // j ≠ i}, C (algebraMap A Af (f j.1)) * X j)
+      (1 - ∑ j : {j : Fin r // j ≠ i}, C (algebraMap A Af (f j.val)) * X j)
     have hFC (a : Af) : F (C a) = algebraMap Af Bf a := aeval_C _ _
-    have hFX (j : {j : Fin r // j ≠ i}) : F (X j) = x j.1 := aeval_X _ _
+    have hFX (j : {j : Fin r // j ≠ i}) : F (X j) = x j.val := aeval_X _ _
     have hz : F z = x i := by
       change F (C v * (1 - ∑ j : {j : Fin r // j ≠ i},
-        C (algebraMap A Af (f j.1)) * X j)) = x i
+        C (algebraMap A Af (f j.val)) * X j)) = x i
       simp only [map_mul, map_sub, map_one, map_sum, hFC, hFX]
       rw [← eq_sub_of_add_eq hrel]
       change algebraMap Af Bf v * (c * x i) = x i
@@ -204,10 +204,10 @@ theorem linearEquationLocalizationPolynomialCore (A : Type u) [CommRing A]
   let e := AlgEquiv.ofBijective F hF
   refine ⟨e, rfl, ?_⟩
   intro j
-  have hX : e (X j) = x j.1 := by
-    change F (X j) = x j.1
+  have hX : e (X j) = x j.val := by
+    change F (X j) = x j.val
     exact aeval_X _ _
-  change e.symm (x j.1) = X j
+  change e.symm (x j.val) = X j
   rw [← hX]
   exact e.symm_apply_apply (X j)
 end MvPolynomial

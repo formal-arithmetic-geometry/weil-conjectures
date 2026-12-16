@@ -131,7 +131,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma coequifibered_sectionsι [∀ i, IsAffineHom (p i)] (i : I) :
     (sectionsι D p i).Coequifibered := by
   refine coequifibered_iff_forall_isLocalizationAway.mpr fun U r ↦ ?_
-  have hU : IsAffineOpen (p i ⁻¹ᵁ U.toOpens) := U.2.preimage (p i)
+  have hU : IsAffineOpen (p i ⁻¹ᵁ U.toOpens) := U.property.preimage (p i)
   have e : p i ⁻¹ᵁ (U.basicOpen r).toOpens = (D.obj i).basicOpen ((p i).app U.toOpens r) :=
     Scheme.preimage_basicOpen _ _
   change @IsLocalization.Away Γ(D.obj i, p i ⁻¹ᵁ U.toOpens) _ ((p i).app U.toOpens r)
@@ -223,12 +223,12 @@ lemma gluingData_functor_map {U V : S.AffineZariskiSite} (f : U ⟶ V) :
 /-- The chart `Spec Γ(Dᵢ, pᵢ⁻¹ U) ⟶ Dᵢ` over an affine open `U ⊆ S`. -/
 noncomputable abbrev chart (i : I) (U : S.AffineZariskiSite) :
     Spec ((sections D p i).obj (.op U)) ⟶ D.obj i :=
-  (U.2.preimage (p i)).fromSpec
+  (U.property.preimage (p i)).fromSpec
 
 omit [IsCofiltered I] in
 /-- The chart over `U` lies over the chart `Spec Γ(S, U) ⟶ S`. -/
 lemma chart_comp_p (i : I) (U : S.AffineZariskiSite) :
-    chart D p i U ≫ p i = Spec.map ((sectionsι D p i).app (.op U)) ≫ U.2.fromSpec := by
+    chart D p i U ≫ p i = Spec.map ((sectionsι D p i).app (.op U)) ≫ U.property.fromSpec := by
   rw [sectionsι_app, Scheme.Hom.app_eq_appLE, IsAffineOpen.SpecMap_appLE_fromSpec]
 
 /-- The charts `Spec (colim Γ(Dⱼ, pⱼ⁻¹ U)) ⟶ Spec Γ(Dᵢ, pᵢ⁻¹ U) ⟶ Dᵢ` are compatible with the
@@ -244,7 +244,7 @@ lemma specMap_ι_chart_naturality (i : I) {U V : S.AffineZariskiSite} (f : U ⟶
 /-- The charts of the stages are compatible with the structure morphisms. -/
 lemma specMap_ι_chart_p (i : I) (U : S.AffineZariskiSite) :
     Spec.map ((colimit.ι (diagram D p hp) (.op i)).app (.op U)) ≫ chart D p i U ≫ p i =
-      Spec.map ((algebraι D p hp).app (.op U)) ≫ U.2.fromSpec := by
+      Spec.map ((algebraι D p hp).app (.op U)) ≫ U.property.fromSpec := by
   rw [chart_comp_p, ← Spec.map_comp_assoc, ← NatTrans.comp_app,
     sectionsι_comp_colimitι D p hp (.op i)]
 
@@ -252,7 +252,7 @@ lemma specMap_ι_chart_p (i : I) (U : S.AffineZariskiSite) :
 lemma specMap_ι_chart_map {i j : I} (g : i ⟶ j) (U : S.AffineZariskiSite) :
     Spec.map ((colimit.ι (diagram D p hp) (.op i)).app (.op U)) ≫ chart D p i U ≫ D.map g =
       Spec.map ((colimit.ι (diagram D p hp) (.op j)).app (.op U)) ≫ chart D p j U := by
-  rw [← IsAffineOpen.SpecMap_appLE_fromSpec _ (U.2.preimage (p j)) _
+  rw [← IsAffineOpen.SpecMap_appLE_fromSpec _ (U.property.preimage (p j)) _
     (preimage_map_preimage D p hp g U.toOpens).ge, ← Spec.map_comp_assoc]
   congr 2
   exact congrArg (fun φ ↦ φ.app (.op U)) (colimit.w (diagram D p hp) g.op)
@@ -343,7 +343,7 @@ noncomputable def opensDiagramIso (i₁ : I) :
     rw [← cancel_mono (chart D p j'.left U), Category.assoc, opensIso_hom_chart,
       opensDiagram_map_ι]
     change _ = _ ≫ Spec.map ((D.map k.left).appLE _ _ _) ≫ chart D p j'.left U
-    rw [IsAffineOpen.SpecMap_appLE_fromSpec _ (U.2.preimage _) (U.2.preimage _),
+    rw [IsAffineOpen.SpecMap_appLE_fromSpec _ (U.property.preimage _) (U.property.preimage _),
       opensIso_hom_chart_assoc]
 
 /-- The restriction of `lim Dᵢ` over `U` is `Spec (colim Γ(Dᵢ, pᵢ⁻¹ U))`. -/

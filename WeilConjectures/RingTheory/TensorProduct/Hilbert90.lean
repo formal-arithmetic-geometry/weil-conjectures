@@ -78,7 +78,7 @@ private lemma equivFinsuppOfBasisRight_apply_eq_rid_lTensor {ι : Type*} [Decida
       _root_.TensorProduct.rid K L (LinearMap.lTensor L (b.coord i) x) := by
   induction x using _root_.TensorProduct.inductionOn with
   | tmul a c => simp
-  | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
+  | add x y hx hy => simp only [map_add, add_apply, hx, hy]
 
 /-- A nonzero element of `L ⊗_K L` has a nonzero contraction of its second slot with some
 linear form. -/
@@ -89,7 +89,7 @@ private lemma exists_rid_lTensor_ne_zero {x : L ⊗[K] L} (hx : x ≠ 0) :
   by_contra! h
   refine hx ((_root_.TensorProduct.equivFinsuppOfBasisRight b).map_eq_zero_iff.mp ?_)
   ext i
-  rw [equivFinsuppOfBasisRight_apply_eq_rid_lTensor, h, Finsupp.zero_apply]
+  rw [equivFinsuppOfBasisRight_apply_eq_rid_lTensor, h, zero_apply]
 
 /-- **Hilbert 90 for the Amitsur complex.** Let `L` be a field extension of a field `K` and let
 `u` be a unit of `L ⊗_K L` satisfying the cocycle identity `u₁₃ = u₁₂ u₂₃` in

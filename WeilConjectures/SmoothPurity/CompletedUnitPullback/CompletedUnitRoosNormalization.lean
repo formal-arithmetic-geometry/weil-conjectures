@@ -64,11 +64,11 @@ private theorem mappingCocone_hom_ext {A : Type*} [Category A] [Abelian A]
     _ = f.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
         (CochainComplex.mappingCocone.inl φ).v i i (add_zero i) +
       (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-        (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) := by rw [he]
+        (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) := by rw [he]
     _ = g.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
         (CochainComplex.mappingCocone.inl φ).v i i (add_zero i) +
       (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-        (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) := by
+        (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc]
       rw [show f.f i ≫ (CochainComplex.mappingCocone.fst φ).f i =
         g.f i ≫ (CochainComplex.mappingCocone.fst φ).f i from h, hsnd i]

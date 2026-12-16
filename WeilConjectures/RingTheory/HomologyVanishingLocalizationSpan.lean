@@ -156,10 +156,10 @@ theorem homology_vanishes_of_localization_span
     apply subsingleton_of_forall_eq 0
     intro x
     apply Module.eq_zero_of_isLocalized_span (Set.range f) hf
-      (fun a ↦ Localization.Away a.1 ⊗[A] H)
-      (fun a ↦ TensorProduct.mk A (Localization.Away a.1) H 1) x
+      (fun a ↦ Localization.Away a.val ⊗[A] H)
+      (fun a ↦ TensorProduct.mk A (Localization.Away a.val) H 1) x
     intro a
-    obtain ⟨i, hi⟩ := a.2
+    obtain ⟨i, hi⟩ := a.property
     rcases a with ⟨a, ha⟩
     dsimp at hi ⊢
     subst a

@@ -21,9 +21,8 @@ open scoped CategoryTheory.Functor ChangeOfRings
 
 namespace AlgebraicGeometry.Etale
 
-set_option linter.auxLemma false in
 attribute [local instance 100000]
-  DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+  DerivedCategoryModule.hasSheafify DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local implicit_reducible] ordinaryFiniteSingleFunctor
 

@@ -69,7 +69,7 @@ noncomputable def homObjCompForgetIso :
   NatIso.ofComponents (fun _ ↦ Equiv.toIso
     { toFun φ := ⟨(toPresheaf _).map φ,
         (mem_presheafHomLinearSubfunctor_obj _).2 fun W r m ↦ (φ.app W).hom.map_smul r m⟩
-      invFun α := homMk α.1 fun W r m ↦ (mem_presheafHomLinearSubfunctor_obj _).1 α.2 W r m
+      invFun α := homMk α.val fun W r m ↦ (mem_presheafHomLinearSubfunctor_obj _).1 α.property W r m
       left_inv _ := rfl
       right_inv _ := rfl }) (fun _ ↦ rfl)
 

@@ -376,7 +376,7 @@ private lemma frame_represents (T : Scheme.{u}) (U : T.Etale)
     (z : ResolutionFramedLift T U I) :
     TorsorSignedRepresents T U I.cocomplex 0
       ((I.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1)
-      z.2.1 (relativeFrameClass T U I z) := by
+      z.2.val (relativeFrameClass T U I z) := by
   have hi : (relativeSectionComplex T U I.cocomplex).iCycles 1
       (relativeFrameCycle T U I z) = relativeFrameElement T U I z := by
     unfold relativeFrameCycle
@@ -384,13 +384,13 @@ private lemma frame_represents (T : Scheme.{u}) (U : T.Etale)
     exact ShortComplex.abCyclesIso_inv_apply_iCycles _ _
   have hc := CategoryTheory.Iso.inv_hom_id_apply (relativeDegreeIso T U I.cocomplex 0)
     ((I.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1,
-      -(show (I.cocomplex.X 0).obj.obj (op U) from z.2.1))
+      -(show (I.cocomplex.X 0).obj.obj (op U) from z.2.val))
   refine ⟨relativeFrameCycle T U I z, ?_, ?_, rfl⟩
   · erw [signedA_eq, hi]
     exact congrArg Prod.fst hc
   · erw [signedB_eq, hi]
     change -(relativeSnd T U I.cocomplex 0 (relativeFrameElement T U I z)) = _
-    rw [show relativeSnd T U I.cocomplex 0 (relativeFrameElement T U I z) = -z.2.1 from
+    rw [show relativeSnd T U I.cocomplex 0 (relativeFrameElement T U I z) = -z.2.val from
       congrArg Prod.snd hc, neg_neg]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -889,22 +889,22 @@ private lemma trivial_represents (T : Scheme.{u}) (U : T.Etale)
   let ε' : (Sheaf.Torsor.trivial G).Iso
       (Sheaf.Torsor.lifts (G := G) hT (resolutionLiftSequence_shortExact T I) 0) := ε
   let z : ResolutionFramedLift T U I := ⟨0, ε'.iso.hom.hom.app (op U) g⟩
-  have hb : (show (I.cocomplex.X 0).obj.obj (op U) from z.2.1) =
+  have hb : (show (I.cocomplex.X 0).obj.obj (op U) from z.2.val) =
       (I.ι.f 0).hom.app (op U) g := by
     have h := congrArg Subtype.val (ε'.map_vadd (op U) g
       (show G.obj.obj (op U) from 0))
     have h0 := congrArg Subtype.val hε
-    change (ε'.iso.hom.hom.app (op U) (g + 0)).1 =
+    change (ε'.iso.hom.hom.app (op U) (g + 0)).val =
       (show (I.cocomplex.X 0).obj.obj (op U) from
-        (ε'.iso.hom.hom.app (op U) (show G.obj.obj (op U) from 0)).1) +
+        (ε'.iso.hom.hom.app (op U) (show G.obj.obj (op U) from 0)).val) +
         (I.ι.f 0).hom.app (op U) g at h
-    change (ε'.iso.hom.hom.app (op U) (show G.obj.obj (op U) from 0)).1 = 0 at h0
+    change (ε'.iso.hom.hom.app (op U) (show G.obj.obj (op U) from 0)).val = 0 at h0
     simpa only [add_zero, h0, zero_add] using h
   rw [relativeTorsorEquiv_presentation T U I ⟨Sheaf.Torsor.trivial G, g⟩ 0 ε]
   have ht := frame_represents T U I z
   change TorsorSignedRepresents T U I.cocomplex 0
     ((I.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1)
-    (show (I.cocomplex.X 0).obj.obj (op U) from z.2.1)
+    (show (I.cocomplex.X 0).obj.obj (op U) from z.2.val)
     (relativeFrameClass T U I z) at ht
   erw [hb] at ht
   simpa only [z, map_zero] using ht

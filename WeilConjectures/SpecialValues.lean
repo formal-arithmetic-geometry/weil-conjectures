@@ -65,7 +65,7 @@ theorem zeta_spec_eq_of_finite (k : Type u) [Field k] [Finite k] (s : ℂ) :
   calc (Spec (.of k)).zeta s
       = (Spec (CommRingCat.of k)).eulerFactor default s :=
         tprod_eq_mulSingle (f := fun x : ↥(Spec (CommRingCat.of k)).finitePoints ↦
-            (Spec (CommRingCat.of k)).eulerFactor x.1 s)
+            (Spec (CommRingCat.of k)).eulerFactor x.val s)
           ⟨default, hmem⟩ fun c hc ↦ absurd (Subtype.ext (Subsingleton.elim _ _)) hc
     _ = (1 - ((Spec (CommRingCat.of k)).pointNorm default : ℂ) ^ (-s))⁻¹ := rfl
     _ = (1 - (Nat.card k : ℂ) ^ (-s))⁻¹ := by rw [hnorm]
@@ -99,18 +99,18 @@ private lemma finite_residueField_of_span {I : Ideal ℤ} [I.IsPrime] {p : ℕ} 
 /-- The point of `Spec ℤ` associated to a prime number. -/
 private def primesToSpecInt (p : Nat.Primes) : ↥(Spec (CommRingCat.of ℤ)) :=
   (⟨Ideal.span {((p : ℕ) : ℤ)}, (Ideal.span_singleton_prime
-    (Int.natCast_ne_zero.mpr p.2.ne_zero)).mpr
-      (Nat.prime_iff_prime_int.mp p.2)⟩ : PrimeSpectrum ℤ)
+    (Int.natCast_ne_zero.mpr p.property.ne_zero)).mpr
+      (Nat.prime_iff_prime_int.mp p.property)⟩ : PrimeSpectrum ℤ)
 
 private lemma primesToSpecInt_mem (p : Nat.Primes) :
     primesToSpecInt p ∈ (Spec (CommRingCat.of ℤ)).finitePoints :=
   (finite_residueField_iff (CommRingCat.of ℤ) (primesToSpecInt p)).mpr
-    (finite_residueField_of_span (I := (primesToSpecInt p).asIdeal) p.2 rfl).1
+    (finite_residueField_of_span (I := (primesToSpecInt p).asIdeal) p.property rfl).1
 
 private lemma pointNorm_primesToSpecInt (p : Nat.Primes) :
     (Spec (CommRingCat.of ℤ)).pointNorm (primesToSpecInt p) = p :=
   (pointNorm_spec _ _).trans
-    (finite_residueField_of_span (I := (primesToSpecInt p).asIdeal) p.2 rfl).2
+    (finite_residueField_of_span (I := (primesToSpecInt p).asIdeal) p.property rfl).2
 
 private lemma primesToSpecInt_injective : Function.Injective primesToSpecInt := by
   intro p q h
@@ -134,23 +134,23 @@ private noncomputable def primesEquivFinitePoints :
     Nat.Primes ≃ ↥((Spec (CommRingCat.of ℤ)).finitePoints) :=
   Equiv.ofBijective (fun p ↦ ⟨primesToSpecInt p, primesToSpecInt_mem p⟩)
     ⟨fun _ _ h ↦ primesToSpecInt_injective (congrArg Subtype.val h),
-      fun x ↦ (exists_primesToSpecInt_eq x.1 x.2).imp fun _ hp ↦ Subtype.ext hp⟩
+      fun x ↦ (exists_primesToSpecInt_eq x.val x.property).imp fun _ hp ↦ Subtype.ext hp⟩
 
 /-- The zeta function of `Spec ℤ` is the Riemann zeta function (on the half-plane of
 absolute convergence, hence everywhere by analytic continuation of the right hand side). -/
 theorem zeta_specInt_eq_riemannZeta {s : ℂ} (hs : 1 < s.re) :
     (Spec (.of ℤ)).zeta s = riemannZeta s := by
   have h1 (p : Nat.Primes) :
-      (Spec (CommRingCat.of ℤ)).eulerFactor (primesEquivFinitePoints p).1 s =
+      (Spec (CommRingCat.of ℤ)).eulerFactor (primesEquivFinitePoints p).val s =
         (1 - (p : ℂ) ^ (-s))⁻¹ := by
-    calc (Spec (CommRingCat.of ℤ)).eulerFactor (primesEquivFinitePoints p).1 s
+    calc (Spec (CommRingCat.of ℤ)).eulerFactor (primesEquivFinitePoints p).val s
         = (1 - ((Spec (CommRingCat.of ℤ)).pointNorm (primesToSpecInt p) : ℂ) ^ (-s))⁻¹ := rfl
       _ = (1 - (p : ℂ) ^ (-s))⁻¹ := by rw [pointNorm_primesToSpecInt]
   calc (Spec (.of ℤ)).zeta s
       = ∏' p : Nat.Primes,
-          (Spec (CommRingCat.of ℤ)).eulerFactor (primesEquivFinitePoints p).1 s :=
+          (Spec (CommRingCat.of ℤ)).eulerFactor (primesEquivFinitePoints p).val s :=
         (primesEquivFinitePoints.tprod_eq
-          fun x ↦ (Spec (CommRingCat.of ℤ)).eulerFactor x.1 s).symm
+          fun x ↦ (Spec (CommRingCat.of ℤ)).eulerFactor x.val s).symm
     _ = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹ := tprod_congr h1
     _ = riemannZeta s := riemannZeta_eulerProduct_tprod hs
 

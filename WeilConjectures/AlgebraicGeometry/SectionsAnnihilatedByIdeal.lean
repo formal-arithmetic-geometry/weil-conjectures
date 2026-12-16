@@ -60,8 +60,8 @@ theorem sections_annihilated_by_ideal
         s ∈ Set.range (ι.app U) ↔
           ∀ (V : X.Opens) (h : V ≤ U), ∀ a ∈ J.idealOfOpens V,
             a • F.presheaf.map (homOfLE h).op s = 0) ∧
-      (∀ (U : X.affineOpens) (s : Γ(F, U.1)),
-        s ∈ Set.range (ι.app U.1) ↔ ∀ a ∈ J.ideal U, a • s = 0) ∧
+      (∀ (U : X.affineOpens) (s : Γ(F, U.val)),
+        s ∈ Set.range (ι.app U.val) ↔ ∀ a ∈ J.ideal U, a • s = 0) ∧
       (∀ x : X,
         Function.Injective
           ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map J.toModulesι).hom ∧
@@ -72,10 +72,10 @@ theorem sections_annihilated_by_ideal
               X.presheaf.germ U x hx a • s = 0) := by
   obtain ⟨G, ι, hmono, himage⟩ := exists_annihilator_subsheaf X J F
   have : Mono ι := hmono
-  have haffine : ∀ (U : X.affineOpens) (s : Γ(F, U.1)),
-      s ∈ Set.range (ι.app U.1) ↔ ∀ a ∈ J.ideal U, a • s = 0 := by
+  have haffine : ∀ (U : X.affineOpens) (s : Γ(F, U.val)),
+      s ∈ Set.range (ι.app U.val) ↔ ∀ a ∈ J.ideal U, a • s = 0 := by
     intro U s
-    exact (himage U.1 s).trans (annihilator_affine_criterion X J F U s)
+    exact (himage U.val s).trans (annihilator_affine_criterion X J F U s)
   refine ⟨G, ι, hmono, annihilator_subsheaf_quasicoherent X J F G ι haffine,
     himage, haffine, ?_⟩
   intro x

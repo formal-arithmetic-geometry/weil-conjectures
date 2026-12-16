@@ -72,7 +72,7 @@ lemma mul_of_le_one {x y : Ω} (hx : v.IsKummerNegligible p x) (hy : v y ≤ 1) 
     v.IsKummerNegligible p (x * y) := by
   refine le_trans ?_ hx
   rw [map_mul, mul_pow]
-  exact mul_le_of_le_one_right' (pow_le_one' hy _)
+  exact mul_le_of_le_one_right' (pow_le_one hy _)
 
 lemma of_le {x y : Ω} (hx : v.IsKummerNegligible p x) (h : v y ≤ v x) :
     v.IsKummerNegligible p y :=
@@ -85,7 +85,7 @@ lemma mul_of_lt (hp : 2 ≤ p) (hp1 : v (p : Ω) < 1) {x y : Ω} (hx : v x < v (
   calc v x ^ (p - 1) * v y ^ (p - 1) ≤ v (p : Ω) ^ (p - 1) * v (p : Ω) ^ (p - 1) :=
         mul_le_mul' (pow_le_pow_left₀ zero_le hx.le _) (pow_le_pow_left₀ zero_le hy.le _)
     _ = v (p : Ω) ^ (2 * (p - 1)) := by rw [← pow_add]; ring_nf
-    _ ≤ v (p : Ω) ^ p := pow_le_pow_right_of_le_one' hp1.le (by omega)
+    _ ≤ v (p : Ω) ^ p := pow_le_pow_right_of_le_one hp1.le (by omega)
 
 end Valuation.IsKummerNegligible
 
@@ -130,7 +130,7 @@ lemma isKummerNegligible_binomial (hp : p.Prime) (hp1 : v (p : Ω) < 1) {c : Ω}
     rw [mul_pow, ← pow_mul]
     calc v (p : Ω) ^ (p - 1) * v c ^ (2 * (p - 1))
         ≤ v (p : Ω) ^ (p - 1) * v c ^ p :=
-          mul_le_mul' le_rfl (pow_le_pow_right_of_le_one' hc1.le (by omega))
+          mul_le_mul' le_rfl (pow_le_pow_right_of_le_one hc1.le (by omega))
       _ ≤ v (p : Ω) ^ (p - 1) * v (p : Ω) := mul_le_mul' le_rfl hc.le
       _ = v (p : Ω) ^ p := by rw [← pow_succ]; congr 1; omega
   refine hneg _ (v.map_sum_le fun i hi ↦ ?_)
@@ -139,7 +139,7 @@ lemma isKummerNegligible_binomial (hp : p.Prime) (hp1 : v (p : Ω) < 1) {c : Ω}
   rw [hm, Nat.cast_mul, map_mul, map_mul, map_pow]
   calc v (p : Ω) * v (m : Ω) * v c ^ i ≤ v (p : Ω) * 1 * v c ^ 2 :=
         mul_le_mul' (mul_le_mul' le_rfl (map_natCast_le_one' m))
-          (pow_le_pow_right_of_le_one' hc1.le hi.1)
+          (pow_le_pow_right_of_le_one hc1.le hi.1)
     _ = v (p : Ω) * v c ^ 2 := by rw [mul_one]
 
 /-- The middle binomial terms of `(1 + c) ^ p` have value at most `v p * v c ^ i`. -/
@@ -221,7 +221,7 @@ lemma kummer_stage2_step (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω) �
   have he1 : v e < 1 := hvce ▸ hc1
   have hd' : ∀ j, v (d' j) < v (p : Ω) := by
     intro j
-    rw [hd'def, Finsupp.add_apply]
+    rw [hd'def, add_apply]
     refine lt_of_le_of_lt (v.map_add _ _) (max_lt ?_ ?_)
     · rw [Finsupp.erase_apply]
       split_ifs
@@ -255,8 +255,8 @@ lemma kummer_stage2_step (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω) �
       (v.map_add_le (v.map_add_le ?_ ?_) ?_)
     · exact v.map_sum_le fun j _ ↦ by
         rw [map_mul, map_pow, hw1, one_pow, mul_one]; exact (hd' j).le.trans hp1.le
-    · rw [map_pow]; exact pow_le_one' hc1.le _
-    · rw [map_mul]; exact mul_le_one' hp1.le hc1.le
+    · rw [map_pow]; exact pow_le_one hc1.le _
+    · rw [map_mul]; exact mul_le_one hp1.le hc1.le
   have hkey : A * (1 + n) - D = A * n - T * (c ^ p + (p : Ω) * c) - B * (1 + T) := by
     rw [hDdef, Valuation.one_add_pow_eq p hp.two_le c, hAdef, hSd, hTdef]
     ring
@@ -403,7 +403,7 @@ theorem kummer_stage2_base (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω)
         exact not_lt.2 zero_le hsm
       have hlt : v (p : Ω) * σ < σ ^ p := by
         rw [← pow_sub_one_mul (by omega : p ≠ 0)]
-        exact mul_lt_mul_of_pos_right hsm (zero_lt_iff.2 hσ0)
+        exact mul_lt_mul_of_pos_right hsm (pos_iff_ne_zero.2 hσ0)
       have hvFσ : v F = σ ^ p := by
         rw [← hvFn₂, hexp, v.map_add_eq_of_lt_left (by rw [map_pow]; exact hrest.trans_lt hlt),
           map_pow]
@@ -418,7 +418,7 @@ theorem kummer_stage2_base (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω)
       have hγp : v (γ ^ p) = v F := by rw [map_pow, hvγ, hvFσ]
       have hFne : v F ≠ 0 := by rw [hvFσ]; exact pow_ne_zero _ hσ0
       have hcv : ∀ i ∈ s, v (c i) ≤ 1 := fun i hi ↦ by
-        rw [hcdef, map_div₀, hγp, div_le_one₀ (zero_lt_iff.2 hFne), hvF]; exact hmax i hi
+        rw [hcdef, map_div₀, hγp, div_le_one₀ (pos_iff_ne_zero.2 hFne), hvF]; exact hmax i hi
       have hc₀ : v (c i₀) = 1 := by rw [hcdef, map_div₀, hγp, hvF, div_self (hvF ▸ hFne)]
       have hzL : s₀ / γ ∈ L₂ := div_mem (sub_mem hYL (one_mem _)) (hL (hKL₁ hγK))
       have hz1 : v (s₀ / γ) ≤ 1 := by rw [map_div₀, hvγ, div_self hσ0]
@@ -431,7 +431,7 @@ theorem kummer_stage2_base (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω)
         congr 1
         linear_combination -hexp
       have hlt1 : v ((s₀ / γ) ^ p - ∑ i ∈ s, c i * w i) < 1 := by
-        rw [hident, map_div₀, hγp, div_lt_one₀ (zero_lt_iff.2 hFne)]
+        rw [hident, map_div₀, hγp, div_lt_one₀ (pos_iff_ne_zero.2 hFne)]
         refine lt_of_le_of_lt (v.map_sub _ _) (max_lt hn₂F ?_)
         rw [hvFσ]; exact hrest.trans_lt hlt
       have := hres _ hzL hz1 s c hcK hcv hlt1 i₀ hi₀
@@ -509,7 +509,7 @@ theorem kummer_stage2 (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω) ≠ 
       intro h; have := valuation_one_add_eq_one hc1; rw [h, map_zero] at this
       exact zero_ne_one this)
     have hd'K : ∀ j, d' j ∈ K := fun j ↦ by
-      rw [hd'def, Finsupp.add_apply, Finsupp.erase_apply, Finsupp.single_apply]
+      rw [hd'def, add_apply, Finsupp.erase_apply, Finsupp.single_apply]
       refine add_mem (by split_ifs; exacts [zero_mem _, hd j]) (by
         split_ifs; exacts [mul_mem (neg_mem (natCast_mem _ _)) heK, zero_mem _])
     have hSL : liftedSum p w d' ∈ L₁ := sum_mem fun j _ ↦

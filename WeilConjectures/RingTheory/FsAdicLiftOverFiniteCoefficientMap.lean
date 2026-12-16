@@ -231,7 +231,7 @@ theorem exists_fs_adic_lift_over_finite_coefficient_map
         IsLocalRing.maximalIdeal A₀ := by
       rw [Ideal.comap_comap, hα, hbase, ← Ideal.comap_comap, hMC]
       exact IsLocalRing.maximalIdeal_comap γ
-    let : (M.comap ιA).IsPrime := Ideal.comap_isPrime ιA M
+    let : (M.comap ιA).IsPrime := Ideal.comap_isPrime M ιA
     let : (M.comap ιA).IsMaximal :=
       Ideal.isMaximal_of_isIntegral_of_isMaximal_under _
         (hM₀.symm ▸ IsLocalRing.maximalIdeal.isMaximal A₀)

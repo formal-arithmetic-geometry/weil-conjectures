@@ -289,18 +289,18 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The affine finite-free signed dual comparisons commute with quotient coefficients
 (Stacks, Tags 0BQZ and 01HV). -/
 theorem affine_koszul_signed_dual_coefficient_square
-    {Y : Scheme.{u}} (U : Y.affineOpens) (I : Ideal (Γ(Y, U.1)))
-    (n : ℕ) (f : Fin n → Γ(Y, U.1)) :
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    {Y : Scheme.{u}} (U : Y.affineOpens) (I : Ideal (Γ(Y, U.val)))
+    (n : ℕ) (f : Fin n → Γ(Y, U.val)) :
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let TC := T.mapHomologicalComplex (ComplexShape.up ℤ)
     let E := TC.obj
       ((ExteriorAlgebra.koszulComplex A n f).extend ComplexShape.embeddingDownNat)
-    ∃ (bO : signedSheafDualComplex (R := U.1.toScheme.toRingedSpace.sheaf)
+    ∃ (bO : signedSheafDualComplex (R := U.val.toScheme.toRingedSpace.sheaf)
           E (T.obj (ModuleCat.of A A)) ≅
         TC.obj ((ExteriorAlgebra.koszulDualComplex A n f).extend
           ComplexShape.embeddingUpNat))
-      (bQ : signedSheafDualComplex (R := U.1.toScheme.toRingedSpace.sheaf)
+      (bQ : signedSheafDualComplex (R := U.val.toScheme.toRingedSpace.sheaf)
           E (T.obj (ModuleCat.of A (A ⧸ I))) ≅
         TC.obj ((ExteriorAlgebra.koszulQuotientDualComplex A I n f).extend
           ComplexShape.embeddingUpNat)),
@@ -309,18 +309,18 @@ theorem affine_koszul_signed_dual_coefficient_square
           (ExteriorAlgebra.koszulCoefficientReduction A I n f)
           ComplexShape.embeddingUpNat) := by
   classical
-  let A := (Γ(Y, U.1) : Type u)
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let A := (Γ(Y, U.val) : Type u)
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let K := ExteriorAlgebra.koszulComplex A n f
   let NO := ModuleCat.of A A
   let NQ := ModuleCat.of A (A ⧸ I)
-  have : (tilde.functor Γ(Y, U.1)).Additive := by
+  have : (tilde.functor Γ(Y, U.val)).Additive := by
     constructor
     intro M N f g
-    exact tilde.map_add (R := Γ(Y, U.1)) f g
-  have : (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).Additive := ⟨by intros; rfl⟩
+    exact tilde.map_add (R := Γ(Y, U.val)) f g
+  have : (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).Additive := ⟨by intros; rfl⟩
   have hT : T.Additive := inferInstanceAs
-    (tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).Additive
+    (tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).Additive
   have hfree (q : ℕ) : Module.Free A (K.X q) := by
     exact Module.Free.of_basis
       ((Finsupp.basisSingleOne : Module.Basis (Fin n) A (Fin n →₀ A)).exteriorPower q)
@@ -329,7 +329,7 @@ theorem affine_koszul_signed_dual_coefficient_square
       ((Finsupp.basisSingleOne : Module.Basis (Fin n) A (Fin n →₀ A)).exteriorPower q)
   obtain ⟨e, hpre, hpost⟩ := affine_finite_free_coefficient_comparisons U K hfree hfinite
   exact coefficient_dual_square_of_components
-    (R := U.1.toScheme.toRingedSpace.sheaf) T hT K NO NQ (ModuleCat.ofHom I.mkQ)
+    (R := U.val.toScheme.toRingedSpace.sheaf) T hT K NO NQ (ModuleCat.ofHom I.mkQ)
     (ExteriorAlgebra.koszulDualBoundary_comp A n f)
     (ExteriorAlgebra.koszulQuotientDualBoundary_comp A I n f)
     (fun q ↦ e q NO) (fun q ↦ e q NQ)

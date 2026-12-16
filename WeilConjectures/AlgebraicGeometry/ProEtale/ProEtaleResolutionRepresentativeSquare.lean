@@ -16,7 +16,6 @@ set_option synthInstance.maxSize 4096
 universe u
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.Scheme
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] proEtaleTensorPullbackTotal proEtaleTensorPullbackTotalIso
   proEtaleRingDerivedPullbackFactors CategoryTheory.Functor.mapDerivedCategory
   CategoryTheory.Functor.leftAdjoint CategoryTheory.presheafToSheaf

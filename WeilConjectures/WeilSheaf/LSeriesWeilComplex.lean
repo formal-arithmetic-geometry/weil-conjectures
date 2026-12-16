@@ -78,23 +78,23 @@ at a closed point `x` of degree `e_x`: the inverse of the alternating determinan
 of the cohomology sheaves. -/
 noncomputable def lFactor (x : X.finitePoints) : (PadicAlgCl l)⟦X⟧ :=
   (LinearMap.alternatingCharpolyRevProd K.exists_finset_isZero_homologySheaf.choose
-    (fun j ↦ (K.stalk j x).frobeniusEnd) ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))⁻¹
+    (fun j ↦ (K.stalk j x).frobeniusEnd) ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))⁻¹
 
 /-- The local factor at `x` is the inverse of the alternating determinant over any finite set
 of degrees outside of which the cohomology sheaves vanish. -/
 theorem lFactor_eq {T : Finset ℤ} (hT : ∀ j ∉ T, IsZero ((homologySheaf j).obj K))
     (x : X.finitePoints) :
     K.lFactor x = (LinearMap.alternatingCharpolyRevProd T (fun j ↦ (K.stalk j x).frobeniusEnd)
-      ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))⁻¹ := by
+      ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))⁻¹ := by
   classical
   have hT₀ := K.exists_finset_isZero_homologySheaf.choose_spec
   have h (T' : Finset ℤ) (hT' : ∀ j ∉ T', IsZero ((homologySheaf j).obj K))
       (hsub : T' ⊆ K.exists_finset_isZero_homologySheaf.choose ∪ T) :
       LinearMap.alternatingCharpolyRevProd T' (fun j ↦ (K.stalk j x).frobeniusEnd)
-          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) =
+          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) =
         LinearMap.alternatingCharpolyRevProd (K.exists_finset_isZero_homologySheaf.choose ∪ T)
           (fun j ↦ (K.stalk j x).frobeniusEnd)
-          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) :=
+          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) :=
     LinearMap.alternatingCharpolyRevProd_eq_of_subset hsub _
       (fun j _ hj ↦ WeilSheaf.subsingleton_stalk_of_isZero (hT' j hj) x) _
   rw [lFactor, h _ hT₀ Finset.subset_union_left, h _ hT Finset.subset_union_right]
@@ -102,9 +102,9 @@ theorem lFactor_eq {T : Finset ℤ} (hT : ∀ j ∉ T, IsZero ((homologySheaf j)
 /-- The local factor at a closed point `x` of degree `e_x` is congruent to `1` modulo
 `T ^ {e_x}`. -/
 theorem X_pow_dvd_lFactor_sub_one (x : X.finitePoints) :
-    PowerSeries.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ K.lFactor x - 1 :=
+    PowerSeries.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ K.lFactor x - 1 :=
   LinearMap.X_pow_dvd_inv_alternatingCharpolyRevProd_sub_one _ _
-    ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2)
+    ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property)
 
 /-- The `L`-function `L(X₀, K, T) = ∏_x det (1 - T ^ {e_x} F_x ∣ K_x̄)⁻¹` of a Weil complex `K`:
 the product of the local factors over all closed points `x` of `X₀`. -/
@@ -136,7 +136,7 @@ theorem hasProd_lFactor_inv_alternatingCharpolyRevProd {S : Finset ℤ}
   set f := X ↘ Spec (CommRingCat.of k₀)
   have hfin := f.finite_setOf_degreeOver_le
   set s : ℕ → Finset X.finitePoints := fun n ↦ (hfin n).toFinset
-  have hs {n : ℕ} {x : X.finitePoints} (hx : f.degreeOver x.1 ≤ n) : x ∈ s n :=
+  have hs {n : ℕ} {x : X.finitePoints} (hx : f.degreeOver x.val ≤ n) : x ∈ s n :=
     (hfin n).mem_toFinset.2 hx
   have h := WithPiTopology.hasProd_of_X_pow_dvd_sub_one s fun n x hx ↦
     (pow_dvd_pow PowerSeries.X (not_le.1 fun h ↦ hx (hs h))).trans

@@ -361,28 +361,28 @@ private theorem zariskiLimits
     {X Y : Scheme.{t}} (f : Y ⟶ X)
     (h : ∀ U : X.affineOpens,
       PreservesLimitsOfSize.{0, 0}
-        (inverse.{t, u} (f ∣_ U.1))) :
+        (inverse.{t, u} (f ∣_ U.val))) :
     PreservesLimitsOfSize.{0, 0}
       (inverse.{t, u} f) := by
   let K := fun U : X.affineOpens ↦
-    inverse.{t, u} (f ⁻¹ᵁ U.1).ι
+    inverse.{t, u} (f ⁻¹ᵁ U.val).ι
   have hK : ∀ U, PreservesLimitsOfSize.{0, 0} (K U) :=
-    fun U ↦ restrictionLimits.{t, u} (f ⁻¹ᵁ U.1).ι
+    fun U ↦ restrictionLimits.{t, u} (f ⁻¹ᵁ U.val).ι
   have hcomp : ∀ U, PreservesLimitsOfSize.{0, 0}
       (inverse.{t, u} f ⋙ K U) := by
     intro U
     let := h U
-    let := restrictionLimits.{t, u} U.1.ι
+    let := restrictionLimits.{t, u} U.val.ι
     have : PreservesLimitsOfSize.{0, 0}
-        (inverse.{t, u} (f ∣_ U.1 ≫ U.1.ι)) :=
-      preservesLimits_of_natIso (inverseComp.{t, u} (f ∣_ U.1) U.1.ι).symm
+        (inverse.{t, u} (f ∣_ U.val ≫ U.val.ι)) :=
+      preservesLimits_of_natIso (inverseComp.{t, u} (f ∣_ U.val) U.val.ι).symm
     rw [morphismRestrict_ι] at this
-    exact preservesLimits_of_natIso (inverseComp.{t, u} (f ⁻¹ᵁ U.1).ι f)
-  have hc : Presieve.ofArrows (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.1).toScheme)
-      (fun U ↦ (f ⁻¹ᵁ U.1).ι) ∈ proetalePrecoverage Y := by
+    exact preservesLimits_of_natIso (inverseComp.{t, u} (f ⁻¹ᵁ U.val).ι f)
+  have hc : Presieve.ofArrows (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.val).toScheme)
+      (fun U ↦ (f ⁻¹ᵁ U.val).ι) ∈ proetalePrecoverage Y := by
     apply zariskiPrecoverage_le_proetalePrecoverage
     apply (ofArrows_mem_precoverage_iff _).mpr
-    refine ⟨?_, fun U ↦ inferInstanceAs (IsOpenImmersion (f ⁻¹ᵁ U.1).ι)⟩
+    refine ⟨?_, fun U ↦ inferInstanceAs (IsOpenImmersion (f ⁻¹ᵁ U.val).ι)⟩
     intro y
     have hy : f.base y ∈ (⊤ : X.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X, TopologicalSpace.Opens.mem_iSup] at hy
@@ -393,14 +393,14 @@ private theorem zariskiLimits
     intro F G a ha
     have hr (U : X.affineOpens) : IsIso
         (((MorphismProperty.Over.map (⊤ : MorphismProperty Scheme.{t})
-          (inferInstance : WeaklyEtale (f ⁻¹ᵁ U.1).ι)).sheafPushforwardContinuous
-            (Type (max u (t + 1))) (ProEt.topology (f ⁻¹ᵁ U.1)) (ProEt.topology Y)).map a) := by
-      exact (NatIso.isIso_map_iff (restrictionIso.{t, u} (f ⁻¹ᵁ U.1).ι) a).mp (ha U)
+          (inferInstance : WeaklyEtale (f ⁻¹ᵁ U.val).ι)).sheafPushforwardContinuous
+            (Type (max u (t + 1))) (ProEt.topology (f ⁻¹ᵁ U.val)) (ProEt.topology Y)).map a) := by
+      exact (NatIso.isIso_map_iff (restrictionIso.{t, u} (f ⁻¹ᵁ U.val).ι) a).mp (ha U)
     refine Sheaf.isIso_of_isIso_app_of_mem _ a fun V ↦
       ⟨_, ProEt.ofArrows_baseChange_mem_topology V
-        (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.1).ι) hc, ?_⟩
+        (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.val).ι) hc, ?_⟩
     rintro T k ⟨W, b, Z, ⟨U⟩, rfl⟩
-    let g := (f ⁻¹ᵁ U.1).ι
+    let g := (f ⁻¹ᵁ U.val).ι
     let p := b.left ≫ pullback.snd V.hom g
     have hp : p ≫ g = T.hom := by
       dsimp [p]
@@ -412,7 +412,7 @@ private theorem zariskiLimits
     have h1 : IsIso
         ((((MorphismProperty.Over.map (⊤ : MorphismProperty Scheme.{t})
           (inferInstance : WeaklyEtale g)).sheafPushforwardContinuous
-            (Type (max u (t + 1))) (ProEt.topology (f ⁻¹ᵁ U.1)) (ProEt.topology _)).map a).hom.app
+            (Type (max u (t + 1))) (ProEt.topology (f ⁻¹ᵁ U.val)) (ProEt.topology _)).map a).hom.app
               (op (MorphismProperty.Over.mk ⊤ p hpwe))) := by
       let := hr U
       infer_instance
@@ -456,9 +456,9 @@ private theorem closedLimits {X Y : Scheme.{t}} (f : X ⟶ Y) [IsClosedImmersion
     PreservesLimitsOfSize.{0, 0} (inverse.{t, u} f) := by
   apply zariskiLimits.{t, u} f
   intro U
-  let : IsAffine U.1.toScheme := U.2
-  let : IsAffine (f ⁻¹ᵁ U.1).toScheme := U.2.preimage f
-  exact affineClosedLimits.{t, u} (f ∣_ U.1)
+  let : IsAffine U.val.toScheme := U.property
+  let : IsAffine (f ⁻¹ᵁ U.val).toScheme := U.property.preimage f
+  exact affineClosedLimits.{t, u} (f ∣_ U.val)
 
 private theorem immersionLimits {X Y : Scheme.{t}} (f : X ⟶ Y) [IsImmersion f] :
     PreservesLimitsOfSize.{0, 0} (inverse.{t, u} f) := by

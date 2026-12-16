@@ -54,12 +54,12 @@ noncomputable def lift {Y : Scheme.{u}} {a b : ι} (f₁ : Y ⟶ (ρ ⁻¹ᵁ U 
     Y ⟶ (U a ⊓ U b).toScheme :=
   IsOpenImmersion.lift (U a ⊓ U b).ι (f₁ ≫ (ρ ⁻¹ᵁ U a).ι ≫ ρ) (by
     rintro _ ⟨y, rfl⟩
-    have e : ((f₁ y).1 : T) = (f₂ y).1 := by
+    have e : ((f₁ y).val : T) = (f₂ y).val := by
       have := congr(($h).base y)
       simpa using this
     rw [Scheme.Opens.range_ι]
     simp only [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
-    exact ⟨(f₁ y).2, by rw [e]; exact (f₂ y).2⟩)
+    exact ⟨(f₁ y).property, by rw [e]; exact (f₂ y).property⟩)
 
 
 @[reassoc (attr := simp)]

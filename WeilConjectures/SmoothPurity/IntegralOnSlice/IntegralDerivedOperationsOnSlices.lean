@@ -259,7 +259,9 @@ private theorem sliceModuleTransport
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  refine ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂, rfl⟩
+  refine ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+    (by ext U : 3; exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U))
+    (by ext U : 3; exact NatTrans.congr_app H₂ U), rfl⟩
 
 private theorem resolvingWhiskering
     {K : Type a} [Category.{b} K] {H : Type c} [Category.{d} H]

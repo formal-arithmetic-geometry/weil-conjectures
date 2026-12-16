@@ -64,7 +64,7 @@ private theorem stalk_surjective_iff_not_mem_support (X : Scheme.{u})
     obtain ⟨V, hxV, b, rfl⟩ := G.exists_germ_eq b
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ V.1 ∩ (K.support : Set X)ᶜ from ⟨hxV, hx⟩)
+        (show x ∈ V.carrier ∩ (K.support : Set X)ᶜ from ⟨hxV, hx⟩)
         (V.isOpen.inter K.support.isClosed.isOpen_compl)
     have htop : K.ideal ⟨W, hW⟩ = ⊤ :=
       K.ideal_eq_top_of_disjoint_support (Set.disjoint_left.mpr
@@ -91,14 +91,14 @@ identification of the module stalk of the structure sheaf with its ring stalk. -
 theorem quasi_coherent_ideal_zero_set_affine (X : Scheme.{u}) (K : X.IdealSheafData) :
     (∀ x : X, Function.Injective
       ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom) ∧
-    (∀ (U : X.affineOpens) (x : U.1),
+    (∀ (U : X.affineOpens) (x : U.val),
       Function.Surjective
-        ((RingedSpace.moduleStalkFunctor X.toRingedSpace x.1).map K.toModulesι).hom ↔
-      ¬ K.ideal U ≤ (U.2.primeIdealOf x).asIdeal) ∧
+        ((RingedSpace.moduleStalkFunctor X.toRingedSpace x.val).map K.toModulesι).hom ↔
+      ¬ K.ideal U ≤ (U.property.primeIdealOf x).asIdeal) ∧
     (∀ U : X.affineOpens,
       {x : X | ¬ Function.Surjective
-        ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom} ∩ U.1 =
-      U.2.fromSpec '' {p : PrimeSpectrum Γ(X, U.1) | K.ideal U ≤ p.asIdeal}) ∧
+        ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom} ∩ U.val =
+      U.property.fromSpec '' {p : PrimeSpectrum Γ(X, U.val) | K.ideal U ≤ p.asIdeal}) ∧
     IsClosed {x : X | ¬ Function.Surjective
       ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom} ∧
     (∀ (Z : Scheme.{u}) (i : Z ⟶ X) [IsClosedImmersion i], i.ker = K →
@@ -120,17 +120,17 @@ theorem quasi_coherent_ideal_zero_set_affine (X : Scheme.{u}) (K : X.IdealSheafD
     exact K.injective_toModulesι_app U
   · intro U x
     rw [stalk_surjective_iff_not_mem_support,
-      K.mem_support_iff_of_mem (U := U) x.2]
+      K.mem_support_iff_of_mem (U := U) x.property]
     apply not_congr
-    have h := Set.ext_iff.mp (U.2.fromSpec_preimage_zeroLocus (K.ideal U))
-      (U.2.primeIdealOf x)
-    change (U.2.fromSpec (U.2.primeIdealOf x) ∈ X.zeroLocus (U := U.1)
-      (K.ideal U : Set Γ(X, U.1))) ↔
-      K.ideal U ≤ (U.2.primeIdealOf x).asIdeal at h
-    rwa [U.2.fromSpec_primeIdealOf] at h
+    have h := Set.ext_iff.mp (U.property.fromSpec_preimage_zeroLocus (K.ideal U))
+      (U.property.primeIdealOf x)
+    change (U.property.fromSpec (U.property.primeIdealOf x) ∈ X.zeroLocus (U := U.val)
+      (K.ideal U : Set Γ(X, U.val))) ↔
+      K.ideal U ≤ (U.property.primeIdealOf x).asIdeal at h
+    rwa [U.property.fromSpec_primeIdealOf] at h
   · intro U
     rw [hset, K.coe_support_inter U]
-    exact (U.2.fromSpec_image_zeroLocus (K.ideal U)).symm
+    exact (U.property.fromSpec_image_zeroLocus (K.ideal U)).symm
   · rw [hset]
     exact K.support.isClosed
   · intro Z i hi hker

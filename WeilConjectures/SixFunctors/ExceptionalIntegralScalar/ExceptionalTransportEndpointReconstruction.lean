@@ -153,9 +153,11 @@ theorem exists_exceptional_transport_endpoint_reconstruction
     dsimp only [adj]
     rw [Adjunction.map_restrictFullyFaithful_unit_app]
     change S.adjunction.unit.app K.obj ≫
-      (coefficientSequenceLimit l E.carrier T).map (𝟙 _) ≫ 𝟙 _ = _
+      (coefficientSequenceLimit l E.carrier T).map (𝟙 (S.reduction.obj K.obj)) ≫
+        𝟙 ((coefficientSequenceLimit l E.carrier T).obj (S.reduction.obj K.obj)) =
+      S.adjunction.unit.app K.obj
     rw [CategoryTheory.Functor.map_id]
-    exact Category.comp_id _
+    simp only [Functor.comp_obj, Category.comp_id]
   have he (N) : Q.ι.map (adj.counit.app N) = S.adjunction.counit.app N.obj := by
     dsimp only [adj]
     rw [Adjunction.map_restrictFullyFaithful_counit_app]

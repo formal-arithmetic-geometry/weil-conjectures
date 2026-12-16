@@ -75,10 +75,11 @@ theorem exists_ofArrows_closedLiftCover_mem_proetalePrecoverage
   obtain ⟨t, ht⟩ := hJ.elim_finite_subcover
     (fun x : J ↦ (PrimeSpectrum.basicOpen (x : B) : Set (PrimeSpectrum B)))
     (fun x ↦ (PrimeSpectrum.basicOpen _).isOpen) hcov
-  let f : t → B := fun b ↦ b.1.1
+  let f : t → B := fun b ↦ b.val.val
   have hU : (⋃ b, (PrimeSpectrum.basicOpen (f b) : Set (PrimeSpectrum B))) =
       (PrimeSpectrum.zeroLocus (J : Set B))ᶜ := by
-    refine subset_antisymm (Set.iUnion_subset fun b p hp hJp ↦ hp (hJp b.1.2)) fun p hp ↦ ?_
+    refine subset_antisymm (Set.iUnion_subset fun b p hp hJp ↦ hp (hJp b.val.property)) fun p hp ↦
+        ?_
     obtain ⟨x, hx, hpx⟩ := Set.mem_iUnion₂.1 (ht hp)
     exact Set.mem_iUnion.2 ⟨⟨x, hx⟩, hpx⟩
   have hsurj : ∀ x : PrimeSpectrum B, ∃ k, x ∈ Set.range (closedLiftCoverHom C f k).base := by
@@ -110,14 +111,14 @@ theorem exists_ofArrows_closedLiftCover_mem_proetalePrecoverage
     rintro (a | b) <;> dsimp [D, closedLiftCoverHom, closedLiftCoverObj] <;> infer_instance
   have hD : QuasiCompactCover D :=
     ⟨fun {U} hU ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun k ↦ (D.f k).isSpectralMap) (fun x _ ↦ hsurj x) U.2 hU.isCompact⟩
-  refine ⟨t, inferInstance, f, fun b ↦ b.1.2, hU, ?_,
+      (fun k ↦ (D.f k).isSpectralMap) (fun x _ ↦ hsurj x) U.is_open' hU.isCompact⟩
+  refine ⟨t, inferInstance, f, fun b ↦ b.val.property, hU, ?_,
     fun a ↦ Algebra.ClosedLift.bijective_reduction B (C a) J, fun b ↦ ?_⟩
   · refine ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.2 hD,
       (Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).2 ⟨hsurj, ?_⟩⟩
     rintro (a | b) <;> dsimp [closedLiftCoverHom, closedLiftCoverObj] <;> infer_instance
   · rw [Ideal.Quotient.subsingleton_iff]
-    exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ b.1.2)
+    exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ b.val.property)
       (IsLocalization.Away.algebraMap_isUnit _)
 
 

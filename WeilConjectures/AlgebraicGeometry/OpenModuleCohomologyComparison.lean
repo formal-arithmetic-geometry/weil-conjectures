@@ -104,13 +104,13 @@ theorem nonempty_openModuleCohomology_addEquiv_restrict_H (X : Scheme.{u})
     NatIso.ofComponents (fun V ↦ by
       letI : Unique (V.unop ⟶ (⊤ : Y.Opens)) :=
         ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
       (by
         intro V W f
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro a
-        simp [FreeAbelianGroup.uniqueEquiv])
+        simp [FreeAddCommGroup.uniqueEquiv])
   let eS := (presheafToSheaf (Opens.grothendieckTopology Y)
     AddCommGrpCat).mapIso e
   let eH : CategoryTheory.Sheaf.H' A p ⊤ ≃+ CategoryTheory.Sheaf.H.{u} A p :=

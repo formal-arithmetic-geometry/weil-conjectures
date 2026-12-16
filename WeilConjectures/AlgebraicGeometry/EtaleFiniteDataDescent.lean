@@ -42,6 +42,144 @@ private theorem comparison_fst {X Y Z : Scheme.{u}}
   subst k
   simpa using pullbackComp_inv_fst f g W
 
+private theorem etale_finite_data_descent_objects
+    {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
+    (D : Iᵒᵖ ⥤ Scheme.{u})
+    [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)]
+    [∀ i : Iᵒᵖ, CompactSpace (D.obj i)]
+    [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
+    (c : Cone D) (hc : IsLimit c) :
+    ∀ U : Over c.pt,
+    (Etale U.hom ∧ LocallyOfFinitePresentation U.hom ∧
+      QuasiCompact U.hom ∧ QuasiSeparated U.hom) →
+    ∃ (i : Iᵒᵖ) (Ui : Over (D.obj i)),
+      (Etale Ui.hom ∧ LocallyOfFinitePresentation Ui.hom ∧
+        QuasiCompact Ui.hom ∧ QuasiSeparated Ui.hom) ∧
+      Nonempty ((Over.pullback (c.π.app i)).obj Ui ≅ U) := by
+  intro U hU
+  obtain ⟨hUe, hUp, hUc, hUs⟩ := hU
+  obtain ⟨i, Y, p, hp, hpc, hps, f, hf⟩ :=
+    Scheme.exists_isPullback_of_finitePresentation hc U.hom
+  let V : Over (D.obj i) := Over.mk p
+  let e : (Over.pullback (c.π.app i)).obj V ≅ U :=
+    Over.isoMk hf.isoPullback.symm (by simp [V])
+  have : Etale ((Over.pullback (c.π.app i)).obj V).hom := by
+    rw [← Over.w e.hom]
+    infer_instance
+  have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace p
+  have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated p
+  let T : Over (D.obj i) := Over.mk (𝟙 _)
+  have : IsIso T.hom := by dsimp [T]; infer_instance
+  have : CompactSpace V.left := by dsimp [V]; infer_instance
+  have : QuasiSeparatedSpace V.left := by dsimp [V]; infer_instance
+  have : CompactSpace T.left := by dsimp [T]; infer_instance
+  have : QuasiSeparatedSpace T.left := by dsimp [T]; infer_instance
+  let g : V ⟶ T := Over.homMk p (by simp [V, T])
+  have : LocallyOfFinitePresentation g.left := hp
+  have : Etale ((Over.pullback (c.π.app i)).obj T).hom := by
+    dsimp [T]; infer_instance
+  have hg : Etale (((Over.pullback (c.π.app i)).map g).left) := by
+    have : Etale (((Over.pullback (c.π.app i)).map g).left ≫
+        ((Over.pullback (c.π.app i)).obj T).hom) := by
+      rw [Over.w]; infer_instance
+    exact Etale.of_comp (((Over.pullback (c.π.app i)).map g).left)
+      ((Over.pullback (c.π.app i)).obj T).hom
+  obtain ⟨j, h, hj⟩ := Etale.exists_stage_of_inverseLimit D c hc i.unop V T g hg
+  let a : op j ⟶ i := (homOfLE h).op
+  let W := (Over.pullback (D.map a)).obj V
+  have hWe : Etale W.hom := by
+    have : Etale (((Over.pullback (D.map a)).map g).left) := hj
+    have hw : W.hom = ((Over.pullback (D.map a)).map g).left ≫
+        ((Over.pullback (D.map a)).obj T).hom := (Over.w _).symm
+    have : Etale ((Over.pullback (D.map a)).obj T).hom := by
+      dsimp [T]; infer_instance
+    rw [hw]
+    infer_instance
+  refine ⟨op j, W, ⟨hWe, ?_, ?_, ?_⟩, ?_⟩
+  · dsimp [W, V]; infer_instance
+  · dsimp [W, V]; infer_instance
+  · dsimp [W, V]; infer_instance
+  · exact ⟨(((Over.pullbackComp (c.π.app (op j)) (D.map a)).symm ≪≫
+      eqToIso (congrArg (fun f ↦ Over.pullback f) (c.w a))).app V) ≪≫ e⟩
+
+private theorem etale_finite_data_descent_homs
+    {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
+    (D : Iᵒᵖ ⥤ Scheme.{u})
+    [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)]
+    [∀ i : Iᵒᵖ, CompactSpace (D.obj i)]
+    [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
+    (c : Cone D) (hc : IsLimit c) :
+    ∀ (i : Iᵒᵖ) (U V : Over (D.obj i)),
+      (Etale U.hom ∧ LocallyOfFinitePresentation U.hom ∧
+        QuasiCompact U.hom ∧ QuasiSeparated U.hom) →
+      (Etale V.hom ∧ LocallyOfFinitePresentation V.hom ∧
+        QuasiCompact V.hom ∧ QuasiSeparated V.hom) →
+      ∀ ψ : (Over.pullback (c.π.app i)).obj U ⟶ (Over.pullback (c.π.app i)).obj V,
+        ∃ (j : Iᵒᵖ) (h : j ⟶ i)
+          (ψj : (Over.pullback (D.map h)).obj U ⟶ (Over.pullback (D.map h)).obj V),
+          (Over.pullback (c.π.app j)).map ψj ≫
+              (((Over.pullbackComp (c.π.app j) (D.map h)).symm ≪≫
+                eqToIso (congrArg (fun f : c.pt ⟶ D.obj i ↦ Over.pullback f) (c.w h))).app
+                  V).hom =
+            (((Over.pullbackComp (c.π.app j) (D.map h)).symm ≪≫
+                eqToIso (congrArg (fun f : c.pt ⟶ D.obj i ↦ Over.pullback f) (c.w h))).app
+                  U).hom ≫ ψ := by
+  intro i U V hU hV ψ
+  obtain ⟨hUe, hUp, hUc, hUs⟩ := hU
+  obtain ⟨hVe, hVp, hVc, hVs⟩ := hV
+  let θ := ψ.left ≫ pullback.fst V.hom (c.π.app i)
+  have hθ : θ ≫ V.hom = pullback.fst U.hom (c.π.app i) ≫ U.hom := by
+    dsimp [θ]
+    rw [Category.assoc, pullback.condition, ← Category.assoc]
+    change (ψ.left ≫ ((Over.pullback (c.π.app i)).obj V).hom) ≫ c.π.app i = _
+    rw [Over.w, pullback.condition]
+    rfl
+  obtain ⟨j, h, θj, hθj, hj⟩ := Scheme.exists_pullback_hom_of_isLimit hc
+    U.hom V.hom θ hθ
+  let ψj : (Over.pullback (D.map h)).obj U ⟶ (Over.pullback (D.map h)).obj V :=
+    Over.homMk (pullback.lift θj (pullback.snd U.hom (D.map h))
+      (hθj.trans pullback.condition)) (by simp)
+  let K := (Over.pullbackComp (c.π.app j) (D.map h)).symm ≪≫
+    eqToIso (congrArg (fun f : c.pt ⟶ D.obj i ↦ Over.pullback f) (c.w h))
+  have hK (W : Over (D.obj i)) :
+      (K.hom.app W).left ≫ pullback.fst W.hom (c.π.app i) =
+        pullback.fst (pullback.snd W.hom (D.map h)) (c.π.app j) ≫
+          pullback.fst W.hom (D.map h) :=
+    comparison_fst _ _ _ (c.w h) W
+  have hM : (K.hom.app U).left ≫
+      pullback.map U.hom (c.π.app i) U.hom (D.map h)
+        (𝟙 _) (c.π.app j) (𝟙 _) (by simp) (by simp) =
+      pullback.fst (pullback.snd U.hom (D.map h)) (c.π.app j) := by
+    apply pullback.hom_ext
+    · simpa using hK U
+    · simp only [Category.assoc, pullback.map, pullback.lift_snd, Category.comp_id]
+      change (K.hom.app U).left ≫ ((Over.pullback (c.π.app i)).obj U).hom ≫
+        c.π.app j = _
+      rw [← Category.assoc, Over.w]
+      exact pullback.condition.symm
+  refine ⟨j, h, ψj, ?_⟩
+  ext1
+  apply pullback.hom_ext
+  · change (((Over.pullback (c.π.app j)).map ψj).left ≫
+        (K.hom.app V).left) ≫ pullback.fst V.hom (c.π.app i) =
+      ((K.hom.app U).left ≫ ψ.left) ≫ pullback.fst V.hom (c.π.app i)
+    rw [Category.assoc, hK V]
+    have hmapp : ((Over.pullback (c.π.app j)).map ψj).left ≫
+        pullback.fst (pullback.snd V.hom (D.map h)) (c.π.app j) =
+        pullback.fst (pullback.snd U.hom (D.map h)) (c.π.app j) ≫ ψj.left := by
+      simp
+    rw [← Category.assoc, hmapp, Category.assoc]
+    change pullback.fst _ _ ≫ ψj.left ≫ pullback.fst V.hom (D.map h) =
+      (K.hom.app U).left ≫ θ
+    simp only [ψj, Over.homMk_left, pullback.lift_fst]
+    rw [← hj, ← Category.assoc, hM]
+    rfl
+  · change (((Over.pullback (c.π.app j)).map ψj).left ≫
+        (K.hom.app V).left) ≫ ((Over.pullback (c.π.app i)).obj V).hom =
+      ((K.hom.app U).left ≫ ψ.left) ≫ ((Over.pullback (c.π.app i)).obj V).hom
+    exact (Over.w (((Over.pullback (c.π.app j)).map ψj) ≫ K.hom.app V)).trans
+      (Over.w (K.hom.app U ≫ ψ)).symm
+
 /-- Quasi-compact, quasi-separated étale schemes of finite presentation over a limit of
 affine transition schemes, and morphisms between them, descend to a finite stage. -/
 theorem etale_finite_data_descent
@@ -123,114 +261,8 @@ theorem etale_finite_data_descent
             ∃ e ∈ B, ∃ y : ((G ⋙ Over.pullback (D.map (h ≫ h₁))).obj e.1).left,
               ((G ⋙ Over.pullback (D.map (h ≫ h₁))).map ((Paths.of A).map e.2)).left y = x)) := by
   classical
-  have objects : ∀ U : Over c.pt,
-      (Etale U.hom ∧ LocallyOfFinitePresentation U.hom ∧
-        QuasiCompact U.hom ∧ QuasiSeparated U.hom) →
-      ∃ (i : Iᵒᵖ) (Ui : Over (D.obj i)),
-        (Etale Ui.hom ∧ LocallyOfFinitePresentation Ui.hom ∧
-          QuasiCompact Ui.hom ∧ QuasiSeparated Ui.hom) ∧
-        Nonempty ((Over.pullback (c.π.app i)).obj Ui ≅ U) := by
-    intro U hU
-    obtain ⟨hUe, hUp, hUc, hUs⟩ := hU
-    obtain ⟨i, Y, p, hp, hpc, hps, f, hf⟩ :=
-      Scheme.exists_isPullback_of_finitePresentation hc U.hom
-    let V : Over (D.obj i) := Over.mk p
-    let e : (Over.pullback (c.π.app i)).obj V ≅ U :=
-      Over.isoMk hf.isoPullback.symm (by simp [V])
-    have : Etale ((Over.pullback (c.π.app i)).obj V).hom := by
-      rw [← Over.w e.hom]
-      infer_instance
-    have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace p
-    have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated p
-    let T : Over (D.obj i) := Over.mk (𝟙 _)
-    have : IsIso T.hom := by dsimp [T]; infer_instance
-    have : CompactSpace V.left := by dsimp [V]; infer_instance
-    have : QuasiSeparatedSpace V.left := by dsimp [V]; infer_instance
-    have : CompactSpace T.left := by dsimp [T]; infer_instance
-    have : QuasiSeparatedSpace T.left := by dsimp [T]; infer_instance
-    let g : V ⟶ T := Over.homMk p (by simp [V, T])
-    have : LocallyOfFinitePresentation g.left := hp
-    have : Etale ((Over.pullback (c.π.app i)).obj T).hom := by
-      dsimp [T]; infer_instance
-    have hg : Etale (((Over.pullback (c.π.app i)).map g).left) := by
-      have : Etale (((Over.pullback (c.π.app i)).map g).left ≫
-          ((Over.pullback (c.π.app i)).obj T).hom) := by
-        rw [Over.w]; infer_instance
-      exact Etale.of_comp (((Over.pullback (c.π.app i)).map g).left)
-        ((Over.pullback (c.π.app i)).obj T).hom
-    obtain ⟨j, h, hj⟩ := Etale.exists_stage_of_inverseLimit D c hc i.unop V T g hg
-    let a : op j ⟶ i := (homOfLE h).op
-    let W := (Over.pullback (D.map a)).obj V
-    have hWe : Etale W.hom := by
-      have : Etale (((Over.pullback (D.map a)).map g).left) := hj
-      have hw : W.hom = ((Over.pullback (D.map a)).map g).left ≫
-          ((Over.pullback (D.map a)).obj T).hom := (Over.w _).symm
-      have : Etale ((Over.pullback (D.map a)).obj T).hom := by
-        dsimp [T]; infer_instance
-      rw [hw]
-      infer_instance
-    refine ⟨op j, W, ⟨hWe, ?_, ?_, ?_⟩, ?_⟩
-    · dsimp [W, V]; infer_instance
-    · dsimp [W, V]; infer_instance
-    · dsimp [W, V]; infer_instance
-    · exact ⟨(((Over.pullbackComp (c.π.app (op j)) (D.map a)).symm ≪≫
-        eqToIso (congrArg (fun f ↦ Over.pullback f) (c.w a))).app V) ≪≫ e⟩
-  refine ⟨objects, ?_, ?_, ?_, ?_⟩
-  · intro i U V hU hV ψ
-    obtain ⟨hUe, hUp, hUc, hUs⟩ := hU
-    obtain ⟨hVe, hVp, hVc, hVs⟩ := hV
-    let θ := ψ.left ≫ pullback.fst V.hom (c.π.app i)
-    have hθ : θ ≫ V.hom = pullback.fst U.hom (c.π.app i) ≫ U.hom := by
-      dsimp [θ]
-      rw [Category.assoc, pullback.condition, ← Category.assoc]
-      change (ψ.left ≫ ((Over.pullback (c.π.app i)).obj V).hom) ≫ c.π.app i = _
-      rw [Over.w, pullback.condition]
-      rfl
-    obtain ⟨j, h, θj, hθj, hj⟩ := Scheme.exists_pullback_hom_of_isLimit hc
-      U.hom V.hom θ hθ
-    let ψj : (Over.pullback (D.map h)).obj U ⟶ (Over.pullback (D.map h)).obj V :=
-      Over.homMk (pullback.lift θj (pullback.snd U.hom (D.map h))
-        (hθj.trans pullback.condition)) (by simp)
-    let K := (Over.pullbackComp (c.π.app j) (D.map h)).symm ≪≫
-      eqToIso (congrArg (fun f : c.pt ⟶ D.obj i ↦ Over.pullback f) (c.w h))
-    have hK (W : Over (D.obj i)) :
-        (K.hom.app W).left ≫ pullback.fst W.hom (c.π.app i) =
-          pullback.fst (pullback.snd W.hom (D.map h)) (c.π.app j) ≫
-            pullback.fst W.hom (D.map h) :=
-      comparison_fst _ _ _ (c.w h) W
-    have hM : (K.hom.app U).left ≫
-        pullback.map U.hom (c.π.app i) U.hom (D.map h)
-          (𝟙 _) (c.π.app j) (𝟙 _) (by simp) (by simp) =
-        pullback.fst (pullback.snd U.hom (D.map h)) (c.π.app j) := by
-      apply pullback.hom_ext
-      · simpa using hK U
-      · simp only [Category.assoc, pullback.map, pullback.lift_snd, Category.comp_id]
-        change (K.hom.app U).left ≫ ((Over.pullback (c.π.app i)).obj U).hom ≫
-          c.π.app j = _
-        rw [← Category.assoc, Over.w]
-        exact pullback.condition.symm
-    refine ⟨j, h, ψj, ?_⟩
-    ext1
-    apply pullback.hom_ext
-    · change (((Over.pullback (c.π.app j)).map ψj).left ≫
-          (K.hom.app V).left) ≫ pullback.fst V.hom (c.π.app i) =
-        ((K.hom.app U).left ≫ ψ.left) ≫ pullback.fst V.hom (c.π.app i)
-      rw [Category.assoc, hK V]
-      have hmapp : ((Over.pullback (c.π.app j)).map ψj).left ≫
-          pullback.fst (pullback.snd V.hom (D.map h)) (c.π.app j) =
-          pullback.fst (pullback.snd U.hom (D.map h)) (c.π.app j) ≫ ψj.left := by
-        simp
-      rw [← Category.assoc, hmapp, Category.assoc]
-      change pullback.fst _ _ ≫ ψj.left ≫ pullback.fst V.hom (D.map h) =
-        (K.hom.app U).left ≫ θ
-      simp only [ψj, Over.homMk_left, pullback.lift_fst]
-      rw [← hj, ← Category.assoc, hM]
-      rfl
-    · change (((Over.pullback (c.π.app j)).map ψj).left ≫
-          (K.hom.app V).left) ≫ ((Over.pullback (c.π.app i)).obj V).hom =
-        ((K.hom.app U).left ≫ ψ.left) ≫ ((Over.pullback (c.π.app i)).obj V).hom
-      exact (Over.w (((Over.pullback (c.π.app j)).map ψj) ≫ K.hom.app V)).trans
-        (Over.w (K.hom.app U ≫ ψ)).symm
+  have objects := etale_finite_data_descent_objects D c hc
+  refine ⟨objects, etale_finite_data_descent_homs D c hc, ?_, ?_, ?_⟩
   · intro i U V hU hV ψ χ heq
     obtain ⟨hUe, hUp, hUc, hUs⟩ := hU
     obtain ⟨hVe, hVp, hVc, hVs⟩ := hV
@@ -317,11 +349,11 @@ theorem etale_finite_data_descent
     · intro e he
       let T := G ⋙ Over.pullback (D.map (h ≫ h₁))
       have hsource : Etale (T.obj ((Paths.of A).obj e.1)).hom := by
-        have := (hG ((Paths.of A).obj e.1)).1
+        have : Etale (G.obj e.fst).hom := (hG _).1
         dsimp [T]
         infer_instance
       have htarget : Etale (T.obj ((Paths.of A).obj b)).hom := by
-        have := (hG ((Paths.of A).obj b)).1
+        have : Etale (G.obj b).hom := (hG _).1
         dsimp [T]
         infer_instance
       have : Etale ((T.map ((Paths.of A).map e.2)).left ≫

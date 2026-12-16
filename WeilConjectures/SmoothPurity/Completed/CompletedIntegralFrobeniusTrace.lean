@@ -281,6 +281,8 @@ theorem integralCompletedScalarMap_frobeniusSystem_trace :
     refine h1.trans ?_
     rw [mul_comm, ModuleCat.CoextendScalars.apply_frobeniusDual_mul, Module.Basis.coord_apply,
       Module.Basis.repr_self, Finsupp.single_apply]
-    split_ifs <;> simp
+    obtain rfl | hij := eq_or_ne i j
+    · simp
+    · simp [hij, hij.symm]
 
 end WeilConjectures

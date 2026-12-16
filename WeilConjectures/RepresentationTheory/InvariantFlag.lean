@@ -102,7 +102,7 @@ theorem nonempty_cokernel_ofStableSubmoduleInclusion_iso_trivial (A : Rep.{w} k 
   let e : (T ⧸ K) ≃ₗ[k] V := LinearEquiv.ofFinrankEq _ _ hQ
   let π : T →ₗ[k] V := e.toLinearMap ∘ₗ K.mkQ
   have hπ (g : G) (v : T) : π ((A.ofStableSubmodule T hT).ρ g v) = π v := by
-    have hv : (A.ofStableSubmodule T hT).ρ g v - v ∈ K := htriv g v v.2
+    have hv : (A.ofStableSubmodule T hT).ρ g v - v ∈ K := htriv g v v.property
     rw [← sub_eq_zero, ← map_sub, LinearMap.comp_apply, Submodule.mkQ_apply,
       (Submodule.Quotient.mk_eq_zero K).2 hv, map_zero]
   refine ⟨cokernelIsoOfRangeEqKer _ (Rep.ofHom (π.intertwiningMap_of_isIntertwiningMap _ _

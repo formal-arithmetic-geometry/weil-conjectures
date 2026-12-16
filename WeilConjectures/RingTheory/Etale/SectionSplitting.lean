@@ -26,7 +26,7 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 `ker s = (1 - e)` (which forces `s e = 1`). Then `s` induces an `R`-algebra isomorphism
 `S[1/e] ≅ R` sending `x / 1` to `s x`. -/
 theorem exists_awayAlgEquiv_of_isIdempotentElem (s : S →ₐ[R] R) {e : S}
-    (he : IsIdempotentElem e) (hker : RingHom.ker s = Ideal.span {1 - e}) :
+    (he : IsIdempotentElem e) (hker : RingHom.ker (s : S →+* R) = Ideal.span {1 - e}) :
     ∃ φ : Localization.Away e ≃ₐ[R] R, ∀ x : S, φ (algebraMap S _ x) = s x := by
   let : Algebra S R := s.toRingHom.toAlgebra
   have hsurj : Function.Surjective (algebraMap S R) := fun r ↦
@@ -37,7 +37,7 @@ theorem exists_awayAlgEquiv_of_isIdempotentElem (s : S →ₐ[R] R) {e : S}
     (IsLocalization.algEquiv (Submonoid.powers e) (Localization.Away e) R).toRingEquiv
   have hψ : ∀ x : S, ψ (algebraMap S _ x) = s x := fun x ↦
     (IsLocalization.algEquiv (Submonoid.powers e) (Localization.Away e) R).commutes x
-  refine ⟨{ ψ with commutes' := fun r ↦ ?_ }, hψ⟩
+  refine ⟨.ofCommutes ψ fun r ↦ ?_, hψ⟩
   change ψ (algebraMap R (Localization.Away e) r) = algebraMap R R r
   rw [IsScalarTower.algebraMap_apply R S (Localization.Away e), hψ, s.commutes]
 

@@ -62,16 +62,16 @@ theorem subsingleton_sheafH_of_three_le_generic (f : C ⟶ Spec (.of k)) [IsCurv
   have := Fintype.ofFinite ι
   -- the irreducible components `Z p`, with their reduced structure
   let I (p : ι) : C.IdealSheafData :=
-    Scheme.IdealSheafData.vanishingIdeal ⟨p.1, isClosed_of_mem_irreducibleComponents _ p.2⟩
+    Scheme.IdealSheafData.vanishingIdeal ⟨p.val, isClosed_of_mem_irreducibleComponents _ p.property⟩
   let Z (p : ι) : Scheme.{u} := (I p).subscheme
   let c (p : ι) : Z p ⟶ C := (I p).subschemeι
-  have hrange (p : ι) : Set.range (c p).base = p.1 := by
+  have hrange (p : ι) : Set.range (c p).base = p.val := by
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     rfl
   have hirr (p : ι) : IrreducibleSpace (Z p) := by
     let h := (c p).isClosedEmbedding.isEmbedding.toHomeomorph
     have : IrreducibleSpace (Set.range (c p).base) :=
-      Subtype.irreducibleSpace ((hrange p).symm ▸ p.2.1)
+      Subtype.irreducibleSpace ((hrange p).symm ▸ p.property.1)
     rw [irreducibleSpace_def]
     have := (IrreducibleSpace.isIrreducible_univ _).image h.symm h.symm.continuous.continuousOn
     rwa [Set.image_univ_of_surjective h.symm.surjective] at this
@@ -80,25 +80,25 @@ theorem subsingleton_sheafH_of_three_le_generic (f : C ⟶ Spec (.of k)) [IsCurv
     { krullDim_le_one := ((c p).isClosedEmbedding.isInducing.topologicalKrullDim_le).trans
         (IsCurve.krullDim_le_one (f := f)) }
   -- every point lies on a component
-  have hcov (x : C) : ∃ p : ι, x ∈ p.1 := by
+  have hcov (x : C) : ∃ p : ι, x ∈ p.val := by
     obtain ⟨u, hu, hxu⟩ :=
       exists_mem_irreducibleComponents_subset_of_isIrreducible {x} isIrreducible_singleton
     exact ⟨⟨u, hu⟩, hxu rfl⟩
   -- the good locus of each component: where it meets no other component
-  let O (p : ι) : Set (Z p) := ⋂ q ∈ Finset.univ.filter (· ≠ p), ((c p).base ⁻¹' q.1)ᶜ
+  let O (p : ι) : Set (Z p) := ⋂ q ∈ Finset.univ.filter (· ≠ p), ((c p).base ⁻¹' q.val)ᶜ
   have hOopen (p : ι) : IsOpen (O p) := isOpen_biInter_finset fun q _ ↦
-    ((isClosed_of_mem_irreducibleComponents _ q.2).preimage (c p).continuous).isOpen_compl
+    ((isClosed_of_mem_irreducibleComponents _ q.property).preimage (c p).continuous).isOpen_compl
   have hOne (p : ι) : (O p).Nonempty := by
     -- the generic point of `Z p` lies on no other component
     refine ⟨genericPoint (Z p), ?_⟩
     simp only [O, Set.mem_iInter, Finset.mem_filter, Finset.mem_univ, true_and]
     intro q hqp hmem
-    have hle : p.1 ⊆ q.1 := by
+    have hle : p.val ⊆ q.val := by
       rw [← hrange p, ← Set.image_univ, ← (genericPoint_spec (Z p)).def]
       refine (image_closure_subset_closure_image (c p).continuous).trans
-        (closure_minimal ?_ (isClosed_of_mem_irreducibleComponents _ q.2))
+        (closure_minimal ?_ (isClosed_of_mem_irreducibleComponents _ q.property))
       simpa using hmem
-    exact hqp (Subtype.ext ((p.2.2 q.2.1 hle).antisymm hle))
+    exact hqp (Subtype.ext ((p.property.2 q.property.1 hle).antisymm hle))
   have hnoeth (p : ι) : IsNoetherian (Z p) := by
     have : IsLocallyNoetherian (Z p) := LocallyOfFiniteType.isLocallyNoetherian (c p ≫ f)
     have : CompactSpace (Z p) := (quasiCompact_iff_compactSpace (c p ≫ f)).mp inferInstance
@@ -119,9 +119,9 @@ theorem subsingleton_sheafH_of_three_le_generic (f : C ⟶ Spec (.of k)) [IsCurv
     exact hSfin.isClosed_biUnion hScl
   let U : C.Opens := ⟨Sᶜ, hSclosed.isOpen_compl⟩
   -- the pieces `V p` of `U`, away from the other components
-  let V (p : ι) : C.Opens := ⟨Sᶜ ∩ ⋂ q ∈ Finset.univ.filter (· ≠ p), (q.1)ᶜ,
+  let V (p : ι) : C.Opens := ⟨Sᶜ ∩ ⋂ q ∈ Finset.univ.filter (· ≠ p), (q.val)ᶜ,
     hSclosed.isOpen_compl.inter (isOpen_biInter_finset fun q _ ↦
-      (isClosed_of_mem_irreducibleComponents _ q.2).isOpen_compl)⟩
+      (isClosed_of_mem_irreducibleComponents _ q.property).isOpen_compl)⟩
   have hVU (p : ι) : V p ≤ U := fun _ hx ↦ hx.1
   have hVZ (p : ι) (x : C) (hx : x ∈ V p) : x ∈ Set.range (c p).base := by
     obtain ⟨q, hq⟩ := hcov x
@@ -151,8 +151,8 @@ theorem subsingleton_sheafH_of_three_le_generic (f : C ⟶ Spec (.of k)) [IsCurv
   have huh (p : ι) : IsUniversalHomeomorphism (c p ∣_ V p) := by
     have : Surjective (c p ∣_ V p) := by
       refine ⟨fun y ↦ ?_⟩
-      obtain ⟨z, hz⟩ := hVZ p y.1 y.2
-      refine ⟨⟨z, show (c p).base z ∈ V p from hz ▸ y.2⟩, Subtype.ext ?_⟩
+      obtain ⟨z, hz⟩ := hVZ p y.val y.property
+      refine ⟨⟨z, show (c p).base z ∈ V p from hz ▸ y.property⟩, Subtype.ext ?_⟩
       exact (morphismRestrict_base_coe _ _ _).trans hz
     have : IsClosedImmersion (c p ∣_ V p) :=
       IsZariskiLocalAtTarget.restrict (inferInstanceAs (IsClosedImmersion (c p))) _
@@ -173,8 +173,8 @@ theorem subsingleton_sheafH_of_three_le_generic (f : C ⟶ Spec (.of k)) [IsCurv
   have hφ : IsIso ((U.ι)^*[AddCommGrpCat.{u + 1}].map φ) := by
     refine isIso_of_isIso_upperStar_map_of_jointlySurjective AddCommGrpCat.{u + 1}
       (fun p ↦ C.homOfLE (hVU p)) (fun x ↦ ?_) _ fun p ↦ ?_
-    · obtain ⟨p, hp⟩ := hUV x.1 x.2
-      exact ⟨p, ⟨x.1, hp⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
+    · obtain ⟨p, hp⟩ := hUV x.val x.property
+      exact ⟨p, ⟨x.val, hp⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
     have e := upperStarComp AddCommGrpCat.{u + 1} (C.homOfLE (hVU p)) U.ι (V p).ι
       (Scheme.homOfLE_ι _ _).symm
     rw [← Functor.comp_map, ← NatIso.isIso_map_iff e φ]

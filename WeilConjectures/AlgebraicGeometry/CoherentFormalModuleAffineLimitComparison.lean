@@ -63,31 +63,31 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Termwise restriction identifies affine sections as A-module diagrams (Stacks, Tag 087X). -/
 theorem coherentFormalModule_affine_limit_comparison
     (X : Scheme.{u}) [IsNoetherian X] (I : X.IdealSheafData) (V : X.affineOpens)
-    [IsNoetherian V.1.toScheme] :
+    [IsNoetherian V.val.toScheme] :
     Nonempty
       (((IsCoherentFormalModule I).ι ⋙
-          (Functor.whiskeringRight ℕᵒᵖ X.Modules (ModuleCat Γ(X, V.1))).obj
-            (SheafOfModules.evaluation X.ringCatSheaf (op V.1))) ≅
-        coherentFormalModulesRestriction I V.1 ⋙
-          (IsCoherentFormalModule (I.comap V.1.ι)).ι ⋙
-          (Functor.whiskeringRight ℕᵒᵖ V.1.toScheme.Modules (ModuleCat Γ(X, V.1))).obj
-            (SheafOfModules.evaluation V.1.toScheme.ringCatSheaf (op ⊤) ⋙
-        ModuleCat.restrictScalars V.1.topIso.inv.hom)) := by
+          (Functor.whiskeringRight ℕᵒᵖ X.Modules (ModuleCat Γ(X, V.val))).obj
+            (SheafOfModules.evaluation X.ringCatSheaf (op V.val))) ≅
+        coherentFormalModulesRestriction I V.val ⋙
+          (IsCoherentFormalModule (I.comap V.val.ι)).ι ⋙
+          (Functor.whiskeringRight ℕᵒᵖ V.val.toScheme.Modules (ModuleCat Γ(X, V.val))).obj
+            (SheafOfModules.evaluation V.val.toScheme.ringCatSheaf (op ⊤) ⋙
+        ModuleCat.restrictScalars V.val.topIso.inv.hom)) := by
   classical
-  let e : SheafOfModules.evaluation X.ringCatSheaf (op V.1) ≅
-      Scheme.Modules.restrictFunctor V.1.ι ⋙
-        SheafOfModules.evaluation V.1.toScheme.ringCatSheaf (op ⊤) ⋙
-          ModuleCat.restrictScalars V.1.topIso.inv.hom :=
-    NatIso.ofComponents (fun M ↦ (sectionsIso V.1 M).symm) (by
+  let e : SheafOfModules.evaluation X.ringCatSheaf (op V.val) ≅
+      Scheme.Modules.restrictFunctor V.val.ι ⋙
+        SheafOfModules.evaluation V.val.toScheme.ringCatSheaf (op ⊤) ⋙
+          ModuleCat.restrictScalars V.val.topIso.inv.hom :=
+    NatIso.ofComponents (fun M ↦ (sectionsIso V.val M).symm) (by
       intro M N f
       ext x
       dsimp [sectionsIso]
-      change (Scheme.Modules.presheaf N).map (eqToHom V.1.ι_image_top).op
-        (Scheme.Modules.Hom.app f V.1 x) =
-        Scheme.Modules.Hom.app f (V.1.ι ''ᵁ ⊤)
-          ((Scheme.Modules.presheaf M).map (eqToHom V.1.ι_image_top).op x)
+      change (Scheme.Modules.presheaf N).map (eqToHom V.val.ι_image_top).op
+        (Scheme.Modules.Hom.app f V.val x) =
+        Scheme.Modules.Hom.app f (V.val.ι ''ᵁ ⊤)
+          ((Scheme.Modules.presheaf M).map (eqToHom V.val.ι_image_top).op x)
       exact ConcreteCategory.congr_hom
-        ((Scheme.Modules.Hom.mapPresheaf f).naturality (eqToHom V.1.ι_image_top).op).symm x)
+        ((Scheme.Modules.Hom.mapPresheaf f).naturality (eqToHom V.val.ι_image_top).op).symm x)
   refine ⟨?_⟩
   exact NatIso.ofComponents
     (fun F ↦ Functor.isoWhiskerLeft F.obj e) (by

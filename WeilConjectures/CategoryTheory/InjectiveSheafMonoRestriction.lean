@@ -76,7 +76,7 @@ theorem injective_sheaf_mono_restriction
   rw [← (toSheafify J _).naturality]
   rw [ConcreteCategory.comp_apply]
   have hgen : (uliftYoneda.{w}.obj U ⋙ AddCommGrpCat.free).map a.op
-      (Sheaf.freeYonedaGen.{w} U) = FreeAbelianGroup.of (ULift.up a) := by
+      (Sheaf.freeYonedaGen.{w} U) = FreeAddCommGroup.of (ULift.up a) := by
     simp [Sheaf.freeYonedaGen]
   rw [hgen]
   change _ = ((toSheafify J _ ≫ f.hom).app (op U')) (Sheaf.freeYonedaGen.{w} U')

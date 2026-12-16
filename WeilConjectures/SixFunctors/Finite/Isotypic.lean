@@ -180,7 +180,7 @@ omit [AddCommGroup G] [Fintype G] in
 fibre factors through the restriction to `t ≫ τ_g`. -/
 lemma exists_sheafFiber_map_lowerStarConstantSheafEndOfOver_comp_stalkRestrict
     (y : Spec (.of Ω) ⟶ X) (g : G) (t t' : Scheme.Hom.GeometricFiber f y)
-    (h : t'.1 = t.1 ≫ τ g) :
+    (h : t'.val = t.val ≫ τ g) :
     ∃ θ, (Scheme.pointSmallEtale y).sheafFiber.map
         (lowerStarConstantSheafEndOfOver (Λ := Λ) f (τ g) (hτ g)) ≫
         Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f y t (𝟙_ _) =
@@ -194,7 +194,7 @@ include hadd in
 component of `f_* Λ` at `y` is determined by its value at a single point `s` of the fibre. -/
 lemma mono_sheafFiber_map_image_ι_isotypicIdempotent_comp_stalkRestrict
     (y : Spec (.of Ω) ⟶ X) (s : Scheme.Hom.GeometricFiber f y)
-    (htrans : ∀ t : Scheme.Hom.GeometricFiber f y, ∃ g, s.1 = t.1 ≫ τ g) :
+    (htrans : ∀ t : Scheme.Hom.GeometricFiber f y, ∃ g, s.val = t.val ≫ τ g) :
     Mono ((Scheme.pointSmallEtale y).sheafFiber.map (image.ι (isotypicIdempotent f τ hτ χ)) ≫
       Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f y s (𝟙_ _)) := by
   classical
@@ -272,7 +272,7 @@ theorem isIso_upperStar_map_comp_factorThruImage_isotypicIdempotent
     have : Mono ((Scheme.pointSmallEtale s').sheafFiber.map M) := by
       rw [hM, sheafFiber_map_upperStar_map_comp_counit]
       have := mono_sheafFiber_map_image_ι_isotypicIdempotent_comp_stalkRestrict f τ hτ χ hadd
-        (s' ≫ f) ⟨s', rfl⟩ fun t ↦ htrans _ s' t.1 (by rw [t.2])
+        (s' ≫ f) ⟨s', rfl⟩ fun t ↦ htrans _ s' t.val (by rw [t.property])
       infer_instance
     exact isIso_of_mono_of_isSplitEpi _
   have : (f)^*[ModuleCat.{u + 1} Λ].map (φ ≫ factorThruImage (isotypicIdempotent f τ hτ χ)) =

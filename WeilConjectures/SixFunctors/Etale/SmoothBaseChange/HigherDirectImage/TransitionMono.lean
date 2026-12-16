@@ -61,7 +61,7 @@ lemma Etale.higherDirectImageOverMap_comp {T S : Scheme.{u}} (g : T ⟶ S)
   have kφ := Etale.homologyFunctor_map_overLowerStarTransition Λ g G q φ
   have hc := congrArg (DerivedCategory.Plus.homologyFunctor _ q).map
     (Etale.overLowerStarTransition_comp Λ g W.hom V.hom U.hom ψ.left φ.left (φ ≫ ψ).left
-      (Over.w ψ) (Over.w φ) (Over.w (φ ≫ ψ)) (Over.comp_left _ _ _ φ ψ).symm
+      (Over.w ψ) (Over.w φ) (Over.w (φ ≫ ψ)) (Over.comp_left φ ψ).symm
       ((DerivedCategory.Plus.singleFunctor _ 0).obj G))
   rw [Functor.map_comp] at hc
   rw [← Etale.homologyFunctor_map_overLowerStarTransition, ← hc]

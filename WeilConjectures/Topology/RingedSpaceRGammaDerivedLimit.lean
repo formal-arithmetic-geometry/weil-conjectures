@@ -158,10 +158,10 @@ private theorem openModuleDerivedSections_preservesCountableProducts
         (DerivedCategory.Q.mapCone (G.mapCone P))
         (F.rightDerivedFunctor.mapCone (DerivedCategory.Q.mapCone P))
         (Cone.ext (asIso (β.app P.pt)) (fun n ↦ by
-          simpa [αβ] using β.naturality (P.π.app n)))).1 hFPL
+          simpa [αβ] using β.naturality (P.π.app n)))).toFun hFPL
     exact (IsLimit.equivOfNatIsoOfIso (Functor.isoWhiskerRight α F.rightDerivedFunctor)
       (F.rightDerivedFunctor.mapCone (DerivedCategory.Q.mapCone P))
-      (F.rightDerivedFunctor.mapCone c) (Cone.ext (Iso.refl _) (fun n ↦ by simp [c]))).1 hmap
+      (F.rightDerivedFunctor.mapCone c) (Cone.ext (Iso.refl _) (fun n ↦ by simp [c]))).toFun hmap
   exact preservesLimitsOfShape_of_discrete _
 
 

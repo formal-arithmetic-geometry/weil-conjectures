@@ -60,10 +60,10 @@ instance additive_boundedConstructibleExtendScalars (E : FiniteIntermediateField
   -- the instances on the rationalization and the equivalence are given explicitly: searching
   -- for them unfolds `rationalizationEquivalence` against the instances of the six functors
   have : HasBinaryBiproducts (Rationalization (Submonoid.powers (ℓ : ℤ))
-      (BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :=
+      (BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) :=
     Pretriangulated.instHasBinaryBiproducts
   have : HasBinaryProducts (Rationalization (Submonoid.powers (ℓ : ℤ))
-      (BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :=
+      (BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) :=
     hasBinaryProducts_of_hasBinaryBiproducts
   have := (rationalizationEquivalence X ℓ E).toAdjunction.isLeftAdjoint
   have : (rationalizationEquivalence X ℓ E).functor.PreservesZeroMorphisms :=
@@ -80,8 +80,8 @@ bounded constructible `E`-complex `K` on a topologically noetherian scheme is is
 `E ⊗ᴸ_{𝒪_E} K₀` for a bounded constructible `𝒪_E`-complex `K₀`, the extension of scalars being a
 localization functor. -/
 lemma exists_boundedConstructibleExtendScalars_obj_iso (E : FiniteIntermediateField ℓ)
-    (K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X)) :
-    ∃ K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X),
+    (K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X)) :
+    ∃ K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X),
       Nonempty ((boundedConstructibleExtendScalars X ℓ E).obj K₀ ≅ K) :=
   have := Localization.essSurj (boundedConstructibleExtendScalars X ℓ E)
     (Rationalization.W (Submonoid.powers (ℓ : ℤ)) _)
@@ -92,7 +92,7 @@ morphism `ψ : E ⊗ᴸ K₀ ⟶ E ⊗ᴸ L₀` between extensions of scalars of
 `𝒪_E`-complexes is integral up to a power of `ℓ`: `ℓ^N • ψ = E ⊗ᴸ θ` for some `N` and some
 `θ : K₀ ⟶ L₀`. -/
 lemma exists_pow_smul_eq_boundedConstructibleExtendScalars_map (E : FiniteIntermediateField ℓ)
-    {K₀ L₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)}
+    {K₀ L₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)}
     (ψ : (boundedConstructibleExtendScalars X ℓ E).obj K₀ ⟶
       (boundedConstructibleExtendScalars X ℓ E).obj L₀) :
     ∃ (N : ℕ) (θ : K₀ ⟶ L₀),
@@ -109,7 +109,7 @@ for a finite subextension `E` and a bounded constructible `𝒪_E`-complex `K₀
 `E`, and the descended complex has an integral model. -/
 lemma exists_padicAlgCl_iso_integralModel (K : PadicAlgClConstructible X ℓ) :
     ∃ (E : FiniteIntermediateField ℓ)
-      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)),
+      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)),
       Nonempty ((constructibleToPadicAlgCl X ℓ E).obj
         ((boundedConstructibleExtendScalars X ℓ E).obj K₀) ≅ K) := by
   obtain ⟨E, K_E, ⟨e⟩⟩ := constructibleCocone_essSurjObj X ℓ K

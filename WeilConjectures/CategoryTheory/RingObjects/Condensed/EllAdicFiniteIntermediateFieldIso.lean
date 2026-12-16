@@ -69,7 +69,7 @@ of a finite subextension of `ℚ̄_ℓ`. -/
 theorem exists_continuousMapRingObj_iso (E : Type) [NormedField E] [NormedAlgebra ℚ_[ℓ] E]
     [FiniteDimensional ℚ_[ℓ] E] :
     ∃ (E' : PadicAlgCl.FiniteIntermediateField ℓ)
-      (e : continuousMapRingObj.{u} E ≅ continuousMapRingObj.{u} E'.1), IsMonHom e.hom := by
+      (e : continuousMapRingObj.{u} E ≅ continuousMapRingObj.{u} E'.val), IsMonHom e.hom := by
   let σ : E →ₐ[ℚ_[ℓ]] PadicAlgCl ℓ := IsAlgClosed.lift
   let φ : E ≃ₐ[ℚ_[ℓ]] σ.fieldRange := AlgEquiv.ofInjectiveField σ
   have hfin : FiniteDimensional ℚ_[ℓ] σ.fieldRange := φ.toLinearEquiv.finiteDimensional
@@ -82,7 +82,7 @@ theorem exists_continuousMapRingObj_iso (E : Type) [NormedField E] [NormedAlgebr
 theorem exists_padicIntegersRingObj_iso (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)]
     [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] :
     ∃ (E' : PadicAlgCl.FiniteIntermediateField ℓ)
-      (e : padicIntegersRingObj.{u} ℓ E ≅ padicIntegersRingObj.{u} ℓ E'.1), IsMonHom e.hom := by
+      (e : padicIntegersRingObj.{u} ℓ E ≅ padicIntegersRingObj.{u} ℓ E'.val), IsMonHom e.hom := by
   let σ : E →ₐ[ℚ_[ℓ]] PadicAlgCl ℓ := IsScalarTower.toAlgHom ℚ_[ℓ] E (PadicAlgCl ℓ)
   let φ : E ≃ₐ[ℚ_[ℓ]] σ.fieldRange := AlgEquiv.ofInjectiveField σ
   have hfin : FiniteDimensional ℚ_[ℓ] σ.fieldRange := φ.toLinearEquiv.finiteDimensional
@@ -100,10 +100,10 @@ theorem exists_padicIntegersRingObj_iso (E : Type) [Field E] [Algebra E (PadicAl
     RingEquiv.trans (φ.toRingEquiv.subringMap (s := (PadicAlgCl.integers ℓ E).toSubring))
       (RingEquiv.subringCongr h)
   have hψ : Continuous ψ := continuous_induced_rng.2 (continuous_induced_rng.2
-    (continuous_induced_dom.comp continuous_subtype_val :
+    (continuous_induced_dom.comp continuous_subtypeVal :
       Continuous fun x : PadicAlgCl.integers ℓ E ↦ algebraMap E (PadicAlgCl ℓ) x))
   have hψ' : Continuous ψ.symm := continuous_induced_rng.2 (continuous_induced_rng.2
-    ((continuous_induced_dom.comp continuous_subtype_val :
+    ((continuous_induced_dom.comp continuous_subtypeVal :
       Continuous fun y : PadicAlgCl.integers ℓ σ.fieldRange ↦
         algebraMap σ.fieldRange (PadicAlgCl ℓ) y).congr fun y ↦
       (congrArg (fun z : PadicAlgCl.integers ℓ σ.fieldRange ↦

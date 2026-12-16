@@ -64,11 +64,11 @@ theorem Ideal.eq_of_le_of_ringKrullDim_quotient_eq {R : Type*} [CommRing R] {I J
     · exact ⟨d, rfl⟩
   obtain ⟨l, hl⟩ := Order.le_krullDim_iff.1 (h.trans hd).ge
   let f : PrimeSpectrum.zeroLocus (R := R) J → PrimeSpectrum.zeroLocus (R := R) I :=
-    fun x ↦ ⟨x.1, (PrimeSpectrum.zeroLocus_anti_mono hIJ) x.2⟩
+    fun x ↦ ⟨x.val, (PrimeSpectrum.zeroLocus_anti_mono hIJ) x.property⟩
   have hf : StrictMono f := fun _ _ h ↦ h
   let l' := (l.map f hf).cons ⟨⟨I, hI⟩, fun _ h ↦ h⟩ (by
     change I < (l.head : PrimeSpectrum R).asIdeal
-    exact lt_of_lt_of_le hlt l.head.2)
+    exact lt_of_lt_of_le hlt l.head.property)
   have := Order.LTSeries.length_le_krullDim l'
   rw [hd, RelSeries.cons_length, LTSeries.map_length, hl] at this
   exact absurd (WithBot.coe_le_coe.1 this) (by norm_cast; omega)

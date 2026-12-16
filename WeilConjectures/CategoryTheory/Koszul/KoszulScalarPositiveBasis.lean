@@ -134,7 +134,7 @@ private theorem scalarPositiveBasis (φ : R ⟶ B) (r : ℕ)
     (a : Fin r → (R.obj ⋙ forget CommRingCat).sections) (m : ℕ) (b : Fin r → Bool) :
     (extension φ).map (positiveBasis R r a m b) ≫
         (((positiveComparison φ r a (scalarTensorComparison φ)
-          (scalarTensorComparison φ).j).1).hom.app m).f (degree r b) =
+          (scalarTensorComparison φ).j).val).hom.app m).f (degree r b) =
       (SheafOfModules.scalarExtensionUnitIso φ).hom ≫
         positiveBasis B r (imageSections φ a) m b := by
   let : IsGrothendieckAbelian.{u} (Modules R) := SheafOfModules.isGrothendieckAbelian _
@@ -178,13 +178,13 @@ private theorem scalarPositiveBasis (φ : R ⟶ B) (r : ℕ)
             (tensor B) (if b 0 then 1 else 0) (degree r (fun i ↦ b i.succ))
             (degree (r + 1) b) rfl := rfl
     have he : (positiveComparison φ (r + 1) a (scalarTensorComparison φ)
-        (scalarTensorComparison φ).j).1 =
+        (scalarTensorComparison φ).j).val =
         ScalarKoszulTransport.tensorDiagramIso (scalarTensorComparison φ)
           (ScalarKoszulTransport.factorsIso (extension φ) (a 0) (imageSections φ a 0)
             (ScalarKoszulTransport.rankOneIso (extension φ) (scalarTensorComparison φ).j)
             (scalar_intertwines_any φ (a 0) _))
           (positiveComparison φ r (fun i ↦ a i.succ) (scalarTensorComparison φ)
-            (scalarTensorComparison φ).j).1 := rfl
+            (scalarTensorComparison φ).j).val := rfl
     rw [hR, hB, he]
     simp only [ScalarKoszulTransport.tensorDiagramIso, NatIso.ofComponents_hom_app,
       Iso.trans_hom, Functor.mapIso_hom, Iso.prod, Iso.app_hom,
@@ -199,7 +199,7 @@ private theorem scalarPositiveBasis (φ : R ⟶ B) (r : ℕ)
       (ScalarKoszulTransport.rankOneIso (extension φ) (scalarTensorComparison φ).j)
       (scalar_intertwines_any φ (a 0) _) m
     let et := (positiveComparison φ r (fun i ↦ a i.succ) (scalarTensorComparison φ)
-      (scalarTensorComparison φ).j).1.app m
+      (scalarTensorComparison φ).j).val.app m
     refine tensorBasisTransport (extension φ)
       (extensionTensorIso φ (one R) (one R)).hom
       (extensionTensorIso φ (PR.X (if b 0 then 1 else 0))

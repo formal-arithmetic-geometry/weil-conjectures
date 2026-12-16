@@ -79,7 +79,7 @@ theorem exists_isLimit_strictLocalization_of_not_isClosed {K Ω : Type u} [Field
   let tR := N₀.ι c₀
   have hunit (g : nonZeroDivisors K[X]) : IsUnit (aeval tR (g : K[X])) := by
     refine isUnit_of_strictHenselizationEval_ne_zero fun h ↦
-      hc₀ ⟨g, nonZeroDivisors.ne_zero g.2, ?_⟩
+      hc₀ ⟨g, nonZeroDivisors.ne_zero g.property, ?_⟩
     have hev : ev tR = N₀.pt c₀ := SpecPointedEtaleNeighborhood.strictHenselizationEval_ι N₀ c₀
     have : ev (aeval tR (g : K[X])) = 0 := h
     rwa [← Polynomial.aeval_algHom_apply, hev] at this
@@ -138,7 +138,7 @@ theorem exists_isLimit_strictLocalization_of_not_isClosed {K Ω : Type u} [Field
   let c := Scheme.Spec.mapCone (Subalgebra.cocone Dset).op
   refine ⟨L, inferInstance, inferInstance, inferInstance, Spec.map (CommRingCat.ofHom ψ),
     Dsetᵒᵖ, inferInstance, inferInstance, (Subalgebra.diagram Dset).op ⋙ Scheme.Spec, c.π,
-    fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap L i.unop.1)),
+    fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap L i.unop.val)),
     ⟨isLimitOfPreserves Scheme.Spec (Subalgebra.isColimitCocone hdir hcov).op⟩, ?_,
     fun i ↦ inferInstanceAs (IsAffine (Spec _)),
     fun i j f ↦ inferInstanceAs (IsAffineHom (Spec.map _)), fun i ↦ ?_, fun i ↦ ?_, fun i j f ↦ ?_,
@@ -146,16 +146,16 @@ theorem exists_isLimit_strictLocalization_of_not_isClosed {K Ω : Type u} [Field
   · rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
     have : ψ.comp (algebraMap K L) = κR := RingHom.ext hψK
     rw [this, CommRingCat.ofHom_hom, Spec.map_preimage]
-  · have := (hD _ i.unop.2).1
+  · have := (hD _ i.unop.property).1
     exact HasRingHomProperty.Spec_iff.mpr (RingHom.finiteType_algebraMap.mpr this)
-  · exact (Spec.map_comp (CommRingCat.ofHom (algebraMap L i.unop.1))
-      (CommRingCat.ofHom i.unop.1.val.toRingHom)).symm.trans rfl
-  · exact (Spec.map_comp (CommRingCat.ofHom (algebraMap L j.unop.1))
+  · exact (Spec.map_comp (CommRingCat.ofHom (algebraMap L i.unop.val))
+      (CommRingCat.ofHom i.unop.val.val.toRingHom)).symm.trans rfl
+  · exact (Spec.map_comp (CommRingCat.ofHom (algebraMap L j.unop.val))
       (CommRingCat.ofHom (Subalgebra.inclusion (leOfHom f.unop)).toRingHom)).symm.trans rfl
-  · have h := (hD _ i.unop.2).2
-    have hnt : ringKrullDim i.unop.1 ≠ ⊥ :=
+  · have h := (hD _ i.unop.property).2
+    have hnt : ringKrullDim i.unop.val ≠ ⊥ :=
       ne_bot_of_le_ne_bot WithBot.coe_ne_bot ringKrullDim_nonneg_of_nontrivial
-    change topologicalKrullDim (PrimeSpectrum i.unop.1) < _
+    change topologicalKrullDim (PrimeSpectrum i.unop.val) < _
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     obtain ⟨m, hm⟩ := WithBot.ne_bot_iff_exists.mp hnt
     rw [← hm] at h ⊢

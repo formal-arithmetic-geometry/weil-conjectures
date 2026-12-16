@@ -57,7 +57,7 @@ private theorem residue_injective_of_split_quot
     apply TensorProduct.ext'
     intro c x
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective c
-    simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap,
       LinearMap.id_apply]
     change eN.symm (v (eM (TensorProduct.tmul S (Ideal.Quotient.mk _ r) (u x)))) = _
     rw [TensorProduct.quotTensorEquivQuotSMul_mk_tmul]
@@ -100,7 +100,7 @@ theorem artinian_lifting_smooth_on_open_reverse
   let := π.toRingHom.toAlgebra
   have : IsScalarTower R C₀ A := IsScalarTower.of_algebraMap_eq' π.comp_algebraMap.symm
   let Q := q.comap (algebraMap C₀ A)
-  have : Q.IsPrime := Ideal.comap_isPrime _ q
+  have : Q.IsPrime := Ideal.comap_isPrime q _
   have : q.LiesOver Q := ⟨rfl⟩
   let := Localization.AtPrime.algebraOfLiesOver Q q
   let C := Localization.AtPrime Q
@@ -112,7 +112,7 @@ theorem artinian_lifting_smooth_on_open_reverse
     obtain ⟨s', hs'⟩ := hπ (s : A)
     have hs'Q : s' ∈ Q.primeCompl := by
       change algebraMap C₀ A s' ∉ q
-      exact hs' ▸ s.2
+      exact hs' ▸ s.property
     refine ⟨IsLocalization.mk' C a' ⟨s', hs'Q⟩, ?_⟩
     rw [Localization.AtPrime.algebraMap_eq, Localization.localRingHom_mk']
     congr 1

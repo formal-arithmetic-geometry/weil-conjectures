@@ -48,7 +48,7 @@ lemma Scheme.Hom.exists_forall_not_injective_lifts_of_isFinite (π : Y ⟶ T) [I
     ∃ n : ℕ, ∀ (K : Type u) [Field K] (σ : Spec (.of K) ⟶ T),
       σ (closedPoint K) ∈ (W : T.Opens) → ∀ x : Fin (n + 1) → (Spec (.of K) ⟶ Y),
         (∀ i, x i ≫ π = σ) → ¬ Function.Injective x := by
-  have : IsAffine (W : T.Opens).toScheme := W.2
+  have : IsAffine (W : T.Opens).toScheme := W.property
   obtain ⟨hA, hfin⟩ :=
     (HasAffineProperty.iff_of_isAffine (P := @IsFinite) (f := π ∣_ (W : T.Opens))).mp inferInstance
   let R := Γ((W : T.Opens).toScheme, ⊤)
@@ -94,7 +94,7 @@ theorem Scheme.Hom.exists_hasAtMostGeometricLifts_of_isFinite (π : Y ⟶ T) [Is
   classical
   choose n hn using π.exists_forall_not_injective_lifts_of_isFinite
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun W : T.affineOpens ↦ (W : Set T))
-    (fun W ↦ W.1.2) fun t _ ↦ by
+    (fun W ↦ W.val.is_open') fun t _ ↦ by
       obtain ⟨_, ⟨W, hW, rfl⟩, htW, -⟩ :=
         T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ t) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨W, hW⟩, htW⟩

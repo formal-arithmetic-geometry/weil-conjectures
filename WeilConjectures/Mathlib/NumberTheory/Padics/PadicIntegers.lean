@@ -32,7 +32,7 @@ its fraction field `ℚ_[p]`, would be countable, whereas `ℚ_[p]` has the card
 continuum. -/
 theorem exists_transcendental : ∃ t : ℤ_[p], Transcendental ℤ t := by
   by_contra! h
-  have : Algebra.IsAlgebraic ℤ ℤ_[p] := ⟨fun t ↦ not_not.mp (h t)⟩
+  have : Algebra.IsAlgebraic ℤ ℤ_[p] := ⟨h⟩
   have hZ : #ℤ_[p] ≤ ℵ₀ := (Algebra.IsAlgebraic.cardinalMk_le_max ℤ ℤ_[p]).trans (by simp)
   have hQ : #ℚ_[p] ≤ ℵ₀ := by
     refine (mk_le_of_surjective (f := fun x : ℤ_[p] × ℤ_[p] ↦ (x.1 : ℚ_[p]) / x.2) ?_).trans ?_
@@ -54,7 +54,7 @@ variable {ℓ : ℕ} [Fact ℓ.Prime]
 theorem exists_eq_inv_pow_mul (q : ℚ_[ℓ]) :
     ∃ (b : ℕ) (z : ℤ_[ℓ]), q = ((ℓ : ℚ_[ℓ]) ^ b)⁻¹ * z := by
   obtain ⟨⟨z, d⟩, hzd⟩ := IsLocalization.surj (nonZeroDivisors ℤ_[ℓ]) q
-  have hd : (d : ℤ_[ℓ]) ≠ 0 := nonZeroDivisors.ne_zero d.2
+  have hd : (d : ℤ_[ℓ]) ≠ 0 := nonZeroDivisors.ne_zero d.property
   have hspec := PadicInt.unitCoeff_spec hd
   set u := PadicInt.unitCoeff hd
   refine ⟨(d : ℤ_[ℓ]).valuation, z * ↑u⁻¹, ?_⟩

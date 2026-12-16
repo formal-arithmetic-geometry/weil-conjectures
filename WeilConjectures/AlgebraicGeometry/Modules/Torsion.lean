@@ -105,14 +105,15 @@ lemma isTorsionSection_of_forall_exists {U : X.Opens} (s : Γ(M, U))
   classical
   choose V hV hxV hs using h
   choose O hO hd ho using hs
-  let O' : X.Opens := ⨆ x : U, O x.1 x.2
-  have hO' : O' ≤ U := iSup_le fun x ↦ (hO x.1 x.2).trans (hV x.1 x.2)
+  let O' : X.Opens := ⨆ x : U, O x.val x.property
+  have hO' : O' ≤ U := iSup_le fun x ↦ (hO x.val x.property).trans (hV x.val x.property)
   refine ⟨O', hO', fun x hx ↦ ?_, ?_⟩
-  · exact closure_mono (show (O x hx : Set X) ⊆ O' from le_iSup (fun x : U ↦ O x.1 x.2) ⟨x, hx⟩)
+  · exact closure_mono (show (O x hx : Set X) ⊆ O' from le_iSup (fun x : U ↦ O x.val x.property) ⟨x,
+      hx⟩)
       (hd x hx (hxV x hx))
   · refine eq_zero_of_forall_exists _ fun y hy ↦ ?_
     obtain ⟨⟨x, hx⟩, hyx⟩ := Opens.mem_iSup.mp hy
-    refine ⟨O x hx, le_iSup (fun x : U ↦ O x.1 x.2) ⟨x, hx⟩, hyx, ?_⟩
+    refine ⟨O x hx, le_iSup (fun x : U ↦ O x.val x.property) ⟨x, hx⟩, hyx, ?_⟩
     rw [presheaf_map_homOfLE_map_homOfLE,
       ← presheaf_map_homOfLE_map_homOfLE (hV x hx) (hO x hx), ho x hx]
 
@@ -140,11 +141,11 @@ lemma isSheaf_torsionSubmodule :
   intro U S hS x hx
   have hM := M.isSheaf_presheaf_comp_forget _ hS
   let y : Presieve.FamilyOfElements (M.presheaf ⋙ CategoryTheory.forget AddCommGrpCat) S.arrows :=
-    fun V f hf ↦ (x f hf).1
+    fun V f hf ↦ (x f hf).val
   have hy : y.Compatible := fun Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ w ↦
     congrArg Subtype.val (hx g₁ g₂ h₁ h₂ w)
   let s := hM.amalgamate y hy
-  have hs : ∀ ⦃V : X.Opens⦄ (f : V ⟶ U) (hf : S.arrows f), M.presheaf.map f.op s = (x f hf).1 :=
+  have hs : ∀ ⦃V : X.Opens⦄ (f : V ⟶ U) (hf : S.arrows f), M.presheaf.map f.op s = (x f hf).val :=
     fun V f hf ↦ hM.valid_glue hy f hf
   have hmem : IsTorsionSection M s := by
     refine isTorsionSection_of_forall_exists s fun z hz ↦ ?_
@@ -152,7 +153,7 @@ lemma isSheaf_torsionSubmodule :
     refine ⟨V, f.le, hzV, ?_⟩
     have := hs f hf
     rw [show homOfLE f.le = f from rfl, this]
-    exact (x f hf).2
+    exact (x f hf).property
   refine ⟨⟨s, hmem⟩, fun V f hf ↦ Subtype.ext (hs f hf), fun t ht ↦ Subtype.ext ?_⟩
   refine hM.isSeparatedFor.ext fun V f hf ↦ ?_
   refine Eq.trans ?_ (hs f hf).symm
@@ -172,7 +173,7 @@ noncomputable def torsionι : torsion M ⟶ M :=
   ⟨(torsionSubmodule M).ι⟩
 
 lemma torsionι_app_apply {U : X.Opens} (s : Γ(torsion M, U)) :
-    (torsionι M).app U s = s.1 :=
+    (torsionι M).app U s = s.val :=
   rfl
 
 lemma injective_torsionι_app (U : X.Opens) : Function.Injective ((torsionι M).app U) :=
@@ -180,7 +181,7 @@ lemma injective_torsionι_app (U : X.Opens) : Function.Injective ((torsionι M).
 
 lemma mem_range_torsionι_app_iff {U : X.Opens} (s : Γ(M, U)) :
     s ∈ Set.range ((torsionι M).app U) ↔ IsTorsionSection M s :=
-  ⟨fun ⟨t, ht⟩ ↦ ht ▸ t.2, fun h ↦ ⟨⟨s, h⟩, rfl⟩⟩
+  ⟨fun ⟨t, ht⟩ ↦ ht ▸ t.property, fun h ↦ ⟨⟨s, h⟩, rfl⟩⟩
 
 instance : Mono (torsionι M) :=
   have : Mono ((SheafOfModules.forget _).map (torsionι M)) :=
@@ -209,11 +210,11 @@ lemma shortExact_torsionShortComplex : (torsionShortComplex M).ShortExact :=
     (inferInstanceAs (Epi (cokernel.π _)))
 
 lemma torsion_presheaf_map_val {U V : X.Opens} (i : V ⟶ U) (s : Γ(torsion M, U)) :
-    ((torsion M).presheaf.map i.op s).1 = M.presheaf.map i.op s.1 :=
+    ((torsion M).presheaf.map i.op s).val = M.presheaf.map i.op s.val :=
   rfl
 
 lemma torsion_smul_val {U : X.Opens} (a : Γ(X, U)) (s : Γ(torsion M, U)) :
-    (a • s).1 = a • s.1 :=
+    (a • s).val = a • s.val :=
   rfl
 
 section Irreducible
@@ -255,7 +256,7 @@ lemma isTorsionSection_iff_exists_smul_eq_zero [IsReduced X]
     · rw [pow_succ', mul_smul, hn, smul_zero]
   · rintro ⟨a, ha, hs⟩
     have hne' : (X.basicOpen a : Set X).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro h
       exact ha ((AlgebraicGeometry.basicOpen_eq_bot_iff a).mp (SetLike.coe_injective (h.trans rfl)))
     refine isTorsionSection_of_presheaf_map_eq_zero (X.basicOpen_le a) hne' ?_
@@ -278,10 +279,10 @@ instance isQuasicoherent_torsion [SheafOfModules.IsQuasicoherent (R := X.ringCat
     SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) (torsion M) := by
   refine isQuasicoherent_of_forall_isAffineOpen _ (fun W hW f s ↦ ?_) (fun W hW f t ht ↦ ?_)
   · by_cases hD : (X.basicOpen f : Set X).Nonempty
-    · obtain ⟨n, t, ht⟩ := exists_map_eq_pow_smul_of_isAffineOpen M hW f s.1
+    · obtain ⟨n, t, ht⟩ := exists_map_eq_pow_smul_of_isAffineOpen M hW f s.val
       have hts : IsTorsionSection M (M.presheaf.map (homOfLE (X.basicOpen_le f)).op t) := by
         rw [ht]
-        exact s.2.smul _
+        exact s.property.smul _
       obtain ⟨V, hV, hd, hV0⟩ := hts
       have hVne : (V : Set X).Nonempty := by
         obtain ⟨x, hx⟩ := hD
@@ -296,7 +297,7 @@ instance isQuasicoherent_torsion [SheafOfModules.IsQuasicoherent (R := X.ringCat
       exact ⟨n, ⟨t, htt⟩, Subtype.ext ht⟩
     · have hs : s = 0 := eq_zero_of_forall_exists s fun x hx ↦ absurd ⟨x, hx⟩ hD
       exact ⟨0, 0, by rw [hs, smul_zero, map_zero]⟩
-  · obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero_of_isAffineOpen M hW f t.1
+  · obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero_of_isAffineOpen M hW f t.val
       (congrArg Subtype.val ht)
     exact ⟨n, Subtype.ext hn⟩
 

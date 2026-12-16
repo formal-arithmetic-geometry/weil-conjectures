@@ -115,10 +115,10 @@ lemma exists_isClopen_preimage_eq_of_isLimit [IsCofiltered I]
   let B := D.map fkj ⁻¹ᵁ V'
   have hA : c.π.app k ⁻¹ᵁ A = U := by rw [← Scheme.Hom.comp_preimage, c.w, hVU]
   have hB : c.π.app k ⁻¹ᵁ B = U' := by rw [← Scheme.Hom.comp_preimage, c.w, hVU']
-  have hAc : IsCompact (A : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V.2 hV
-  have hBc : IsCompact (B : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V'.2 hV'
+  have hAc : IsCompact (A : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V.is_open' hV
+  have hBc : IsCompact (B : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V'.is_open' hV'
   obtain ⟨l, flk, hl⟩ := exists_map_preimage_eq_map_preimage D c hc (U := A ⊓ B) (V := ⊥)
-    (QuasiSeparatedSpace.inter_isCompact _ _ A.2 hAc B.2 hBc) isCompact_empty (by
+    (QuasiSeparatedSpace.inter_isCompact _ _ A.is_open' hAc B.is_open' hBc) isCompact_empty (by
       rw [Scheme.Hom.preimage_inf, hA, hB, Scheme.Hom.preimage_bot]
       ext x
       simp [U, U'])
@@ -137,8 +137,8 @@ lemma exists_isClopen_preimage_eq_of_isLimit [IsCofiltered I]
     simp only [W, W', hab, Functor.map_comp, Scheme.Hom.comp_preimage, ← Scheme.Hom.preimage_sup,
       hl', Scheme.Hom.preimage_top]
   have hW : IsClopen (W : Set (D.obj m)) := by
-    refine ⟨⟨?_⟩, W.2⟩
-    convert W'.2 using 1
+    refine ⟨⟨?_⟩, W.is_open'⟩
+    convert W'.is_open' using 1
     ext x
     have h1 := congrArg (x ∈ ·) hinf
     have h2 := congrArg (x ∈ ·) hsup
@@ -236,8 +236,8 @@ open FiniteIntermediateField
 /-- For a finite subextension `K` of `k̄ / k`, the embedding `K ↪ k̄` induces on spectra the
 projection `Spec k̄ ⟶ Spec K` of the limit cone. -/
 lemma spec_map_val (K : FiniteIntermediateField k (AlgebraicClosure k)) :
-    Spec.map (CommRingCat.ofHom K.1.val.toRingHom) =
-      Spec.map (CommRingCat.ofHom (algebraMap K.1 (AlgebraicClosure k))) :=
+    Spec.map (CommRingCat.ofHom K.val.val.toRingHom) =
+      Spec.map (CommRingCat.ofHom (algebraMap K.val (AlgebraicClosure k))) :=
   rfl
 
 /-- The finite level `X₀ ⊗_k K` is the fibre product `X₀ ×_{Spec k} Spec K`. -/
@@ -254,7 +254,7 @@ lemma isPullback_geometricFiber :
 
 /-- The transition map `X₀ ⊗_k K' ⟶ X₀ ⊗_k K` for finite subextensions `K ≤ K'` of `k̄ / k`. -/
 def finiteLevelMap {K K' : FiniteIntermediateField k (AlgebraicClosure k)} (h : K ≤ K') :
-    f.finiteLevel K'.1 ⟶ f.finiteLevel K.1 :=
+    f.finiteLevel K'.val ⟶ f.finiteLevel K.val :=
   pullback.map _ _ _ _ (𝟙 X₀) (specMap h) (𝟙 _) (by simp) (by
     rw [Category.comp_id, ← Spec.map_comp]
     rfl)
@@ -262,21 +262,21 @@ def finiteLevelMap {K K' : FiniteIntermediateField k (AlgebraicClosure k)} (h : 
 /-- The transition maps of the finite levels lie over `X₀`. -/
 @[reassoc (attr := simp)]
 lemma finiteLevelMap_comp_finiteLevelProj {K K' : FiniteIntermediateField k (AlgebraicClosure k)}
-    (h : K ≤ K') : f.finiteLevelMap h ≫ f.finiteLevelProj K.1 = f.finiteLevelProj K'.1 := by
+    (h : K ≤ K') : f.finiteLevelMap h ≫ f.finiteLevelProj K.val = f.finiteLevelProj K'.val := by
   simp [finiteLevelMap, finiteLevelProj]
 
 /-- The transition maps of the finite levels lie over the transition maps of `Spec K`. -/
 @[reassoc (attr := simp)]
 lemma finiteLevelMap_comp_finiteLevelToSpec
     {K K' : FiniteIntermediateField k (AlgebraicClosure k)} (h : K ≤ K') :
-    f.finiteLevelMap h ≫ f.finiteLevelToSpec K.1 = f.finiteLevelToSpec K'.1 ≫ specMap h := by
+    f.finiteLevelMap h ≫ f.finiteLevelToSpec K.val = f.finiteLevelToSpec K'.val ≫ specMap h := by
   simp [finiteLevelMap, finiteLevelToSpec]
 
 /-- The cofiltered diagram `K ↦ X₀ ⊗_k K` of the finite levels, over the finite subextensions
 `K` of `k̄ / k`. -/
 @[simps]
 def finiteLevelDiagram : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ ⥤ Scheme.{u} where
-  obj K := f.finiteLevel K.unop.1
+  obj K := f.finiteLevel K.unop.val
   map g := f.finiteLevelMap (leOfHom g.unop)
   map_id K := f.finiteLevel_hom_ext _ (by simp) (by
     rw [finiteLevelMap_comp_finiteLevelToSpec, specMap_refl]
@@ -289,14 +289,14 @@ def finiteLevelDiagram : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ 
 /-- The structure morphisms `X₀ ⊗_k K ⟶ Spec K`, as a morphism of diagrams. -/
 @[simps]
 def finiteLevelDiagramToSpec : f.finiteLevelDiagram ⟶ specDiagram k (AlgebraicClosure k) where
-  app K := f.finiteLevelToSpec K.unop.1
+  app K := f.finiteLevelToSpec K.unop.val
   naturality _ _ g := by simp
 
 /-- The geometric fibre `X̄ = X₀ ⊗_k k̄`, as a cone over the finite levels. -/
 @[simps pt]
 def finiteLevelCone : Cone f.finiteLevelDiagram where
   pt := f.geometricFiber
-  π := { app K := f.geometricFiberToFiniteLevel K.unop.1.val
+  π := { app K := f.geometricFiberToFiniteLevel K.unop.val.val
          naturality _ _ g := f.finiteLevel_hom_ext _ (by simp) (by
           simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp,
             finiteLevelDiagram_map, Category.assoc,
@@ -307,31 +307,31 @@ def finiteLevelCone : Cone f.finiteLevelDiagram where
 
 @[simp]
 lemma finiteLevelCone_π_app (K : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ) :
-    f.finiteLevelCone.π.app K = f.geometricFiberToFiniteLevel K.unop.1.val :=
+    f.finiteLevelCone.π.app K = f.geometricFiberToFiniteLevel K.unop.val.val :=
   rfl
 
 /-- The square `X̄ ⟶ X₀ ⊗_k K ⟶ Spec K`, `X̄ ⟶ Spec k̄ ⟶ Spec K` is cartesian. -/
 lemma isPullback_geometricFiberToFiniteLevel
     (K : FiniteIntermediateField k (AlgebraicClosure k)) :
-    IsPullback (f.geometricFiberToFiniteLevel K.1.val) f.geometricFiberToAlgebraicClosure
-      (f.finiteLevelToSpec K.1) (Spec.map (CommRingCat.ofHom (algebraMap K.1 _))) := by
-  have e : Spec.map (CommRingCat.ofHom (algebraMap K.1 (AlgebraicClosure k))) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k K.1)) = (Scheme.specAlgebraicClosure k).hom := by
+    IsPullback (f.geometricFiberToFiniteLevel K.val.val) f.geometricFiberToAlgebraicClosure
+      (f.finiteLevelToSpec K.val) (Spec.map (CommRingCat.ofHom (algebraMap K.val _))) := by
+  have e : Spec.map (CommRingCat.ofHom (algebraMap K.val (AlgebraicClosure k))) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap k K.val)) = (Scheme.specAlgebraicClosure k).hom := by
     rw [← Spec.map_comp]
     rfl
   refine IsPullback.of_right ?_ (by rw [geometricFiberToFiniteLevel_comp_finiteLevelToSpec]; rfl)
-    (f.isPullback_finiteLevel K.1)
+    (f.isPullback_finiteLevel K.val)
   rw [geometricFiberToFiniteLevel_comp_finiteLevelProj, e]
   exact f.isPullback_geometricFiber
 
 /-- The square `X₀ ⊗_k K' ⟶ X₀ ⊗_k K ⟶ Spec K`, `X₀ ⊗_k K' ⟶ Spec K' ⟶ Spec K` is cartesian. -/
 lemma isPullback_finiteLevelMap {K K' : FiniteIntermediateField k (AlgebraicClosure k)}
     (h : K ≤ K') :
-    IsPullback (f.finiteLevelMap h) (f.finiteLevelToSpec K'.1) (f.finiteLevelToSpec K.1)
+    IsPullback (f.finiteLevelMap h) (f.finiteLevelToSpec K'.val) (f.finiteLevelToSpec K.val)
       (specMap h) := by
-  refine IsPullback.of_right ?_ (by simp) (f.isPullback_finiteLevel K.1)
+  refine IsPullback.of_right ?_ (by simp) (f.isPullback_finiteLevel K.val)
   rw [finiteLevelMap_comp_finiteLevelProj, ← Spec.map_comp]
-  exact f.isPullback_finiteLevel K'.1
+  exact f.isPullback_finiteLevel K'.val
 
 instance {K K' : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ} (g : K ⟶ K') :
     IsAffineHom (f.finiteLevelDiagram.map g) :=
@@ -340,19 +340,19 @@ instance {K K' : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ} (g : K 
 
 instance [CompactSpace X₀] (K : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ) :
     CompactSpace (f.finiteLevelDiagram.obj K) :=
-  QuasiCompact.compactSpace_of_compactSpace (f.finiteLevelProj K.unop.1)
+  QuasiCompact.compactSpace_of_compactSpace (f.finiteLevelProj K.unop.val)
 
 instance [QuasiSeparatedSpace X₀] (K : (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ) :
     QuasiSeparatedSpace (f.finiteLevelDiagram.obj K) :=
-  have : QuasiSeparated (f.finiteLevelProj K.unop.1) :=
-    MorphismProperty.of_isPullback (f.isPullback_finiteLevel K.unop.1).flip inferInstance
-  quasiSeparatedSpace_of_quasiSeparated (f.finiteLevelProj K.unop.1)
+  have : QuasiSeparated (f.finiteLevelProj K.unop.val) :=
+    MorphismProperty.of_isPullback (f.isPullback_finiteLevel K.unop.val).flip inferInstance
+  quasiSeparatedSpace_of_quasiSeparated (f.finiteLevelProj K.unop.val)
 
 /-- The morphism `ι : X̄ ⟶ X₀ ⊗_k K` is surjective, as a base change of `Spec k̄ ⟶ Spec K`. -/
 instance surjective_geometricFiberToFiniteLevel
     (K : FiniteIntermediateField k (AlgebraicClosure k)) :
-    Surjective (f.geometricFiberToFiniteLevel K.1.val) := by
-  have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap K.1 (AlgebraicClosure k)))) :=
+    Surjective (f.geometricFiberToFiniteLevel K.val.val) := by
+  have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap K.val (AlgebraicClosure k)))) :=
     ⟨fun _ ↦ ⟨Nonempty.some inferInstance, Subsingleton.elim _ _⟩⟩
   exact MorphismProperty.of_isPullback (f.isPullback_geometricFiberToFiniteLevel K).flip this
 
@@ -379,8 +379,8 @@ quasi-compact quasi-separated `X₀` over a field `k`, every locally constant fu
 theorem exists_isLocallyConstant_comp_geometricFiberToFiniteLevel [CompactSpace X₀]
     [QuasiSeparatedSpace X₀] {α : Type*} [Nonempty α] {g : f.geometricFiber → α}
     (hg : IsLocallyConstant g) :
-    ∃ (K : FiniteIntermediateField k (AlgebraicClosure k)) (g' : f.finiteLevel K.1 → α),
-      IsLocallyConstant g' ∧ g' ∘ f.geometricFiberToFiniteLevel K.1.val = g := by
+    ∃ (K : FiniteIntermediateField k (AlgebraicClosure k)) (g' : f.finiteLevel K.val → α),
+      IsLocallyConstant g' ∧ g' ∘ f.geometricFiberToFiniteLevel K.val.val = g := by
   obtain ⟨K, g', hg', h⟩ :=
     exists_isLocallyConstant_comp_eq_of_isLimit _ _ f.isLimitFiniteLevelCone hg
   exact ⟨K.unop, g', hg', h⟩
@@ -411,12 +411,12 @@ theorem exists_locallyFiniteFunctionsComp_geometricFiberToFiniteLevel_eq [Compac
     [QuasiSeparatedSpace X₀] [LocallyConnectedSpace f.geometricFiber]
     (s : locallyFiniteFunctions l f.geometricFiber) :
     ∃ (K : FiniteIntermediateField k (AlgebraicClosure k))
-      (s' : locallyFiniteFunctions l (f.finiteLevel K.1)),
-      locallyFiniteFunctionsComp l (f.geometricFiberToFiniteLevel K.1.val).base.hom s' = s := by
+      (s' : locallyFiniteFunctions l (f.finiteLevel K.val)),
+      locallyFiniteFunctionsComp l (f.geometricFiberToFiniteLevel K.val.val).base.hom s' = s := by
   obtain ⟨K, g', hg', h⟩ := f.exists_isLocallyConstant_comp_geometricFiberToFiniteLevel
-    (s.1.continuous.isLocallyConstant)
-  have : CompactSpace (f.finiteLevel K.1) :=
-    QuasiCompact.compactSpace_of_compactSpace (f.finiteLevelProj K.1)
+    (s.val.continuous.isLocallyConstant)
+  have : CompactSpace (f.finiteLevel K.val) :=
+    QuasiCompact.compactSpace_of_compactSpace (f.finiteLevelProj K.val)
   refine ⟨K, ⟨⟨g', hg'.continuous⟩, mem_locallyFiniteFunctions_of_finiteDimensional
     (FiniteDimensional.span_of_finite _ hg'.range_finite)⟩,
     Subtype.ext (ContinuousMap.ext fun x ↦ congrFun h x)⟩
@@ -426,8 +426,8 @@ theorem exists_locallyFiniteFunctionsComp_geometricFiberToFiniteLevel_eq [Compac
 lemma locallyFiniteFunctionsComp_geometricFiberToFiniteLevel_injective
     (K : FiniteIntermediateField k (AlgebraicClosure k)) :
     Function.Injective
-      (locallyFiniteFunctionsComp l (f.geometricFiberToFiniteLevel K.1.val).base.hom) :=
-  locallyFiniteFunctionsComp_injective _ (f.geometricFiberToFiniteLevel K.1.val).surjective
+      (locallyFiniteFunctionsComp l (f.geometricFiberToFiniteLevel K.val.val).base.hom) :=
+  locallyFiniteFunctionsComp_injective _ (f.geometricFiberToFiniteLevel K.val.val).surjective
 
 /-- **The sections of `ℚ̄_ℓ` over the geometric fibre are the filtered colimit of the sections
 over the finite levels**: `Γ(X̄, ℚ̄_ℓ) = colim_K Γ(X₀ ⊗_k K, ℚ̄_ℓ)`, for `X₀` quasi-compact and
@@ -483,33 +483,34 @@ theorem exists_locallyFiniteFunctionsComp_geometricFiberProj_eq [CompactSpace X�
       locallyFiniteFunctionsComp l f.geometricFiberProj.base.hom t = s := by
   have := Fintype.ofFinite k
   obtain ⟨K, s', hs'⟩ := f.exists_locallyFiniteFunctionsComp_geometricFiberToFiniteLevel_eq l s
-  have := K.2
-  have hsx (x : f.geometricFiber) : s.1 x = s'.1 (f.geometricFiberToFiniteLevel K.1.val x) := by
+  have := K.property
+  have hsx (x : f.geometricFiber) : s.val x = s'.val (f.geometricFiberToFiniteLevel K.val.val x) :=
+      by
     rw [← hs']
     rfl
-  have hFr (x : f.geometricFiber) : s.1 (f.geometricGaloisFrobenius.asIso.hom x) = s.1 x := by
+  have hFr (x : f.geometricFiber) : s.val (f.geometricGaloisFrobenius.asIso.hom x) = s.val x := by
     conv_rhs => rw [← hs]
     rfl
-  have h₁ (y : f.finiteLevel K.1) : s'.1 (f.finiteLevelFrobenius K.1 y) = s'.1 y := by
-    obtain ⟨x, rfl⟩ := (f.geometricFiberToFiniteLevel K.1.val).surjective y
+  have h₁ (y : f.finiteLevel K.val) : s'.val (f.finiteLevelFrobenius K.val y) = s'.val y := by
+    obtain ⟨x, rfl⟩ := (f.geometricFiberToFiniteLevel K.val.val).surjective y
     rw [← Scheme.Hom.comp_apply, ← geometricGaloisFrobenius_hom_comp_geometricFiberToFiniteLevel,
       Scheme.Hom.comp_apply, ← hsx, ← hsx, hFr]
-  have h₂ (m : ℕ) (y : f.finiteLevel K.1) :
-      s'.1 (f.finiteLevelFrobeniusPow K.1 m y) = s'.1 y := by
+  have h₂ (m : ℕ) (y : f.finiteLevel K.val) :
+      s'.val (f.finiteLevelFrobeniusPow K.val m y) = s'.val y := by
     induction m generalizing y with
     | zero => rw [finiteLevelFrobeniusPow_zero, h₁]
     | succ m ih => rw [finiteLevelFrobeniusPow_succ, Scheme.Hom.comp_apply, ih, h₁]
-  have h₃ (y₁ y₂ : f.finiteLevel K.1)
-      (h : f.finiteLevelProj K.1 y₁ = f.finiteLevelProj K.1 y₂) : s'.1 y₁ = s'.1 y₂ := by
-    obtain ⟨U, hU, hUρ⟩ := ProEtale.isGaloisAction_finiteLevelFrobeniusPow f K.1 _
-      (pullback.fst (f.finiteLevelProj K.1) (f.finiteLevelProj K.1)) (pullback.snd _ _)
+  have h₃ (y₁ y₂ : f.finiteLevel K.val)
+      (h : f.finiteLevelProj K.val y₁ = f.finiteLevelProj K.val y₂) : s'.val y₁ = s'.val y₂ := by
+    obtain ⟨U, hU, hUρ⟩ := ProEtale.isGaloisAction_finiteLevelFrobeniusPow f K.val _
+      (pullback.fst (f.finiteLevelProj K.val) (f.finiteLevelProj K.val)) (pullback.snd _ _)
       pullback.condition
     obtain ⟨z, rfl, rfl⟩ := Scheme.Pullback.exists_preimage_pullback y₁ y₂ h
     obtain ⟨i, hi⟩ := hU z
-    have := congrArg (fun φ : ↑(U i) ⟶ f.finiteLevel K.1 ↦ φ ⟨z, hi⟩) (hUρ i)
+    have := congrArg (fun φ : ↑(U i) ⟶ f.finiteLevel K.val ↦ φ ⟨z, hi⟩) (hUρ i)
     simp only [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply] at this
     rw [this, h₂]
-  have h₄ : Function.FactorsThrough s.1 f.geometricFiberProj := fun x₁ x₂ h ↦ by
+  have h₄ : Function.FactorsThrough s.val f.geometricFiberProj := fun x₁ x₂ h ↦ by
     rw [hsx, hsx]
     refine h₃ _ _ ?_
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,
@@ -518,14 +519,14 @@ theorem exists_locallyFiniteFunctionsComp_geometricFiberProj_eq [CompactSpace X�
   have hp : Topology.IsQuotientMap f.geometricFiberProj := Flat.isQuotientMap_of_surjective _
   have : CompactSpace f.geometricFiber :=
     QuasiCompact.compactSpace_of_compactSpace f.geometricFiberProj
-  have := finiteDimensional_span_range_of_mem_locallyFiniteFunctions s.2
-  refine ⟨⟨hp.lift s.1 h₄, mem_locallyFiniteFunctions_of_finiteDimensional ?_⟩,
-    Subtype.ext (hp.lift_comp s.1 h₄)⟩
-  refine Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Set.range s.1))
+  have := finiteDimensional_span_range_of_mem_locallyFiniteFunctions s.property
+  refine ⟨⟨hp.lift s.val h₄, mem_locallyFiniteFunctions_of_finiteDimensional ?_⟩,
+    Subtype.ext (hp.lift_comp s.val h₄)⟩
+  refine Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Set.range s.val))
     (Submodule.span_mono ?_)
   rintro _ ⟨x₀, rfl⟩
   obtain ⟨x, rfl⟩ := f.geometricFiberProj.surjective x₀
-  exact ⟨x, (ContinuousMap.congr_fun (hp.lift_comp s.1 h₄) x).symm⟩
+  exact ⟨x, (ContinuousMap.congr_fun (hp.lift_comp s.val h₄) x).symm⟩
 
 omit [Finite k] in
 /-- A section of `ℚ̄_ℓ` over `X₀` is determined by its pullback to the geometric fibre,
@@ -544,7 +545,7 @@ variable {k : Type u} [Field k] [Finite k] {X₀ : Scheme.{u}} (f : X₀ ⟶ Spe
 @[simps]
 def finiteLevelProEtDiagram :
     (FiniteIntermediateField k (AlgebraicClosure k))ᵒᵖ ⥤ X₀.ProEt where
-  obj K := Scheme.ProEt.mk (f.finiteLevelProj K.unop.1)
+  obj K := Scheme.ProEt.mk (f.finiteLevelProj K.unop.val)
   map g := MorphismProperty.Over.homMk (f.finiteLevelMap (leOfHom g.unop))
   map_id K := MorphismProperty.Over.Hom.ext (f.finiteLevelDiagram.map_id K)
   map_comp g g' := MorphismProperty.Over.Hom.ext (f.finiteLevelDiagram.map_comp g g')
@@ -553,7 +554,7 @@ def finiteLevelProEtDiagram :
 `X₀`. -/
 def finiteLevelProEtCone : Cone f.finiteLevelProEtDiagram where
   pt := Scheme.ProEt.mk f.geometricFiberProj
-  π := { app K := MorphismProperty.Over.homMk (f.geometricFiberToFiniteLevel K.unop.1.val)
+  π := { app K := MorphismProperty.Over.homMk (f.geometricFiberToFiniteLevel K.unop.val.val)
           (f.geometricFiberToFiniteLevel_comp_finiteLevelProj _)
          naturality _ _ g := MorphismProperty.Over.Hom.ext (f.finiteLevelCone.π.naturality g) }
 

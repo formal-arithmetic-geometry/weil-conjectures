@@ -41,9 +41,9 @@ private theorem fraction_self {S : Scheme.{u}} (A : S.GradedAlgebraData)
   simp only [pow_one, one_mul]
 
 private theorem fraction_scalar {S : Scheme.{u}} (A : S.GradedAlgebraData)
-    (U : S.affineOpens) (e : A.grading U 1) (r : Γ(S, U.1)) :
+    (U : S.affineOpens) (e : A.grading U 1) (r : Γ(S, U.val)) :
     degreeOneQuotientFraction A U e 0
-      ⟨algebraMap Γ(S, U.1) _ r, SetLike.algebraMap_mem_graded _ r⟩ =
+      ⟨algebraMap Γ(S, U.val) _ r, SetLike.algebraMap_mem_graded _ r⟩ =
         quotientFractionScalar A U e.val r := by
   apply HomogeneousLocalization.val_injective
   simp only [degreeOneQuotientFraction, HomogeneousLocalization.Away.val_mk,
@@ -79,17 +79,17 @@ private theorem coefficient_eq_fraction {S T : Scheme.{u}} (h : T ⟶ S)
     (q : (tensorPullback h).obj E ⟶ L)
     (ψ : RelativeGradedLineMap h (SymmetricAlgebraSheaf.gradedAlgebraData E) L)
     (hψ : ψ.ExtendsLineQuotient h E L q)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (l : Γ(L, W.1)) (hl : IsFreeGenerator l) (m : Γ(E, U.1))
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (l : Γ(L, W.val)) (hl : IsFreeGenerator l) (m : Γ(E, U.val))
     (κ : HomogeneousLocalization.Away
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
-      (quotientSymmetricGenerator E U m).val →+* Γ(T, W.1))
-    (hscalar : ∀ r : Γ(S, U.1),
+      (quotientSymmetricGenerator E U m).val →+* Γ(T, W.val))
+    (hscalar : ∀ r : Γ(S, U.val),
       κ (quotientFractionScalar (SymmetricAlgebraSheaf.gradedAlgebraData E) U
-        (quotientSymmetricGenerator E U m).val r) = h.appLE U.1 W.1 hWU r)
-    (hgenerator : ∀ v : Γ(E, U.1),
-      q.app W.1 (((tensorPullback h).obj E).val.map (homOfLE hWU).op
-        (tensorPullbackSection h E U.1 v)) =
+        (quotientSymmetricGenerator E U m).val r) = h.appLE U.val W.val hWU r)
+    (hgenerator : ∀ v : Γ(E, U.val),
+      q.app W.val (((tensorPullback h).obj E).val.map (homOfLE hWU).op
+        (tensorPullbackSection h E U.val v)) =
           κ (degreeOneQuotientFraction (SymmetricAlgebraSheaf.gradedAlgebraData E) U
             (quotientSymmetricGenerator E U m) 1 (quotientSymmetricGenerator E U v)) • l)
     (d : ℕ) (c : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d) :
@@ -109,23 +109,23 @@ private theorem coefficient_eq_fraction {S T : Scheme.{u}} (h : T ⟶ S)
   have hβ (n : ℕ) (z : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U n) :
       β z.val = b n z :=
     atlasCoefficientRingHom_apply ψ P hP0 hPs U W hWU l hl b hb n z
-  have hβscalar (r : Γ(S, U.1)) : β (algebraMap Γ(S, U.1) _ r) =
-      h.appLE U.1 W.1 hWU r := by
-    have hz : (⟨algebraMap Γ(S, U.1) _ r, Submodule.algebraMap_mem r⟩ :
+  have hβscalar (r : Γ(S, U.val)) : β (algebraMap Γ(S, U.val) _ r) =
+      h.appLE U.val W.val hWU r := by
+    have hz : (⟨algebraMap Γ(S, U.val) _ r, Submodule.algebraMap_mem r⟩ :
         (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 0) =
         r • ⟨1, SetLike.one_mem_graded _⟩ := by
       ext
-      change algebraMap Γ(S, U.1) (SymmetricAlgebra Γ(S, U.1) Γ(E, U.1)) r =
-        r • (1 : SymmetricAlgebra Γ(S, U.1) Γ(E, U.1))
+      change algebraMap Γ(S, U.val) (SymmetricAlgebra Γ(S, U.val) Γ(E, U.val)) r =
+        r • (1 : SymmetricAlgebra Γ(S, U.val) Γ(E, U.val))
       simp only [Algebra.smul_def, mul_one]
     calc
-      β (algebraMap Γ(S, U.1) _ r) =
-          b 0 ⟨algebraMap Γ(S, U.1) _ r, Submodule.algebraMap_mem r⟩ :=
-            hβ 0 ⟨algebraMap Γ(S, U.1) _ r, Submodule.algebraMap_mem r⟩
-      _ = h.appLE U.1 W.1 hWU r := by
+      β (algebraMap Γ(S, U.val) _ r) =
+          b 0 ⟨algebraMap Γ(S, U.val) _ r, Submodule.algebraMap_mem r⟩ :=
+            hβ 0 ⟨algebraMap Γ(S, U.val) _ r, Submodule.algebraMap_mem r⟩
+      _ = h.appLE U.val W.val hWU r := by
         rw [hz, atlasCoefficient_smul ψ P hP0 hPs U W hWU l hl b hb,
           atlasCoefficient_one ψ P hP0 hPs U W hWU l hl b hb, mul_one]
-  have hβgen (v : Γ(E, U.1)) : β (quotientSymmetricGenerator E U v).val =
+  have hβgen (v : Γ(E, U.val)) : β (quotientSymmetricGenerator E U v).val =
       κ (degreeOneQuotientFraction (SymmetricAlgebraSheaf.gradedAlgebraData E) U
         (quotientSymmetricGenerator E U m) 1 (quotientSymmetricGenerator E U v)) := by
     rw [hβ]
@@ -136,7 +136,7 @@ private theorem coefficient_eq_fraction {S T : Scheme.{u}} (h : T ⟶ S)
     rw [quotientGeneratorCoefficient_smul h E L q U W hWU l hl, hgenerator]
   apply (hβ d c).symm.trans
   obtain ⟨c, hc⟩ := c
-  change c ∈ (SymmetricAlgebra.ι Γ(S, U.1) Γ(E, U.1)).range ^ d at hc
+  change c ∈ (SymmetricAlgebra.ι Γ(S, U.val) Γ(E, U.val)).range ^ d at hc
   induction hc using Submodule.pow_induction_on_right' with
   | algebraMap r =>
     rw [hβscalar, fraction_scalar, hscalar]
@@ -154,9 +154,9 @@ private theorem coefficient_eq_fraction {S T : Scheme.{u}} (h : T ⟶ S)
         (quotientSymmetricGenerator E U v)).symm)
 
 private theorem affine_factorization {T : Scheme.{u}} (W : T.affineOpens)
-    (C : CommRingCat.{u}) (k : W.1.toScheme ⟶ Spec C) :
-    W.2.isoSpec.inv ≫ k = Spec.map
-      ((Scheme.ΓSpecIso C).inv ≫ k.appTop ≫ W.1.topIso.hom) := by
+    (C : CommRingCat.{u}) (k : W.val.toScheme ⟶ Spec C) :
+    W.property.isoSpec.inv ≫ k = Spec.map
+      ((Scheme.ΓSpecIso C).inv ≫ k.appTop ≫ W.val.topIso.hom) := by
   rw [IsAffineOpen.isoSpec_inv, Category.assoc, ← Scheme.isoSpec_inv_naturality,
     Scheme.isoSpec_Spec_inv, ← Spec.map_comp, ← Spec.map_comp]
   rfl
@@ -167,27 +167,27 @@ private theorem normalized_chart_eq {S T : Scheme.{u}} (h : T ⟶ S)
     (ψ : RelativeGradedLineMap h (SymmetricAlgebraSheaf.gradedAlgebraData E) L)
     (F a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj)
     (hF : ψ.HasQuotientFractionCharts h E L q F)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (l : Γ(L, W.1)) (hl : IsFreeGenerator l) (m : Γ(E, U.1))
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (l : Γ(L, W.val)) (hl : IsFreeGenerator l) (m : Γ(E, U.val))
     (hm : quotientGeneratorCoefficient h E L q U W hWU l m = 1)
-    (k : W.1.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away
+    (k : W.val.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
       (quotientSymmetricGenerator E U m).val)))
-    (hk : W.1.ι ≫ a = k ≫
+    (hk : W.val.ι ≫ a = k ≫
       Proj.awayι ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
         (quotientSymmetricGenerator E U m).val (quotientSymmetricGenerator E U m).property
         (by decide : 0 < (1 : ℕ)) ≫
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U)
     (hc : ∀ (d : ℕ) (c : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d),
       ψ.quotientCoefficient U W hWU l d c =
-        W.1.topIso.hom (k.appTop ((Scheme.ΓSpecIso _).inv
+        W.val.topIso.hom (k.appTop ((Scheme.ΓSpecIso _).inv
           (degreeOneQuotientFraction (SymmetricAlgebraSheaf.gradedAlgebraData E) U
             (quotientSymmetricGenerator E U m) d c)))) :
     quotientFractionSource W (quotientGeneratorCoefficient h E L q U W hWU l m) ≫ F =
       quotientFractionSource W (quotientGeneratorCoefficient h E L q U W hWU l m) ≫ a := by
   obtain ⟨ρ, hρ⟩ := (hF.2 U W hWU l hl).2.2.2.1 m
-  let κ := (Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.1.topIso.hom
-  have heq : ρ = (algebraMap Γ(T, W.1) _).comp κ.hom := by
+  let κ := (Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.val.topIso.hom
+  have heq : ρ = (algebraMap Γ(T, W.val) _).comp κ.hom := by
     let := (SymmetricAlgebraSheaf.gradedAlgebraData E).gradedAlgebra U
     ext z
     obtain ⟨d, c, hcd, rfl⟩ := HomogeneousLocalization.Away.mk_surjective
@@ -198,13 +198,13 @@ private theorem normalized_chart_eq {S T : Scheme.{u}} (h : T ⟶ S)
     change ρ (degreeOneQuotientFraction _ U _ d ⟨c, hc'⟩) = _
     rw [hρ.1, Localization.mk_eq_mk']
     apply (IsLocalization.mk'_eq_iff_eq_mul).2
-    change algebraMap Γ(T, W.1) _ (ψ.quotientCoefficient U W hWU l d ⟨c, hc'⟩) =
-      algebraMap Γ(T, W.1) _ (κ _) * algebraMap Γ(T, W.1) _
+    change algebraMap Γ(T, W.val) _ (ψ.quotientCoefficient U W hWU l d ⟨c, hc'⟩) =
+      algebraMap Γ(T, W.val) _ (κ _) * algebraMap Γ(T, W.val) _
         (quotientGeneratorCoefficient h E L q U W hWU l m ^ d)
     rw [hm, one_pow, map_one, mul_one, hc]
     rfl
   rw [hρ.2.2.1, heq]
-  change Spec.map (κ ≫ CommRingCat.ofHom (algebraMap Γ(T, W.1) _)) ≫ _ = _
+  change Spec.map (κ ≫ CommRingCat.ofHom (algebraMap Γ(T, W.val) _)) ≫ _ = _
   rw [Spec.map_comp, ← affine_factorization W _ k]
   simp only [quotientFractionSource, Category.assoc, hk]
 
@@ -226,7 +226,7 @@ private theorem symmetric_cover {R M : Type u} [CommRing R] [AddCommGroup M]
 
 private theorem symmetric_generator_cover {S : Scheme.{u}} (E : S.Modules)
     [E.IsQuasicoherent] (U : S.affineOpens) :
-    (⨆ m : Γ(E, U.1), Proj.basicOpen
+    (⨆ m : Γ(E, U.val), Proj.basicOpen
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
       (quotientSymmetricGenerator E U m).val) = ⊤ := by
   let := (SymmetricAlgebraSheaf.gradedAlgebraData E).gradedAlgebra U
@@ -238,15 +238,15 @@ private theorem exists_generator_chart {S T : Scheme.{u}} (h : T ⟶ S)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj)
     (ha : a ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom = h)
     (x : T) :
-    ∃ (U : S.affineOpens) (W : T.affineOpens) (_ : x ∈ W.1)
-      (_hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (_hWa : W.1 ≤ a ⁻¹ᵁ
-        ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
-      (m : Γ(E, U.1))
-      (k : W.1.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away
+    ∃ (U : S.affineOpens) (W : T.affineOpens) (_ : x ∈ W.val)
+      (_hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (_hWa : W.val ≤ a ⁻¹ᵁ
+        ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
+      (m : Γ(E, U.val))
+      (k : W.val.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
         (quotientSymmetricGenerator E U m).val))),
-      W.1.ι ≫ a = k ≫
+      W.val.ι ≫ a = k ≫
         Proj.awayι ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
           (quotientSymmetricGenerator E U m).val (quotientSymmetricGenerator E U m).property
           (by decide : 0 < (1 : ℕ)) ≫
@@ -257,13 +257,13 @@ private theorem exists_generator_chart {S T : Scheme.{u}} (h : T ⟶ S)
   let U : S.affineOpens := ⟨V, hV⟩
   let := A.gradedAlgebra U
   have ha' : a ≫ A.relProjHom = h := ha
-  have hxU : a x ∈ A.relProjHom ⁻¹ᵁ U.1 := by
-    change (a ≫ A.relProjHom) x ∈ U.1
+  have hxU : a x ∈ A.relProjHom ⁻¹ᵁ U.val := by
+    change (a ≫ A.relProjHom) x ∈ U.val
     rw [ha]
     exact hxV
   rw [A.relProjHom_preimage] at hxU
   obtain ⟨y, hy⟩ := hxU
-  have hycover : y ∈ ⨆ m : Γ(E, U.1),
+  have hycover : y ∈ ⨆ m : Γ(E, U.val),
       Proj.basicOpen (A.grading U) (quotientSymmetricGenerator E U m).val := by
     rw [symmetric_generator_cover]
     trivial
@@ -276,16 +276,16 @@ private theorem exists_generator_chart {S T : Scheme.{u}} (h : T ⟶ S)
     exact ⟨y, hym, hy⟩
   obtain ⟨W, hW, hxW, hWj⟩ := exists_isAffineOpen_mem_and_subset hxj
   let Wa : T.affineOpens := ⟨W, hW⟩
-  have hWa : W ≤ a ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.1) := by
+  have hWa : W ≤ a ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.val) := by
     apply hWj.trans
     apply a.preimage_mono
     rw [A.relProjHom_preimage, Scheme.Hom.opensRange_comp]
     exact Set.image_subset_range _ _
-  have hWU : W ≤ h ⁻¹ᵁ U.1 := by
+  have hWU : W ≤ h ⁻¹ᵁ U.val := by
     simpa only [← Scheme.Hom.comp_preimage, ha'] using hWa
   have hrange : Set.range (W.ι ≫ a) ⊆ Set.range j := by
     rintro _ ⟨z, rfl⟩
-    exact hWj z.2
+    exact hWj z.property
   refine ⟨U, Wa, hxW, hWU, hWa, m, IsOpenImmersion.lift j (W.ι ≫ a) hrange, ?_⟩
   exact (IsOpenImmersion.lift_fac j (W.ι ≫ a) hrange).symm
 
@@ -304,7 +304,7 @@ theorem lineQuotient_recovered_charts {S T : Scheme.{u}} (h : T ⟶ S)
     obtain ⟨hl, hscalar, hgenerator⟩ :=
       lineQuotient_pulled_chart_normalization h E D a ha U W hWU hWa m k hk
     exact coefficient_eq_fraction h E _ _ ψ hψ U W hWU _ hl m
-      ((Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.1.topIso.hom).hom
+      ((Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.val.topIso.hom).hom
       hscalar hgenerator d c
   have : D.line.IsInvertible := D.invertible
   have := ((invertible_pullback_tensor a).1 D.line).2
@@ -324,7 +324,7 @@ theorem lineQuotient_recovered_charts {S T : Scheme.{u}} (h : T ⟶ S)
     obtain ⟨U, W, hxW, hWU, hWa, m, k, hk⟩ := exists_generator_chart h E a ha x
     obtain ⟨hl, hscalar, hgenerator⟩ :=
       lineQuotient_pulled_chart_normalization h E D a ha U W hWU hWa m k hk
-    let l := pulledTautologicalGenerator D a U W.1 hWa m
+    let l := pulledTautologicalGenerator D a U W.val hWa m
     have hcm : quotientGeneratorCoefficient h E _ (pulledQuotient D h a ha)
         U W hWU l m = 1 := by
       rw [← quotientCoefficient_generator ψ hψ U W hWU l hl,

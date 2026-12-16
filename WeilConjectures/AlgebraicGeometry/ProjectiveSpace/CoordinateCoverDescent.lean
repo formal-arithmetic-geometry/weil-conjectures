@@ -81,21 +81,21 @@ lemma isAffineOpen_preimage_saturatedPart (i : ι) :
   set Z := π ⁻¹ᵁ saturatedPart H (𝒟.U i)
   -- the affine opens of `X` inside some `{x | π⁻¹ x ⊆ Uⱼ}`
   let C : Type u := {A : X.Opens // IsAffineOpen A ∧ ∃ j, A ≤ saturatedPart H (𝒟.U j)}
-  have hC (A : C) : IsAffineOpen (Z ⊓ π ⁻¹ᵁ A.1) := by
-    obtain ⟨hA, j, hAj⟩ := A.2
-    have hA' : IsAffineOpen (π ⁻¹ᵁ A.1) := hA.preimage π
-    have hle : π ⁻¹ᵁ A.1 ≤ 𝒟.U j := (π.preimage_mono hAj).trans (preimage_saturatedPart_le H _)
-    set N := π.normAt A.1 (Y.presheaf.map (homOfLE hle).op (𝒟.ratio j i))
-    have : Z ⊓ π ⁻¹ᵁ A.1 = Y.basicOpen (π.app A.1 N) := by
+  have hC (A : C) : IsAffineOpen (Z ⊓ π ⁻¹ᵁ A.val) := by
+    obtain ⟨hA, j, hAj⟩ := A.property
+    have hA' : IsAffineOpen (π ⁻¹ᵁ A.val) := hA.preimage π
+    have hle : π ⁻¹ᵁ A.val ≤ 𝒟.U j := (π.preimage_mono hAj).trans (preimage_saturatedPart_le H _)
+    set N := π.normAt A.val (Y.presheaf.map (homOfLE hle).op (𝒟.ratio j i))
+    have : Z ⊓ π ⁻¹ᵁ A.val = Y.basicOpen (π.app A.val N) := by
       rw [← Scheme.preimage_basicOpen]
       ext y
-      change π y ∈ saturatedPart H (𝒟.U i) ∧ π y ∈ A.1 ↔ π y ∈ X.basicOpen N
+      change π y ∈ saturatedPart H (𝒟.U i) ∧ π y ∈ A.val ↔ π y ∈ X.basicOpen N
       refine ⟨fun ⟨hy, hyA⟩ ↦ ?_, fun hy ↦ ?_⟩
       · refine (mem_basicOpen_normAt H hA _ hyA).mpr fun y' hy' ↦ ?_
         rw [Scheme.basicOpen_res, 𝒟.basicOpen_ratio]
-        have hy'A : y' ∈ π ⁻¹ᵁ A.1 := by change π y' ∈ A.1; rw [hy']; exact hyA
+        have hy'A : y' ∈ π ⁻¹ᵁ A.val := by change π y' ∈ A.val; rw [hy']; exact hyA
         exact ⟨hy'A, hle hy'A, (mem_saturatedPart H).mp hy y' hy'⟩
-      · have hyA : π y ∈ A.1 := X.basicOpen_le N hy
+      · have hyA : π y ∈ A.val := X.basicOpen_le N hy
         refine ⟨(mem_saturatedPart H).mpr fun y' hy' ↦ ?_, hyA⟩
         have := (mem_basicOpen_normAt H hA _ hyA).mp hy y' hy'
         rw [Scheme.basicOpen_res, 𝒟.basicOpen_ratio] at this
@@ -103,7 +103,7 @@ lemma isAffineOpen_preimage_saturatedPart (i : ι) :
     rw [this]
     exact hA'.basicOpen _
   -- `Z ⟶ Y` is affine, by the affine cover `π⁻¹ A` of `Y`
-  have hcov : ⨆ A : C, (⟨π ⁻¹ᵁ A.1, A.2.1.preimage π⟩ : Y.affineOpens).1 = ⊤ := by
+  have hcov : ⨆ A : C, (⟨π ⁻¹ᵁ A.val, A.property.1.preimage π⟩ : Y.affineOpens).val = ⊤ := by
     refine top_le_iff.mp fun y _ ↦ ?_
     obtain ⟨j, hj⟩ := hfib (π y)
     obtain ⟨_, ⟨A, hA, rfl⟩, hyA, hAj⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
@@ -111,9 +111,9 @@ lemma isAffineOpen_preimage_saturatedPart (i : ι) :
     exact Opens.mem_iSup.mpr ⟨⟨A, hA, j, hAj⟩, hyA⟩
   have hZ : IsAffineHom Z.ι := by
     refine HasAffineProperty.of_iSup_eq_top (P := @IsAffineHom)
-      (fun A : C ↦ (⟨π ⁻¹ᵁ A.1, A.2.1.preimage π⟩ : Y.affineOpens)) hcov fun A ↦ ?_
-    change IsAffine (Z.ι ⁻¹ᵁ π ⁻¹ᵁ A.1).toScheme
-    have : IsAffineOpen (Z.ι ''ᵁ (Z.ι ⁻¹ᵁ π ⁻¹ᵁ A.1)) := by
+      (fun A : C ↦ (⟨π ⁻¹ᵁ A.val, A.property.1.preimage π⟩ : Y.affineOpens)) hcov fun A ↦ ?_
+    change IsAffine (Z.ι ⁻¹ᵁ π ⁻¹ᵁ A.val).toScheme
+    have : IsAffineOpen (Z.ι ''ᵁ (Z.ι ⁻¹ᵁ π ⁻¹ᵁ A.val)) := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
       exact hC A
     exact (Z.ι.isAffineOpen_iff_of_isOpenImmersion).mp this
@@ -218,7 +218,7 @@ theorem exists_coordinateCover_of_isPullback [CompactSpace X] {β : Type u}
     fun x ↦ (Scheme.CoordinateCover.saturatedPart H _).isOpen.mem_nhds
       ((Scheme.CoordinateCover.mem_saturatedPart H).mpr (hGx x))
   set D := ∏ x ∈ t, d x
-  have hdD (x : t) : d x ∣ D := Finset.dvd_prod_of_mem _ x.2
+  have hdD (x : t) : d x ∣ D := Finset.dvd_prod_of_mem _ x.property
   have hD : 0 < D := Finset.prod_pos fun x _ ↦ hd x
   let F : t → MvPolynomial β (ULift.{u} ℤ) := fun x ↦ G x ^ (D / d x)
   have hF (x : t) : F x ∈ 𝒜 D := by

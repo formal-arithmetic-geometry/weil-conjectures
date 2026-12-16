@@ -49,7 +49,7 @@ theorem exists_integral_affine_generic_piece_avoiding_components
     Nonempty (IntegralAffineGenericPiece Y P T) := by
   classical
   let : IsNoetherian Y := {}
-  have hTne : (T : Set Y).Nonempty := Set.nonempty_iff_ne_empty.mpr hT
+  have hTne : (T : Set Y).Nonempty := Set.ne_empty_iff_nonempty.mp hT
   obtain ⟨z, hz⟩ := hTne
   obtain ⟨C', hC', -⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     ({⟨z, hz⟩} : Set ((T : Set Y))) isIrreducible_singleton
@@ -59,13 +59,13 @@ theorem exists_integral_affine_generic_piece_avoiding_components
   obtain ⟨OX, hOX, hOXo⟩ := Topology.IsInducing.subtypeVal.isOpen_iff.mp ho
   let C : Set Y := Subtype.val '' C'
   have hCcl : IsClosed C :=
-    T.isClosed.isClosedMap_subtype_val _
+    T.isClosed.isClosedMap_subtypeVal _
       (isClosed_of_mem_irreducibleComponents C' hC')
   have hCirr : IsIrreducible C :=
-    hC'.1.image _ continuous_subtype_val.continuousOn
+    hC'.1.image _ continuous_subtypeVal.continuousOn
   have hCT : C ⊆ (T : Set Y) := by
     rintro _ ⟨y, -, rfl⟩
-    exact y.2
+    exact y.property
   have hTC : (T : Set Y) ∩ OX ⊆ C := by
     intro y hy
     change y ∈ (T : Set Y) ∧ y ∈ OX at hy
@@ -125,7 +125,7 @@ theorem exists_integral_affine_generic_piece_avoiding_components
   obtain ⟨UX0, hUX0, hUX0I⟩ :=
     ι.isEmbedding.isInducing.isOpen_iff.mp hUI
   let UX : Y.Opens := ⟨UX0 ∩ OX, hUX0.inter hOX⟩
-  have hUX : IsOpen (UX : Set Y) := UX.2
+  have hUX : IsOpen (UX : Set Y) := UX.is_open'
   have hUXI : ι ⁻¹' (UX : Set Y) = UI ∩ OI := by
     ext x
     change x ∈ ι ⁻¹' UX0 ∧ x ∈ ι ⁻¹' OX ↔ x ∈ UI ∧ x ∈ OI

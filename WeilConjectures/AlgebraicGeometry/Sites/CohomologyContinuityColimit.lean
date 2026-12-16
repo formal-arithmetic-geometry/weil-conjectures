@@ -80,7 +80,7 @@ noncomputable def Etale.limitSectionHom {V : S.Etale} (t : Z ⟶ (Etale.forget S
       (pullback.map Z.hom f V.hom f t.left (𝟙 X) (𝟙 S)
         (by rw [Category.comp_id]; exact (CategoryTheory.Over.w t).symm) (by simp))
       (𝟙 _) (by simp))
-    (by simp; rfl)
+    (by simp)
 
 /-- For a morphism `t : Z ⟶ V` over `S`, the section of `g^* f^* Λ[V]` over `X ×_S Z` (with
 `g : X ×_S Z ⟶ X` the projection): the generator of `Λ[V]` over `V`, pulled back along `f`

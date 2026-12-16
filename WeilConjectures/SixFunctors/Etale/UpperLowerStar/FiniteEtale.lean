@@ -263,7 +263,7 @@ noncomputable def Etale.graphComplMap {U U' : X.Etale} (φ : U' ⟶ U) :
       have hz' : (Etale.graphComplι f U').left z ∈ Set.range (Etale.graph f U').left := by
         rw [h]
         exact hz
-      have : (Etale.graphComplι f U').left z ∈ Etale.graphCompl f U' := z.2
+      have : (Etale.graphComplι f U').left z ∈ Etale.graphCompl f U' := z.property
       exact this hz')) (by
         change _ ≫ (Etale.graphComplι f U).left ≫ _ = (Etale.graphComplι f U').left ≫ _
         rw [← Category.assoc, IsOpenImmersion.lift_fac, Category.assoc,
@@ -389,22 +389,22 @@ variable [HasSmallSiteSheafify A] {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
 /-- A geometric point of an étale `X`-scheme `U` over `t` is a geometric point of `U` over
 `t ≫ f`, regarded as an étale `Y`-scheme. -/
 noncomputable def Etale.fiberMapPoint (t : Scheme.Hom.GeometricFiber f y) (U : X.Etale)
-    (x : (Scheme.pointSmallEtale t.1).fiber.obj U) :
+    (x : (Scheme.pointSmallEtale t.val).fiber.obj U) :
     (Scheme.pointSmallEtale y).fiber.obj
       ((MorphismProperty.Over.map ⊤ ‹AlgebraicGeometry.Etale f›).obj U) :=
   CategoryTheory.Over.homMk x.left (by
     change x.left ≫ U.hom ≫ f = y
-    have hx : x.left ≫ U.hom = t.1 := CategoryTheory.Over.w x
+    have hx : x.left ≫ U.hom = t.val := CategoryTheory.Over.w x
     rw [← Category.assoc, hx]
-    exact t.2)
+    exact t.property)
 
 /-- The germ at a geometric point `t` of `X` over `y` of a section of `G` is sent to the germ
 at `y` of its extension by zero off the graph: a map `G_t ⟶ (f_* G)_y`. -/
 noncomputable def Etale.sheafFiberToLowerStar (t : Scheme.Hom.GeometricFiber f y)
     (G : Sheaf X.smallEtaleTopology A) :
-    (Scheme.pointSmallEtale t.1).sheafFiber.obj G ⟶
+    (Scheme.pointSmallEtale t.val).sheafFiber.obj G ⟶
       (Scheme.pointSmallEtale y).sheafFiber.obj ((f)_*[A].obj G) :=
-  (Scheme.pointSmallEtale t.1).presheafFiberDesc
+  (Scheme.pointSmallEtale t.val).presheafFiberDesc
     (fun U x ↦ Scheme.Etale.graphExtend f G U ≫
       (Scheme.pointSmallEtale y).toPresheafFiber _ (Etale.fiberMapPoint f t U x)
         ((f)_*[A].obj G).obj)
@@ -421,23 +421,23 @@ omit [HasSmallSiteSheafify A] in
 @[reassoc (attr := simp)]
 lemma Etale.toPresheafFiber_sheafFiberToLowerStar (t : Scheme.Hom.GeometricFiber f y)
     (G : Sheaf X.smallEtaleTopology A) (U : X.Etale)
-    (x : (Scheme.pointSmallEtale t.1).fiber.obj U) :
-    (Scheme.pointSmallEtale t.1).toPresheafFiber U x G.obj ≫ Etale.sheafFiberToLowerStar A f t G =
+    (x : (Scheme.pointSmallEtale t.val).fiber.obj U) :
+    (Scheme.pointSmallEtale t.val).toPresheafFiber U x G.obj ≫ Etale.sheafFiberToLowerStar A f t G =
       Scheme.Etale.graphExtend f G U ≫
         (Scheme.pointSmallEtale y).toPresheafFiber _ (Etale.fiberMapPoint f t U x)
           ((f)_*[A].obj G).obj :=
-  (Scheme.pointSmallEtale t.1).toPresheafFiber_presheafFiberDesc _ _ U x
+  (Scheme.pointSmallEtale t.val).toPresheafFiber_presheafFiberDesc _ _ U x
 
 omit [IsSeparated f] in
 /-- The point `(u, t')` of `U ×_Y X` attached to a geometric point `u` of `U` over `t` and a
 geometric point `t'` of `X` over `y`. -/
 lemma Etale.basePt_fiberMapPoint (t t' : Scheme.Hom.GeometricFiber f y) (U : X.Etale)
-    (x : (Scheme.pointSmallEtale t.1).fiber.obj U) :
+    (x : (Scheme.pointSmallEtale t.val).fiber.obj U) :
     Scheme.Hom.basePt f (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x)) t' =
-      pullback.lift x.left t'.1 (by
-        have hx : x.left ≫ U.hom = t.1 := CategoryTheory.Over.w x
+      pullback.lift x.left t'.val (by
+        have hx : x.left ≫ U.hom = t.val := CategoryTheory.Over.w x
         change x.left ≫ U.hom ≫ f = _
-        rw [← Category.assoc, hx, t.2, t'.2]) :=
+        rw [← Category.assoc, hx, t.property, t'.property]) :=
   rfl
 
 omit [HasSmallSiteSheafify A] in
@@ -447,16 +447,16 @@ the section. -/
 lemma Etale.sheafFiberToLowerStar_stalkRestrict (t : Scheme.Hom.GeometricFiber f y)
     (G : Sheaf X.smallEtaleTopology A) :
     Etale.sheafFiberToLowerStar A f t G ≫ Etale.stalkRestrict A f y t G = 𝟙 _ := by
-  apply (Scheme.pointSmallEtale t.1).presheafFiber_hom_ext
+  apply (Scheme.pointSmallEtale t.val).presheafFiber_hom_ext
   intro U x
   refine Eq.trans ?_ (Category.comp_id _).symm
   erw [Etale.toPresheafFiber_sheafFiberToLowerStar_assoc]
   rw [Etale.toPresheafFiber_stalkRestrict A f y t G
     (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x))]
-  have hx : x.left ≫ U.hom = t.1 := CategoryTheory.Over.w x
+  have hx : x.left ≫ U.hom = t.val := CategoryTheory.Over.w x
   have : ((Etale.baseChangeNbhd f y t).obj
-      (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x))).2 =
-      (Scheme.pointSmallEtale t.1).fiber.map (Scheme.Etale.graph f U) x := by
+      (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x))).val =
+      (Scheme.pointSmallEtale t.val).fiber.map (Scheme.Etale.graph f U) x := by
     refine CategoryTheory.Over.OverMorphism.ext (pullback.hom_ext ?_ ?_)
     · change Scheme.Hom.basePt f _ t ≫ _ = (x.left ≫ (Scheme.Etale.graph f U).left) ≫ _
       rw [Category.assoc, Scheme.Etale.graph_left_fst]
@@ -465,7 +465,7 @@ lemma Etale.sheafFiberToLowerStar_stalkRestrict (t : Scheme.Hom.GeometricFiber f
       rw [Category.assoc, Scheme.Etale.graph_left_snd, hx]
       exact pullback.lift_snd _ _ _
   rw [this]
-  rw [← (Scheme.pointSmallEtale t.1).toPresheafFiber_w (Scheme.Etale.graph f U) x G.obj]
+  rw [← (Scheme.pointSmallEtale t.val).toPresheafFiber_w (Scheme.Etale.graph f U) x G.obj]
   exact Scheme.Etale.graphExtend_graph_assoc f G U _
 
 omit [HasSmallSiteSheafify A] in
@@ -475,13 +475,13 @@ than `t` gives zero: the point `(u, t')` of `U ×_Y X` lies off the graph of `U 
 lemma Etale.sheafFiberToLowerStar_stalkRestrict_of_ne {t t' : Scheme.Hom.GeometricFiber f y}
     (htt' : t ≠ t') (G : Sheaf X.smallEtaleTopology A) :
     Etale.sheafFiberToLowerStar A f t G ≫ Etale.stalkRestrict A f y t' G = 0 := by
-  apply (Scheme.pointSmallEtale t.1).presheafFiber_hom_ext
+  apply (Scheme.pointSmallEtale t.val).presheafFiber_hom_ext
   intro U x
   refine Eq.trans ?_ (comp_zero).symm
   erw [Etale.toPresheafFiber_sheafFiberToLowerStar_assoc]
   rw [Etale.toPresheafFiber_stalkRestrict A f y t' G
     (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x))]
-  have hx : x.left ≫ U.hom = t.1 := CategoryTheory.Over.w x
+  have hx : x.left ≫ U.hom = t.val := CategoryTheory.Over.w x
   let b := Scheme.Hom.basePt f (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x)) t'
   -- the point `(u, t')` lies off the graph
   have hb : Set.range b ⊆ Set.range (Scheme.Etale.graphComplι f U).left := by
@@ -499,23 +499,23 @@ lemma Etale.sheafFiberToLowerStar_stalkRestrict_of_ne {t t' : Scheme.Hom.Geometr
       have := congrArg (· ≫ pullback.fst _ f) hv
       simp only [Category.assoc, Scheme.Etale.graph_left_fst, Category.comp_id] at this
       exact this.trans (pullback.lift_fst _ _ _)
-    have h₂ : v ≫ U.hom = t'.1 := by
+    have h₂ : v ≫ U.hom = t'.val := by
       have := congrArg (· ≫ pullback.snd _ f) hv
       simp only [Category.assoc, Scheme.Etale.graph_left_snd] at this
       exact this.trans (pullback.lift_snd _ _ _)
     exact htt' (Subtype.ext (hx.symm.trans (h₁ ▸ h₂)))
-  let w : (Scheme.pointSmallEtale t'.1).fiber.obj (Scheme.Etale.graphComplObj f U) :=
+  let w : (Scheme.pointSmallEtale t'.val).fiber.obj (Scheme.Etale.graphComplObj f U) :=
     CategoryTheory.Over.homMk (IsOpenImmersion.lift (Scheme.Etale.graphComplι f U).left b hb)
       (by
         change _ ≫ (Scheme.Etale.graphComplι f U).left ≫ _ = _
         rw [← Category.assoc, IsOpenImmersion.lift_fac]
         exact pullback.lift_snd _ _ _)
   have : ((Etale.baseChangeNbhd f y t').obj
-      (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x))).2 =
-      (Scheme.pointSmallEtale t'.1).fiber.map (Scheme.Etale.graphComplι f U) w :=
+      (Functor.elementsMk _ _ (Etale.fiberMapPoint f t U x))).val =
+      (Scheme.pointSmallEtale t'.val).fiber.map (Scheme.Etale.graphComplι f U) w :=
     CategoryTheory.Over.OverMorphism.ext (IsOpenImmersion.lift_fac _ _ _).symm
   rw [this]
-  rw [← (Scheme.pointSmallEtale t'.1).toPresheafFiber_w (Scheme.Etale.graphComplι f U) w G.obj]
+  rw [← (Scheme.pointSmallEtale t'.val).toPresheafFiber_w (Scheme.Etale.graphComplι f U) w G.obj]
   rw [Scheme.Etale.graphExtend_graphComplι_assoc f G U]
   exact zero_comp
 end Stalk
@@ -530,7 +530,7 @@ variable [HasSmallSiteSheafify A] [IsFinite f] {Ω : Type u} [Field Ω] [IsAlgCl
 /-- The germs of extensions by zero identify the direct sum of the stalks of `G` at the
 geometric points over `y` with the stalk of `f_* G` at `y`. -/
 noncomputable def Etale.biproductSheafFiberToLowerStar :
-    (⨁ fun t : Scheme.Hom.GeometricFiber f y ↦ (Scheme.pointSmallEtale t.1).sheafFiber.obj G) ⟶
+    (⨁ fun t : Scheme.Hom.GeometricFiber f y ↦ (Scheme.pointSmallEtale t.val).sheafFiber.obj G) ⟶
       (Scheme.pointSmallEtale y).sheafFiber.obj ((f)_*[A].obj G) :=
   biproduct.desc fun t ↦ Etale.sheafFiberToLowerStar A f t G
 
@@ -568,11 +568,11 @@ omit [IsFinite f] [HasSmallSiteSheafify A] in
 lemma Etale.lowerStarUnit_comp_map_app_π {M : A}
     (φ : (f)_*[A].obj G ⟶ (Scheme.pointSmallEtale y).skyscraperSheaf M)
     (t : Scheme.Hom.GeometricFiber f y) (U : X.Etale)
-    (x : (Scheme.pointSmallEtale t.1).fiber.obj U) :
+    (x : (Scheme.pointSmallEtale t.val).fiber.obj U) :
     ((Etale.lowerStarUnit A f).app G ≫
         (Etale.localizationRestriction A f ‹AlgebraicGeometry.Etale f›).map φ).hom.app (op U) ≫
       Pi.π _ (Etale.fiberMapPoint f t U x) =
-    (Scheme.pointSmallEtale t.1).toPresheafFiber U x G.obj ≫
+    (Scheme.pointSmallEtale t.val).toPresheafFiber U x G.obj ≫
       Etale.sheafFiberToLowerStar A f t G ≫
         ((Scheme.pointSmallEtale y).skyscraperSheafAdjunction.homEquiv _ _).symm φ := by
   erw [GrothendieckTopology.Point.skyscraperSheafAdjunction_homEquiv_symm_apply]
@@ -594,7 +594,7 @@ omit [IsSeparated f] [IsFinite f] in
 lemma Etale.exists_fiberMapPoint_eq {U : X.Etale}
     (p : (Scheme.pointSmallEtale y).fiber.obj
       ((MorphismProperty.Over.map ⊤ ‹AlgebraicGeometry.Etale f›).obj U)) :
-    ∃ (t : Scheme.Hom.GeometricFiber f y) (x : (Scheme.pointSmallEtale t.1).fiber.obj U),
+    ∃ (t : Scheme.Hom.GeometricFiber f y) (x : (Scheme.pointSmallEtale t.val).fiber.obj U),
       Etale.fiberMapPoint f t U x = p := by
   have hp : p.left ≫ U.hom ≫ f = y := CategoryTheory.Over.w p
   exact ⟨⟨p.left ≫ U.hom, by rw [Category.assoc, hp]⟩, CategoryTheory.Over.homMk p.left rfl,
@@ -616,15 +616,15 @@ lemma Etale.bijective_lowerStarUnit_comp_map_skyscraperSheaf (M : A) :
     rw [← cancel_epi (Etale.biproductSheafFiberToLowerStar A f y G)]
     refine biproduct.hom_ext' _ _ fun t ↦ ?_
     simp only [Etale.biproductSheafFiberToLowerStar, biproduct.ι_desc_assoc]
-    apply (Scheme.pointSmallEtale t.1).presheafFiber_hom_ext
+    apply (Scheme.pointSmallEtale t.val).presheafFiber_hom_ext
     intro U x
     erw [← Etale.lowerStarUnit_comp_map_app_π A f y G φ₁ t U x,
       ← Etale.lowerStarUnit_comp_map_app_π A f y G φ₂ t U x]
     exact congrArg (fun ψ ↦ ψ.hom.app (op U) ≫ _) h
   · intro ψ
     let ψt (t : Scheme.Hom.GeometricFiber f y) :
-        (Scheme.pointSmallEtale t.1).sheafFiber.obj G ⟶ M :=
-      (Scheme.pointSmallEtale t.1).presheafFiberDesc
+        (Scheme.pointSmallEtale t.val).sheafFiber.obj G ⟶ M :=
+      (Scheme.pointSmallEtale t.val).presheafFiberDesc
         (fun U x ↦ ψ.hom.app (op U) ≫ Pi.π _ (Etale.fiberMapPoint f t U x))
         (fun U V g x ↦ by
           refine (Category.assoc _ _ _).symm.trans ?_
@@ -640,7 +640,7 @@ lemma Etale.bijective_lowerStarUnit_comp_map_skyscraperSheaf (M : A) :
         biproduct.ι _ t ≫ Etale.biproductSheafFiberToLowerStar A f y G := by
       simp [Etale.biproductSheafFiberToLowerStar]
     rw [this, Category.assoc, IsIso.hom_inv_id_assoc, biproduct.ι_desc]
-    exact (Scheme.pointSmallEtale t.1).toPresheafFiber_presheafFiberDesc _ _ U x
+    exact (Scheme.pointSmallEtale t.val).toPresheafFiber_presheafFiberDesc _ _ U x
 end Skyscraper
 
 section LowerShriek

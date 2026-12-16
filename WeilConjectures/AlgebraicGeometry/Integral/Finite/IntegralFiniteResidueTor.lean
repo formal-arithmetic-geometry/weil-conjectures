@@ -277,6 +277,9 @@ private theorem native_residue_test
     asIso (Mod.KFlatScalarTower.computationRight ρ P) ≪≫
     (_root_.DerivedCategory.QObjTensorSingleFunctorObjIso P hP κ).symm ≪≫
     whiskerRightIso eL _
+  let es : FA.mapDerivedCategory.obj ((_root_.DerivedCategory.singleFunctor _ 0).obj κ) ≅
+      (_root_.DerivedCategory.singleFunctor _ 0).obj (FA.obj κ) :=
+    (FA.mapDerivedCategorySingleFunctor 0).app κ
   let ed : eA.fixedDerived.functor.obj
       ((Mod.comap ρ).mapDerivedCategory.obj
         ((Mod.extendScalars ρ).leftDerivedFunctor.obj L)) ≅
@@ -286,7 +289,7 @@ private theorem native_residue_test
     eA.fixedDerived.functor.mapIso en ≪≫
       (Functor.Monoidal.μIso eA.fixedDerived.functor L
         ((_root_.DerivedCategory.singleFunctor _ 0).obj κ)).symm ≪≫
-      tensorIso (Iso.refl _) ((FA.mapDerivedCategorySingleFunctor 0).app κ ≪≫
+      tensorIso (Iso.refl _) (es ≪≫
         (_root_.DerivedCategory.singleFunctor _ 0).mapIso ec)
   have hn := (homology_bounds _ a b).mpr hb
   have hf := FA.homologyConcentratedIn_mapDerivedCategory_obj
@@ -481,7 +484,7 @@ theorem integral_finite_residue_tor
       exact Ideal.pow_le_self (by omega))
   have hm₀ : (Ideal.span {r₀}).IsMaximal := by
     simpa only [Ideal.map_span, Set.image_singleton] using hm
-  have hm' := hm₀.map_bijective (ULift.ringEquiv.symm : A ≃+* ULift.{u + 1} A)
+  have hm' := hm₀.map_bijective (ULift.ringEquiv.symm : A ≃+* ULift.{u + 1} A).toRingHom
     ULift.ringEquiv.symm.bijective
   have : (Ideal.span {r}).IsMaximal := by
     simpa [Ideal.map_span, r, ULift.ringEquiv] using hm'

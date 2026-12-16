@@ -38,24 +38,24 @@ theorem alternatingCechRestrictionHomotopy (X : Scheme.{u}) {I : Type v} [Linear
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤)))
     (A : CochainComplex AddCommGrpCat.{max v w} ℕ)
     (e : ∀ p : ℕ, A.X p ≅ AddCommGrpCat.of
-      (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1))))
+      (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val))))
     (r : S.complex F ⟶ A)
     (hr : ∀ (p : ℕ) (s : S.cochains F p)
       (t : {t : Fin (p + 1) → I // StrictMono t}),
-      (e p).hom ((r.f p) s) t = s t.1) :
+      (e p).hom ((r.f p) s) t = s t.val) :
     ∃ i : A ⟶ S.complex F,
       Nonempty (Homotopy (r ≫ i) (𝟙 (S.complex F))) ∧
       Nonempty (Homotopy (i ≫ r) (𝟙 A)) := by
   obtain ⟨i, hi⟩ := alternatingCechRestrictionHomotopy_map X U F S A e r hr
   have hz : ∀ (p : ℕ) (s : S.cochains F p)
       (t : {t : Fin (p + 1) → I // StrictMono t}),
-      (((r ≫ i - 𝟙 (S.complex F)).f p) s) t.1 = 0 := by
+      (((r ≫ i - 𝟙 (S.complex F)).f p) s) t.val = 0 := by
     intro p s t
     have heq := congrArg (fun g : A ⟶ A ↦ (e p).hom (g.f p ((r.f p) s))) hi
     have ht := congrFun heq t
     simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f,
       AddCommGrpCat.comp_apply, AddCommGrpCat.id_apply, hr] at ht
-    change ((r ≫ i).f p s) t.1 - s t.1 = 0
+    change ((r ≫ i).f p s) t.val - s t.val = 0
     exact sub_eq_zero.mpr ht
   obtain ⟨h⟩ := alternatingCechKernelNullHomotopic X U F S (r ≫ i - 𝟙 _) hz
   exact ⟨i, ⟨⟨Homotopy.equivSubZero.symm h⟩, ⟨Homotopy.ofEq hi⟩⟩⟩

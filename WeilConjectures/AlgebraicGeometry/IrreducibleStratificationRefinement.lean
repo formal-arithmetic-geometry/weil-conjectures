@@ -24,12 +24,12 @@ private theorem irreducible_partition (Y : Type u) [TopologicalSpace Y]
   let : Fintype C :=
     (TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := Y)).fintype
   let e : Fin (Fintype.card C) ≃ C := (Fintype.equivFin C).symm
-  let Z (i : Fin (Fintype.card C)) : Set Y := (e i).1
-  let B (i : Fin (Fintype.card C)) : Set Y := ⋃ j : {j // j < i}, Z j.1
+  let Z (i : Fin (Fintype.card C)) : Set Y := (e i).val
+  let B (i : Fin (Fintype.card C)) : Set Y := ⋃ j : {j // j < i}, Z j.val
   let P (i : Fin (Fintype.card C)) : Set Y := Z i \ B i
-  have hZ (i) : Z i ∈ irreducibleComponents Y := (e i).2
+  have hZ (i) : Z i ∈ irreducibleComponents Y := (e i).property
   have hB (i) : IsClosed (B i) :=
-    isClosed_iUnion_of_finite fun j ↦ isClosed_of_mem_irreducibleComponents _ (hZ j.1)
+    isClosed_iUnion_of_finite fun j ↦ isClosed_of_mem_irreducibleComponents _ (hZ j.val)
   have hirr (i) : IsIrreducible (P i) := by
     let o := (⋃₀ (irreducibleComponents Y \ {Z i}))ᶜ
     have ho : IsOpen o := by
@@ -50,11 +50,11 @@ private theorem irreducible_partition (Y : Type u) [TopologicalSpace Y]
       intro hxB
       obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hxB
       apply hx
-      refine Set.mem_sUnion.mpr ⟨Z j.1, ⟨hZ j.1, ?_⟩, hj⟩
+      refine Set.mem_sUnion.mpr ⟨Z j.val, ⟨hZ j.val, ?_⟩, hj⟩
       simp only [Set.mem_singleton_iff]
       intro h
-      have he : e j.1 = e i := Subtype.ext h
-      exact (ne_of_lt j.2) (e.injective he)
+      have he : e j.val = e i := Subtype.ext h
+      exact (ne_of_lt j.property) (e.injective he)
     exact (hZ i).1.2.subset_irreducible hne ho hoP Set.sdiff_subset
   have hcover : ⋃ i, P i = Set.univ := by
     apply Set.eq_univ_of_forall
@@ -67,7 +67,7 @@ private theorem irreducible_partition (Y : Type u) [TopologicalSpace Y]
     refine Set.mem_iUnion.mpr ⟨i, hi, ?_⟩
     rintro hxB
     obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hxB
-    exact (not_lt_of_ge (hmin hj (le_of_lt j.2))) j.2
+    exact (not_lt_of_ge (hmin hj (le_of_lt j.property))) j.property
   refine ⟨Topology.Stratification.ofNoetherianSpace (Fintype.card C) P
     (fun i ↦ (isClosed_of_mem_irreducibleComponents _ (hZ i)).isLocallyClosed.inter
       (hB i).isOpen_compl.isLocallyClosed) hcover ?_, hirr⟩

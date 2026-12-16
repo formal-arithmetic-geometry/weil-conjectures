@@ -192,13 +192,13 @@ theorem small (Y : Scheme.{u}) : Small.{u} Y.Pic := by
   have hφ (M : Y.Modules) [M.IsInvertible] : Mono (φ M) := by
     refine ⟨fun g₁ g₂ hg ↦ Modules.hom_ext_of_restrictAdjunction_unit
       (fun U : {U : Y.Opens //
-        Nonempty (M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf)} ↦ U.1)
+        Nonempty (M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf)} ↦ U.val)
       (fun x ↦ ?_) fun U ↦ ?_⟩
     · obtain ⟨V, hx, ⟨e⟩⟩ := Modules.exists_mem_over_iso_unit M x
       exact ⟨⟨V, ⟨(Modules.restrictFunctorIsoPullback V.ι).app M ≪≫
         Modules.pullbackIotaUnitIsoOfOverIso e⟩⟩, hx⟩
-    · have h := hg =≫ Pi.π _ U.1
-      simp only [Category.assoc, Pi.lift_comp_π, φ, dite_eq_left U.2] at h
+    · have h := hg =≫ Pi.π _ U.val
+      simp only [Category.assoc, Pi.lift_comp_π, φ, dite_eq_left U.property] at h
       rw [← Category.assoc, ← Category.assoc] at h
       exact (cancel_mono _).mp h
   let f (L : Y.Pic) : Subobject P :=

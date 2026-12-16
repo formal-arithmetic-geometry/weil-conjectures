@@ -192,7 +192,7 @@ theorem injective_differentialsToGeneric_app [Smooth (X ↘ Spec (.of k))] (U : 
   intro s t hst
   let F : TopCat.Sheaf Ab.{u} X := ⟨(X ↘ Spec (.of k)).relativeDifferentials.presheaf,
     Modules.isSheaf _⟩
-  have hb (x : U) := (Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens) x.2
+  have hb (x : U) := (Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens) x.property
   choose W hW hxW hWU using hb
   refine F.eq_of_locally_eq' (U := W) U (fun x ↦ homOfLE (hWU x))
     (fun x hx ↦ Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩) s t fun x ↦ ?_
@@ -260,7 +260,7 @@ variable [NoetherianSpace X] (hdim : topologicalKrullDim X ≤ 1)
 noncomputable def differentialsPrincipalPartsMap :
     Ω[X.functionField⁄k] →ₗ[k]
       Π₀ x : closedPoints X,
-        Ω[X.functionField⁄k] ⧸ Modules.stalkLattice k (differentialsToGeneric k X) x.1 :=
+        Ω[X.functionField⁄k] ⧸ Modules.stalkLattice k (differentialsToGeneric k X) x.val :=
   Modules.principalPartsMap k (differentialsToGeneric k X) hdim
     (mem_stalkLattice_differentialsToGeneric_genericPoint k X)
 
@@ -279,14 +279,14 @@ of dimension at most one (e.g. a smooth proper connected curve), the residue seq
 noncomputable def differentialsH1Equiv :
     Modules.H (X ↘ Spec (.of k)).relativeDifferentials 1 ≃ₗ[k]
       (Π₀ x : closedPoints X,
-        Ω[X.functionField⁄k] ⧸ Modules.stalkLattice k (differentialsToGeneric k X) x.1) ⧸
+        Ω[X.functionField⁄k] ⧸ Modules.stalkLattice k (differentialsToGeneric k X) x.val) ⧸
         LinearMap.range (differentialsPrincipalPartsMap k hdim) :=
   Modules.adelicH1Equiv k hdim (mem_stalkLattice_differentialsToGeneric_genericPoint k X)
     (injective_differentialsToGeneric_app k)
 
 lemma differentialsH1Equiv_symm_mk
     (d : Π₀ x : closedPoints X,
-      Ω[X.functionField⁄k] ⧸ Modules.stalkLattice k (differentialsToGeneric k X) x.1) :
+      Ω[X.functionField⁄k] ⧸ Modules.stalkLattice k (differentialsToGeneric k X) x.val) :
     (differentialsH1Equiv k hdim).symm (Submodule.Quotient.mk d) =
       Modules.adelicToH1 k hdim (mem_stalkLattice_differentialsToGeneric_genericPoint k X)
         (injective_differentialsToGeneric_app k) d :=
@@ -296,7 +296,7 @@ omit [NoetherianSpace X] in
 /-- `H⁰(X, ω) ≅ ⋂_{x closed} ω_x`. -/
 noncomputable def differentialsH0Equiv :
     Modules.H (X ↘ Spec (.of k)).relativeDifferentials 0 ≃ₗ[k]
-      ↥(⨅ x : closedPoints X, Modules.stalkLattice k (differentialsToGeneric k X) x.1) :=
+      ↥(⨅ x : closedPoints X, Modules.stalkLattice k (differentialsToGeneric k X) x.val) :=
   Modules.adelicH0Equiv k hdim (mem_stalkLattice_differentialsToGeneric_genericPoint k X)
     (injective_differentialsToGeneric_app k)
 

@@ -25,10 +25,10 @@ namespace CategoryTheory
 
 private def indexEquiv (r k : ℕ) (q : ℤ) (h : -(k : ℤ) = q) :
     Set.powersetCard (Fin r) k ≃ exteriorKoszulIndex r q where
-  toFun I := ⟨I.1, by rw [I.2]; exact h.symm⟩
-  invFun I := ⟨I.1, by
-    change I.1.card = k
-    have hi : q = -(I.1.card : ℤ) := I.2
+  toFun I := ⟨I.val, by rw [I.property]; exact h.symm⟩
+  invFun I := ⟨I.val, by
+    change I.val.card = k
+    have hi : q = -(I.val.card : ℤ) := I.property
     omega⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -79,7 +79,7 @@ private theorem isColimit_exteriorKoszulBasis {A : Type w} [CommRing A]
       intro k
       change -(k : ℤ) ≠ q
       omega
-    have : IsEmpty (exteriorKoszulIndex r q) := ⟨fun I ↦ by have := I.2; omega⟩
+    have : IsEmpty (exteriorKoszulIndex r q) := ⟨fun I ↦ by have := I.property; omega⟩
     refine ⟨Cofan.IsColimit.mk _ (fun _ ↦ 0) ?_ ?_⟩
     · intro s I
       exact isEmptyElim I
@@ -95,20 +95,20 @@ private theorem exteriorKoszulBasis_diagonal {A : Type w} [CommRing A]
     (q : ℤ) (I : exteriorKoszulIndex r q) :
     exteriorKoszulBasis r f q I ≫
         (HomologicalComplex.extendMap t ComplexShape.embeddingDownNat).f q =
-      ModuleCat.ofHom (LinearMap.mul A A (∏ i ∈ I.1, d i)) ≫
+      ModuleCat.ofHom (LinearMap.mul A A (∏ i ∈ I.val, d i)) ≫
         exteriorKoszulBasis r g q I := by
   classical
   let k := (-q).toNat
-  have hk : -(k : ℤ) = q := by have := I.2; dsimp [k]; omega
+  have hk : -(k : ℤ) = q := by have := I.property; dsimp [k]; omega
   let B := (Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A))
-  let S : Set.powersetCard (Fin r) k := ⟨I.1, by
-    change I.1.card = k
-    have := I.2
+  let S : Set.powersetCard (Fin r) k := ⟨I.val, by
+    change I.val.card = k
+    have := I.property
     dsimp [k]
     omega⟩
   have hw : exteriorPower.map k
       (Finsupp.linearCombination A (fun i ↦ Finsupp.single i (d i)))
-      (B.exteriorPower k S) = (∏ i ∈ I.1, d i) • B.exteriorPower k S := by
+      (B.exteriorPower k S) = (∏ i ∈ I.val, d i) • B.exteriorPower k S := by
     simp only [exteriorPower.basis_apply, exteriorPower.map_apply_ιMulti_family]
     have hd : Finsupp.linearCombination A (fun i ↦ Finsupp.single i (d i)) ∘ B =
         fun i ↦ d i • B i := by
@@ -142,7 +142,7 @@ private theorem exteriorKoszulBasis_diagonal {A : Type w} [CommRing A]
   intro x
   change exteriorPower.map k
       (Finsupp.linearCombination A (fun i ↦ Finsupp.single i (d i)))
-      (x • B.exteriorPower k S) = ((∏ i ∈ I.1, d i) * x) • B.exteriorPower k S
+      (x • B.exteriorPower k S) = ((∏ i ∈ I.val, d i) * x) • B.exteriorPower k S
   rw [map_smul, hw, smul_smul, mul_comm]
 
 private def coefficientEnd
@@ -330,7 +330,7 @@ theorem exteriorKoszul_scalar_realization
     rw [← E.map_comp_assoc, exteriorKoszulBasis_diagonal r _ _
       (fun i ↦ a i ^ (m - n)) (t n m h) (ht n m h), E.map_comp]
     simp only [Category.assoc]
-    rw [reassoc_of% (hscalar (∏ i ∈ I.1, a i ^ (m - n))), hv,
+    rw [reassoc_of% (hscalar (∏ i ∈ I.val, a i ^ (m - n))), hv,
       reassoc_of% (hv m q I), htower]
   · intro n
     change c.hom ≫ E.map _ ≫ (v n 0).hom = _

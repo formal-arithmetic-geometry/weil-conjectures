@@ -200,7 +200,7 @@ theorem exists_rationalCotangent_tangent_realization
   · intro a
     have hca : c a = 0 := by
       change e.symm (res a) = 0
-      have ha : res a = 0 := (IsLocalRing.residue_eq_zero_iff (a : R)).mpr a.2
+      have ha : res a = 0 := (IsLocalRing.residue_eq_zero_iff (a : R)).mpr a.property
       rw [ha, map_zero]
     have hba : b a = a := by
       ext

@@ -34,7 +34,7 @@ def continuousIntegralVector {E : Type} [NormedField E] (A : Subring E)
     {Z : Type u} [TopologicalSpace Z] {r : ℕ} (x : C(Z, Fin r → A)) :
     C(Z, Fin r → E) :=
   ⟨fun z i ↦ (x z i : E), continuous_pi fun i ↦
-    continuous_subtype_val.comp ((continuous_apply i).comp x.continuous)⟩
+    continuous_subtypeVal.comp ((continuous_apply i).comp x.continuous)⟩
 
 section
 variable (X : Scheme.{u}) (A : Type) [CommRing A] [TopologicalSpace A]
@@ -491,11 +491,11 @@ private theorem freeExtension_coordinate
     (condensedRingObj (integralCoeff l E) X)) i).hom.hom.app (op B) x
   have hc := congrArg (fun f ↦ f.hom.app (op B) y)
     (chartComparison_naturality X (continuousIntegers l E) E
-      (continuousIntegers l E).subtype continuous_subtype_val)
+      (continuousIntegers l E).subtype continuous_subtypeVal)
   change (chartComparison X E).hom.app (op B)
       ((coefficientMap (integralScalarMap l E) X).hom.app (op B) y) =
     (continuousMapRingSheafMap X (continuousIntegers l E).subtype
-      continuous_subtype_val).hom.app (op B) ((chartComparison X _).hom.app (op B) y) at hc
+      continuous_subtypeVal).hom.app (op B) ((chartComparison X _).hom.app (op B) y) at hc
   rw [hc]
   change (((chartComparison X (continuousIntegers l E)).hom.app (op B) y).down z : E) =
     (((freePresentation X (continuousIntegers l E) n).sections B x z i :
@@ -510,7 +510,7 @@ private theorem freeExtension_coordinate_encoded
       (Mod.finiteFree (condensedRingObj (integralCoeff l E) X) n)).val.obj (op B)) :
     (freePresentation X E n).sections B
       (restrictSections X (continuousIntegers l E) E (continuousIntegers l E).subtype
-        continuous_subtype_val
+        continuous_subtypeVal
         (Mod.finiteFree (condensedRingObj (Profinite.continuousMapRingObj E) X) n) B
         (((continuousRingModuleEquivalence X (continuousIntegers l E)).functor.map
           ((Mod.extendRestrictAdjunction (coefficientMap (integralScalarMap l E) X)).unit.app
@@ -530,14 +530,14 @@ private def restrictPresentation (X : Scheme.{u}) (E : Type) [NormedField E]
       ((Mod.comap (coefficientMap
         ((sheafCompose (coherentTopology Profinite.{u})
           (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-            (Profinite.continuousMapRingSheafMap A.subtype continuous_subtype_val)) X)).obj Q)
+            (Profinite.continuousMapRingSheafMap A.subtype continuous_subtypeVal)) X)).obj Q)
     where
-  sections B := (restrictSections X A E A.subtype continuous_subtype_val Q B).trans
+  sections B := (restrictSections X A E A.subtype continuous_subtypeVal Q B).trans
     (p.sections B)
   restrict B D a x := p.restrict B D a x
   smul B a x := by
     change p.sections B
-      (restrictSections X A E A.subtype continuous_subtype_val Q B (a • x)) = _
+      (restrictSections X A E A.subtype continuous_subtypeVal Q B (a • x)) = _
     rw [restricted_smul, p.smul]
     rfl
 
@@ -550,10 +550,10 @@ private theorem restrictPresentation_sections (X : Scheme.{u}) (E : Type) [Norme
       ((Mod.comap (coefficientMap
         ((sheafCompose (coherentTopology Profinite.{u})
           (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-            (Profinite.continuousMapRingSheafMap A.subtype continuous_subtype_val)) X)).obj
+            (Profinite.continuousMapRingSheafMap A.subtype continuous_subtypeVal)) X)).obj
               Q)).val.obj (op B)) :
     (restrictPresentation X E A Q r p).sections B x =
-      p.sections B (restrictSections X A E A.subtype continuous_subtype_val Q B x) := by
+      p.sections B (restrictSections X A E A.subtype continuous_subtypeVal Q B x) := by
   rfl
 
 attribute [local irreducible] continuousRingModuleEquivalence continuousRingRegularIso
@@ -630,7 +630,7 @@ private theorem freeCoordinates
       (op B) x
     have hu := freeExtension_coordinate_encoded l E Y (n j) B y
     change (freePresentation Y E (n j)).sections B
-      (restrictSections Y A E A.subtype continuous_subtype_val
+      (restrictSections Y A E A.subtype continuous_subtypeVal
         (Mod.finiteFree (condensedRingObj S Y) (n j)) B
         (((continuousRingModuleEquivalence Y A).functor.map k).val.app (op B) y)) =
       continuousIntegralVector A ((b j).sections B x) at hu

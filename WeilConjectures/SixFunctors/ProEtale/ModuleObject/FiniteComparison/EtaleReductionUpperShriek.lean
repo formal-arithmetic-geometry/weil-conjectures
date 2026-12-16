@@ -15,6 +15,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheore
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReductionClosedLowerStar
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReductionOpenLowerStar
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.OpenClosed
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.DerivedShift
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReduction
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionLowerShriek
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.LowerStar
@@ -102,25 +103,6 @@ end Triangle
 /-! ### The reduction of `j`-local objects, read on the étale site -/
 
 section Etale
-
-section Comparison
-
-variable (X : Scheme.{u}) (T : Type) [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
-  [DiscreteTopology T] [Finite T]
-
-/-- The derived finite-coefficient comparison commutes with the shifts, being `D(Φ)` for the
-exact equivalence `Φ = finiteCoefficientModEquivalence`. -/
-noncomputable instance commShift_finiteCoefficientDerivedEquivalence_functor :
-    (finiteCoefficientDerivedEquivalence X T).functor.CommShift ℤ :=
-  inferInstanceAs (D((finiteCoefficientModEquivalence X T).functor).CommShift ℤ)
-
-/-- The derived finite-coefficient comparison is triangulated, being `D(Φ)` for the exact
-equivalence `Φ = finiteCoefficientModEquivalence`. -/
-instance isTriangulated_finiteCoefficientDerivedEquivalence_functor :
-    (finiteCoefficientDerivedEquivalence X T).functor.IsTriangulated :=
-  inferInstanceAs (D((finiteCoefficientModEquivalence X T).functor).IsTriangulated)
-
-end Comparison
 
 /-- The reduction modulo `ℓⁿ` read on the small étale site, on the whole derived category of
 `𝒪_{E,X}`-modules: `N ↦ Rν_* Φ(N ⊗ᴸ_{𝒪_E} 𝒪_E ⧸ ℓⁿ)`. On bounded constructible complexes it is

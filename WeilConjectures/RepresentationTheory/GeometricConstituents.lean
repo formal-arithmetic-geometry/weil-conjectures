@@ -140,7 +140,7 @@ noncomputable def translateEquiv (g : G) {X Y : Subrepresentation (ρ.comp N.sub
     (translate ρ N g X).toRepresentation.Equiv (translate ρ N g Y).toRepresentation :=
   .mk ((translateLinearEquiv g X).symm ≪≫ₗ e.toLinearEquiv ≪≫ₗ translateLinearEquiv g Y)
     fun n ↦ LinearMap.ext fun x ↦ by
-      have hn : g⁻¹ * n * g ∈ N := by simpa using ‹N.Normal›.conj_mem _ n.2 g⁻¹
+      have hn : g⁻¹ * n * g ∈ N := by simpa using ‹N.Normal›.conj_mem _ n.property g⁻¹
       have hx : (translateLinearEquiv g X).symm ((translate ρ N g X).toRepresentation n x) =
           X.toRepresentation ⟨_, hn⟩ ((translateLinearEquiv g X).symm x) := by
         ext
@@ -149,7 +149,7 @@ noncomputable def translateEquiv (g : G) {X Y : Subrepresentation (ρ.comp N.sub
         rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         simp [mul_assoc]
       ext
-      simp only [LinearEquiv.coe_coe, LinearEquiv.trans_apply, LinearMap.coe_comp,
+      simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearMap.coe_comp,
         Function.comp_apply, hx, Representation.Equiv.toLinearEquiv_apply,
         Representation.Equiv.coe_toIntertwiningMap, Representation.Equiv.apply_apply,
         coe_translateLinearEquiv_apply, coe_toRepresentation_apply, MonoidHom.coe_comp,
@@ -168,7 +168,7 @@ theorem exists_mem_nonempty_equiv_of_sSup_eq_top {ρ : Representation k G V}
     ∃ S ∈ s, Nonempty (S.toRepresentation.Equiv T.toRepresentation) := by
   obtain ⟨C, hC⟩ := exists_isCompl T
   have hC' : IsCompl T.toSubmodule C.toSubmodule :=
-    ⟨disjoint_toSubmodule_iff.2 hC.1, codisjoint_iff.2 (by
+    ⟨disjoint_toSubmodule_iff.2 hC.disjoint, codisjoint_iff.2 (by
       rw [← toSubmodule_sup, hC.sup_eq_top, toSubmodule_top])⟩
   let p := T.toSubmodule.projectionOnto C.toSubmodule hC'
   have hp (g : G) (v : V) : p (ρ g v) = T.toRepresentation g (p v) := by
@@ -213,7 +213,7 @@ theorem exists_pos_forall_isAtom_nonempty_equiv_translate [FiniteDimensional k V
     (sSup_atoms_eq_top (α := Subrepresentation (ρ.comp N.subtype)))
   have : Finite s := (WellFoundedGT.finite_of_sSupIndep hind).to_subtype
   have hat' (n : ℕ) (i : s) : IsAtom (translate ρ N (φ ^ n) i) :=
-    ((translate ρ N _).isAtom_iff _).2 (hat i.2)
+    ((translate ρ N _).isAtom_iff _).2 (hat i.property)
   choose c hc he using fun (n : ℕ) (i : s) ↦
     exists_mem_nonempty_equiv_of_sSup_eq_top hat htop (hat' n i)
   let c' (n : ℕ) (i : s) : s := ⟨c n i, hc n i⟩
@@ -259,11 +259,12 @@ theorem isIrreducible_comp_inclusion_of_equiv_translate [IsAlgClosed k]
     (translateLinearEquiv ψ S).symm.toLinearMap ∘ₗ e.toLinearMap
   have hTsurj : Function.Surjective T :=
     (translateLinearEquiv ψ S).symm.surjective.comp e.toLinearEquiv.surjective
-  let conj (n : N) : N := ⟨ψ⁻¹ * n * ψ, by simpa using ‹N.Normal›.conj_mem _ n.2 ψ⁻¹⟩
+  let conj (n : N) : N := ⟨ψ⁻¹ * n * ψ, by simpa using ‹N.Normal›.conj_mem _ n.property ψ⁻¹⟩
   have hT (n : N) (x : S.toSubmodule) :
       T (S.toRepresentation n x) = S.toRepresentation (conj n) (T x) := by
     ext
-    simp only [T, LinearMap.comp_apply, LinearEquiv.coe_coe, coe_translateLinearEquiv_symm_apply,
+    simp only [T, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      coe_translateLinearEquiv_symm_apply,
       Representation.Equiv.coe_toLinearMap, Representation.Equiv.apply_apply,
       coe_toRepresentation_apply, MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
       conj]
@@ -331,7 +332,7 @@ theorem isIrreducible_comp_inclusion_of_equiv_translate [IsAlgClosed k]
         refine (inv_smul_eq_iff₀ hc0).2 ?_
         rw [← map_smul, ← hΦf, Representation.inv_self_apply]
   have hmem (h : H) (y : W.toSubmodule) : W.toRepresentation h y ∈ U ↔ y ∈ U := by
-    obtain ⟨h', hh', hh'h⟩ := hle h.2
+    obtain ⟨h', hh', hh'h⟩ := hle h.property
     obtain rfl : h' = h := Subtype.ext hh'h
     exact hh' y
   let U' : Subrepresentation W.toRepresentation := ⟨U, fun h y hy ↦ (hmem h y).2 hy⟩
@@ -385,7 +386,7 @@ theorem exists_pos_iSupIndep_isIrreducible_comp_inclusion [IsAlgClosed k]
     (N : Subgroup G) [N.Normal] {φ : G} (hφ : N ⊔ Subgroup.zpowers φ = ⊤) :
     ∃ m > 0, ∃ s : Set (Subrepresentation (ρ.comp (N ⊔ Subgroup.zpowers (φ ^ m)).subtype)),
       (∀ U ∈ s, IsIrreducible (U.toRepresentation.comp (Subgroup.inclusion le_sup_left))) ∧
-        iSupIndep (fun U : s ↦ U.1.toSubmodule) ∧ ⨆ U : s, U.1.toSubmodule = ⊤ := by
+        iSupIndep (fun U : s ↦ U.val.toSubmodule) ∧ ⨆ U : s, U.val.toSubmodule = ⊤ := by
   obtain ⟨m, hm, h⟩ := exists_pos_forall_isIrreducible_comp_inclusion ρ N φ
   have : (N ⊔ Subgroup.zpowers (φ ^ m)).Normal :=
     ‹N.Normal›.normal_of_le_of_sup_zpowers_eq_top hφ le_sup_left

@@ -56,8 +56,8 @@ theorem exists_open_section_component_dichotomy {P T : Scheme.{u}}
     intro q hq
     exact specializes_iff_mem_closure.mp ((hx.specializes hq).map g.continuous)
   let i : ↥(U ∩ Z) → g ⁻¹' (V ∩ closure {g x}) :=
-    fun q => ⟨q.1, q.2.1, himage q.1 q.2.2⟩
-  have hi : Continuous i := continuous_subtype_val.subtype_mk _
+    fun q => ⟨q.val, q.property.1, himage q.val q.property.2⟩
+  have hi : Continuous i := continuous_subtypeVal.subtype_mk _
   let C : Set ↥(g ⁻¹' (V ∩ closure {g x})) :=
     {q | (q : P) ∈ connectedComponentIn (g ⁻¹' {g (q : P)}) (σ (g (q : P)))}
   have hCW : IsClopen (i ⁻¹' C) := hC.preimage hi

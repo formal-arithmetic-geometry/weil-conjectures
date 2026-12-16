@@ -65,7 +65,7 @@ def finiteHomCochainTensorGeneral
         funext k
         apply HomologicalComplex.mapBifunctor.hom_ext
         intro p q hpq
-        simp only [HomologicalComplex.tensorHom, prod_comp_fst, prod_comp_snd,
+        simp only [HomologicalComplex.tensorHom, prod_comp,
           HomologicalComplex.comp_f,
           HomologicalComplex.ι_mapBifunctorMap_assoc,
           HomologicalComplex.ι_mapBifunctorMap, curriedTensor_map_app,

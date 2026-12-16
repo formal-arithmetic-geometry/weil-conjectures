@@ -257,7 +257,7 @@ noncomputable def kerLTensorSmulEquiv (M : Type u) [AddCommGroup M] [Module R M]
       intro t
       rw [LinearMap.lTensor_smul, LinearMap.lTensor_id]
       rfl
-    rw [LinearEquiv.coe_coe, h, ← map_smul, LinearEquiv.map_eq_zero_iff])
+    rw [LinearEquiv.coe_toLinearMap, h, ← map_smul, LinearEquiv.map_eq_zero_iff])
 
 variable [Small.{u} R]
 

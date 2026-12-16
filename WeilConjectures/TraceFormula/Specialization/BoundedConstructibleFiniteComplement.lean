@@ -132,7 +132,7 @@ theorem boundedConstructible_of_forall_exists_opens
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ (W x : Set X))
     (fun x ↦ (W x).isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxW x⟩)
   let e := t.equivFin
-  refine boundedConstructible_of_openCover Λ (fun a ↦ W (e.symm a).1) (fun x ↦ ?_) K
+  refine boundedConstructible_of_openCover Λ (fun a ↦ W (e.symm a).val) (fun x ↦ ?_) K
     fun a ↦ hW _
   obtain ⟨y, hyt, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   exact ⟨e ⟨y, hyt⟩, by simpa using hxy⟩
@@ -200,25 +200,25 @@ theorem exists_finset_boundedConstructible_of_forall_exists_coordinates
     IsImmersion.noetherianSpace (finsetComplOpens S hS).ι
   refine boundedConstructible_of_forall_exists_opens (Profinite.padicAlgClRingObj ℓ)
     fun w ↦ ?_
-  obtain ⟨y, hyt, hwy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ w.1))
-  have hnot : (⟨w.1, hwy⟩ : U y) ∉ supp y := by
+  obtain ⟨y, hyt, hwy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ w.val))
+  have hnot : (⟨w.val, hwy⟩ : U y) ∉ supp y := by
     intro hsupp
-    refine w.2 ?_
+    refine w.property ?_
     simp only [S, Set.Finite.coe_toFinset, Set.mem_iUnion]
     exact ⟨y, hyt, _, hsupp, rfl⟩
-  obtain ⟨i, hi⟩ : ∃ i, b y i ⟨w.1, hwy⟩ ∉ F y i := by
+  obtain ⟨i, hi⟩ : ∃ i, b y i ⟨w.val, hwy⟩ ∉ F y i := by
     by_contra hc
     push Not at hc
     exact hnot hc
   let V := (b y i) ⁻¹ᵁ finsetComplOpens (F y i) (hFc y i)
   let W := (finsetComplOpens S hS).ι ⁻¹ᵁ (V.ι ≫ (U y).ι).opensRange
-  refine ⟨W, ⟨⟨⟨w.1, hwy⟩, hi⟩, rfl⟩, ?_⟩
+  refine ⟨W, ⟨⟨⟨w.val, hwy⟩, hi⟩, rfl⟩, ?_⟩
   refine (boundedConstructible _).prop_of_iso ((leftDerivedUpperStarComp
     (Profinite.padicAlgClRingObj ℓ) W.ι (finsetComplOpens S hS).ι).app C) ?_
   refine boundedConstructible_leftDerivedUpperStar_of_range_subset
     (Profinite.padicAlgClRingObj ℓ) _ (V.ι ≫ (U y).ι) ?_ ?_
   · rintro _ ⟨v, rfl⟩
-    exact v.2
+    exact v.property
   · exact (boundedConstructible _).prop_of_iso ((leftDerivedUpperStarComp
       (Profinite.padicAlgClRingObj ℓ) V.ι (U y).ι).app C).symm (hFz y i)
 
@@ -268,9 +268,9 @@ theorem exists_finset_boundedConstructible_of_forall_isGenericPoint
   let V := b ⁻¹ᵁ finsetComplOpens F hF
   have : TopologicalSpace.NoetherianSpace V := IsImmersion.noetherianSpace V.ι
   refine boundedConstructible_of_forall_exists_opens Λ fun w ↦ ?_
-  have hw : w.1 ∉ bad := fun hw ↦ by
-    have : b w.1 ∈ (F : Set 𝔸(n; Spec (.of k))) := hFs ▸ ⟨w.1, hw, rfl⟩
-    exact w.2 this
+  have hw : w.val ∉ bad := fun hw ↦ by
+    have : b w.val ∈ (F : Set 𝔸(n; Spec (.of k))) := hFs ▸ ⟨w.val, hw, rfl⟩
+    exact w.property this
   simp only [bad, Set.mem_ofPred_eq, not_not] at hw
   obtain ⟨W, hwW, hW⟩ := hw
   refine ⟨V.ι ⁻¹ᵁ W, hwW, ?_⟩
@@ -279,7 +279,7 @@ theorem exists_finset_boundedConstructible_of_forall_isGenericPoint
   refine boundedConstructible_leftDerivedUpperStar_of_range_subset Λ _ W.ι ?_ hW
   rintro _ ⟨v, rfl⟩
   rw [Scheme.Opens.range_ι]
-  exact v.2
+  exact v.property
 
 omit [Fact (ringChar k).Prime] in
 /-- **Deligne's criterion, assembly** (SGA 4½, [Th. finitude], proof of 3.2): let `Y` be proper

@@ -186,17 +186,17 @@ private theorem lift_compatible_quotients
   · ext x
     exact congrArg (fun z : P ↦ z.val.2) (AlgHom.congr_fun hf' x)
   · refine ⟨max e d * 2, by omega, ?_⟩
-    have hm : (n ^ (max e d)).map f' ≤ RingHom.ker p.toRingHom := by
+    have hm : (n ^ (max e d)).map f'.toRingHom ≤ RingHom.ker p.toRingHom := by
       apply Ideal.map_le_iff_le_comap.mpr
       intro x hx
       change p (f' x) = 0
       rw [← AlgHom.comp_apply, hf']
       exact hcont x hx
-    have hm2 : (n ^ (max e d * 2)).map f' ≤ ⊥ := by
-      rw [pow_mul, Ideal.map_pow f' (n ^ (max e d)) 2]
-      simpa only [hpk] using pow_le_pow_left' hm 2
+    have hm2 : (n ^ (max e d * 2)).map f'.toRingHom ≤ ⊥ := by
+      rw [pow_mul, Ideal.map_pow f'.toRingHom (n ^ (max e d)) 2]
+      simpa only [hpk] using pow_le_pow_left hm 2
     intro x hx
-    exact hm2 (Ideal.mem_map_of_mem f' hx)
+    exact hm2 (Ideal.mem_map_of_mem f'.toRingHom hx)
 
 private theorem square_sup_le {A : Type w} [CommRing A]
     (V W D : Ideal A) (hv : V ^ 2 ≤ D) (hw : W ≤ D) : (V ⊔ W) ^ 2 ≤ D := by
@@ -253,7 +253,7 @@ theorem FormallySmoothAdic.exists_diagonal_successor
     exact (Ideal.pow_le_pow_right (show k + 1 ≤ k * 2 by omega)).trans le_sup_left
   have hi2 : (I ^ k ⊓ J) ^ 2 ≤ D := by
     calc
-      (I ^ k ⊓ J) ^ 2 ≤ (I ^ k) ^ 2 := pow_le_pow_left' inf_le_left 2
+      (I ^ k ⊓ J) ^ 2 ≤ (I ^ k) ^ 2 := pow_le_pow_left inf_le_left 2
       _ = I ^ (k * 2) := (pow_mul I k 2).symm
       _ ≤ I ^ (k + 1) := Ideal.pow_le_pow_right (by omega)
       _ ≤ D := le_sup_right

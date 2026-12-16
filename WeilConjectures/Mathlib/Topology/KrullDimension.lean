@@ -275,9 +275,9 @@ theorem IsClosed.finite_and_isClosed_singleton_of_topologicalKrullDim_le_zero
     have : Finite (irreducibleComponents Z) := NoetherianSpace.finite_irreducibleComponents
     have : Finite Z := Finite.of_injective (fun z : Z ↦ (⟨irreducibleComponent z,
       irreducibleComponent_mem_irreducibleComponents z⟩ : irreducibleComponents Z))
-      fun y z hyz ↦ hinj congr(($hyz).1)
+      fun y z hyz ↦ hinj congr(($hyz).val)
     exact Set.toFinite Z
-  · have := hZ.isClosedMap_subtype_val _ (closure_subset_iff_isClosed.mp (hcl ⟨z, hz⟩).subset)
+  · have := hZ.isClosedMap_subtypeVal _ (closure_subset_iff_isClosed.mp (hcl ⟨z, hz⟩).subset)
     simpa using this
 
 end DimensionZero
@@ -347,21 +347,22 @@ theorem IsOpen.topologicalKrullDimAt_eq {W : Set X} (hW : IsOpen W) {x : X} (hx 
     topologicalKrullDimAt (⟨x, hx⟩ : W) = topologicalKrullDimAt x := by
   apply le_antisymm
   · refine le_iInf₂ fun U hU ↦ ?_
-    let U' : Opens W := ⟨Subtype.val ⁻¹' U, U.isOpen.preimage continuous_subtype_val⟩
+    let U' : Opens W := ⟨Subtype.val ⁻¹' U, U.isOpen.preimage continuous_subtypeVal⟩
     refine (iInf₂_le U' hU).trans ?_
     refine IsInducing.topologicalKrullDim_le
-      (f := fun p : U' ↦ (⟨p.1.1, p.2⟩ : U)) (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
-    · exact continuous_subtype_val
+      (f := fun p : U' ↦ (⟨p.val.val, p.property⟩ : U))
+      (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
+    · exact continuous_subtypeVal
     · change IsInducing ((Subtype.val : W → X) ∘ (Subtype.val : U' → W))
       exact IsInducing.subtypeVal.comp IsInducing.subtypeVal
   · refine le_iInf₂ fun U' hU' ↦ ?_
-    let U : Opens X := ⟨Subtype.val '' (U' : Set W), hW.isOpenMap_subtype_val _ U'.isOpen⟩
+    let U : Opens X := ⟨Subtype.val '' (U' : Set W), hW.isOpenMap_subtypeVal _ U'.isOpen⟩
     refine (iInf₂_le U ⟨_, hU', rfl⟩).trans ?_
     refine IsInducing.topologicalKrullDim_le
-      (f := fun p : U ↦ (⟨⟨p.1, by obtain ⟨q, -, hq⟩ := p.2; exact hq ▸ q.2⟩,
-        Subtype.val_injective.mem_set_image.mp p.2⟩ : U'))
+      (f := fun p : U ↦ (⟨⟨p.val, by obtain ⟨q, -, hq⟩ := p.property; exact hq ▸ q.property⟩,
+        Subtype.val_injective.mem_set_image.mp p.property⟩ : U'))
       (.of_comp (g := Subtype.val ∘ Subtype.val) (by fun_prop) ?_ ?_)
-    · exact continuous_subtype_val.comp continuous_subtype_val
+    · exact continuous_subtypeVal.comp continuous_subtypeVal
     · exact IsInducing.subtypeVal
 
 end LocalDimension
@@ -382,8 +383,8 @@ theorem topologicalKrullDim_lt_of_forall_exists_specializes {Z W : Set X} (hZ : 
   rw [topologicalKrullDim_eq_krullDim_specializationOrder] at hd ⊢
   by_contra! hle
   obtain ⟨l, hl⟩ := le_krullDim_iff.1 hle
-  obtain ⟨z, hzZ, hzw, hzW⟩ := h _ l.last.2
-  let i : W → Z := fun w ↦ ⟨w, hWZ w.2⟩
+  obtain ⟨z, hzZ, hzw, hzW⟩ := h _ l.last.property
+  let i : W → Z := fun w ↦ ⟨w, hWZ w.property⟩
   have hi : StrictMono i := strictMono_of_le_iff_le fun a b ↦
     (IsInducing.subtypeVal.specializes_iff (x := b) (y := a)).symm.trans
       (IsInducing.subtypeVal.specializes_iff (x := i b) (y := i a))
@@ -391,7 +392,7 @@ theorem topologicalKrullDim_lt_of_forall_exists_specializes {Z W : Set X} (hZ : 
     rw [LTSeries.last_map]
     refine lt_of_le_of_ne (IsInducing.subtypeVal.specializes_iff.1 hzw) fun heq ↦ hzW ?_
     obtain rfl : (l.last : X) = z := congrArg Subtype.val heq
-    exact l.last.2
+    exact l.last.property
   have hlen := LTSeries.length_le_krullDim ((l.map i hi).snoc _ hlast)
   rw [RelSeries.snoc_length, LTSeries.map_length, hl, Nat.cast_add_one] at hlen
   exact (hlen.trans_lt hd).false

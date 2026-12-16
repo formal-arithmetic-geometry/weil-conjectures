@@ -138,7 +138,7 @@ instance isLocallySurjective_constantSectionsPiUnit [Finite ι] :
     let S : J.Cover U := Finset.univ.inf fun i : ι ↦
       ⟨Presheaf.imageSieve (toSheafify J ((Functor.const Cᵒᵖ).obj (CommRingCat.of A))) (r i),
         Presheaf.imageSieve_mem J _ (r i)⟩
-    refine J.superset_covering ?_ S.2
+    refine J.superset_covering ?_ S.condition
     intro V g hg
     have h (i : ι) : ∃ a : A, constantSection J A (op V) a =
         (realizationRing J A).obj.map g.op (r i) :=

@@ -30,23 +30,24 @@ theorem Scheme.exists_isAffineOpen_dense (X : Scheme.{u}) [NoetherianSpace X] :
     ∃ V : X.Opens, IsAffineOpen V ∧ Dense (V : Set X) := by
   classical
   have hfin : (irreducibleComponents X).Finite := NoetherianSpace.finite_irreducibleComponents
-  let O : irreducibleComponents X → Set X := fun Z ↦ (⋃₀ (irreducibleComponents X \ {Z.1}))ᶜ
+  let O : irreducibleComponents X → Set X := fun Z ↦ (⋃₀ (irreducibleComponents X \ {Z.val}))ᶜ
   have hOopen : ∀ Z, IsOpen (O Z) := fun Z ↦ by
     dsimp only [O]
     rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
     exact hfin.sdiff.isClosed_biUnion fun W hW ↦ isClosed_of_mem_irreducibleComponents W hW.1
   have hOcl : ∀ Z, closure (O Z) = Z := fun Z ↦
-    closure_sUnion_irreducibleComponents_sdiff_singleton hfin Z.1 Z.2
+    closure_sUnion_irreducibleComponents_sdiff_singleton hfin Z.val Z.property
   have hOne : ∀ Z, (O Z).Nonempty := fun Z ↦ by
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h
     have := hOcl Z
     rw [h, closure_empty] at this
-    exact Z.2.1.nonempty.ne_empty this.symm
+    exact Z.property.1.nonempty.ne_empty this.symm
   have hOsub : ∀ Z, O Z ⊆ Z := fun Z ↦ (hOcl Z) ▸ subset_closure
   have hOdisj : ∀ Z Z' : irreducibleComponents X, Z ≠ Z' → Disjoint (O Z) (Z' : Set X) := by
     intro Z Z' h
-    refine Set.disjoint_left.2 fun x hx hx' ↦ hx ⟨Z', ⟨Z'.2, fun e ↦ h (Subtype.ext e.symm)⟩, hx'⟩
+    refine Set.disjoint_left.2 fun x hx hx' ↦ hx ⟨Z', ⟨Z'.property, fun e ↦ h (Subtype.ext e.symm)⟩,
+        hx'⟩
   choose x hx using hOne
   have hV : ∀ Z, ∃ V : X.Opens, IsAffineOpen V ∧ x Z ∈ V ∧ (V : Set X) ⊆ O Z := fun Z ↦ by
     obtain ⟨V, hV, hxV, hVO⟩ :=

@@ -35,7 +35,7 @@ lemma _root_.Valuation.map_pow_sub_pow_lt_one {R Γ₀ : Type*} [CommRing R]
     · rw [map_mul]
       exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
     · rw [map_mul, map_pow]
-      exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
+      exact (mul_le_of_le_one_left zero_le (pow_le_one hT _)).trans_lt hST
 
 /-- **Stability, Kummer case.** -/
 theorem exists_pow_root_of_transcendental {p : ℕ} [Fact p.Prime] [CharZero Ω]
@@ -73,7 +73,7 @@ theorem exists_pow_root_of_transcendental {p : ℕ} [Fact p.Prime] [CharZero Ω]
   have hKL₁ : K ≤ L₁ := fun z hz ↦ Subfield.subset_closure (Or.inl hz)
   have hroot (c : Ω) (hc : c ∈ K) : ∃ d ∈ K, d ^ p = c := by
     obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq (⟨c, hc⟩ : K) hp.pos
-    exact ⟨d, d.2, congrArg Subtype.val hd⟩
+    exact ⟨d, d.property, congrArg Subtype.val hd⟩
   have hres (z : Ω) (hz : z ∈ L₂) (hz1 : v z ≤ 1) (c : Option (ι × ℕ) →₀ Ω)
       (hcK : ∀ j, c j ∈ K) (hc1 : ∀ j, v (c j) ≤ 1)
       (hlt : v (z ^ p - frobeniusComb p w c) < 1) (i : ι) : v (c (some (i, 0))) < 1 := by
@@ -86,12 +86,12 @@ theorem exists_pow_root_of_transcendental {p : ℕ} [Fact p.Prime] [CharZero Ω]
       sum_mem fun k _ ↦ L₂.mul_mem (hL (hy k).1) (L₂.pow_mem hz _)
     have hZ1 : v Z ≤ 1 := v.map_sum_le fun k _ ↦ by
       rw [map_mul, map_pow]
-      exact mul_le_one' (hy1 k) (pow_le_one' hz1 _)
+      exact mul_le_one (hy1 k) (pow_le_one hz1 _)
     have hZp : v (Z ^ p - ∑ k ∈ Finset.range N, y k ^ p * (z ^ p) ^ k) < 1 := by
       have h := (valuation_sum_pow_sub_sum_pow_le p hp (Finset.range N)
-        (fun k ↦ y k * z ^ k) (v := v) (μ := 1) fun k _ ↦ pow_le_one' (by
+        (fun k ↦ y k * z ^ k) (v := v) (μ := 1) fun k _ ↦ pow_le_one (by
           rw [map_mul, map_pow]
-          exact mul_le_one' (hy1 k) (pow_le_one' hz1 _)) _).2
+          exact mul_le_one (hy1 k) (pow_le_one hz1 _)) _).2
       have e : ∑ k ∈ Finset.range N, (y k * z ^ k) ^ p =
           ∑ k ∈ Finset.range N, y k ^ p * (z ^ p) ^ k :=
         Finset.sum_congr rfl fun k _ ↦ by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k p]
@@ -100,14 +100,14 @@ theorem exists_pow_root_of_transcendental {p : ℕ} [Fact p.Prime] [CharZero Ω]
     have hS1 : v S ≤ 1 := by
       have e : S = z ^ p - (z ^ p - S) := by ring
       rw [e]
-      exact v.map_sub_le (by rw [map_pow]; exact pow_le_one' hz1 _) hlt.le
+      exact v.map_sub_le (by rw [map_pow]; exact pow_le_one hz1 _) hlt.le
     have h2 : v (∑ k ∈ Finset.range N, y k ^ p * S ^ k -
         ∑ k ∈ Finset.range N, y k ^ p * (z ^ p) ^ k) < 1 := by
       rw [← Finset.sum_sub_distrib]
       refine v.map_sum_lt one_ne_zero fun k _ ↦ ?_
       rw [← mul_sub, map_mul, map_pow]
-      refine (mul_le_of_le_one_left zero_le (pow_le_one' (hy1 k) _)).trans_lt ?_
-      refine v.map_pow_sub_pow_lt_one hS1 (by rw [map_pow]; exact pow_le_one' hz1 _) ?_ k
+      refine (mul_le_of_le_one_left zero_le (pow_le_one (hy1 k) _)).trans_lt ?_
+      refine v.map_pow_sub_pow_lt_one hS1 (by rw [map_pow]; exact pow_le_one hz1 _) ?_ k
       rw [← v.map_neg, neg_sub]
       exact hlt
     have h3 : v ((x : Ω) - Z ^ p) < 1 := by

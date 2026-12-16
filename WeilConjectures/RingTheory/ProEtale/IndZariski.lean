@@ -431,13 +431,14 @@ instance prod [Algebra.IndZariski R S] [Algebra.IndZariski R T] :
   have : ∀ i, IndZariski R (F i) := fun | ⟨0⟩ => ‹_› | ⟨1⟩ => ‹_›
   have := pi R F
   let e : (∀ i, F i) ≃ₐ[R] S × T :=
-    { toFun := fun f ↦ (f ⟨0⟩, f ⟨1⟩)
-      invFun := fun p ↦ fun | ⟨0⟩ => p.1 | ⟨1⟩ => p.2
-      left_inv := fun f ↦ by ext ⟨i⟩; fin_cases i <;> rfl
-      right_inv := fun ⟨_, _⟩ ↦ rfl
-      map_mul' := fun _ _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl
-      commutes' := fun _ ↦ rfl }
+    .ofCommutes
+      { toFun := fun f ↦ (f ⟨0⟩, f ⟨1⟩)
+        invFun := fun p ↦ fun | ⟨0⟩ => p.1 | ⟨1⟩ => p.2
+        left_inv := fun f ↦ by ext ⟨i⟩; fin_cases i <;> rfl
+        right_inv := fun ⟨_, _⟩ ↦ rfl
+        map_mul' := fun _ _ ↦ rfl
+        map_add' := fun _ _ ↦ rfl }
+      fun _ ↦ rfl
   exact Algebra.IndZariski.of_equiv (R := R) (S := ∀ i, F i) (T := S × T) e
 
 instance function {ι : Type u} [_root_.Finite ι] (S : Type u) [CommRing S]
@@ -472,7 +473,7 @@ instance : Preorder (AwayIndex M) where
   le_trans _ _ _ h₁ h₂ := h₁.trans h₂
 
 instance : IsDirected (AwayIndex M) (· ≤ ·) :=
-  ⟨fun m m' ↦ ⟨⟨m.val * m'.val, M.mul_mem m.2 m'.2⟩,
+  ⟨fun m m' ↦ ⟨⟨m.val * m'.val, M.mul_mem m.property m'.property⟩,
     ⟨m'.val, rfl⟩, ⟨m.val, mul_comm _ _⟩⟩⟩
 
 instance : Nonempty (AwayIndex M) := ⟨⟨1, M.one_mem⟩⟩
@@ -543,12 +544,12 @@ noncomputable def awayColimitPresentation (R : Type u) [CommRing R] (M : Submono
   isColimit :=
     { desc c := CommAlgCat.ofHom <| IsLocalization.liftAlgHom (M := M)
         (f := Algebra.ofId R c.pt) fun y ↦ by
-          have key : (c.ι.app ⟨y.val, y.2⟩).hom
+          have key : (c.ι.app ⟨y.val, y.property⟩).hom
               (algebraMap R (Localization.Away y.val) y.val) = algebraMap R c.pt y.val :=
-            (c.ι.app ⟨y.val, y.2⟩).hom.commutes y.val
+            (c.ι.app ⟨y.val, y.property⟩).hom.commutes y.val
           rw [Algebra.ofId_apply, ← key]
           exact (IsLocalization.Away.algebraMap_isUnit (S := Localization.Away y.val) y.val).map
-            (c.ι.app ⟨y.val, y.2⟩).hom
+            (c.ι.app ⟨y.val, y.property⟩).hom
       fac c m := by
         refine CommAlgCat.hom_ext ?_
         have : Subsingleton (((awayDiag R M).obj m : Type u) →ₐ[R] (c.pt : Type u)) :=
@@ -712,7 +713,7 @@ lemma away_hom_ext {B X : CommRingCat.{u}} {b : B}
 
 lemma mem_powers_map {B C : CommRingCat.{u}} (φ : B ⟶ C) (b : B) (c : C)
     (h : φ.hom b = c) (y : Submonoid.powers b) : φ.hom y ∈ Submonoid.powers c := by
-  obtain ⟨n, hn⟩ := y.2
+  obtain ⟨n, hn⟩ := y.property
   have hn' : b ^ n = (y : B) := hn
   exact ⟨n, show c ^ n = φ.hom y by rw [← h, ← map_pow, hn']⟩
 
@@ -1106,7 +1107,7 @@ theorem isLocalizationAway_of_witnesses
       z * algebraMap B L x.2 = algebraMap B L x.1 := by
     intro z
     obtain ⟨w, dy, hz⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers ĝ) z
-    obtain ⟨N, hN⟩ := dy.2
+    obtain ⟨N, hN⟩ := dy.property
     have hN' : ĝ ^ N = (dy : W) := hN
     have hzg : z * algebraMap W L ĝ ^ N = algebraMap W L w := by
       rw [← hz, ← map_pow, hN']
@@ -1466,7 +1467,7 @@ lemma exists_e2c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
   -- the image of `a` in the localization is a fraction over `S`
   obtain ⟨⟨dS, dsel⟩, hsurj⟩ := IsLocalization.surj (M := Submonoid.powers sS)
     (S := Localization.Away gA) (algebraMap A (Localization.Away gA) (v₀.hom a))
-  obtain ⟨n, hn⟩ := dsel.2
+  obtain ⟨n, hn⟩ := dsel.property
   have hn' : sS ^ n = (dsel : S) := hn
   -- translate into an equation in `A`
   have hA : algebraMap A (Localization.Away gA) (v₀.hom a * g.hom (sS ^ n)) =
@@ -1483,7 +1484,7 @@ lemma exists_e2c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
     rw [h1, h2, ← hsurj]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers gA)
     (Localization.Away gA)).mp hA
-  obtain ⟨M, hM⟩ := c.2
+  obtain ⟨M, hM⟩ := c.property
   have hM' : gA ^ M = (c : A) := hM
   rw [← hM'] at hc
   -- find a stage representative for `dS`
@@ -1583,7 +1584,7 @@ lemma exists_u1c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
     rwa [IsScalarTower.algebraMap_apply S A (Localization.Away gA)] at h
   obtain ⟨z, hz⟩ := hsunit.exists_right_inv
   obtain ⟨yA, dy, hyz⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers gA) z
-  obtain ⟨N, hN⟩ := dy.2
+  obtain ⟨N, hN⟩ := dy.property
   have hN' : gA ^ N = (dy : A) := hN
   have hkey : algebraMap A (Localization.Away gA) (g.hom sS * yA) =
       algebraMap A (Localization.Away gA) (gA ^ N) := by
@@ -1603,7 +1604,7 @@ lemma exists_u1c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       _ = algebraMap A (Localization.Away gA) (gA ^ N) := by rw [hz, one_mul]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers gA)
     (Localization.Away gA)).mp hkey
-  obtain ⟨M, hM⟩ := c.2
+  obtain ⟨M, hM⟩ := c.property
   have hM' : gA ^ M = (c : A) := hM
   rw [← hM'] at hc
   -- find a stage representative for `yA`
@@ -1663,7 +1664,7 @@ lemma exists_e3c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
   obtain ⟨⟨dS, dsel⟩, hsurj⟩ := IsLocalization.surj (M := Submonoid.powers sS)
     (S := Localization.Away gA)
     (IsLocalization.mk' (Localization.Away gA) (1 : A) ⟨gA, Submonoid.mem_powers gA⟩)
-  obtain ⟨n, hn⟩ := dsel.2
+  obtain ⟨n, hn⟩ := dsel.property
   have hn' : sS ^ n = (dsel : S) := hn
   have hA : algebraMap A (Localization.Away gA) (g.hom (sS ^ n)) =
       algebraMap A (Localization.Away gA) (g.hom dS * gA) := by
@@ -1696,7 +1697,7 @@ lemma exists_e3c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       _ = algebraMap A (Localization.Away gA) (g.hom dS * gA) := by rw [h2, map_mul]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers gA)
     (Localization.Away gA)).mp hA
-  obtain ⟨M, hM⟩ := c.2
+  obtain ⟨M, hM⟩ := c.property
   have hM' : gA ^ M = (c : A) := hM
   rw [← hM'] at hc
   -- find a stage representative for `dS`
@@ -1789,6 +1790,19 @@ lemma awaySystemCocone_w_apply (c : Cocone D) (j' : J) (r : D.obj j')
         congrArg (fun q ↦ q.hom x) ((awaySystemCocone c j' r).w u)
 
 omit [IsFiltered J] in
+/-- Generalized form of `pieceAt_push_hq` with an arbitrary target element. -/
+lemma pieceAt_push_hq' {j₀ : J} {A₀ : CommRingCat.{u}} {f₀ : D.obj j₀ ⟶ A₀}
+    {k : Under j₀} (selt : D.obj k.right) (q : A₀ ⟶ CommRingCat.of (Localization.Away selt))
+    (hq : f₀ ≫ q =
+      D.map k.hom ≫ CommRingCat.ofHom (algebraMap (D.obj k.right) (Localization.Away selt)))
+    {l : Under j₀} (φ : k.right ⟶ l.right) (hφ : k.hom ≫ φ = l.hom)
+    (selt' : D.obj l.right) (h : (D.map φ).hom selt = selt') :
+    f₀ ≫ q ≫ awayLift (D.map φ) selt selt' h =
+      D.map l.hom ≫ CommRingCat.ofHom (algebraMap (D.obj l.right) (Localization.Away selt')) := by
+  subst h
+  exact pieceAt_push_hq selt q hq (Under.homMk φ hφ)
+
+omit [IsFiltered J] in
 /-- Generalized form of `pieceChi_push` with an arbitrary target element. -/
 lemma pieceChi_push' {j₀ : J} {A₀ : CommRingCat.{u}} {f₀ : D.obj j₀ ⟶ A₀}
     {k : Under j₀} (selt : D.obj k.right) (q : A₀ ⟶ CommRingCat.of (Localization.Away selt))
@@ -1815,6 +1829,93 @@ lemma pieceChi_push' {j₀ : J} {A₀ : CommRingCat.{u}} {f₀ : D.obj j₀ ⟶ 
     rw [pushInr_map_apply, pieceChi_inr, pieceChi_inr]
     rfl
 
+
+/-- Descend the remaining piece data, once the `q` and `U2` data are known at a stage. -/
+lemma exists_pieceAt_of_unit (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
+    {A₀ : CommRingCat.{u}} {f₀ : D.obj j₀ ⟶ A₀} {v₀ : A₀ ⟶ A}
+    (hpo : IsPushout (s.app j₀) f₀ g v₀) (gens : Finset A₀)
+    {k₃ : Under j₀} (ĝ₃ : (pushSystem j₀ f₀).obj k₃) (selk : D.obj k₃.right)
+    (q₃ : A₀ ⟶ CommRingCat.of (Localization.Away selk))
+    (hq₃ : f₀ ≫ q₃ =
+      D.map k₃.hom ≫ CommRingCat.ofHom (algebraMap (D.obj k₃.right) (Localization.Away selk)))
+    (u2z₃ : Localization.Away selk) (hu2₃ : (pieceChi f₀ k₃ selk q₃ hq₃).hom ĝ₃ * u2z₃ = 1)
+    (sS : S) (hsel₃S : (coconeι (Cocone.mk S s) k₃.right).hom selk = sS)
+    (gA : A) (hĝ₃A : ((pushCocone hs hpo).ι.app k₃).hom ĝ₃ = gA)
+    (hloc : (letI : Algebra S A := g.hom.toAlgebra
+      IsLocalization.Away sS (Localization.Away gA))) :
+    ∃ (k : Under j₀) (t : k₃ ⟶ k),
+      Nonempty (PieceAt j₀ f₀ gens k (((pushSystem j₀ f₀).map t).hom ĝ₃)) := by
+  -- descend `U1`
+  obtain ⟨k₄, t₄, hu1₄⟩ := exists_u1c hs hpo ĝ₃ selk sS hsel₃S gA hĝ₃A hloc
+  -- descend `E3`
+  have hsel₄S : (coconeι (Cocone.mk S s) k₄.right).hom
+      ((D.map t₄.right).hom selk) = sS :=
+    (coconeι_w_apply (Cocone.mk S s) t₄.right _).trans hsel₃S
+  have hĝ₄A : ((pushCocone hs hpo).ι.app k₄).hom
+      (((pushSystem j₀ f₀).map t₄).hom ĝ₃) = gA :=
+    (pushCocone_w_apply hs hpo t₄ ĝ₃).trans hĝ₃A
+  obtain ⟨k₅, t₅, he3₅⟩ := exists_e3c hs hpo (((pushSystem j₀ f₀).map t₄).hom ĝ₃)
+    ((D.map t₄.right).hom selk) sS hsel₄S gA hĝ₄A hloc
+  -- descend `E2` for all generators
+  have hsel₅S : (coconeι (Cocone.mk S s) k₅.right).hom
+      ((D.map t₅.right).hom ((D.map t₄.right).hom selk)) = sS :=
+    (coconeι_w_apply (Cocone.mk S s) t₅.right _).trans hsel₄S
+  have hĝ₅A : ((pushCocone hs hpo).ι.app k₅).hom
+      (((pushSystem j₀ f₀).map t₅).hom (((pushSystem j₀ f₀).map t₄).hom ĝ₃)) = gA :=
+    (pushCocone_w_apply hs hpo t₅ _).trans hĝ₄A
+  obtain ⟨k₆, t₆, he2₆⟩ := exists_e2c_batch hs hpo gens
+    (((pushSystem j₀ f₀).map t₅).hom (((pushSystem j₀ f₀).map t₄).hom ĝ₃))
+    ((D.map t₅.right).hom ((D.map t₄.right).hom selk))
+    sS hsel₅S gA hĝ₅A hloc
+  -- assemble the piece data at `k₆`
+  -- push the `q` and `U2` data up to `k₆`
+  let q₄ := q₃ ≫ awayLift (D.map t₄.right) selk _ rfl
+  have hq₄ := pieceAt_push_hq (k := k₃) selk q₃ hq₃ t₄
+  let q₅ := q₄ ≫ awayLift (D.map t₅.right) ((D.map t₄.right).hom selk) _ rfl
+  have hq₅ := pieceAt_push_hq (k := k₄) ((D.map t₄.right).hom selk) q₄ hq₄ t₅
+  let q₆ := q₅ ≫ awayLift (D.map t₆.right)
+    ((D.map t₅.right).hom ((D.map t₄.right).hom selk)) _ rfl
+  have hq₆ := pieceAt_push_hq (k := k₅)
+    ((D.map t₅.right).hom ((D.map t₄.right).hom selk)) q₅ hq₅ t₆
+  set ĝ₄ := ((pushSystem j₀ f₀).map t₄).hom ĝ₃ with hĝ₄
+  set ĝ₅ := ((pushSystem j₀ f₀).map t₅).hom ĝ₄ with hĝ₅
+  set ĝ₆ := ((pushSystem j₀ f₀).map t₆).hom ĝ₅ with hĝ₆
+  have hu2₄ : (pieceChi f₀ k₄ ((D.map t₄.right).hom selk) q₄ hq₄).hom ĝ₄ *
+      (awayLift (D.map t₄.right) selk _ rfl).hom u2z₃ = 1 := by
+    rw [hĝ₄, pieceChi_push_apply (k := k₃) selk q₃ hq₃ t₄ ĝ₃, ← map_mul, hu2₃,
+      map_one]
+  have hu2₅ : (pieceChi f₀ k₅
+      ((D.map t₅.right).hom ((D.map t₄.right).hom selk)) q₅ hq₅).hom ĝ₅ *
+      (awayLift (D.map t₅.right) ((D.map t₄.right).hom selk) _ rfl).hom
+        ((awayLift (D.map t₄.right) selk _ rfl).hom u2z₃) = 1 := by
+    rw [hĝ₅, pieceChi_push_apply (k := k₄) ((D.map t₄.right).hom selk) q₄ hq₄ t₅ ĝ₄,
+      ← map_mul, hu2₄, map_one]
+  have hu2₆ : (pieceChi f₀ k₆
+      ((D.map t₆.right).hom ((D.map t₅.right).hom
+        ((D.map t₄.right).hom selk))) q₆ hq₆).hom ĝ₆ *
+      (awayLift (D.map t₆.right)
+        ((D.map t₅.right).hom ((D.map t₄.right).hom selk)) _ rfl).hom
+        ((awayLift (D.map t₅.right) ((D.map t₄.right).hom selk) _ rfl).hom
+          ((awayLift (D.map t₄.right) selk _ rfl).hom u2z₃)) = 1 := by
+    rw [hĝ₆, pieceChi_push_apply (k := k₅) ((D.map t₅.right).hom ((D.map t₄.right).hom
+      selk)) q₅ hq₅ t₆ ĝ₅, ← map_mul, hu2₅, map_one]
+  -- transport along the composite
+  have heq : ((pushSystem j₀ f₀).map (t₄ ≫ t₅ ≫ t₆)).hom ĝ₃ = ĝ₆ := by
+    rw [hĝ₆, hĝ₅, hĝ₄]
+    simp only [Functor.map_comp]
+    rfl
+  obtain ⟨u1y₆, u1N₆, u1M₆, hu1₆⟩ := (hu1₄.push t₅).push t₆
+  have he3₆ := he3₅.push t₆
+  have P6 : PieceAt j₀ f₀ gens k₆ ĝ₆ :=
+    ⟨(D.map t₆.right).hom ((D.map t₅.right).hom ((D.map t₄.right).hom selk)),
+      q₆, hq₆, u1y₆, u1N₆, u1M₆, hu1₆,
+      (awayLift (D.map t₆.right)
+        ((D.map t₅.right).hom ((D.map t₄.right).hom selk)) _ rfl).hom
+        ((awayLift (D.map t₅.right) ((D.map t₄.right).hom selk) _ rfl).hom
+          ((awayLift (D.map t₄.right) selk _ rfl).hom u2z₃)), hu2₆,
+      fun a ha ↦ he2₆ a ha, he3₆⟩
+  refine ⟨k₆, t₄ ≫ t₅ ≫ t₆, ?_⟩
+  exact ⟨heq.symm ▸ P6⟩
 
 /-- Descend all the piece data to a single stage. -/
 lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
@@ -1851,6 +1952,10 @@ lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       (Localization.Away ((coconeι (Cocone.mk S s) k₁.right).hom ŝ)) :=
     CommRingCat.ofHom (e.symm.toAlgHom.toRingHom.comp
       ((algebraMap A (Localization.Away gA)).comp v₀.hom))
+  have hgS (x : S) : algebraMap A (Localization.Away gA) (g.hom x) =
+      algebraMap S (Localization.Away gA) x := by
+    rw [IsScalarTower.algebraMap_apply S A (Localization.Away gA)]
+    rfl
   -- descend the inverse morphism on `A₀`
   let s'' : (Functor.const (Under k₁.right)).obj (D.obj j₀) ⟶ awaySystem (D := D) k₁.right ŝ :=
     { app := fun m ↦ D.map (k₁.hom ≫ m.hom) ≫
@@ -1887,13 +1992,7 @@ lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       calc v₀.hom (f₀.hom r) = (f₀ ≫ v₀).hom r := rfl
         _ = (s.app j₀ ≫ g).hom r := congrArg (fun q ↦ q.hom r) hpo.w.symm
         _ = g.hom ((coconeι (Cocone.mk S s) j₀).hom r) := rfl
-    rw [h1, h2]
-    have h3 : algebraMap A (Localization.Away gA)
-        (g.hom ((coconeι (Cocone.mk S s) j₀).hom r)) =
-        algebraMap S (Localization.Away gA) ((coconeι (Cocone.mk S s) j₀).hom r) := by
-      rw [IsScalarTower.algebraMap_apply S A (Localization.Away gA)]
-      rfl
-    rw [h3]
+    rw [h1, h2, hgS]
     exact (e.symm.commutes ((coconeι (Cocone.mk S s) j₀).hom r)).symm
   obtain ⟨mq, q', hq'1, hq'2⟩ := MorphismProperty.exists_hom_of_isFinitelyPresentable
     (isColimitAwaySystemCocone hs k₁.right ŝ) hfp s'' f'' h''
@@ -1917,12 +2016,7 @@ lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
         e.symm (algebraMap A (Localization.Away gA)
           (((pushCocone hs hpo).ι.app k₂).hom ((pushInl j₀ f₀ k₂).hom b)))
       rw [pieceChi_inl, awayLift_algebraMap, pushInl_cocone_apply]
-      have h3 : algebraMap A (Localization.Away gA)
-          (g.hom ((coconeι (Cocone.mk S s) k₂.right).hom b)) =
-          algebraMap S (Localization.Away gA) ((coconeι (Cocone.mk S s) k₂.right).hom b) := by
-        rw [IsScalarTower.algebraMap_apply S A (Localization.Away gA)]
-        rfl
-      rw [h3]
+      rw [hgS]
       exact (e.symm.commutes ((coconeι (Cocone.mk S s) k₂.right).hom b)).symm
     · refine CommRingCat.hom_ext (RingHom.ext fun a ↦ ?_)
       change (awayLift (coconeι (Cocone.mk S s) mq.right) _ _ (rAt_cocone k₁.right ŝ mq)).hom
@@ -1970,22 +2064,9 @@ lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
   let q₃ : A₀ ⟶ CommRingCat.of (Localization.Away (rAt k₁.right ŝ m₄)) :=
     q' ≫ awayLift (D.map (uq ≫ v).right) (rAt k₁.right ŝ mq) (rAt k₁.right ŝ m₄) hsel₃
   have hq₃ : f₀ ≫ q₃ = D.map k₃.hom ≫ CommRingCat.ofHom
-      (algebraMap (D.obj k₃.right) (Localization.Away (rAt k₁.right ŝ m₄))) := by
-    refine CommRingCat.hom_ext (RingHom.ext fun r ↦ ?_)
-    change (awayLift (D.map (uq ≫ v).right) _ _ hsel₃).hom (q'.hom (f₀.hom r)) =
-      algebraMap (D.obj k₃.right) (Localization.Away (rAt k₁.right ŝ m₄))
-        ((D.map k₃.hom).hom r)
-    have h1 : q'.hom (f₀.hom r) = algebraMap (D.obj k₂.right)
-        (Localization.Away (rAt k₁.right ŝ mq)) ((D.map k₂.hom).hom r) :=
-      congrArg (fun m ↦ m.hom r) hq₂
-    rw [h1, awayLift_algebraMap]
-    congr 1
-    calc (D.map (uq ≫ v).right).hom ((D.map k₂.hom).hom r)
-        = (D.map k₂.hom ≫ D.map (uq ≫ v).right).hom r := rfl
-      _ = (D.map k₃.hom).hom r := by
-          rw [← D.map_comp]
-          change (D.map ((k₁.hom ≫ mq.hom) ≫ (uq ≫ v).right)).hom r = _
-          rw [Category.assoc, htri]
+      (algebraMap (D.obj k₃.right) (Localization.Away (rAt k₁.right ŝ m₄))) :=
+    pieceAt_push_hq' (k := k₂) (l := k₃) (rAt k₁.right ŝ mq) q' hq₂ (uq ≫ v).right
+      (Under.w t₃) _ hsel₃
   -- now descend the remaining witnesses, starting from `k₃`
   set ĝ₃ := ((pushSystem j₀ f₀).map (t₁ ≫ t₂ ≫ t₃)).hom ĝ₀ with hĝ₃
   have hĝ₃' : ĝ₃ = ((pushSystem j₀ f₀).map t₃).hom
@@ -2006,22 +2087,8 @@ lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
   have hu2₃ : (pieceChi f₀ k₃ (rAt k₁.right ŝ m₄) q₃ hq₃).hom ĝ₃ * u2z₃ = 1 := by
     have hχmor : (pushSystem j₀ f₀).map t₃ ≫ pieceChi f₀ k₃ (rAt k₁.right ŝ m₄) q₃ hq₃ =
         pieceChi f₀ k₂ (rAt k₁.right ŝ mq) q' hq₂ ≫
-          awayLift (D.map (uq ≫ v).right) (rAt k₁.right ŝ mq) (rAt k₁.right ŝ m₄) hsel₃ := by
-      apply (pushSquare j₀ f₀ k₂).hom_ext
-      · refine CommRingCat.hom_ext (RingHom.ext fun b ↦ ?_)
-        change (pieceChi f₀ k₃ (rAt k₁.right ŝ m₄) q₃ hq₃).hom
-            (((pushSystem j₀ f₀).map t₃).hom ((pushInl j₀ f₀ k₂).hom b)) =
-          (awayLift (D.map (uq ≫ v).right) _ _ hsel₃).hom
-            ((pieceChi f₀ k₂ (rAt k₁.right ŝ mq) q' hq₂).hom ((pushInl j₀ f₀ k₂).hom b))
-        rw [pushInl_map_apply, pieceChi_inl, pieceChi_inl, awayLift_algebraMap]
-        rfl
-      · refine CommRingCat.hom_ext (RingHom.ext fun a ↦ ?_)
-        change (pieceChi f₀ k₃ (rAt k₁.right ŝ m₄) q₃ hq₃).hom
-            (((pushSystem j₀ f₀).map t₃).hom ((pushInr j₀ f₀ k₂).hom a)) =
-          (awayLift (D.map (uq ≫ v).right) _ _ hsel₃).hom
-            ((pieceChi f₀ k₂ (rAt k₁.right ŝ mq) q' hq₂).hom ((pushInr j₀ f₀ k₂).hom a))
-        rw [pushInr_map_apply, pieceChi_inr, pieceChi_inr]
-        rfl
+          awayLift (D.map (uq ≫ v).right) (rAt k₁.right ŝ mq) (rAt k₁.right ŝ m₄) hsel₃ :=
+      pieceChi_push' (k := k₂) (l := k₃) (rAt k₁.right ŝ mq) q' hq₂ t₃ _ hsel₃ hq₃
     have hχval : (pieceChi f₀ k₃ (rAt k₁.right ŝ m₄) q₃ hq₃).hom ĝ₃ =
         ((awaySystem (D := D) k₁.right ŝ).map (uq ≫ v)).hom
           ((pieceChi f₀ k₂ (rAt k₁.right ŝ mq) q' hq₂).hom
@@ -2052,81 +2119,14 @@ lemma exists_pieceAt (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       ((awaySystem (D := D) k₁.right ŝ).map (uz ≫ v)).hom zhat = 1
     rw [hcompq, hcompz]
     exact hv'
-  -- descend `U1`
-  obtain ⟨k₄, t₄, hu1₄⟩ := exists_u1c hs hpo ĝ₃ (rAt k₁.right ŝ m₄)
-    ((coconeι (Cocone.mk S s) k₁.right).hom ŝ) hsel₃S gA hĝ₃A hloc
-  -- descend `E3`
-  have hsel₄S : (coconeι (Cocone.mk S s) k₄.right).hom
-      ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) =
-      (coconeι (Cocone.mk S s) k₁.right).hom ŝ :=
-    (coconeι_w_apply (Cocone.mk S s) t₄.right _).trans hsel₃S
-  have hĝ₄A : ((pushCocone hs hpo).ι.app k₄).hom
-      (((pushSystem j₀ f₀).map t₄).hom ĝ₃) = gA :=
-    (pushCocone_w_apply hs hpo t₄ ĝ₃).trans hĝ₃A
-  obtain ⟨k₅, t₅, he3₅⟩ := exists_e3c hs hpo (((pushSystem j₀ f₀).map t₄).hom ĝ₃)
-    ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))
-    ((coconeι (Cocone.mk S s) k₁.right).hom ŝ) hsel₄S gA hĝ₄A hloc
-  -- descend `E2` for all generators
-  have hsel₅S : (coconeι (Cocone.mk S s) k₅.right).hom
-      ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))) =
-      (coconeι (Cocone.mk S s) k₁.right).hom ŝ :=
-    (coconeι_w_apply (Cocone.mk S s) t₅.right _).trans hsel₄S
-  have hĝ₅A : ((pushCocone hs hpo).ι.app k₅).hom
-      (((pushSystem j₀ f₀).map t₅).hom (((pushSystem j₀ f₀).map t₄).hom ĝ₃)) = gA :=
-    (pushCocone_w_apply hs hpo t₅ _).trans hĝ₄A
-  obtain ⟨k₆, t₆, he2₆⟩ := exists_e2c_batch hs hpo gens
-    (((pushSystem j₀ f₀).map t₅).hom (((pushSystem j₀ f₀).map t₄).hom ĝ₃))
-    ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)))
-    ((coconeι (Cocone.mk S s) k₁.right).hom ŝ) hsel₅S gA hĝ₅A hloc
-  -- assemble the piece data at `k₆`
-  -- push the `q` and `U2` data up to `k₆`
-  let q₄ := q₃ ≫ awayLift (D.map t₄.right) (rAt k₁.right ŝ m₄) _ rfl
-  have hq₄ := pieceAt_push_hq (k := k₃) (rAt k₁.right ŝ m₄) q₃ hq₃ t₄
-  let q₅ := q₄ ≫ awayLift (D.map t₅.right) ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) _ rfl
-  have hq₅ := pieceAt_push_hq (k := k₄) ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) q₄ hq₄ t₅
-  let q₆ := q₅ ≫ awayLift (D.map t₆.right)
-    ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))) _ rfl
-  have hq₆ := pieceAt_push_hq (k := k₅)
-    ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))) q₅ hq₅ t₆
-  set ĝ₄ := ((pushSystem j₀ f₀).map t₄).hom ĝ₃ with hĝ₄
-  set ĝ₅ := ((pushSystem j₀ f₀).map t₅).hom ĝ₄ with hĝ₅
-  set ĝ₆ := ((pushSystem j₀ f₀).map t₆).hom ĝ₅ with hĝ₆
-  have hu2₄ : (pieceChi f₀ k₄ ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) q₄ hq₄).hom ĝ₄ *
-      (awayLift (D.map t₄.right) (rAt k₁.right ŝ m₄) _ rfl).hom u2z₃ = 1 := by
-    rw [hĝ₄, pieceChi_push_apply (k := k₃) (rAt k₁.right ŝ m₄) q₃ hq₃ t₄ ĝ₃, ← map_mul, hu2₃,
-      map_one]
-  have hu2₅ : (pieceChi f₀ k₅
-      ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))) q₅ hq₅).hom ĝ₅ *
-      (awayLift (D.map t₅.right) ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) _ rfl).hom
-        ((awayLift (D.map t₄.right) (rAt k₁.right ŝ m₄) _ rfl).hom u2z₃) = 1 := by
-    rw [hĝ₅, pieceChi_push_apply (k := k₄) ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) q₄ hq₄ t₅ ĝ₄,
-      ← map_mul, hu2₄, map_one]
-  have hu2₆ : (pieceChi f₀ k₆
-      ((D.map t₆.right).hom ((D.map t₅.right).hom
-        ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)))) q₆ hq₆).hom ĝ₆ *
-      (awayLift (D.map t₆.right)
-        ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))) _ rfl).hom
-        ((awayLift (D.map t₅.right) ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) _ rfl).hom
-          ((awayLift (D.map t₄.right) (rAt k₁.right ŝ m₄) _ rfl).hom u2z₃)) = 1 := by
-    rw [hĝ₆, pieceChi_push_apply (k := k₅) ((D.map t₅.right).hom ((D.map t₄.right).hom
-      (rAt k₁.right ŝ m₄))) q₅ hq₅ t₆ ĝ₅, ← map_mul, hu2₅, map_one]
-  -- transport along the composite
-  have heq : ((pushSystem j₀ f₀).map (t₁ ≫ t₂ ≫ t₃ ≫ t₄ ≫ t₅ ≫ t₆)).hom ĝ₀ = ĝ₆ := by
-    rw [hĝ₆, hĝ₅, hĝ₄, hĝ₃]
+  obtain ⟨k, t, ⟨P⟩⟩ := exists_pieceAt_of_unit hs hpo gens ĝ₃ (rAt k₁.right ŝ m₄) q₃ hq₃ u2z₃
+    hu2₃ _ hsel₃S gA hĝ₃A hloc
+  have heq : ((pushSystem j₀ f₀).map (t₁ ≫ t₂ ≫ t₃ ≫ t)).hom ĝ₀ =
+      ((pushSystem j₀ f₀).map t).hom ĝ₃ := by
+    rw [hĝ₃]
     simp only [Functor.map_comp]
     rfl
-  obtain ⟨u1y₆, u1N₆, u1M₆, hu1₆⟩ := (hu1₄.push t₅).push t₆
-  have he3₆ := he3₅.push t₆
-  have P6 : PieceAt j₀ f₀ gens k₆ ĝ₆ :=
-    ⟨(D.map t₆.right).hom ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))),
-      q₆, hq₆, u1y₆, u1N₆, u1M₆, hu1₆,
-      (awayLift (D.map t₆.right)
-        ((D.map t₅.right).hom ((D.map t₄.right).hom (rAt k₁.right ŝ m₄))) _ rfl).hom
-        ((awayLift (D.map t₅.right) ((D.map t₄.right).hom (rAt k₁.right ŝ m₄)) _ rfl).hom
-          ((awayLift (D.map t₄.right) (rAt k₁.right ŝ m₄) _ rfl).hom u2z₃)), hu2₆,
-      fun a ha ↦ he2₆ a ha, he3₆⟩
-  refine ⟨k₆, t₁ ≫ t₂ ≫ t₃ ≫ t₄ ≫ t₅ ≫ t₆, ?_⟩
-  exact ⟨heq.symm ▸ P6⟩
+  exact ⟨k, t₁ ≫ t₂ ≫ t₃ ≫ t, ⟨heq ▸ P⟩⟩
 
 end Descent
 
@@ -2205,7 +2205,7 @@ lemma exists_isPushout_isLocalIso (hs : IsColimit (Cocone.mk S s)) {g : S ⟶ A}
       IsPushout (s.app j₁) f₁ g v₁ ∧ f₁.hom.IsLocalIso := by
   classical
   -- generators of `A₀`
-  have hfpres : f₀.hom.FinitePresentation := hf₀.2
+  have hfpres : f₀.hom.FinitePresentation := hf₀.finitePresentation
   have hftype : (letI := f₀.hom.toAlgebra; Algebra.FiniteType (D.obj j₀) A₀) := by
     let := f₀.hom.toAlgebra
     have : Algebra.FinitePresentation (D.obj j₀) A₀ := hfpres
@@ -2254,7 +2254,7 @@ lemma exists_isPushout_isLocalIso (hs : IsColimit (Cocone.mk S s)) {g : S ⟶ A}
     fun i ↦ (pushCocone_w_apply hs hpo tc (ĝr i)).trans (hĝrimg i)
   obtain ⟨kf, tf, hPf⟩ := exists_pieceAt_family hs hpo hfp gens n
     (fun i ↦ ((pushSystem j₀ f₀).map tc).hom (ĝr i)) (fun i ↦ (gf i : A)) himgc
-    (fun i ↦ (gf i).2)
+    (fun i ↦ (gf i).property)
   -- the final stage and its elements
   set ĝf : Fin n → (pushSystem j₀ f₀).obj kf := fun i ↦
     ((pushSystem j₀ f₀).map tf).hom (((pushSystem j₀ f₀).map tc).hom (ĝr i)) with hĝf
@@ -2403,7 +2403,8 @@ lemma isStableUnderBaseChange : RingHom.IsStableUnderBaseChange RingHom.IndZaris
   rw [iff_ind_isLocalIso] at hRS ⊢
   rw [← CommRingCat.isPushout_iff_isPushout] at hpush
   exact (inferInstance : (MorphismProperty.ind
-    (RingHom.toMorphismProperty RingHom.IsLocalIso)).IsStableUnderCobaseChange).1 hpush.flip hRS
+    (RingHom.toMorphismProperty RingHom.IsLocalIso)).IsStableUnderCobaseChange).of_isPushout
+        hpush.flip hRS
 
 end RingHom.IndZariski
 

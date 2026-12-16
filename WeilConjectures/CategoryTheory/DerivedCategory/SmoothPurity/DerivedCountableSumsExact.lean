@@ -155,7 +155,7 @@ private theorem isIsoMapCoproduct
     change Sigma.ι _ j ≫ ((PreservesCoproduct.iso H K).inv ≫ H.map (Limits.Sigma.map f)) =
       Sigma.ι _ j ≫ (Limits.Sigma.map (fun j ↦ H.map (f j)) ≫
         (PreservesCoproduct.iso H M).inv)
-    simp only [PreservesCoproduct.inv_hom, ← Category.assoc, ι_comp_sigmaComparison,
+    simp only [PreservesCoproduct.iso_inv, ← Category.assoc, ι_comp_sigmaComparison,
       Limits.Sigma.ι_map, ← H.map_comp]
     rw [Category.assoc, ι_comp_sigmaComparison, ← H.map_comp]
   rw [he]

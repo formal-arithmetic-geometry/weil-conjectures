@@ -48,7 +48,7 @@ instance essentiallySmall_extensions [LocallySmall.{w} C] (P₁ P₃ : ObjectPro
     ObjectProperty.EssentiallySmall.{w} (extensions P₁ P₃) := by
   obtain ⟨Q₁, _, hQ₁⟩ := EssentiallySmall.exists_small_le' P₁
   obtain ⟨Q₃, _, hQ₃⟩ := EssentiallySmall.exists_small_le' P₃
-  let ι := Σ (A : Subtype Q₁) (B : Subtype Q₃), B.1 ⟶ A.1⟦(1 : ℤ)⟧
+  let ι := Σ (A : Subtype Q₁) (B : Subtype Q₃), B.val ⟶ A.val⟦(1 : ℤ)⟧
   have h (x : ι) := distinguished_cocone_triangle₂ x.2.2
   choose Y a b hT using h
   refine ⟨ofObj Y, inferInstance, fun X ⟨T, hT', h₁, h₃, ⟨e⟩⟩ ↦ ?_⟩

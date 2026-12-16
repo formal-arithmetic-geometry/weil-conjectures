@@ -145,8 +145,7 @@ section RestrictionProof
 
 attribute [local implicit_reducible] MorphismProperty Scheme.Etale Scheme.ProEt
   Scheme.smallEtaleTopology Scheme.toProEt MorphismProperty.Over.pullback
-  Functor.sheafPushforwardContinuous MorphismProperty.Comma.changeProp
-  MorphismProperty.Over.mk Scheme.instCategoryEtale Scheme.instCategoryProEt
+  Functor.sheafPushforwardContinuous Scheme.instCategoryEtale Scheme.instCategoryProEt
 
 private local instance etale_cont {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (MorphismProperty.Over.pullback @Etale ⊤ f).IsContinuous

@@ -163,7 +163,7 @@ theorem exists_transcendental_functionField [X.Over (Spec (.of k))] [IsIntegral 
   let : Algebra k (X.presheaf.stalk x) :=
     ((X.presheaf.germ ⊤ x trivial).hom.comp (globalSectionsRingHom k (X := X))).toAlgebra
   by_contra! h
-  have : Algebra.IsAlgebraic k X.functionField := ⟨fun t ↦ not_not.mp (h t)⟩
+  have : Algebra.IsAlgebraic k X.functionField := ⟨fun t ↦ h t⟩
   have hinj : Function.Injective (algebraMap (X.presheaf.stalk x) X.functionField) :=
     IsFractionRing.injective _ _
   have : Algebra.IsAlgebraic k (X.presheaf.stalk x) :=
@@ -570,8 +570,8 @@ theorem exists_isFinite_flat_hom_projectiveLine :
       rw [this]
     · have : IsEmpty (Limits.pullback (𝒰.f c) (𝒰.f d) : Scheme) := by
         refine ⟨fun z ↦ hcd ?_⟩
-        have h₁ := ((pullback.fst (𝒰.f c) (𝒰.f d)) z).2
-        have h₂ := ((pullback.snd (𝒰.f c) (𝒰.f d)) z).2
+        have h₁ := ((pullback.fst (𝒰.f c) (𝒰.f d)) z).property
+        have h₂ := ((pullback.snd (𝒰.f c) (𝒰.f d)) z).property
         have h : 𝒰.f c (pullback.fst (𝒰.f c) (𝒰.f d) z) =
             𝒰.f d (pullback.snd (𝒰.f c) (𝒰.f d) z) := by
           rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.condition]
@@ -732,12 +732,14 @@ theorem maximalIdeal_stalk_eq_span_germ_of_isOpenImmersion {Y : Scheme.{u}} {R :
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal w.asIdeal,
       congrArg (Ideal.map (algebraMap R (Localization.AtPrime w.asIdeal))) hw, Ideal.map_span,
       Set.image_singleton]
-  have : (maximalIdeal (Y.presheaf.stalk (χ w))).map e = maximalIdeal _ :=
-    IsLocalRing.eq_maximalIdeal (Ideal.map_isMaximal_of_equiv e)
-  rw [hmax, ← hg, ← Set.image_singleton, ← Ideal.map_span] at this
-  have h := congrArg (Ideal.comap e) this
-  rwa [Ideal.comap_map_of_bijective _ e.bijective,
-    Ideal.comap_map_of_bijective _ e.bijective] at h
+  have : (maximalIdeal (Y.presheaf.stalk (χ w))).map e.toRingHom =
+      maximalIdeal (Localization.AtPrime w.asIdeal) :=
+    IsLocalRing.eq_maximalIdeal
+      (Ideal.map_isMaximal_of_equiv e (p := maximalIdeal (Y.presheaf.stalk (χ w))))
+  rw [hmax, ← hg, ← Set.image_singleton, ← RingEquiv.coe_toRingHom e, ← Ideal.map_span] at this
+  have h := congrArg (Ideal.comap e.toRingHom) this
+  rwa [Ideal.comap_map_of_bijective e.toRingHom e.bijective,
+    Ideal.comap_map_of_bijective e.toRingHom e.bijective] at h
 
 /-- For an open immersion `χ : Spec R ⟶ Y`, a point `w` and `a ∈ R` outside `w`, the germ of
 `a` at `χ w` is a unit. -/
@@ -759,7 +761,8 @@ theorem _root_.MvPolynomial.isMaximal_span_X_of_unique {K : Type*} [Field K] {σ
     [Unique σ] : (Ideal.span {MvPolynomial.X (R := K) (default : σ)}).IsMaximal := by
   let e := MvPolynomial.uniqueAlgEquiv (R := K) σ
   have h : Ideal.span {MvPolynomial.X (R := K) (default : σ)} =
-      Ideal.comap e.toRingEquiv (Ideal.span {Polynomial.X}) := by
+      Ideal.comap (e.toRingEquiv : MvPolynomial σ K →+* Polynomial K)
+        (Ideal.span {Polynomial.X}) := by
     rw [← Ideal.map_symm, Ideal.map_span, Set.image_singleton]
     congr 2
     change _ = Polynomial.eval₂ MvPolynomial.C (MvPolynomial.X default) Polynomial.X
@@ -791,7 +794,7 @@ theorem finsum_ord_eq_finrank [IsProper (X ↘ Spec (.of k))] [IsAlgClosed k] [I
   have := SmoothOfRelativeDimension.smooth 1 (Y ↘ Spec (.of k))
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian (Y ↘ Spec (.of k))
   obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWV⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyV V.2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyV V.is_open'
   replace hW : IsAffineOpen W := hW
   have hU : IsAffineOpen (π ⁻¹ᵁ W) := hW.preimage π
   have := hW.isOpenImmersion_fromSpec
@@ -815,7 +818,7 @@ theorem finsum_ord_eq_finrank [IsProper (X ↘ Spec (.of k))] [IsAlgClosed k] [I
       (by rw [hU.opensRange_fromSpec, hW.opensRange_fromSpec])).flip
   have hrank : π.finrank (genericPoint Y) = Module.finrank Γ(Y, W) Γ(X, π ⁻¹ᵁ W) := by
     have hη : genericPoint Y ∈ W :=
-      (genericPoint_spec Y).mem_open_set_iff W.2 |>.mpr ⟨y, trivial, hyW⟩
+      (genericPoint_spec Y).mem_open_set_iff W.is_open' |>.mpr ⟨y, trivial, hyW⟩
     have h₁ := Scheme.Hom.finrank_of_isPullback _ _ _ _ hpb (hW.primeIdealOf ⟨_, hη⟩)
     rw [hW.fromSpec_primeIdealOf] at h₁
     rw [← h₁, show φ = CommRingCat.ofHom (algebraMap Γ(Y, W) Γ(X, π ⁻¹ᵁ W)) from rfl,
@@ -830,14 +833,14 @@ theorem finsum_ord_eq_finrank [IsProper (X ↘ Spec (.of k))] [IsAlgClosed k] [I
         (π.app V t))) x) = ∑ᶠ x ∈ {x | π x = y}, G x :=
     finsum_congr fun x ↦ finsum_congr fun hx ↦ by
       simp only [G, dite_eq_left (show π x ∈ V from hx ▸ hyV)]
-  let e : p.primesOver Γ(X, π ⁻¹ᵁ W) → X := fun q ↦ hU.fromSpec ⟨q.1, q.2.1⟩
+  let e : p.primesOver Γ(X, π ⁻¹ᵁ W) → X := fun q ↦ hU.fromSpec ⟨q.val, q.property.1⟩
   have he : Function.Injective e := fun q q' h ↦
     Subtype.ext (congrArg PrimeSpectrum.asIdeal (hU.fromSpec.isOpenEmbedding.injective h))
   have hπe (q : p.primesOver Γ(X, π ⁻¹ᵁ W)) : π (e q) = y := by
-    have hq : Spec.map φ ⟨q.1, q.2.1⟩ = hW.primeIdealOf ⟨y, hyW⟩ :=
-      PrimeSpectrum.ext (Ideal.LiesOver.over (P := q.1) (p := p)).symm
-    calc π (e q) = hW.fromSpec (Spec.map φ ⟨q.1, q.2.1⟩) :=
-          (congrArg (fun f ↦ f ⟨q.1, q.2.1⟩)
+    have hq : Spec.map φ ⟨q.val, q.property.1⟩ = hW.primeIdealOf ⟨y, hyW⟩ :=
+      PrimeSpectrum.ext (Ideal.LiesOver.over (P := q.val) (p := p)).symm
+    calc π (e q) = hW.fromSpec (Spec.map φ ⟨q.val, q.property.1⟩) :=
+          (congrArg (fun f ↦ f ⟨q.val, q.property.1⟩)
             (IsAffineOpen.SpecMap_appLE_fromSpec π hW hU le_rfl)).symm
       _ = y := by rw [hq]; exact hW.fromSpec_primeIdealOf _
   have hrange : Set.range e = {x | π x = y} := by
@@ -862,11 +865,11 @@ theorem finsum_ord_eq_finrank [IsProper (X ↘ Spec (.of k))] [IsAlgClosed k] [I
   have hxy : π (e q) = y := hπe q
   have hxV : π (e q) ∈ V := hxy ▸ hyV
   have hxU : e q ∈ π ⁻¹ᵁ W := show π (e q) ∈ W from hxy ▸ hyW
-  have hpq : hU.primeIdealOf ⟨e q, hxU⟩ = ⟨q.1, q.2.1⟩ := by
-    generalize hr : (⟨q.1, q.2.1⟩ : PrimeSpectrum Γ(X, π ⁻¹ᵁ W)) = r
+  have hpq : hU.primeIdealOf ⟨e q, hxU⟩ = ⟨q.val, q.property.1⟩ := by
+    generalize hr : (⟨q.val, q.property.1⟩ : PrimeSpectrum Γ(X, π ⁻¹ᵁ W)) = r
     have h : (⟨e q, hxU⟩ : (π ⁻¹ᵁ W : X.Opens)) = hU.isoSpec.inv r := by
       apply Subtype.ext
-      change hU.fromSpec ⟨q.1, q.2.1⟩ = (π ⁻¹ᵁ W).ι (hU.isoSpec.inv r)
+      change hU.fromSpec ⟨q.val, q.property.1⟩ = (π ⁻¹ᵁ W).ι (hU.isoSpec.inv r)
       rw [hr]
       exact (congrArg (fun f ↦ f r) hU.isoSpec_inv_ι).symm
     rw [IsAffineOpen.primeIdealOf, h]
@@ -923,9 +926,9 @@ theorem finsum_ord_eq_finrank [IsProper (X ↘ Spec (.of k))] [IsAlgClosed k] [I
   have : Algebra.FiniteType k Γ(X, π ⁻¹ᵁ W) := Algebra.FiniteType.trans (S := Γ(Y, W))
     inferInstance inferInstance
   have hpmax : p.IsMaximal := hW.primeIdealOf_isMaximal_of_isClosed ⟨y, hyW⟩ hy
-  have : q.1.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := Γ(Y, W)) _
-    ((Ideal.LiesOver.over (P := q.1) (p := p)) ▸ hpmax)
-  rw [Ideal.inertiaDeg_eq_one_of_isAlgClosed (k := k) p q.1, Nat.cast_one, mul_one]
+  have : q.val.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := Γ(Y, W)) _
+    ((Ideal.LiesOver.over (P := q.val) (p := p)) ▸ hpmax)
+  rw [Ideal.inertiaDeg_eq_one_of_isAlgClosed (k := k) p q.val, Nat.cast_one, mul_one]
   -- the ramification index is the order of vanishing
   let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨e q, hxU⟩
   have hloc := hU.isLocalization_stalk ⟨e q, hxU⟩
@@ -950,7 +953,7 @@ theorem finsum_ord_eq_finrank [IsProper (X ↘ Spec (.of k))] [IsAlgClosed k] [I
       Ideal.span {X.presheaf.germ (π ⁻¹ᵁ V) (e q) hxV (π.app V t)} := by
     rw [hcomp, ← Ideal.map_map, IsLocalization.AtPrime.map_eq_maximalIdeal, ht',
       Ideal.map_span, Set.image_singleton, Scheme.Hom.germ_stalkMap_apply]
-  rw [Ideal.ramificationIdx_eq_ord p q.1 _ hs]
+  rw [Ideal.ramificationIdx_eq_ord p q.val _ hs]
 
 /-- **The order of a rational function along a chart of `ℙ¹`.** Let `π : X ⟶ ℙ¹_k` be finite
 flat, and let `χ : Spec k[T] ⟶ ℙ¹_k` be an open immersion through which the generic point
@@ -991,7 +994,7 @@ theorem exists_finsum_ord_chart [IsIntegral X] [IsLocallyNoetherian X]
     let z : Spec X.functionField := IsLocalRing.closedPoint X.functionField
     let F := X.fromSpecFunctionField ≫ π
     have hηV : genericPoint X ∈ π ⁻¹ᵁ V :=
-      ((genericPoint_spec X).mem_open_set_iff (π ⁻¹ᵁ V).2).mpr ⟨x, trivial, hx⟩
+      ((genericPoint_spec X).mem_open_set_iff (π ⁻¹ᵁ V).is_open').mpr ⟨x, trivial, hx⟩
     have hz : z ∈ F ⁻¹ᵁ V := by
       change F z ∈ V
       rw [show F = _ from hχ]

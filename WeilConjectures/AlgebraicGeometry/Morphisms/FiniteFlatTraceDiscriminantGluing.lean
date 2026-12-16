@@ -31,10 +31,10 @@ namespace AlgebraicGeometry.Scheme
 
 private theorem traceDiscriminantSectionIdeal_eq_span
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)),
-      traceDiscriminantSectionIdeal f U = Ideal.span {Algebra.discr Γ(Y, U.1) b} := by
-  let := (f.app U.1).hom.toAlgebra
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)),
+      traceDiscriminantSectionIdeal f U = Ideal.span {Algebra.discr Γ(Y, U.val) b} := by
+  let := (f.app U.val).hom.toAlgebra
   intro n b
   apply le_antisymm
   · exact (iInf_le_of_le U (iInf_le_of_le le_rfl
@@ -42,7 +42,7 @@ private theorem traceDiscriminantSectionIdeal_eq_span
         simp only [homOfLE_refl, op_id, CategoryTheory.Functor.map_id,
           CommRingCat.hom_id, Ideal.comap_id])
   · refine le_iInf fun V ↦ le_iInf fun h ↦ ?_
-    let := (f.app V.1).hom.toAlgebra
+    let := (f.app V.val).hom.toAlgebra
     refine le_iInf fun m ↦ le_iInf fun c ↦ ?_
     rw [← Ideal.map_le_iff_le_comap]
     exact (trace_discriminant_span_map_affine_restriction f U V h n m b c).le
@@ -51,10 +51,10 @@ private theorem traceDiscriminantSectionIdeal_eq_span
 theorem exists_ideal_locally_eq_trace_discriminant_of_finite_flat
     {X Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (f : X ⟶ Y) [IsFinite f] [Flat f] :
-    ∃ J : Y.IdealSheafData, ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.1 ∧
-      (letI := (f.app U.1).hom.toAlgebra
-       ∃ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)),
-         J.ideal U = Ideal.span {Algebra.discr Γ(Y, U.1) b}) := by
+    ∃ J : Y.IdealSheafData, ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.val ∧
+      (letI := (f.app U.val).hom.toAlgebra
+       ∃ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)),
+         J.ideal U = Ideal.span {Algebra.discr Γ(Y, U.val) b}) := by
   let J : Y.IdealSheafData :=
     { ideal := traceDiscriminantSectionIdeal f
       map_ideal_basicOpen := traceDiscriminantSectionIdeal_map_basicOpen f }

@@ -196,10 +196,16 @@ theorem preservesCoproducts_closedRightAdjoint
     [LocallyOfFiniteType f] [QuasiCompact f] (I : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete I)
       (R(lowerStar (ModuleCat.{u + 1} C) g)).rightAdjoint := by
-  let : HasCoproducts.{u + 1} (DerivedCategoryModule C X) :=
+  have : HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} C)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  have : HasCoproducts.{u + 1} (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} C)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  let hX : HasCoproducts.{u + 1} (DerivedCategoryModule C X) :=
     CategoryTheory.derived_hasCoproducts
-  let : HasCoproducts.{u + 1} (DerivedCategoryModule C Z) :=
+  let hZ : HasCoproducts.{u + 1} (DerivedCategoryModule C Z) :=
     CategoryTheory.derived_hasCoproducts
+  have := hX.hasColimitsOfShape_discrete I
+  have := hZ.hasColimitsOfShape_discrete I
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : IsNoetherian X := ⟨⟩
@@ -218,8 +224,9 @@ theorem preservesCoproducts_closedRightAdjoint
   let Q := R(lowerStar (ModuleCat.{u + 1} C) W.ι)
   have : PreservesColimitsOfShape (Discrete I) Q :=
     preservesCoproducts_rightDerivedLowerStar C W.ι hcd I
-  have : J.IsLeftAdjoint :=
-    (mapDerivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} C) W.ι).isLeftAdjoint
+  have : PreservesColimitsOfShape (Discrete I) J :=
+    (mapDerivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} C) W.ι)
+      |>.leftAdjoint_preservesColimits.preservesColimitsOfShape
   obtain ⟨δ, hδ⟩ := exists_etale_closedSupportTriangle C g W.ι hij
   have : PreservesColimitsOfShape (Discrete I) (G ⋙ F) :=
     preservesCoproducts_of_triangle (G ⋙ F) (J ⋙ Q)

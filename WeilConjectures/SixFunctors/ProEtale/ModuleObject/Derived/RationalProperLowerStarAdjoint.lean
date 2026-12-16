@@ -51,7 +51,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- If `Rg_*` on `Dᵇc(-)⟦𝒪̲_E⟧` is a left adjoint, so is `Rg_*` on `Dᵇc(-)⟦E̲⟧` (inverting ℓ). -/
 theorem isLeftAdjoint_boundedConstructibleLowerStar_continuousMapRingObj_of_padicIntegersRingObj
-    [(PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g).IsLeftAdjoint] :
+    [(PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g).IsLeftAdjoint] :
     (ContinuousMapRingObj.boundedConstructibleLowerStar ℓ E g).IsLeftAdjoint := by
   have hnoeth (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] :
       TopologicalSpace.NoetherianSpace X.left := by
@@ -61,10 +61,10 @@ theorem isLeftAdjoint_boundedConstructibleLowerStar_continuousMapRingObj_of_padi
     infer_instance
   have := hnoeth Z
   have := hnoeth Y
-  let : (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g).CommShift ℤ := by
+  let : (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g).CommShift ℤ := by
     delta PadicIntegersRingObj.boundedConstructibleLowerStar
     infer_instance
-  have : (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g).IsTriangulated := by
+  have : (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g).IsTriangulated := by
     delta PadicIntegersRingObj.boundedConstructibleLowerStar
     infer_instance
   have (X : Scheme.{u}) : (boundedConstructibleExtendScalars X ℓ E).Additive := by
@@ -74,13 +74,13 @@ theorem isLeftAdjoint_boundedConstructibleLowerStar_continuousMapRingObj_of_padi
     infer_instance
   have := Rationalization.isIso_mateEquiv_of_isLocalization (M := Submonoid.powers (ℓ : ℤ))
     (boundedConstructibleExtendScalars Y.left ℓ E) (boundedConstructibleExtendScalars Z.left ℓ E)
-    (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 g)
+    (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val g)
     (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E g)
     (boundedConstructibleUpperStarExtendScalarsIso ℓ E g)
   exact Rationalization.isLeftAdjoint_of_isLocalization (M := Submonoid.powers (ℓ : ℤ))
     (boundedConstructibleExtendScalars Z.left ℓ E) (boundedConstructibleExtendScalars Y.left ℓ E)
-    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g) _
-    (asIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1
+    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g) _
+    (asIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val
       g) (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E g)
       (TwoSquare.mk _ _ _ _ (boundedConstructibleUpperStarExtendScalarsIso ℓ E g).inv)))
 

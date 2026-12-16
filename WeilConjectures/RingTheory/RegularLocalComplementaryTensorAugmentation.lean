@@ -99,7 +99,7 @@ private theorem tensorZeroEquiv_boundary_range {R : Type u} [CommRing R]
     rw [← Ideal.submodule_span_eq, ← Finsupp.range_linearCombination] at ht
     obtain ⟨x, hx⟩ := ht
     refine ⟨(exteriorPower.oneEquiv R (Fin r →₀ R)).symm x ⊗ₜ[R] m, ?_⟩
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [tensorZeroEquiv_boundary_tmul, LinearEquiv.apply_symm_apply, hx]
 
 private theorem exists_tensor_quotient_augmentation

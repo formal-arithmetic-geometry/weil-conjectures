@@ -33,7 +33,8 @@ private theorem truncated_factor_ker
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (P : Extension.{u} R S) (J L : Ideal P.Ring) :
     RingHom.ker (Ideal.Quotient.factorₐ R
-      (sup_le_sup (Ideal.pow_le_self (I := J) (by decide : 2 ≠ 0)) (le_refl L))) =
+      (sup_le_sup (Ideal.pow_le_self (I := J) (by decide : 2 ≠ 0)) (le_refl L)) :
+        P.Ring ⧸ (J ^ 2 ⊔ L) →+* P.Ring ⧸ (J ⊔ L)) =
         J.map (Ideal.Quotient.mk (J ^ 2 ⊔ L)) := by
   change RingHom.ker (Ideal.Quotient.factor
     (sup_le_sup (Ideal.pow_le_self (I := J) (by decide : 2 ≠ 0)) (le_refl L))) = _
@@ -47,7 +48,8 @@ private theorem truncated_factor_ker_sq
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (P : Extension.{u} R S) (J L : Ideal P.Ring) :
     (RingHom.ker (Ideal.Quotient.factorₐ R
-      (sup_le_sup (Ideal.pow_le_self (I := J) (by decide : 2 ≠ 0)) (le_refl L)))) ^ 2 = ⊥ := by
+      (sup_le_sup (Ideal.pow_le_self (I := J) (by decide : 2 ≠ 0)) (le_refl L)) :
+        P.Ring ⧸ (J ^ 2 ⊔ L) →+* P.Ring ⧸ (J ⊔ L))) ^ 2 = ⊥ := by
   rw [truncated_factor_ker P, ← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker]
   exact le_sup_left
 
@@ -60,9 +62,9 @@ private theorem truncated_kernel_to_residue_conormal
     let f := Ideal.Quotient.factorₐ R
       (sup_le_sup (Ideal.pow_le_self (I := P.ker) (by decide : 2 ≠ 0))
         (le_refl (IsLocalRing.maximalIdeal P.Ring ^ N)))
-    ∃ l : RingHom.ker f →ₗ[P.Ring]
+    ∃ l : RingHom.ker f.toRingHom →ₗ[P.Ring]
         (P.Cotangent ⧸ (IsLocalRing.maximalIdeal S • (⊤ : Submodule S P.Cotangent))),
-      ∀ (j : P.ker) (k : RingHom.ker f),
+      ∀ (j : P.ker) (k : RingHom.ker f.toRingHom),
         (k : P.Ring ⧸ (P.ker ^ 2 ⊔ IsLocalRing.maximalIdeal P.Ring ^ N)) =
           Ideal.Quotient.mk _ j.val →
         l k = Submodule.Quotient.mk (Extension.Cotangent.mk j) := by
@@ -73,17 +75,17 @@ private theorem truncated_kernel_to_residue_conormal
   let p : Submodule S P.Cotangent := IsLocalRing.maximalIdeal S • ⊤
   let q : P.ker →ₗ[P.Ring] (P.Cotangent ⧸ p) :=
     (p.mkQ.restrictScalars P.Ring).comp Extension.Cotangent.mk
-  let t : P.ker →ₗ[P.Ring] RingHom.ker f :=
+  let t : P.ker →ₗ[P.Ring] RingHom.ker f.toRingHom :=
     (((Ideal.Quotient.mkₐ P.Ring I).toLinearMap).comp P.ker.subtype).codRestrict
-      ((RingHom.ker f).restrictScalars P.Ring) (by
+      ((RingHom.ker f.toRingHom).restrictScalars P.Ring) (by
         intro j
         change f (Ideal.Quotient.mk I j.val) = 0
         rw [Ideal.Quotient.factorₐ_apply_mk, Ideal.Quotient.eq_zero_iff_mem]
-        exact (show P.ker ≤ P.ker ⊔ L from le_sup_left) j.2)
+        exact (show P.ker ≤ P.ker ⊔ L from le_sup_left) j.property)
   have ht : Function.Surjective t := by
     intro k
     have hk : k.val ∈ P.ker.map (Ideal.Quotient.mk I) := by
-      simpa only [f, I, truncated_factor_ker P] using k.2
+      exact (truncated_factor_ker P P.ker L).le k.property
     obtain ⟨j, hj, he⟩ := (Ideal.mem_map_iff_of_surjective (Ideal.Quotient.mk I)
       Ideal.Quotient.mk_surjective).mp hk
     exact ⟨⟨j, hj⟩, Subtype.ext he⟩
@@ -98,7 +100,7 @@ private theorem truncated_kernel_to_residue_conormal
     have hbJ : b ∈ P.ker := by
       have : b = j.val - a := by rw [← hab]; simp
       rw [this]
-      exact P.ker.sub_mem j.2 haJ
+      exact P.ker.sub_mem j.property haJ
     have hbAR : b ∈ IsLocalRing.maximalIdeal P.Ring • P.ker := by
       apply hAR
       constructor
@@ -178,7 +180,7 @@ theorem truncated_section_conormal_residue_kernel_comap
     change Ideal.Quotient.mk _ j.val - σ (f (Ideal.Quotient.mk _ j.val)) = _
     rw [Ideal.Quotient.factorₐ_apply_mk]
     have hj : Ideal.Quotient.mk (P.ker ⊔ L) j.val = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr ((show P.ker ≤ P.ker ⊔ L from le_sup_left) j.2)
+      Ideal.Quotient.eq_zero_iff_mem.mpr ((show P.ker ≤ P.ker ⊔ L from le_sup_left) j.property)
     rw [hj, map_zero, sub_zero]
   intro x hx
   apply (Submodule.Quotient.mk_eq_zero p).mp

@@ -181,7 +181,7 @@ private def rightInner {a r : MonoidalCategory D} (e : @tensor D _ a ≅ @tensor
   app X := (𝟙 X.1, e.hom.app (X.2.1, X.2.2))
   naturality {X Y} f := by
     apply Prod.ext
-    · simp [rightInput]
+    · exact (Category.comp_id f.1).trans (Category.id_comp f.1).symm
     · exact e.hom.naturality (X := (X.2.1, X.2.2))
         (Y := (Y.2.1, Y.2.2)) (f.2.1, f.2.2)
 

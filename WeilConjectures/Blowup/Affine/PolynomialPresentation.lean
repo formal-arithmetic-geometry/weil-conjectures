@@ -135,7 +135,7 @@ theorem reesPresentation_surjective (hspan : Ideal.span (Set.range f) = I) :
     subst hpa
     exact ⟨p, reesPresentation_eq_reesMonomial f hf hp ha⟩
   intro F
-  have hcoeff : ∀ n, (F : A[X]).coeff n ∈ I ^ n := (mem_reesAlgebra_iff I (F : A[X])).mp F.2
+  have hcoeff : ∀ n, (F : A[X]).coeff n ∈ I ^ n := (mem_reesAlgebra_iff I (F : A[X])).mp F.property
   have hF : F = ∑ n ∈ (F : A[X]).support, reesMonomial I ((F : A[X]).coeff n) (hcoeff n) := by
     refine Subtype.ext ?_
     rw [AddSubmonoidClass.coe_finsetSum]

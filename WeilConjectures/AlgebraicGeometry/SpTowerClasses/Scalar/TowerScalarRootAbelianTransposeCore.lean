@@ -40,13 +40,12 @@ attribute [local irreducible] SemilinearSections.systemRing
   Scheme.proEtaleConstantRingComparison Scheme.proEtaleRingDirectImageMap
   CategoryTheory.constantSheaf Padic Padic.coefficientExtensionIntegers
 attribute [local implicit_reducible] SheafOfModules.toSheaf SheafOfModules.forget
-  PresheafOfModules.toPresheaf
-  SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
+  PresheafOfModules.toPresheaf SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj PresheafOfModules.presheaf ModuleCat.restrictScalars
   Scheme.ProEt spCoefficientCommRings SpTowerShriek.tau SemilinearSections.evaluation
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj Scheme.proEtaleRingModuleDirectImage
+  CategoryTheory.Functor.ofOpSequence SheafOfModules.pushforward PresheafOfModules.pushforward
+  PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
+  Scheme.proEtaleRingModuleDirectImage
 
 private theorem rootTranspose
     {X Y : Scheme.{u}} (f : X ⟶ Y)

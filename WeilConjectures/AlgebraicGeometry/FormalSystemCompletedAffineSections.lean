@@ -33,28 +33,28 @@ pullback and scalar restriction. The comparisons are natural in every formal map
 (Stacks, Tags 088B and 05GG). -/
 theorem formalSystem_completed_affine_sections
     {Y : Scheme.{u}} [IsNoetherian Y] (J : Y.IdealSheafData) (U : Y.affineOpens) :
-    let B := Γ(Y, U.1)
+    let B := Γ(Y, U.val)
     let R := AdicCompletion (J.ideal U) B
     let S := Spec (CommRingCat.of R)
     let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-      U.2.isoSpec.inv ≫ U.1.ι
+      U.property.isoSpec.inv ≫ U.val.ι
     let T := Scheme.Modules.tensorPullback g
     let E := moduleSpecΓFunctor (R := CommRingCat.of R)
     let L := ModuleCat.restrictScalars (algebraMap B R)
     ∃ e : ∀ G : CoherentFormalModule Y J,
-      G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.1) ≅
+      G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.val) ≅
         (G.obj ⋙ T ⋙ E) ⋙ L,
       ∀ (G H : CoherentFormalModule Y J) (a : G ⟶ H),
         Functor.whiskerRight a.hom
-            (SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≫ (e H).hom =
+            (SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≫ (e H).hom =
           (e G).hom ≫ Functor.whiskerRight
             (Functor.whiskerRight (Functor.whiskerRight a.hom T) E) L := by
   dsimp only
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let g : Spec (CommRingCat.of R) ⟶ Y :=
-    Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫ U.2.isoSpec.inv ≫ U.1.ι
-  let A := SheafOfModules.evaluation Y.ringCatSheaf (op U.1)
+    Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫ U.property.isoSpec.inv ≫ U.val.ι
+  let A := SheafOfModules.evaluation Y.ringCatSheaf (op U.val)
   let P := Scheme.Modules.tensorPullback g ⋙ moduleSpecΓFunctor (R := CommRingCat.of R) ⋙
     ModuleCat.restrictScalars (algebraMap B R)
   obtain ⟨c, hc⟩ := completedAffineSections_powerTorsion J U

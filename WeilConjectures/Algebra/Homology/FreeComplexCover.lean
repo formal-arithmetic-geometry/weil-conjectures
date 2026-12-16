@@ -101,7 +101,7 @@ private noncomputable def coverIn
   CochainComplex.ofHom (fun _ ↦ ModuleCat.ofHom (LinearMap.inl A _ _)) (by
     intro n
     ext x
-    simp [coverLeft, coverQ, coverD])
+    simp [coverLeft, coverQ, coverD, Prod.mk_zero_zero])
 
 private noncomputable def coverOut
     {A : Type u} [CommRing A]
@@ -213,7 +213,8 @@ private noncomputable def coverMap
     {A : Type u} [CommRing A]
     (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     coverQ M ⟶ M :=
-  CochainComplex.ofHom (fun n ↦ ModuleCat.ofHom (coverEval M n)) (coverEval_comm M)
+  CochainComplex.ofHom (fun n ↦ ModuleCat.ofHom (coverEval M n))
+    (fun n ↦ (coverEval_comm M n).symm)
 
 private theorem coverSES_shortExact
     {A : Type u} [CommRing A]

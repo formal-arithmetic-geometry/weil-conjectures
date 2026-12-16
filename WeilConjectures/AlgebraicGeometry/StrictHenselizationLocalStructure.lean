@@ -59,7 +59,7 @@ theorem strictHenselizationLocalStructure
   let := hlocal
   let := hstrict
   let Nall := (Scheme.pointSmallEtale (xU ≫ i)).fiber.Elements
-  let P : ObjectProperty Nall := fun n ↦ IsAffine n.1.left
+  let P : ObjectProperty Nall := fun n ↦ IsAffine n.obj.left
   let D := (P.ι ⋙ Functor.Elements.π (Scheme.pointSmallEtale (xU ≫ i)).fiber ⋙
     Scheme.Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
   let : HasColimit D := ⟨⟨cn, hcn⟩⟩

@@ -32,9 +32,9 @@ private lemma twist_eqToHom_val
     (k : Type u) [Field k] (i j : ℤ) (h : i = j)
     (U : (Proj (homogeneousSubmodule (Fin 2) k)).Opens)
     (s : Γ(Proj.twist (homogeneousSubmodule (Fin 2) k) i, U)) (x : U) :
-    (((eqToHom (congrArg (Proj.twist (homogeneousSubmodule (Fin 2) k)) h)).app U s).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) := by
+    (((eqToHom (congrArg (Proj.twist (homogeneousSubmodule (Fin 2) k)) h)).app U s).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) := by
   subst j
   rfl
 
@@ -49,8 +49,8 @@ private lemma unitToTwist_mul_comp
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   simp only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
   rw [twist_eqToHom_val k _ _ (by simp [Nat.cast_add])]
-  change ((s.1 x).val * Localization.mk f 1) * Localization.mk a 1 =
-    (s.1 x).val * Localization.mk (f * a) 1
+  change ((s.val x).val * Localization.mk f 1) * Localization.mk a 1 =
+    (s.val x).val * Localization.mk (f * a) 1
   rw [mul_assoc, Localization.mk_mul]
   simp
 
@@ -156,7 +156,7 @@ theorem serreSectionModuleChartRestriction
     simpa [nsmul_eq_mul] using MvPolynomial.IsHomogeneous.inj_right hp hmul hgp
   have ham := SetLike.pow_mem_graded m ha
   have hay : a ^ m • (y : M) ∈ 𝓜 (0 + (((e * m) • b : ℕ) : ℤ)) := by
-    have ht := hsmul (m • c) (0 + ((m • d : ℕ) : ℤ)) (a ^ m) y ham y.2
+    have ht := hsmul (m • c) (0 + ((m • d : ℕ) : ℤ)) (a ^ m) y ham y.property
     convert ht using 1
     congr 1
     simp only [nsmul_eq_mul, Nat.cast_mul, zero_add]
@@ -167,7 +167,7 @@ theorem serreSectionModuleChartRestriction
   have hs' := (hnormF m y s).mp hs
   have hay' : a ^ m • (y : M) ∈ 𝓜
       ((0 + ((m • d : ℕ) : ℤ)) + ((m • c : ℕ) : ℤ)) := by
-    simpa [add_comm] using hsmul (m • c) _ (a ^ m) y ham y.2
+    simpa [add_comm] using hsmul (m • c) _ (a ^ m) y ham y.property
   have hindex : (0 + ((m • d : ℕ) : ℤ)) + ((m • c : ℕ) : ℤ) =
       0 + (((e * m) • b : ℕ) : ℤ) := by
     simp only [nsmul_eq_mul, Nat.cast_mul, zero_add]

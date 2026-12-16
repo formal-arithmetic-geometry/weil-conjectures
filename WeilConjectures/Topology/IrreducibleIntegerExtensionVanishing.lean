@@ -83,7 +83,7 @@ theorem irreducible_integer_extension_vanishing
   have hp0 : 0 < p := lt_of_le_of_lt (Nat.zero_le d) hp
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hp0)
   let Z := TopCat.of ↥((U : Set X)ᶜ)
-  let i : Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have hi : Topology.IsClosedEmbedding i := U.isOpen.isClosed_compl.isClosedEmbedding_subtypeVal
   obtain ⟨a, _, ⟨ha, hS⟩, _⟩ := noetherian_open_closed_cohomology_sequence X U C
   let S := ShortComplex.mk a

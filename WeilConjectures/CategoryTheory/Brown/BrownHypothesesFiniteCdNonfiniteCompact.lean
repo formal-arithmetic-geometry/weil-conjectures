@@ -664,9 +664,11 @@ private theorem continuous_bound_from_integral
     Functor.isoWhiskerLeft (DerivedCategory.singleFunctor _ i)
       F.leftDerivedFunctorIsoMapDerivedCategory ≪≫ F.mapDerivedCategorySingleFunctor i
   let a : L.obj A'.obj ≅ (DerivedCategory.singleFunctor _ 0).obj M :=
-    (es 0).app A ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso eA
+    (es 0).app A ≪≫ eqToIso (by rfl) ≪≫
+      (DerivedCategory.singleFunctor _ 0).mapIso eA
   let b : L.obj B'.obj ≅ (DerivedCategory.singleFunctor _ n).obj B :=
-    (es n).app B₀ ≪≫ (DerivedCategory.singleFunctor _ n).mapIso eB
+    (es n).app B₀ ≪≫ eqToIso (by rfl) ≪≫
+      (DerivedCategory.singleFunctor _ n).mapIso eB
   let f' := a.hom ≫ f ≫ b.inv
   obtain ⟨s, g, hg⟩ :=
     CondensedRing.continuousConstructible_clear_denominators ℓ E X A' B' f'
@@ -794,6 +796,7 @@ theorem brownHypotheses_rational_uniformExtBound_of_finite_cd
     let a : F.leftDerivedFunctor.obj ((DerivedCategory.singleFunctor _ 0).obj A) ≅
         (DerivedCategory.singleFunctor _ 0).obj M :=
       (Functor.singleFunctorCompLeftDerivedFunctorIso F).app A ≪≫
+        eqToIso (by rfl) ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso eA
     let b := (G.mapDerivedCategorySingleFunctor n).app B
     let g := adj.homEquiv _ _ (a.hom ≫ f)

@@ -70,7 +70,7 @@ theorem laxTensorCyclicCokernel
     simp only [Iso.inv_hom_id_assoc, Category.assoc]
     exact Functor.LaxMonoidal.right_unitality_inv_assoc F M _
   have hj : d.π ≫ j.hom = e.inv ≫ c.π := by
-    exact CokernelCofork.π_mapOfIsColimit hd c _
+    exact CokernelCofork.π_mapOfIsColimit c hd _
   have : Epi d.π := Cofork.IsColimit.epi hd
   have hm : Functor.LaxMonoidal.μ F M N = j.hom :=
     (cancel_epi d.π).1 (hμ.trans hj.symm)

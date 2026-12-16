@@ -55,7 +55,7 @@ noncomputable def finiteIntermediateFieldValuedConst :
 
 @[simp]
 lemma finiteIntermediateFieldValuedConst_apply (a : PadicAlgCl ℓ) (t : T) :
-    (finiteIntermediateFieldValuedConst ℓ T a).1 t = a :=
+    (finiteIntermediateFieldValuedConst ℓ T a).val t = a :=
   rfl
 
 end PadicAlgCl

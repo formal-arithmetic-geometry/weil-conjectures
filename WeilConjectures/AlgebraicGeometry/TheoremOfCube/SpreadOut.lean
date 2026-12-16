@@ -159,8 +159,9 @@ theorem exists_section_isFreeGenerator (x : 𝟙_ _ ⟶ X) (y : 𝟙_ _ ⟶ Y)
       exact (Set.ext_iff.mp h _).mp ⟨q, rfl⟩
     obtain ⟨O, hpO, hOle, ℓ, hℓ⟩ := Scheme.Modules.exists_isFreeGenerator L
       (W := S ⊓ (fst (X ⊗ Y) Z).left ⁻¹ᵁ UW) ⟨hqS, hqUW⟩
-    obtain ⟨sq, hsx, hsy⟩ := exists_lift X Y Z x y L O.2 hℓ ex ey hC
-    exact ⟨UW, O.1, ℓ, sq, hUW, O.2, hpO, hOle.trans inf_le_left, hOle.trans inf_le_right, hℓ,
+    obtain ⟨sq, hsx, hsy⟩ := exists_lift X Y Z x y L O.property hℓ ex ey hC
+    exact ⟨UW, O.val, ℓ, sq, hUW, O.property, hpO, hOle.trans inf_le_left, hOle.trans inf_le_right,
+        hℓ,
       hsx, hsy⟩
   choose UW O ℓ sq hUW hO hqO hOS hOπ hℓ hsx hsy using hdata
   have hpx (q : S.toScheme) {W : ((X ⊗ Y) ⊗ Z).left.Opens} (hW : W ≤ O q) :

@@ -168,7 +168,7 @@ theorem isGaloisAction_spec :
       refine RingedSpace.isUnit_of_isUnit_germ (T.basicOpen (e σ)).toScheme.toRingedSpace ⊤ _
         fun x _ ↦ ?_
       rw [← Scheme.mem_basicOpen_top, ← Scheme.preimage_basicOpen_top]
-      exact x.2
+      exact x.property
     rw [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop,
       ← cancel_epi (Scheme.ΓSpecIso (.of L)).inv, specGaloisAction]
     simp only [← Category.assoc]

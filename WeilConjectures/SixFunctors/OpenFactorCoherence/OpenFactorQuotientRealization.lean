@@ -36,10 +36,9 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 open IntegralOnSlice
 
 attribute [local implicit_reducible] IntegralOnSlice.Site IntegralOnSlice.siteCategory
-  IntegralOnSlice.ring IntegralOnSlice.topology
-  IntegralOnSlice.restrict PurCompactSupport.completed
+  IntegralOnSlice.ring IntegralOnSlice.topology IntegralOnSlice.restrict PurCompactSupport.completed
   completedIntegralCommRingSheafUnrestricted Functor.sheafPushforwardContinuous
-  IntegralOnSlice.tower IntegralOnSlice.level Functor.ofOpSequence Functor.ofSequence
+  IntegralOnSlice.tower IntegralOnSlice.level Functor.ofOpSequence
 
 private def scalarPower (W : Scheme.{u}) (n : ℕ) :
     𝟭 (Mod l E W none) ⟶ 𝟭 (Mod l E W none) where

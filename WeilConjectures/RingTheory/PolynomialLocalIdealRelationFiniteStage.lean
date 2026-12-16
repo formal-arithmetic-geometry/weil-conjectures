@@ -123,9 +123,9 @@ theorem exists_finiteType_subring_local_ideal_relation
   rw [hspan] at hmem
   obtain ⟨cs, hcs⟩ := Ideal.mem_span_range_iff_exists_fun.mp hmem
   obtain ⟨B, hB, hft, hpoly⟩ := finite_polynomials_stage R₀ hR₀
-    ({z, d.1, t} ∪ Finset.univ.image cs)
+    ({z, d.val, t} ∪ Finset.univ.image cs)
   obtain ⟨zB, hzB⟩ := hpoly z (by simp)
-  obtain ⟨dB, hdB⟩ := hpoly d.1 (by simp)
+  obtain ⟨dB, hdB⟩ := hpoly d.val (by simp)
   obtain ⟨tB, htB⟩ := hpoly t (by simp)
   have hcsB (i : Fin ps.length) : cs i ∈ Set.range (MvPolynomial.map B.subtype) :=
     hpoly (cs i) (by simp)
@@ -141,7 +141,7 @@ theorem exists_finiteType_subring_local_ideal_relation
   have hdB' : dB ∈ QB.primeCompl := by
     change eB dB ∉ Q
     rw [hdB]
-    exact d.2
+    exact d.property
   have htB' : tB ∈ QB.primeCompl := by
     change eB tB ∉ Q
     rw [htB]

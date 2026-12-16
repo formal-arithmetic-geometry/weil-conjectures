@@ -45,7 +45,7 @@ theorem integralRegular_rationalUnit_of_nowhereZero (ℓ : ℕ) [Fact ℓ.Prime]
   let jO := Mod.regularIsoOfIsIso e
   let pO := jO.inv ≫ F.map p ≫ jO.hom
   let b := regularCoefficient X O pO
-  let c : C(X, E) := ⟨fun x ↦ (b x).val, continuous_subtype_val.comp b.continuous⟩
+  let c : C(X, E) := ⟨fun x ↦ (b x).val, continuous_subtypeVal.comp b.continuous⟩
   let qE := continuousMultiplier X E c
   have hqE : IsIso qE := continuousRegular_field_isIso X E qE (by
     intro x

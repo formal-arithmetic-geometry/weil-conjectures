@@ -84,15 +84,15 @@ lemma exists_mem_topology_isAffine (V : G.ProEt) :
     ∃ S ∈ ProEt.topology G V, ∀ ⦃Y : G.ProEt⦄ (f : Y ⟶ V), S f →
       ∃ (Z : G.ProEt) (a : Y ⟶ Z) (b : Z ⟶ V), IsAffine Z.left ∧ a ≫ b = f := by
   let ι : Type u := V.left.affineOpens
-  let Z (U : ι) : G.ProEt := overOpens (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) V U.1
-  let b (U : ι) : Z U ⟶ V := overOpensι (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) V U.1
+  let Z (U : ι) : G.ProEt := overOpens (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) V U.val
+  let b (U : ι) : Z U ⟶ V := overOpensι (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) V U.val
   refine ⟨Sieve.ofArrows Z b, ProEt.mem_topology_of_isOpenImmersion V _ Z b
-    (fun U ↦ inferInstanceAs (IsOpenImmersion U.1.ι)) (fun x ↦ ?_)
+    (fun U ↦ inferInstanceAs (IsOpenImmersion U.val.ι)) (fun x ↦ ?_)
     (fun U ↦ Sieve.ofArrows_mk _ _ U), ?_⟩
   · obtain ⟨U, hU, hx, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) trivial
     exact ⟨⟨U, hU⟩, ⟨x, hx⟩, rfl⟩
   · rintro Y _ ⟨_, a, _, ⟨U⟩, rfl⟩
-    exact ⟨Z U, a, b U, U.2, rfl⟩
+    exact ⟨Z U, a, b U, U.property, rfl⟩
 
 /-- **For `H` of étale origin, the restriction cocone is a colimit.** -/
 theorem nonempty_isColimit_galoisRestrictionCocone

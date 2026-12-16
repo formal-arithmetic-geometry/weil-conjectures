@@ -50,7 +50,7 @@ theorem exists_adicCompletion_map_of_local
     Ideal.map_le_iff_le_comap.mpr (fun x hx => map_nonunit φ x hx)
   have hpow (n : ℕ) : (mA ^ n).map φ ≤ mB ^ n := by
     rw [Ideal.map_pow]
-    exact pow_le_pow_left' hmap n
+    exact pow_le_pow_left hmap n
   let qmap (n : ℕ) : A ⧸ mA ^ n →+* B ⧸ mB ^ n :=
     Ideal.Quotient.lift (mA ^ n) ((Ideal.Quotient.mk (mB ^ n)).comp φ) (by
       intro x hx

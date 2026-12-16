@@ -32,7 +32,7 @@ lemma valuation_lt_one_iff_inv_notMem (A : ValuationSubring K) (x : K) :
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   have hv : A.valuation x ≠ 0 := (Valuation.ne_zero_iff _).2 hx
-  rw [← valuation_le_one_iff, map_inv₀, not_le, one_lt_inv₀ (zero_lt_iff.2 hv)]
+  rw [← valuation_le_one_iff, map_inv₀, not_le, one_lt_inv₀ (pos_iff_ne_zero.2 hv)]
   simp [hx]
 
 /-- The pull-back of a valuation subring along a field map: values `≤ 1`. -/

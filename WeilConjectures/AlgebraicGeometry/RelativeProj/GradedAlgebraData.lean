@@ -58,9 +58,9 @@ structure GradedAlgebraData (X : Scheme.{u}) where
   /-- The sections over an affine open. -/
   obj : X.affineOpens → Type u
   [commRing (U : X.affineOpens) : CommRing (obj U)]
-  [algebra (U : X.affineOpens) : Algebra Γ(X, U.1) (obj U)]
+  [algebra (U : X.affineOpens) : Algebra Γ(X, U.val) (obj U)]
   /-- The grading of the sections over an affine open. -/
-  grading (U : X.affineOpens) : ℕ → Submodule Γ(X, U.1) (obj U)
+  grading (U : X.affineOpens) : ℕ → Submodule Γ(X, U.val) (obj U)
   [gradedAlgebra (U : X.affineOpens) : GradedAlgebra (grading U)]
   /-- The restriction maps. -/
   res {U V : X.affineOpens} (h : U ≤ V) : grading V →+*ᵍ grading U
@@ -84,7 +84,7 @@ lemma res_comp {U V W : X.affineOpens} (h₁ : U ≤ V) (h₂ : V ≤ W) :
 lemma res_id' (U : X.affineOpens) : A.res (le_refl U) = .id _ :=
   GradedRingHom.ext fun x ↦ A.res_id U x
 
-lemma res_algebraMap {U V : X.affineOpens} (h : U ≤ V) (r : Γ(X, V.1)) :
+lemma res_algebraMap {U V : X.affineOpens} (h : U ≤ V) (r : Γ(X, V.val)) :
     A.res h (algebraMap _ _ r) =
       algebraMap _ _ (X.presheaf.map (homOfLE (X := X.Opens) h).op r) :=
   (A.isGradedBaseChangeAlong h).map_algebraMap r
@@ -100,7 +100,7 @@ homomorphisms on every affine open `U`, compatible with the restriction maps. -/
 structure Hom (A B : X.GradedAlgebraData) where
   /-- The component over an affine open. -/
   app (U : X.affineOpens) : A.grading U →+*ᵍ B.grading U
-  app_algebraMap (U : X.affineOpens) (r : Γ(X, U.1)) : app U (algebraMap _ _ r) = algebraMap _ _ r
+  app_algebraMap (U : X.affineOpens) (r : Γ(X, U.val)) : app U (algebraMap _ _ r) = algebraMap _ _ r
   naturality {U V : X.affineOpens} (h : U ≤ V) (x : A.obj V) :
     app U (A.res h x) = B.res h (app V x)
 

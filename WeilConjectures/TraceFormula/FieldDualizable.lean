@@ -57,10 +57,10 @@ instance isIdempotentComplete_derivedCategory_padicAlgCl (X : Scheme.{u}) :
     IsIdempotentComplete (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj 𝐐 X))) :=
   have : HasCoproducts.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj 𝐐 X)) := fun _ ↦ inferInstance
+      (condensedRingObj 𝐐 X)) := ⟨fun _ ↦ inferInstance⟩
   have : HasCoproducts.{u + 1} (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X)
-      Ab.{u + 1}) (condensedRingObj 𝐐 X))) := fun K ↦
-    DerivedCategory.hasColimitsOfShape_discrete K
+      Ab.{u + 1}) (condensedRingObj 𝐐 X))) :=
+    ⟨fun K ↦ DerivedCategory.hasColimitsOfShape_discrete K⟩
   Pretriangulated.isIdempotentComplete_of_hasCoproducts
 
 /-- The dualizable objects of the derived category of `ℚ̲̄_ℓ`-modules on the pro-étale site of a

@@ -305,7 +305,7 @@ theorem isIso_projectionHom [N.IsInvertible] : IsIso (projectionHom g F N) := by
   have := IsInvertible.sheafOfModules_isInvertible N
   refine Hom.isIso_of_forall_bijective_app _ fun y ↦ ?_
   obtain ⟨U, hy, -, e, he⟩ := exists_isFreeGenerator N (W := ⊤) (x := y) trivial
-  exact ⟨U.1, hy, fun W hW ↦ bijective_projectionHom_app g F N he hW⟩
+  exact ⟨U.val, hy, fun W hW ↦ bijective_projectionHom_app g F N he hW⟩
 
 end ProjectionHom
 

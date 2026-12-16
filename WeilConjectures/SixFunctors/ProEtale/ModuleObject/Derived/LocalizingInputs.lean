@@ -291,16 +291,16 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingOb
 `Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ E_Y ⟶ Rp_*(K ⊗ᴸ Lp^*E_Y)` is an isomorphism,
 `E_Y` being regarded as a complex of `𝒪_E`-modules. -/
 theorem isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient (p : X ⟶ Y)
-    [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.1](X.left))
-    (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X.left K) :
-    IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.1) p.left).app K).app
+    [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.val](X.left))
+    (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X.left K) :
+    IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.val) p.left).app K).app
       (QuotientChange.B (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y.left)) :=
   isIso_projectionMap_of_localizingBoundedConstructible _ p.left
-    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.1 p).1
-    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.1 p).2
+    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.val p).1
+    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.val p).2
     (fun L hL ↦ boundedConstructible_leftDerivedUpperStar_obj _ ℓ p ⟨L, hL⟩)
-    (fun _ _ hA hB ↦ boundedConstructible_tensor_padicIntegersRingObj ℓ E.1 hA hB)
-    (fun K M hK hM ↦ isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.1 p K M
+    (fun _ _ hA hB ↦ boundedConstructible_tensor_padicIntegersRingObj ℓ E.val hA hB)
+    (fun K M hK hM ↦ isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.val p K M
       hK hM) hK (localizingBoundedConstructible_padicSubfieldCoefficient ℓ E Y.left)
 
 private theorem isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over
@@ -362,22 +362,22 @@ theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRi
   exact boundedConstructible_rightDerivedLowerStar_obj_continuousMapRingObj_of_padicIntegers
     ℓ j.left E (fun K₀ ↦
       boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj
-        ℓ E.1 j K₀.property) ⟨K, hK⟩
+        ℓ E.val j K₀.property) ⟨K, hK⟩
 
 /-- **The projection formula for `ℚ̄_ℓ` over `𝒪_E`**: for `p : X ⟶ Y` proper and `K` in
 `Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ ℚ̄_{ℓ,Y} ⟶ Rp_*(K ⊗ᴸ Lp^*ℚ̄_{ℓ,Y})` is an
 isomorphism, `ℚ̄_{ℓ,Y}` being regarded as a complex of `𝒪_E`-modules. -/
 theorem isIso_projectionMap_padicIntegersRingObj_padicAlgClCoefficient (p : X ⟶ Y)
-    [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.1](X.left))
-    (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X.left K) :
-    IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.1) p.left).app K).app
-      (QuotientChange.B (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.1) Y.left)) :=
+    [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.val](X.left))
+    (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X.left K) :
+    IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.val) p.left).app K).app
+      (QuotientChange.B (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.val) Y.left)) :=
   isIso_projectionMap_of_localizingBoundedConstructible _ p.left
-    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.1 p).1
-    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.1 p).2
+    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.val p).1
+    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.val p).2
     (fun L hL ↦ boundedConstructible_leftDerivedUpperStar_obj _ ℓ p ⟨L, hL⟩)
-    (fun _ _ hA hB ↦ boundedConstructible_tensor_padicIntegersRingObj ℓ E.1 hA hB)
-    (fun K M hK hM ↦ isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.1 p K M
+    (fun _ _ hA hB ↦ boundedConstructible_tensor_padicIntegersRingObj ℓ E.val hA hB)
+    (fun K M hK hM ↦ isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.val p K M
       hK hM) hK (localizingBoundedConstructible_padicIntegersPadicAlgClCoefficient ℓ E Y.left)
 
 end Field
@@ -425,7 +425,7 @@ theorem properDirectImage_baseChange_projectionFormula_padicAlgClRingObj (p : X 
     fun K M hK hM ↦ isIso_projectionMap_padicAlgClRingObj_of_integral ℓ p
       (fun E K M hK hM ↦ by
         exact_mod_proofs (properDirectImage_baseChange_projectionFormula_padicIntegersRingObj ℓ
-          (X' := X) (Y' := Y) E.1 p).2.2 K M hK hM) K M hK hM⟩
+          (X' := X) (Y' := Y) E.val p).2.2 K M hK hM) K M hK hM⟩
 
 /-- Proper direct image and extension by zero, for `Λ = ℚ̲̄_ℓ` (for which `Dctf = Dbc`): for `p`
 proper, `Rp_*` maps `Loc(Dbc(X, Λ))` into `Loc(Dbc(Y, Λ))` and preserves direct sums there; for `j`
@@ -471,11 +471,11 @@ private theorem isIso_baseChangeMap_app_padicAlgCl_of_isProper_over
     (le_localizingBoundedConstructible _ _ _
       (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left _ K₀.property))
   have h₂ := QuotientChange.isIso_baseChangeMap_app_derivedExtendScalars
-    (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.1) hsq K₀.obj (by transport_exact h₁)
+    (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.val) hsq K₀.obj (by transport_exact h₁)
     (by transport_exact hp) (by transport_exact hp')
   have hc : coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E) X.left ≫
       coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X.left =
-      coefficientMap (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.1) X.left := by
+      coefficientMap (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.val) X.left := by
     rw [← coefficientMap_comp,
       Profinite.padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl]
   -- both sides are left adjoint to the composite restriction of scalars

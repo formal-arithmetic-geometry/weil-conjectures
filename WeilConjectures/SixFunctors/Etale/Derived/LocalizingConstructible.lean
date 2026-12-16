@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Affine.AffineEtaleFreeDetection
+public import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts
 public import WeilConjectures.CategoryTheory.Triangulated.BrownRepresentability.Generation
 public import WeilConjectures.ConstructibleSheaf.FreeLifting
 public import WeilConjectures.SixFunctors.Etale.Derived.CompactConstructible
@@ -59,8 +60,8 @@ theorem DerivedCategory.exists_skeleton_constructibleFiniteTor (X : Scheme.{u}) 
     ObjectProperty.EssentiallySmall.of_le inf_le_left
   obtain ⟨Q, _, hQ, hP⟩ := ObjectProperty.EssentiallySmall.exists_small_le.{u + 1}
     (DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) X)
-  refine ⟨Shrink.{u + 1} (Subtype Q), fun i ↦ ((equivShrink _).symm i).1,
-    fun i ↦ hQ _ ((equivShrink _).symm i).2, fun K hK ↦ ?_⟩
+  refine ⟨Shrink.{u + 1} (Subtype Q), fun i ↦ ((equivShrink _).symm i).val,
+    fun i ↦ hQ _ ((equivShrink _).symm i).property, fun K hK ↦ ?_⟩
   obtain ⟨Y, hY, ⟨e⟩⟩ := hP K hK
   exact ⟨equivShrink _ ⟨Y, hY⟩, ⟨by simpa using e.symm⟩⟩
 
@@ -86,6 +87,9 @@ theorem DerivedCategory.localizingClosure_constructibleFiniteTor_eq_top {k : Typ
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace aX
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated aX
   have := isNoetherian_of_locallyOfFiniteType aX
+  have : HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  have : HasCoproducts.{u + 1} (DerivedCategoryModule Λ X) := derived_hasCoproducts
   refine ObjectProperty.localizingClosure_eq_top_of_isCompactObj
     (DerivedCategory.exists_skeleton_constructibleFiniteTor Λ X)
     (fun K hK ↦ (compactBoundedHom_of_constructibleFiniteTor Λ hk aX hK).1) fun Y hY ↦ ?_

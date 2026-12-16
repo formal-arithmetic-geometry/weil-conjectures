@@ -171,9 +171,9 @@ theorem exists_degree_of_mem_roots_reverse {A B : ℤ[X]}
     exists_integralFrobeniusFactors_of_isNormalizedIntegralFraction d hAB
   refine ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
   · obtain ⟨i, hi, ha⟩ := hA a ha
-    exact ⟨i, by have := i.2; omega, hi, exists_degree_aux d hP hrh i ha⟩
+    exact ⟨i, by have := i.isLt; omega, hi, exists_degree_aux d hP hrh i ha⟩
   · obtain ⟨i, hi, hb⟩ := hB b hb
-    exact ⟨i, by have := i.2; omega, hi, exists_degree_aux d hP hrh i hb⟩
+    exact ⟨i, by have := i.isLt; omega, hi, exists_degree_aux d hP hrh i hb⟩
 
 include d in
 /-- **Absolute values of reciprocal roots**: let `a ∈ ℚ̄` be a reciprocal root of `A` or `B`,

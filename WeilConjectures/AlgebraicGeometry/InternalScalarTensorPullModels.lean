@@ -47,12 +47,16 @@ def scalarTensorRestrictPullIso (a : Λ ⟶ Λ') [IsMonHom a]
 /-- The exact restriction/single comparison for the regular coefficient (Stacks, Tag 06YY). -/
 def scalarTensorRegularRestriction (a : Λ ⟶ Λ') [IsMonHom a] (T : Scheme.{u}) :
     (V a T).obj (𝟙_ (DerivedCategory (Modules Λ' T))) ≅ B a T :=
-  cast (by rfl) <| (V₀ a T).mapDerivedCategoryFactors.app
-      ((CochainComplex.singleFunctor (Modules Λ' T) 0).obj
-        (Mod.regular (condensedRingObj Λ' T))) ≪≫
-    DerivedCategory.Q.mapIso
+  let e₀ : DerivedCategory.Q.obj (((HomologicalComplex.single (Modules Λ' T) (.up ℤ) 0 ⋙
+        (V₀ a T).mapHomologicalComplex (.up ℤ)).obj (Mod.regular (condensedRingObj Λ' T)))) ≅
+      DerivedCategory.Q.obj ((V₀ a T ⋙ HomologicalComplex.single (Modules Λ T) (.up ℤ) 0).obj
+        (Mod.regular (condensedRingObj Λ' T))) :=
+    (DerivedCategory.Q (C := Modules Λ T)).mapIso
       ((HomologicalComplex.singleMapHomologicalComplex (V₀ a T) (.up ℤ) 0).app
         (Mod.regular (condensedRingObj Λ' T)))
+  cast (by rfl) <| (V₀ a T).mapDerivedCategoryFactors.app
+      ((CochainComplex.singleFunctor (Modules Λ' T) 0).obj
+        (Mod.regular (condensedRingObj Λ' T))) ≪≫ e₀
 
 /-- Pullback of the restricted regular coefficient, including its unit comparison
 (Stacks, Tag 07A6). -/

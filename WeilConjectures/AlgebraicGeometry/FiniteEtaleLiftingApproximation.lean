@@ -85,6 +85,5 @@ theorem exists_finiteEtale_lift_of_henselianPair_of_isGRing
   refine Over.isoMk (a ≪≫ d) ?_ ≪≫ e
   dsimp [a, d]
   simp [U, q]
-  rfl
 
 end AlgebraicGeometry.Scheme

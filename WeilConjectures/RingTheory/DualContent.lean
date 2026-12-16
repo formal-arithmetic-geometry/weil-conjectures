@@ -58,7 +58,7 @@ theorem IsBaseChange.apply_eq_zero_iff_of_projective {R S M N : Type*} [CommRing
     have hm : Finsupp.linearCombination R id (s m) = m := LinearMap.congr_fun hs m
     rw [← hm, Finsupp.linearCombination_apply, Finsupp.sum, map_sum]
     refine Finset.sum_eq_zero fun x _ ↦ ?_
-    rw [map_smul, ← algebraMap_smul S, ← Finsupp.lapply_apply (R := R) x (s m),
+    rw [map_smul, ← algebraMap_smul S, ← FunLike.evalLinearMap_apply R (M →₀ R) x (s m),
       ← LinearMap.comp_apply, h, zero_smul]
 
 /-- For a base change `f : M → N` along `R → S` of a projective `R`-module `M`, a submodule
@@ -85,10 +85,10 @@ theorem CommRingCat.map_eq_bot_iff_of_isPushout {A B C D : CommRingCat.{u}} {f :
     k.map inl.hom = ⊥ ↔
       (letI := f.hom.toAlgebra; (k.restrictScalars A).dualContent).map g.hom = ⊥ := by
   algebraize [f.hom, g.hom, inl.hom, inr.hom, inl.hom.comp f.hom]
-  have : IsScalarTower A C D := .of_algebraMap_eq' <| congr($(h.1.1).hom)
+  have : IsScalarTower A C D := .of_algebraMap_eq' <| congr($(h.toCommSq.w).hom)
   have : Algebra.IsPushout A C B D := CommRingCat.isPushout_iff_isPushout.mp h.flip
   refine (Ideal.map_eq_bot_iff_le_ker _).trans (Iff.trans ?_
     ((Algebra.IsPushout.out (R := A) (S := C) (R' := B) (S' := D)).forall_apply_eq_zero_iff
       (k.restrictScalars A)))
-  simp only [IsConcreteLE.le_iff, RingHom.mem_ker]
+  simp only [IsMemLE.le_iff_mem_imp_mem, RingHom.mem_ker]
   rfl

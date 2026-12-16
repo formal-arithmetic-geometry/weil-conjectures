@@ -117,31 +117,31 @@ an open neighbourhood. The generator may be a unit at a point outside the closed
 theorem isInvertible_ker_of_stalk_nonzerodivisor
     {X H : Scheme.{u}} [IsLocallyNoetherian X]
     (i : H ⟶ X) [IsClosedImmersion i]
-    (h : ∀ x : X, ∃ (U : X.affineOpens) (hx : x ∈ U.1)
+    (h : ∀ x : X, ∃ (U : X.affineOpens) (hx : x ∈ U.val)
       (t : X.presheaf.stalk x),
-      (i.ker.ideal U).map (X.presheaf.germ U.1 x hx).hom = Ideal.span {t} ∧
+      (i.ker.ideal U).map (X.presheaf.germ U.val x hx).hom = Ideal.span {t} ∧
         Function.Injective (fun z : X.presheaf.stalk x ↦ t * z)) :
     i.ker.IsInvertible := by
   generalize hj : i.ker = J at h ⊢
   intro x
   obtain ⟨U, hx, t, hI, ht⟩ := h x
-  let p := (U.2.primeIdealOf ⟨x, hx⟩).asIdeal
-  let : Algebra (X.presheaf.obj (.op U.1)) (X.presheaf.stalk x) :=
+  let p := (U.property.primeIdealOf ⟨x, hx⟩).asIdeal
+  let : Algebra (X.presheaf.obj (.op U.val)) (X.presheaf.stalk x) :=
     X.presheaf.algebra_section_stalk ⟨x, hx⟩
   have : IsLocalization.AtPrime (X.presheaf.stalk x) p :=
-    U.2.isLocalization_stalk ⟨x, hx⟩
-  have : IsNoetherianRing (X.presheaf.obj (.op U.1)) :=
+    U.property.isLocalization_stalk ⟨x, hx⟩
+  have : IsNoetherianRing (X.presheaf.obj (.op U.val)) :=
     IsLocallyNoetherian.component_noetherian U
   obtain ⟨g, hgp, a, haI, hgen, hkill⟩ :=
     Ideal.exists_clearing_of_regular_generator p (J.ideal U) t hI ht
   have hxg : x ∈ X.basicOpen g := by
     apply (X.mem_basicOpen g x hx).mpr
     exact IsLocalization.map_units (X.presheaf.stalk x) (⟨g, hgp⟩ : p.primeCompl)
-  have := U.2.isLocalization_basicOpen g
+  have := U.property.isLocalization_basicOpen g
   refine ⟨X.affineBasicOpen g, hxg, ?_⟩
   rw [← J.map_ideal (show X.affineBasicOpen g ≤ U from X.basicOpen_le g)]
   exact Ideal.isRegularPrincipal_map_away
-    (A := X.presheaf.obj (.op U.1))
+    (A := X.presheaf.obj (.op U.val))
     (B := X.presheaf.obj (.op (X.basicOpen g))) g (J.ideal U) a haI hgen hkill
 
 end AlgebraicGeometry

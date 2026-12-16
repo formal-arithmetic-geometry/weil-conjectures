@@ -328,16 +328,15 @@ theorem exists_tensor_model_comparison_diagram
   let := aP
   let iso := colimit.isoColimitCocone (⟨c, hc⟩ : ColimitCocone F)
   let base : ↥(colimit F) ≃ₐ[F.obj i] c.pt :=
-    { iso.commRingCatIsoToRingEquiv with
-      commutes' := fun s ↦ ConcreteCategory.congr_hom
-        (colimit.isoColimitCocone_ι_hom (⟨c, hc⟩ : ColimitCocone F) i) s }
+    .ofCommutes iso.commRingCatIsoToRingEquiv fun s ↦ ConcreteCategory.congr_hom
+      (colimit.isoColimitCocone_ι_hom (⟨c, hc⟩ : ColimitCocone F) i) s
   let XA := Algebra.TensorProduct.congr base (AlgEquiv.refl : A ≃ₐ[F.obj i] A)
   let XB := Algebra.TensorProduct.congr base (AlgEquiv.refl : B ≃ₐ[F.obj i] B)
   let aPc : Algebra P (↥(colimit F) ⊗[F.obj i] A) :=
     (XA.symm.toRingHom.comp (algebraMap P ((c.pt : Type v) ⊗[F.obj i] A))).toAlgebra
   let := aPc
   let XAP : (↥(colimit F) ⊗[F.obj i] A) ≃ₐ[P] ((c.pt : Type v) ⊗[F.obj i] A) :=
-    { XA.toRingEquiv with commutes' := fun p ↦ XA.apply_symm_apply _ }
+    .ofCommutes XA.toRingEquiv fun p ↦ XA.apply_symm_apply _
   let ec := (Algebra.TensorProduct.congr XAP (AlgEquiv.refl : Q ≃ₐ[P] Q)).toRingEquiv.trans
     (e.trans XB.symm.toRingEquiv)
   have hec : ec.toRingHom.comp Algebra.TensorProduct.includeLeftRingHom =

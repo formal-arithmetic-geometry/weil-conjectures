@@ -888,6 +888,7 @@ private theorem isIso_mateEquiv_inv_scalarMate_app {A B : Type (u + 1)} [CommRin
     (etaleScalarConstantCoefficientIso φ Y ≪≫
       (Functor.mapDerivedCategorySingleFunctor
         (constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} A)) 0).app _ ≪≫
+      eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso
         ((constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} A)).mapIso
           (quotientKerModuleIso φ hφ).symm)).symm

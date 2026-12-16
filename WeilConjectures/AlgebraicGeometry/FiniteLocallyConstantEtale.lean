@@ -135,28 +135,28 @@ theorem isRepresentableOver_of_isAffineOpen {W : T.Opens} (hW : IsAffineOpen W) 
   -- whose image contains `y`
   have hy (y : W) : ∃ (i : 𝒰.I₀) (O : (𝒰.X i).Opens), IsAffineOpen O ∧
       (y : T) ∈ (𝒰.f i) '' O ∧ O ≤ (𝒰.f i) ⁻¹ᵁ W := by
-    obtain ⟨i, x, hx⟩ := 𝒰.exists_eq y.1
+    obtain ⟨i, x, hx⟩ := 𝒰.exists_eq y.val
     have hxW : x ∈ (𝒰.f i) ⁻¹ᵁ W := by
       change 𝒰.f i x ∈ W
       rw [hx]
-      exact y.2
+      exact y.property
     obtain ⟨O, hO, hxO, hOW⟩ := exists_isAffineOpen_mem_and_subset hxW
     exact ⟨i, O, hO, ⟨x, hxO, hx⟩, hOW⟩
   choose i O hO hyO hOW using hy
   -- finitely many of them cover `W`
-  have hopen (y : W) : IsOpen ((𝒰.f (i y)) '' (O y)) := (𝒰.f (i y)).isOpenMap _ (O y).2
+  have hopen (y : W) : IsOpen ((𝒰.f (i y)) '' (O y)) := (𝒰.f (i y)).isOpenMap _ (O y).is_open'
   obtain ⟨t, ht⟩ := hW.isCompact.elim_finite_subcover (fun y : W ↦ (𝒰.f (i y)) '' (O y)) hopen
     (fun y hy ↦ Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyO ⟨y, hy⟩⟩)
   let K := {y : W // y ∈ t}
-  let Ok (k : K) : Scheme.{u} := (O k.1).toScheme
-  have : ∀ k, IsAffine (Ok k) := fun k ↦ hO k.1
+  let Ok (k : K) : Scheme.{u} := (O k.val).toScheme
+  have : ∀ k, IsAffine (Ok k) := fun k ↦ hO k.val
   have : IsAffine W.toScheme := hW
-  have hrange (k : K) : Set.range ((O k.1).ι ≫ 𝒰.f (i k.1)) ⊆ Set.range W.ι := by
+  have hrange (k : K) : Set.range ((O k.val).ι ≫ 𝒰.f (i k.val)) ⊆ Set.range W.ι := by
     rintro _ ⟨z, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact hOW k.1 z.2
-  let lk (k : K) : Ok k ⟶ W := IsOpenImmersion.lift W.ι ((O k.1).ι ≫ 𝒰.f (i k.1)) (hrange k)
-  have hlk (k : K) : lk k ≫ W.ι = (O k.1).ι ≫ 𝒰.f (i k.1) := IsOpenImmersion.lift_fac _ _ _
+    exact hOW k.val z.property
+  let lk (k : K) : Ok k ⟶ W := IsOpenImmersion.lift W.ι ((O k.val).ι ≫ 𝒰.f (i k.val)) (hrange k)
+  have hlk (k : K) : lk k ≫ W.ι = (O k.val).ι ≫ 𝒰.f (i k.val) := IsOpenImmersion.lift_fac _ _ _
   have : ∀ k, AlgebraicGeometry.Etale (lk k) := fun k ↦ by
     have : AlgebraicGeometry.Etale (lk k ≫ W.ι) := by rw [hlk]; infer_instance
     exact AlgebraicGeometry.Etale.of_comp (lk k) W.ι
@@ -164,7 +164,7 @@ theorem isRepresentableOver_of_isAffineOpen {W : T.Opens} (hW : IsAffineOpen W) 
   let p : X ⟶ W := Sigma.desc lk
   have : AlgebraicGeometry.Etale p := IsZariskiLocalAtSource.sigmaDesc fun k ↦ inferInstance
   have : AlgebraicGeometry.Surjective p := ⟨fun y ↦ by
-    obtain ⟨k, hk, z, hz, hzy⟩ := Set.mem_iUnion₂.1 (ht y.2)
+    obtain ⟨k, hk, z, hz, hzy⟩ := Set.mem_iUnion₂.1 (ht y.property)
     refine ⟨Sigma.ι Ok ⟨k, hk⟩ ⟨z, hz⟩, W.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc_assoc, hlk]
     exact hzy⟩
@@ -174,13 +174,13 @@ theorem isRepresentableOver_of_isAffineOpen {W : T.Opens} (hW : IsAffineOpen W) 
     obtain ⟨k, z', rfl⟩ := (sigmaOpenCover Ok).exists_eq z
     let ιk : Ok k ⟶ X := Sigma.ι Ok k
     refine ⟨ιk.opensRange, ⟨z', rfl⟩, ?_⟩
-    let U := 𝒰.etalePrecoverageToEtale (i k.1)
-    have := h𝒰 (i k.1)
-    obtain ⟨S', _, ξ, hξ⟩ := Etale.exists_isUniversalSection_of_isConstant E U hfin z'.1
-    let o : ιk.opensRange.toScheme ⟶ U.left := ιk.isoOpensRange.inv ≫ (O k.1).ι
+    let U := 𝒰.etalePrecoverageToEtale (i k.val)
+    have := h𝒰 (i k.val)
+    obtain ⟨S', _, ξ, hξ⟩ := Etale.exists_isUniversalSection_of_isConstant E U hfin z'.val
+    let o : ιk.opensRange.toScheme ⟶ U.left := ιk.isoOpensRange.inv ≫ (O k.val).ι
     have ho : o ≫ U.hom = ιk.opensRange.ι ≫ p ≫ s := by
       rw [← cancel_epi ιk.isoOpensRange.hom]
-      change ιk.isoOpensRange.hom ≫ ιk.isoOpensRange.inv ≫ (O k.1).ι ≫ 𝒰.f (i k.1) =
+      change ιk.isoOpensRange.hom ≫ ιk.isoOpensRange.inv ≫ (O k.val).ι ≫ 𝒰.f (i k.val) =
         ιk.isoOpensRange.hom ≫ ιk.opensRange.ι ≫ p ≫ W.ι ≫ 𝟙 T
       rw [Iso.hom_inv_id_assoc, Scheme.Hom.isoOpensRange_hom_ι_assoc, Sigma.ι_comp_desc_assoc,
         Category.comp_id, hlk]

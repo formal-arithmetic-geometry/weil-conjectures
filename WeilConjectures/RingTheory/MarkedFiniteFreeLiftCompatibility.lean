@@ -247,6 +247,59 @@ private noncomputable def complexCounit
     (Functor.associator _ _ _).hom ≫
     Functor.whiskerLeft (E.mapHomologicalComplex (.up ℤ)) (quotientCompQhIso D).hom
 
+private theorem projective_of_moduleFree {R : Type u} [CommRing R]
+    (M : ModuleCat.{max u v} R) (h : Module.Free R M) : Projective M := by
+  have : Module.Projective R M := Module.Projective.of_free
+  exact M.projective_of_categoryTheory_projective
+
+private theorem isZero_Q_obj_of_acyclic {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory.{w} C] (A : CochainComplex C ℤ) (hA : A.Acyclic) :
+    IsZero (Q.obj A) := by
+  let : Zero (CochainComplex C ℤ) := HasZeroObject.zero' _
+  have hq : QuasiIso (0 : (0 : CochainComplex C ℤ) ⟶ A) := by
+    constructor
+    intro i
+    exact (quasiIsoAt_iff_exactAt _ i (HomologicalComplex.ExactAt.of_isZero
+      ((HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _)))).2 (hA i)
+  exact (Q.map_isZero (isZero_zero _)).of_iso
+    (asIso (Q.map (0 : (0 : CochainComplex C ℤ) ⟶ A))).symm
+
+private theorem isIso_Q_map_neg_shift_comp {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory.{w} C] {X Y : CochainComplex C ℤ} (q : X ⟶ Y⟦(1 : ℤ)⟧)
+    [QuasiIso q] :
+    IsIso (Q.map (-(q⟦(-1 : ℤ)⟧' ≫
+      (shiftFunctorCompIsoId _ (1 : ℤ) (-1 : ℤ) (by decide)).hom.app Y))) := by
+  have hcomp : IsIso (Q.map (q⟦(-1 : ℤ)⟧' ≫
+      (shiftFunctorCompIsoId _ (1 : ℤ) (-1 : ℤ) (by decide)).hom.app Y)) := by
+    rw [Q.map_comp]
+    infer_instance
+  rw [Q.map_neg]
+  exact isIso_neg_hom _
+
+private theorem isZero_of_isZero_extendScalars_mod_ideal {R : Type u} [CommRing R]
+    (I : Ideal R) (hunits : ∀ x : I, IsUnit (1 + (x : R)))
+    (M : ModuleCat.{max u v} R) [Module.Finite R M]
+    (hz : IsZero ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj M)) : IsZero M := by
+  let : Zero (ModuleCat.{max u v} R) := HasZeroObject.zero' _
+  have : Subsingleton ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj M) :=
+    ModuleCat.subsingleton_of_isZero hz
+  have hred : Function.Surjective ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).map
+      (0 : (0 : ModuleCat.{max u v} R) ⟶ M)) :=
+    fun y ↦ ⟨0, Subsingleton.elim _ _⟩
+  have : Epi (0 : (0 : ModuleCat.{max u v} R) ⟶ M) := (ModuleCat.epi_iff_surjective _).mpr
+    (ModuleCat.surjective_of_extendScalars_mod_ideal I hunits 0 M 0 hred)
+  exact IsZero.of_epi_zero (0 : ModuleCat.{max u v} R) M
+
+private theorem free_of_extendScalars_mod_ideal_iso {R : Type u} [CommRing R]
+    (I : Ideal R) (hunits : ∀ x : I, IsUnit (1 + (x : R)))
+    (M : ModuleCat.{max u v} R) [Module.Finite R M] [Module.IsStablyFree R M]
+    (N : ModuleCat.{max u v} (R ⧸ I)) [Module.Free (R ⧸ I) N]
+    (e : (ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj M ≅ N) : Module.Free R M := by
+  have : Module.Projective R M := Module.instProjectiveOfIsStablyFree R M
+  have : Module.Free (R ⧸ I) ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj M) :=
+    Module.Free.of_equiv e.symm.toLinearEquiv
+  exact ModuleCat.free_of_free_extendScalars_mod_ideal I hunits M
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
 /-- The remaining comparison step upgrades unmarked lifting data to the prescribed marking.
@@ -302,14 +355,10 @@ theorem exists_marking_compatible_finiteFree_lift
   obtain ⟨P₀, β₀, θ₀, hPbound, hPterms⟩ := hdata
   let := hPbound
   let := hFbound
-  have hproj₀ (i : ℤ) : Projective (P₀.X i) := by
-    have := (hPterms i).1
-    exact (P₀.X i).projective_of_categoryTheory_projective
+  have hproj₀ (i : ℤ) : Projective (P₀.X i) := projective_of_moduleFree _ (hPterms i).1
   let := hproj₀
   let := CochainComplex.isKProjective_of_projective P₀ b
-  have hprojF (i : ℤ) : Projective (F.X i) := by
-    have := (hFterms i).1
-    exact (F.X i).projective_of_categoryTheory_projective
+  have hprojF (i : ℤ) : Projective (F.X i) := projective_of_moduleFree _ (hFterms i).1
   let := hprojF
   let := CochainComplex.isKProjective_of_projective F b
   have hcounit := counit_iso_on_kProjective E L ε P₀
@@ -382,15 +431,7 @@ theorem exists_marking_compatible_finiteFree_lift
   have hS : S.ShortExact :=
     HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun i ↦ (hdegree i).1)
   obtain ⟨H⟩ := cone_marking_homotopy E S δ e eB hf hg
-  have hzero : IsZero (Q.obj A) := by
-    let : Zero (CochainComplex C ℤ) := HasZeroObject.zero' _
-    have hq : QuasiIso (0 : (0 : CochainComplex C ℤ) ⟶ A) := by
-      constructor
-      intro i
-      exact (quasiIsoAt_iff_exactAt _ i (HomologicalComplex.ExactAt.of_isZero
-        ((HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _)))).2 (hAacyclic i)
-    exact (Q.map_isZero (isZero_zero _)).of_iso
-      (asIso (Q.map (0 : (0 : CochainComplex C ℤ) ⟶ A))).symm
+  have hzero : IsZero (Q.obj A) := isZero_Q_obj_of_acyclic A hAacyclic
   have hconn : IsIso (triangleOfSESδ hS) :=
     ((triangleOfSES hS).isZero₂_iff_isIso₃ (triangleOfSES_distinguished hS)).1 hzero
   let q : mappingCone f ⟶ P₀⟦(1 : ℤ)⟧ := (mappingCone.triangle f).mor₃
@@ -400,21 +441,13 @@ theorem exists_marking_compatible_finiteFree_lift
     have hh : Q.map q ≫ (Q.commShiftIso 1).hom.app P₀ = Q.map t ≫ triangleOfSESδ hS :=
       (descShortComplex_triangleOfSESδ hS).symm
     have : IsIso (Q.map q ≫ (Q.commShiftIso 1).hom.app P₀) := by
-      rw [hh]
-      infer_instance
+      rw [hh]; infer_instance
     exact (isIso_comp_right_iff _ _).mp this
   have hq' : QuasiIso q := (isIso_Q_map_iff_quasiIso C q).mp hq
   let k : (mappingCone f)⟦(-1 : ℤ)⟧ ⟶ P₀ := -(q⟦(-1 : ℤ)⟧' ≫
     (shiftFunctorCompIsoId _ (1 : ℤ) (-1 : ℤ) (by decide)).hom.app P₀)
   let ℓ : (mappingCone f)⟦(-1 : ℤ)⟧ ⟶ (cokernel f)⟦(-1 : ℤ)⟧ := t⟦(-1 : ℤ)⟧'
-  have hk : IsIso (Q.map k) := by
-    have hcomp : IsIso (Q.map (q⟦(-1 : ℤ)⟧' ≫
-        (shiftFunctorCompIsoId _ (1 : ℤ) (-1 : ℤ) (by decide)).hom.app P₀)) := by
-      rw [Q.map_comp]
-      infer_instance
-    change IsIso (Q.map (-_))
-    rw [Q.map_neg]
-    exact isIso_neg_hom _
+  have hk : IsIso (Q.map k) := isIso_Q_map_neg_shift_comp q
   have hℓ : IsIso (Q.map ℓ) := by dsimp [ℓ]; infer_instance
   let β : Q.obj (S.X₃⟦(-1 : ℤ)⟧) ≅ K :=
     (asIso (Q.map ℓ)).symm ≪≫ asIso (Q.map k) ≪≫ β₀
@@ -436,24 +469,14 @@ theorem exists_marking_compatible_finiteFree_lift
     have := hfinite i
     have := hsf i
     have := (hFterms i).1
-    let ei : E.obj (P.X i) ≅ F.X i := (HomologicalComplex.eval D (.up ℤ) i).mapIso θ
-    have : Module.Free (R ⧸ I) (E.obj (P.X i)) :=
-      Module.Free.of_equiv ei.symm.toLinearEquiv
-    exact ModuleCat.free_of_free_extendScalars_mod_ideal I hunits (P.X i)
+    exact free_of_extendScalars_mod_ideal_iso I hunits (P.X i) (F.X i)
+      ((HomologicalComplex.eval D (.up ℤ) i).mapIso θ)
   have hbound : P.IsStrictlyLE b := by
     apply (isStrictlyLE_iff _ _).mpr
     intro i hi
-    let ei : E.obj (P.X i) ≅ F.X i := (HomologicalComplex.eval D (.up ℤ) i).mapIso θ
-    have hz : IsZero (E.obj (P.X i)) :=
-      (F.isZero_of_isStrictlyLE b i hi).of_iso ei
-    let : Zero C := HasZeroObject.zero' C
-    have : Subsingleton (E.obj (P.X i)) := ModuleCat.subsingleton_of_isZero hz
     have := hfinite i
-    have hred : Function.Surjective (E.map (0 : (0 : C) ⟶ P.X i)) :=
-      fun y ↦ ⟨0, Subsingleton.elim _ _⟩
-    have : Epi (0 : (0 : C) ⟶ P.X i) := (ModuleCat.epi_iff_surjective _).mpr
-      (ModuleCat.surjective_of_extendScalars_mod_ideal I hunits 0 (P.X i) 0 hred)
-    exact IsZero.of_epi_zero (0 : C) (P.X i)
+    exact isZero_of_isZero_extendScalars_mod_ideal I hunits (P.X i)
+      ((F.isZero_of_isStrictlyLE b i hi).of_iso ((HomologicalComplex.eval D (.up ℤ) i).mapIso θ))
   refine ⟨P, β, θ, hbound, fun i ↦ ⟨hfree i, hfinite i⟩, ?_⟩
   have hmark : L.map β.hom ≫ α.hom = τ.app P ≫ Q.map θ.hom := by
     apply (cancel_epi (L.map (Q.map ℓ))).mp

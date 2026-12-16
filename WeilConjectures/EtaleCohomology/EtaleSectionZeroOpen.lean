@@ -30,14 +30,14 @@ theorem etale_section_zero_open
     (T : Scheme.{u})
     (F : Sheaf (T.smallEtaleTopology) AddCommGrpCat.{u + 1})
     (V : T.Etale)
-    (s : (F.1.obj (Opposite.op V) : AddCommGrpCat.{u + 1}).carrier)
+    (s : (F.obj.obj (Opposite.op V) : AddCommGrpCat.{u + 1}).carrier)
     : ∃ (W : T.Etale) (i : W ⟶ V),
         IsOpenImmersion i.left ∧
         (∀ (V' : T.Etale) (h : V' ⟶ V),
-          (F.1.map h.op) s = 0 ↔ Set.range h.left ⊆ Set.range i.left) ∧
+          (F.obj.map h.op) s = 0 ↔ Set.range h.left ⊆ Set.range i.left) ∧
         (∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω]
           (v : Spec (.of Ω) ⟶ V.left),
-          (pointSmallEtale (v ≫ V.hom)).toPresheafFiber V (Over.homMk v) F.1 s = 0 ↔
+          (pointSmallEtale (v ≫ V.hom)).toPresheafFiber V (Over.homMk v) F.obj s = 0 ↔
             ∃ (y : Spec (.of Ω) ⟶ W.left), y ≫ i.left = v) := by
   classical
   let G :=

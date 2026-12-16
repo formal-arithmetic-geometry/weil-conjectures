@@ -105,7 +105,7 @@ lemma exists_hom_forall_exists_appLE_eq {k : N.I} {σ : Type*} [Finite σ]
   have : ∀ a, Finite (T a) := fun a ↦ (hT a).to_subtype
   obtain ⟨k₁, g, hk₁⟩ : ∃ (k₁ : N.I) (g : k₁ ⟶ k), ∀ (p : Σ a, T a)
       (e : N.proj k ⁻¹ᵁ V p.1 ≤ N.proj k₁ ⁻¹ᵁ (N.D.map g ⁻¹ᵁ V p.1)),
-      S.presheaf.map (homOfLE (hVU p.1).le).op p.2.1 ∈
+      S.presheaf.map (homOfLE (hVU p.1).le).op p.2.val ∈
         Set.range ((N.proj k₁).appLE (N.D.map g ⁻¹ᵁ V p.1) (N.proj k ⁻¹ᵁ V p.1) e) :=
     exists_hom_forall_mem_range_appLE hc k (fun p : Σ a, T a ↦ hV p.1) _
   refine ⟨k₁, g, fun a x hx ↦ ?_⟩

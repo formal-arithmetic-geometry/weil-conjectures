@@ -147,9 +147,9 @@ private noncomputable def totalTensorInvX
   Cofan.IsColimit.desc
     (HomologicalComplex.mapBifunctor.isColimitMapCofan (G := L) (F := F) P
       ((R.mapHomologicalComplex (.up ℤ)).obj H) n)
-    (fun x ↦ (a (P.X x.1.1) (H.X x.1.2)).inv ≫
+    (fun x ↦ (a (P.X x.val.1) (H.X x.val.2)).inv ≫
       HomologicalComplex.ιMapBifunctor ((L.mapHomologicalComplex (.up ℤ)).obj P)
-        H G (.up ℤ) x.1.1 x.1.2 n x.2)
+        H G (.up ℤ) x.val.1 x.val.2 n x.property)
 
 private theorem totalTensorInvX_ι
     [PreservesColimitsOfSize.{0, 0} L]
@@ -164,9 +164,9 @@ private theorem totalTensorInvX_ι
   exact Cofan.IsColimit.fac
     (HomologicalComplex.mapBifunctor.isColimitMapCofan (G := L) (F := F) P
       ((R.mapHomologicalComplex (.up ℤ)).obj H) n)
-    (fun x ↦ (a (P.X x.1.1) (H.X x.1.2)).inv ≫
+    (fun x ↦ (a (P.X x.val.1) (H.X x.val.2)).inv ≫
       HomologicalComplex.ιMapBifunctor ((L.mapHomologicalComplex (.up ℤ)).obj P)
-        H G (.up ℤ) x.1.1 x.1.2 n x.2) ⟨⟨p, q⟩, h⟩
+        H G (.up ℤ) x.val.1 x.val.2 n x.property) ⟨⟨p, q⟩, h⟩
 
 private theorem totalTensorMapX_isIso
     [PreservesColimitsOfSize.{0, 0} L]

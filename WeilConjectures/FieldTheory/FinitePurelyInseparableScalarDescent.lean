@@ -10,6 +10,7 @@ public import Mathlib.FieldTheory.PurelyInseparable.Basic
 public import Mathlib.Algebra.Field.IsField
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Algebra.Ring.Hom.InjSurj
 import Mathlib.RingTheory.Flat.Basic
 
 /-!

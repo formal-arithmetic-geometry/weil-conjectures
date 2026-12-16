@@ -240,15 +240,15 @@ theorem not_isZero_groupCohomology_finsupp [Nontrivial k] (ι : Type u) [Infinit
       (groupCohomology (Rep.trivial k (Multiplicative (ι →₀ ℤ)) k) (n + 1)) := by
   let f : ℕ ↪ ι := Infinite.natEmbedding ι
   refine not_isZero_of_dualFamily (fun j ↦ Multiplicative.ofAdd (Finsupp.single (f j) 1))
-    (fun i ↦ (Int.castAddHom k).comp ((Finsupp.applyAddHom (f i)).comp
+    (fun i ↦ (Int.castAddHom k).comp ((FunLike.evalAddMonoidHom (ι →₀ ℤ) (f i)).comp
       (AddEquiv.additiveMultiplicative _).toAddMonoidHom)) fun i j ↦ ?_
-  simp only [AddMonoidHom.coe_comp, Function.comp_apply, Finsupp.applyAddHom_apply,
+  simp only [AddMonoidHom.coe_comp, Function.comp_apply, FunLike.evalAddMonoidHom_apply,
     Int.coe_castAddHom]
   change ((Finsupp.single (f j) (1 : ℤ) (f i) : ℤ) : k) = _
   by_cases hij : i = j
   · subst hij; simp
   · classical
-    rw [Finsupp.single_apply, ite_eq_right (fun h ↦ hij (Fin.ext (f.injective h).symm)),
+    rw [Finsupp.single_apply, ite_eq_right (fun h ↦ hij (Fin.ext (f.injective h))),
       ite_eq_right hij]
     simp
 
@@ -260,7 +260,6 @@ lemma freeLiftLEquiv_d_comp {n : ℕ} (A : Rep.{u} k G)
       (inhomogeneousCochains.d A n).hom (Rep.freeLiftLEquiv k G (Fin n → G) A g) := by
   rw [inhomogeneousCochains.d_eq]
   simp
-  rfl
 
 /-- The `Ext`-form of `groupCohomology.not_isZero_of_dualFamily`: for a dual family as there,
 `Extⁿ(k, k) ≠ 0` in `Rep k G`. -/
@@ -293,15 +292,15 @@ theorem exists_ext_ne_zero_finsupp.{w} [Nontrivial k] (ι : Type u) [Infinite ι
       (Rep.trivial k (Multiplicative (ι →₀ ℤ)) k) (n + 1), x ≠ 0 := by
   let f : ℕ ↪ ι := Infinite.natEmbedding ι
   refine exists_ext_ne_zero_of_dualFamily (fun j ↦ Multiplicative.ofAdd (Finsupp.single (f j) 1))
-    (fun i ↦ (Int.castAddHom k).comp ((Finsupp.applyAddHom (f i)).comp
+    (fun i ↦ (Int.castAddHom k).comp ((FunLike.evalAddMonoidHom (ι →₀ ℤ) (f i)).comp
       (AddEquiv.additiveMultiplicative _).toAddMonoidHom)) fun i j ↦ ?_
-  simp only [AddMonoidHom.coe_comp, Function.comp_apply, Finsupp.applyAddHom_apply,
+  simp only [AddMonoidHom.coe_comp, Function.comp_apply, FunLike.evalAddMonoidHom_apply,
     Int.coe_castAddHom]
   change ((Finsupp.single (f j) (1 : ℤ) (f i) : ℤ) : k) = _
   by_cases hij : i = j
   · subst hij; simp
   · classical
-    rw [Finsupp.single_apply, ite_eq_right (fun h ↦ hij (Fin.ext (f.injective h).symm)),
+    rw [Finsupp.single_apply, ite_eq_right (fun h ↦ hij (Fin.ext (f.injective h))),
       ite_eq_right hij]
     simp
 

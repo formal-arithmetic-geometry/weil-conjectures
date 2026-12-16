@@ -103,9 +103,9 @@ theorem popescu_flat_coordinates_setup
       obtain ⟨u, hu⟩ := (IsLocalization.map_units (TensorProduct k k' L) s).exists_right_inv
       refine ⟨r, s, u, ?_, hu, ?_⟩
       · exact isUnit_iff_exists_inv.mpr
-          ⟨algebraMap _ _ s.1, by rw [mul_comm]; exact hu⟩
+          ⟨algebraMap _ _ s.val, by rw [mul_comm]; exact hu⟩
       · calc
-          y = y * (algebraMap (TensorProduct k k' Λ) (TensorProduct k k' L) s.1 * u) := by
+          y = y * (algebraMap (TensorProduct k k' Λ) (TensorProduct k k' L) s.val * u) := by
             rw [hu, mul_one]
           _ = algebraMap _ _ r * u := by rw [← mul_assoc, hs]
     · intro r hr

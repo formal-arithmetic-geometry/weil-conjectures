@@ -85,7 +85,7 @@ lemma IsRevRegular.linearIndependent_cotangentFamily (ha : IsRevRegular a) :
   have hk := coeff_mem_of_eval_mem_pow_succ ha 1 hF hev (Finsupp.single k 1)
   have hc : F.coeff (Finsupp.single k 1) = r k := by
     simp only [F, coeff_sum, coeff_C_mul, coeff_X, Finsupp.single_eq_single_iff]
-    simp [Finset.sum_ite_eq']
+    simp
   rw [hc] at hk
   rw [← hr k]
   exact Ideal.Quotient.eq_zero_iff_mem.2 hk
@@ -110,8 +110,8 @@ variable {X Z : Scheme.{u}}
 free of rank `c`: every point of `X` has an affine open neighbourhood `U` such that
 `𝓘(U)/𝓘(U)²` is a free `Γ(U)/𝓘(U)`-module with a basis indexed by `Fin c`. -/
 theorem IsRegularImmersion.exists_basis_cotangent (c : ℕ) (i : Z ⟶ X) [IsRegularImmersion c i]
-    (x : X) : ∃ U : X.affineOpens, x ∈ U.1 ∧
-      Nonempty (Module.Basis (Fin c) (Γ(X, U.1) ⧸ (Scheme.Hom.ker i).ideal U)
+    (x : X) : ∃ U : X.affineOpens, x ∈ U.val ∧
+      Nonempty (Module.Basis (Fin c) (Γ(X, U.val) ⧸ (Scheme.Hom.ker i).ideal U)
         ((Scheme.Hom.ker i).ideal U).Cotangent) := by
   obtain ⟨U, hxU, r, hlen, hr, hrI⟩ :=
     IsRegularImmersion.exists_isWeaklyRegular_generators (c := c) (i := i) x

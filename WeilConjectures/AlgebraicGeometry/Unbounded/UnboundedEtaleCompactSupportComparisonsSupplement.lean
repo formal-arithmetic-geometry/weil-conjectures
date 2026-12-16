@@ -1056,7 +1056,9 @@ private lemma unbounded_chosen_comp
     (unboundedFormalism A).lowerShriekCompIso f g =
       unboundedEtaleLowerShriekCompIso A f g := by
   rw [CompactSupportFormalism.lowerShriekCompIso]
-  rw [← CompactSupportFormalism.shriekIso_symm]
+  dsimp only
+  rw [← CompactSupportFormalism.shriekIso_symm _
+    (d := HasCompactification.compactification f)]
   simp only [Compactification.Triangle.ofHasCompactification, unbounded_comp_iso,
     unbounded_shriek_iso, unboundedEtaleLowerShriekCompIso, rightDerivedLowerShriekIso]
   rfl
@@ -3463,9 +3465,8 @@ set_option backward.isDefEq.respectTransparency.types true
 set_option maxRecDepth 4096
 set_option synthInstance.maxSize 2048
 attribute [local instance 40000] CategoryTheory.sheafIsAbelian
-set_option linter.auxLemma false in
-attribute [local instance 100000] AlgebraicGeometry.Etale.DerivedCategoryModule._proof_1
-  AlgebraicGeometry.Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] AlgebraicGeometry.Etale.DerivedCategoryModule.hasSheafify
+  AlgebraicGeometry.Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local irreducible] Compactification.ofComp Compactification.restrict
   Compactification.comp
 attribute [local irreducible] native_unbounded_triangle_iso native_bounded_triangle_iso

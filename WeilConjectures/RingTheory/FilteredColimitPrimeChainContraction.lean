@@ -50,7 +50,7 @@ theorem filteredColimit_prime_chain_contraction
   intro n p hp hmono
   let P := {q : Fin (n + 1) × Fin (n + 1) // q.1 < q.2}
   have hsep (q : P) : ∃ x ∈ p q.val.2, x ∉ p q.val.1 :=
-    IsConcreteLE.exists_of_lt (hmono q.property)
+    exists_mem_notMem_of_lt (hmono q.property)
   choose x hx hn using hsep
   have hrep (q : P) : ∃ (i : I) (y : R.obj i), (colimit.ι R i).hom y = x q :=
     Concrete.colimit_exists_rep R (x q)
@@ -65,7 +65,8 @@ theorem filteredColimit_prime_chain_contraction
       _ = x q := hy q
   refine ⟨k, ?_, ?_⟩
   · intro j
-    exact @Ideal.comap_isPrime _ _ _ _ _ _ (colimit.ι R k).hom (p j) _ (hp j)
+    have := hp j
+    exact Ideal.IsPrime.comap (colimit.ι R k).hom
   · intro a b hab
     refine lt_of_le_not_ge (Ideal.comap_mono (hmono hab).le) ?_
     intro hba

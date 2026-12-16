@@ -245,7 +245,7 @@ private theorem powerSeriesResidueMonomialSpan
       · subst g'
         simp only [c, MvPolynomial.coeff_monomial]
         exact ⟨(hD r a).1, fun hn ↦ ⟨(hD r a).2 hn, hd⟩⟩
-      · simp [c, MvPolynomial.coeff_monomial, Ne.symm heq]
+      · simp [c, MvPolynomial.coeff_monomial, heq]
     let cs : S := ⟨c, hc⟩
     have heq : MvPolynomial.monomial g
         (D r * (MvPowerSeries.C (b r.1) *
@@ -334,15 +334,17 @@ private theorem powerSeriesResidueCoefficientRecovery
       (b.repr (c r * b r.1)) q.1 = if r.1 = q.1 then ⟨c r, hc r⟩ else 0 := by
     change (b.repr ((⟨c r, hc r⟩ : K) • b r.1)) q.1 = _
     rw [map_smul, b.repr_self]
-    simp [Finsupp.single_apply]
+    by_cases h : r.1 = q.1
+    · simp [h]
+    · simp [h, Ne.symm h]
   change (((b.repr (MvPowerSeries.coeff (a + E q.2.1)
     (AddMonoidAlgebra.coeff (Finsupp.linearCombination S v l) (g + H q.2.2)))) q.1 : K) : k) = c q
   rw [Finsupp.linearCombination_apply,
     Finsupp.sum_fintype l (fun i s ↦ s • v i) (fun i ↦ zero_smul S (v i))]
   simp only [Subring.smul_def, smul_eq_mul, MvPolynomial.coeff_sum, map_sum]
   simp_rw [hf]
-  simp only [apply_ite, map_zero, Finsupp.finsetSum_apply]
-  simp only [apply_ite (fun f : Q →₀ K ↦ f q.1), Finsupp.zero_apply]
+  simp only [apply_ite, map_zero, sum_apply]
+  simp only [apply_ite (fun f : Q →₀ K ↦ f q.1), zero_apply]
   simp_rw [hr]
   have hi (r : Q × (Fin n → Fin p) × (Fin m → Fin p)) :
       (if r.2 = q.2 then (if r.1 = q.1 then (⟨c r, hc r⟩ : K) else 0) else 0) =

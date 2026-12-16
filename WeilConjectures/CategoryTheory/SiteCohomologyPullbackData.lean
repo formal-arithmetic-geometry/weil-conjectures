@@ -35,7 +35,7 @@ noncomputable abbrev objectCohomologyEval₀ {C : Type u} [SmallCategory C]
     [HasExt.{u} (Sheaf J AddCommGrpCat.{u})] (x : Sheaf.H' A 0 V) : A.obj.obj (op V) :=
   ((Abelian.Ext.addEquiv₀ x).hom.app (op V)).hom
     (((toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-      (FreeAbelianGroup.of (𝟙 V)))
+      (FreeAddCommGroup.of (𝟙 V)))
 
 /-- Evaluation on the universal generator is natural in the coefficient sheaf. -/
 theorem objectCohomologyEval₀_naturality {C : Type u} [SmallCategory C]
@@ -64,7 +64,7 @@ theorem objectCohomologyEval₀_injective {C : Type u} [SmallCategory C]
   apply Sheaf.hom_ext
   apply sheafify_hom_ext J _ _ A.property
   ext X a
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | zero => simp
   | neg a ha => simp only [map_neg, ha]
   | add a b ha hb => simp only [map_add, ha, hb]
@@ -72,11 +72,11 @@ theorem objectCohomologyEval₀_injective {C : Type u} [SmallCategory C]
     have hx := congrArg (fun t ↦ (A.obj.map f.op).hom t) h
     have hn (z : Sheaf.H' A 0 V) :
         ((toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free) ≫
-          (Abelian.Ext.addEquiv₀ z).hom).app X).hom (FreeAbelianGroup.of f) =
+          (Abelian.Ext.addEquiv₀ z).hom).app X).hom (FreeAddCommGroup.of f) =
           (A.obj.map f.op).hom (objectCohomologyEval₀ J V A z) := by
       have ht := (toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free) ≫
         (Abelian.Ext.addEquiv₀ z).hom).naturality f.op
-      have he := congrArg (fun q ↦ q.hom (FreeAbelianGroup.of (𝟙 V))) ht
+      have he := congrArg (fun q ↦ q.hom (FreeAddCommGroup.of (𝟙 V))) ht
       simpa [objectCohomologyEval₀] using he
     exact (hn x).trans (hx.trans (hn y).symm)
 

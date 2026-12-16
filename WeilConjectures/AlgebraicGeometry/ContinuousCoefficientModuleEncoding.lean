@@ -194,10 +194,10 @@ noncomputable def ringModuleEquivalenceOfIso (X : Scheme.{u})
   letI : eqv.inverse.IsContinuous (Scheme.ProEt.topology X) (Scheme.ProEt.topology X) :=
     inferInstanceAs (Functor.IsContinuous (𝟭 _) _ _)
   exact SheafOfModules.pushforwardPushforwardEquivalence eqv e.hom e.inv
-    (by ext V : 2
+    (by ext V : 3
         exact (R.obj.map_id V).trans
           (congr_app (congrArg (fun f : R ⟶ R ↦ f.hom) e.inv_hom_id) V).symm)
-    (by ext V : 2
+    (by ext V : 3
         exact (congrArg (fun f ↦ e.hom.hom.app V ≫ e.inv.hom.app V ≫ f)
           (S.obj.map_id V)).trans ((Category.comp_id _).trans
             (congr_app (congrArg (fun f : S ⟶ S ↦ f.hom) e.hom_inv_id) V)))
@@ -414,7 +414,7 @@ lemma lisseScalar_square (ℓ : ℕ) [Fact ℓ.Prime]
           latticeCoefficientSheaf X E from
           ⟨{ app := fun U ↦ CommRingCat.ofHom
                 ((continuousMapRingPresheafMap X (continuousIntegers ℓ E).subtype
-                  continuous_subtype_val).app U).hom
+                  continuous_subtypeVal).app U).hom
              naturality := fun _ _ _ ↦ rfl }⟩) := by
   have ht := congrArg
     (fun m : MetricSpace E ↦ m.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace)

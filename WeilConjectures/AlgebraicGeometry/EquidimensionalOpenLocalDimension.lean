@@ -75,7 +75,8 @@ theorem topologicalKrullDimAt_eq_of_equidimensional_open
     have hdimI : topologicalKrullDim I.subscheme = (n : WithBot ℕ∞) :=
       (e.isHomeomorph.topologicalKrullDim_eq e).trans (hdim C hC)
     rw [← hdimI, ← hdimV]
-    exact (i.isClosedEmbedding.isEmbedding.restrictPreimage U.1).isInducing.topologicalKrullDim_le
+    exact (i.isClosedEmbedding.isEmbedding.restrictPreimage
+        U.carrier).isInducing.topologicalKrullDim_le
   exact (O.isOpen.topologicalKrullDimAt_eq hx).symm.trans hlocal
 
 end AlgebraicGeometry

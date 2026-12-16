@@ -91,7 +91,7 @@ theorem base_coefficient_condensed_identification (l : ℕ) [Fact l.Prime] :
               (continuousMapRingSheafMap
                 (PadicAlgCl.integers l
                   (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l))).subtype
-                continuous_subtype_val) =
+                continuous_subtypeVal) =
           (sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
             (padicIntCondensedRingToPadicCondensedRing l) ≫ qIso.hom.hom := by

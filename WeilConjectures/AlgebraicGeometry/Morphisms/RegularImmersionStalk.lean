@@ -51,14 +51,14 @@ theorem IsRegularImmersion.exists_isRegular_stalk_and_ringKrullDim [IsLocallyNoe
     IsRegularImmersion.exists_isWeaklyRegular_generators (c := c) (i := i) (i z)
   subst hlen
   let := X.presheaf.algebra_section_stalk ⟨i z, hxU⟩
-  have := U.2.isLocalization_stalk ⟨i z, hxU⟩
-  have : Module.Flat Γ(X, U.1) (X.presheaf.stalk (i z)) :=
-    IsLocalization.flat _ (U.2.primeIdealOf ⟨i z, hxU⟩).asIdeal.primeCompl
-  have hsupp : i z ∈ X.zeroLocus (U := U.1) (i.ker.ideal U) :=
+  have := U.property.isLocalization_stalk ⟨i z, hxU⟩
+  have : Module.Flat Γ(X, U.val) (X.presheaf.stalk (i z)) :=
+    IsLocalization.flat _ (U.property.primeIdealOf ⟨i z, hxU⟩).asIdeal.primeCompl
+  have hsupp : i z ∈ X.zeroLocus (U := U.val) (i.ker.ideal U) :=
     (Scheme.IdealSheafData.mem_support_iff_of_mem hxU).mp
       (i.range_subset_ker_support ⟨z, rfl⟩)
   have hreg' : RingTheory.Sequence.IsRegular (X.presheaf.stalk (i z))
-      (r.map (algebraMap Γ(X, U.1) (X.presheaf.stalk (i z)))) := by
+      (r.map (algebraMap Γ(X, U.val) (X.presheaf.stalk (i z)))) := by
     refine (IsLocalRing.isRegular_iff_isWeaklyRegular_of_subset_maximalIdeal ?_).mpr
       hreg.of_flat
     intro _ hs'
@@ -66,10 +66,10 @@ theorem IsRegularImmersion.exists_isRegular_stalk_and_ringKrullDim [IsLocallyNoe
     have : s ∈ i.ker.ideal U := hI ▸ Ideal.subset_span hs
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     exact (X.mem_basicOpen _ _ hxU).not.mp ((X.mem_zeroLocus_iff _ _).mp hsupp s this)
-  have hker : Ideal.ofList (r.map (algebraMap Γ(X, U.1) (X.presheaf.stalk (i z)))) =
+  have hker : Ideal.ofList (r.map (algebraMap Γ(X, U.val) (X.presheaf.stalk (i z)))) =
       RingHom.ker (i.stalkMap z).hom := by
     rw [← Ideal.map_ofList, hI,
-      show algebraMap Γ(X, U.1) _ = (X.presheaf.germ U (i z) hxU).hom from rfl,
+      show algebraMap Γ(X, U.val) _ = (X.presheaf.germ U (i z) hxU).hom from rfl,
       ← i.ker_stalkMap U z hxU]
   refine ⟨⟨_, List.length_map _, hreg', hker⟩, ?_⟩
   have key := ringKrullDim_add_length_eq_ringKrullDim_of_isRegular _ hreg'
@@ -126,7 +126,7 @@ theorem IsRegularImmersion.of_stalk [IsLocallyNoetherian X] (c : ℕ) (hc : c �
     have hu : IsUnit (algebraMap Γ(X, U) Γ(X, X.basicOpen (g₁ * g₂)) (g₁ * g₂)) :=
       IsLocalization.Away.algebraMap_isUnit (g₁ * g₂)
     rw [map_mul] at hu
-    have hmem : i z ∈ (X.affineBasicOpen (U := U') (g₁ * g₂)).1 := by
+    have hmem : i z ∈ (X.affineBasicOpen (U := U') (g₁ * g₂)).val := by
       change i z ∈ X.basicOpen (g₁ * g₂)
       rw [X.mem_basicOpen _ _ hxU]
       exact (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk (i z)) p _).2 hgp

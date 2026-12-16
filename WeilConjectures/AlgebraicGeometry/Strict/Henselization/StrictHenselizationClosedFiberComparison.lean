@@ -53,8 +53,8 @@ theorem smallStrictHenselizationColimitIso_toBase
   change colimit.ι (strictHenselizationDiagram s) (op (incl.obj (rep.obj j))) ≫
     (smallStrictHenselizationColimitIso s).inv =
       colimit.ι (strictHenselizationAffineDiagram s) (op j) at hleg
-  let B := (rep.obj j).1.left.unop
-  let f : Spec B ⟶ S := ((AffineEtale.Spec S).obj (rep.obj j).1).hom
+  let B := (rep.obj j).obj.left.unop
+  let f : Spec B ⟶ S := ((AffineEtale.Spec S).obj (rep.obj j).obj).hom
   change (Spec.map (colimit.ι (strictHenselizationDiagram s)
       (op (incl.obj (rep.obj j)))) ≫ inv (Spec B).toSpecΓ) ≫ f =
     strictLocalizationToBase s at hbig

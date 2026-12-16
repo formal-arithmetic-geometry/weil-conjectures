@@ -41,17 +41,17 @@ namespace AlgebraicGeometry
 section ClosedPoint
 
 variable {C : Scheme.{u}} {W : C.Opens} (hW : IsAffineOpen W) (x : C.finitePoints)
-  (hxW : x.1 ∈ W)
+  (hxW : x.val ∈ W)
 
 /-- The quotient of the sections over an affine open by the prime of a point with finite residue
 field is finite: it embeds in the residue field. -/
 lemma IsAffineOpen.finite_quotient_primeIdealOf :
-    Finite (Γ(C, W) ⧸ (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal) := by
-  let z : W := ⟨x.1, hxW⟩
+    Finite (Γ(C, W) ⧸ (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal) := by
+  let z : W := ⟨x.val, hxW⟩
   let _ : Algebra Γ(C, W) (C.presheaf.stalk z) := TopCat.Presheaf.algebra_section_stalk _ z
   have := hW.isLocalization_stalk z
-  have : Finite (C.residueField x.1) := C.mem_finitePoints.1 x.2
-  let f : Γ(C, W) →+* C.residueField x.1 :=
+  have : Finite (C.residueField x.val) := C.mem_finitePoints.1 x.property
+  let f : Γ(C, W) →+* C.residueField x.val :=
     (IsLocalRing.residue _).comp (algebraMap Γ(C, W) (C.presheaf.stalk z))
   have hker : RingHom.ker f = (hW.primeIdealOf z).asIdeal := by
     rw [← RingHom.comap_ker, IsLocalRing.ker_residue,
@@ -62,7 +62,7 @@ lemma IsAffineOpen.finite_quotient_primeIdealOf :
 
 /-- The prime of a point with finite residue field is maximal. -/
 lemma IsAffineOpen.isMaximal_primeIdealOf :
-    (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal.IsMaximal := by
+    (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal.IsMaximal := by
   have := hW.finite_quotient_primeIdealOf x hxW
   exact Ideal.Quotient.maximal_of_isField _ (Finite.isField_of_domain _)
 
@@ -75,54 +75,54 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 /-- The geometric point over a point with finite residue field lies over `Spec ι` for a
 `k`-embedding `ι : κ(x) ↪ k̄`. -/
 lemma exists_geometricFiberPointOfFinitePoint_comp_geometricFiberProj (x : X.finitePoints) :
-    ∃ ι : X.residueField x.1 ⟶ CommRingCat.of (AlgebraicClosure k),
-      ι.hom.comp (f.residueFieldAlgebraMap x.1) = algebraMap k _ ∧
+    ∃ ι : X.residueField x.val ⟶ CommRingCat.of (AlgebraicClosure k),
+      ι.hom.comp (f.residueFieldAlgebraMap x.val) = algebraMap k _ ∧
       f.geometricFiberPointOfFinitePoint x ≫ f.geometricFiberProj =
-        Spec.map ι ≫ X.fromSpecResidueField x.1 := by
-  let := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
+        Spec.map ι ≫ X.fromSpecResidueField x.val := by
+  let := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
   exact ⟨CommRingCat.ofHom
-    (IsAlgClosed.lift : X.residueField x.1 →ₐ[k] AlgebraicClosure k).toRingHom,
+    (IsAlgClosed.lift : X.residueField x.val →ₐ[k] AlgebraicClosure k).toRingHom,
     RingHom.ext fun c ↦
-      (IsAlgClosed.lift : X.residueField x.1 →ₐ[k] AlgebraicClosure k).commutes c,
-    f.geometricFiberPoint_comp_geometricFiberProj (K := X.residueField x.1) IsAlgClosed.lift
-      (X.fromSpecResidueField x.1) (f.specMap_residueFieldAlgebraMap x.1).symm⟩
+      (IsAlgClosed.lift : X.residueField x.val →ₐ[k] AlgebraicClosure k).commutes c,
+    f.geometricFiberPoint_comp_geometricFiberProj (K := X.residueField x.val) IsAlgClosed.lift
+      (X.fromSpecResidueField x.val) (f.specMap_residueFieldAlgebraMap x.val).symm⟩
 
 lemma geometricFiberPointOfFinitePoint_comp_geometricFiberToAlgebraicClosure
     (x : X.finitePoints) :
     f.geometricFiberPointOfFinitePoint x ≫ f.geometricFiberToAlgebraicClosure = 𝟙 _ :=
-  letI := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  f.geometricFiberPoint_comp_geometricFiberToAlgebraicClosure (K := X.residueField x.1)
-    IsAlgClosed.lift (X.fromSpecResidueField x.1) (f.specMap_residueFieldAlgebraMap x.1).symm
+  letI := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  f.geometricFiberPoint_comp_geometricFiberToAlgebraicClosure (K := X.residueField x.val)
+    IsAlgClosed.lift (X.fromSpecResidueField x.val) (f.specMap_residueFieldAlgebraMap x.val).symm
 
 /-- The embedding `κ(x) ↪ k̄` of the geometric point over a point with finite residue field. -/
 noncomputable def geometricFiberPointEmb (x : X.finitePoints) :
-    X.residueField x.1 →+* AlgebraicClosure k :=
-  letI := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  (IsAlgClosed.lift : X.residueField x.1 →ₐ[k] AlgebraicClosure k).toRingHom
+    X.residueField x.val →+* AlgebraicClosure k :=
+  letI := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  (IsAlgClosed.lift : X.residueField x.val →ₐ[k] AlgebraicClosure k).toRingHom
 
 lemma geometricFiberPointEmb_comp_residueFieldAlgebraMap (x : X.finitePoints) :
-    (f.geometricFiberPointEmb x).comp (f.residueFieldAlgebraMap x.1) =
+    (f.geometricFiberPointEmb x).comp (f.residueFieldAlgebraMap x.val) =
       algebraMap k (AlgebraicClosure k) :=
-  letI := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
+  letI := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
   RingHom.ext fun c ↦
-    (IsAlgClosed.lift : X.residueField x.1 →ₐ[k] AlgebraicClosure k).commutes c
+    (IsAlgClosed.lift : X.residueField x.val →ₐ[k] AlgebraicClosure k).commutes c
 
 lemma geometricFiberPointOfFinitePoint_comp_geometricFiberProj (x : X.finitePoints) :
     f.geometricFiberPointOfFinitePoint x ≫ f.geometricFiberProj =
-      Spec.map (CommRingCat.ofHom (f.geometricFiberPointEmb x)) ≫ X.fromSpecResidueField x.1 :=
-  letI := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  f.geometricFiberPoint_comp_geometricFiberProj (K := X.residueField x.1) IsAlgClosed.lift
-    (X.fromSpecResidueField x.1) (f.specMap_residueFieldAlgebraMap x.1).symm
+      Spec.map (CommRingCat.ofHom (f.geometricFiberPointEmb x)) ≫ X.fromSpecResidueField x.val :=
+  letI := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  f.geometricFiberPoint_comp_geometricFiberProj (K := X.residueField x.val) IsAlgClosed.lift
+    (X.fromSpecResidueField x.val) (f.specMap_residueFieldAlgebraMap x.val).symm
 
 end Scheme.Hom
 
@@ -181,7 +181,7 @@ theorem isStrictlyHenselianLocalRing_inertiaInvariants_of_isAffineOpen :
   Ideal.isStrictlyHenselianLocalRing_inertiaInvariants _ Q
     (injective_algebraMap_sections_of_isAffineOpen hW)
 
-variable (x : C.finitePoints) (hxW : x.1 ∈ W) [Q.LiesOver (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal]
+variable (x : C.finitePoints) (hxW : x.val ∈ W) [Q.LiesOver (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal]
 
 omit [IsSepClosed Ω] in
 include hxW in
@@ -192,9 +192,9 @@ theorem indEtale_inertiaInvariants_of_isAffineOpen :
     functionField_isFractionRing_of_isAffineOpen C W hW
   have := hW.isMaximal_primeIdealOf x hxW
   have := hW.finite_quotient_primeIdealOf x hxW
-  have : Finite (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal.ResidueField :=
+  have : Finite (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal.ResidueField :=
     Finite.of_surjective _ (Ideal.bijective_algebraMap_quotient_residueField _).2
-  exact Ideal.indEtale_inertiaInvariants _ (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal Q
+  exact Ideal.indEtale_inertiaInvariants _ (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal Q
 
 /-- The structure map `k₀ ⟶ Γ(C, W)` of the affine chart. -/
 noncomputable abbrev sectionsStructHom : k₀ →+* Γ(C, W) :=
@@ -257,14 +257,14 @@ theorem exists_algebraicClosure_inertiaInvariants (ε₀ : AlgebraicClosure k₀
     ε₀.codRestrict (integralClosure Γ(C, W) Ω) hint
   let ε : AlgebraicClosure k₀ →+* A :=
     ((algebraMap _ (Localization.AtPrime Q)).comp ε₁).codRestrict A fun z ↦
-      (Ideal.inertiaInvariantsOfFixed K Q _ (hfix z)).2
+      (Ideal.inertiaInvariantsOfFixed K Q _ (hfix z)).property
   have hε (z : AlgebraicClosure k₀) : Ideal.inertiaInvariantsToField K Q (ε z) = ε₀ z :=
     Ideal.atPrimeToField_algebraMap Q (ε₁ z)
   -- the residue field of `A` is `k̄`
   let ρ : AlgebraicClosure k₀ →+* ResidueField A := (residue A).comp ε
   have hρ : Function.Bijective ρ := IsAlgClosed.ringHom_bijective_of_isIntegral ρ fun y ↦ by
     obtain ⟨p, hp, hpy⟩ := Ideal.isIntegralElem_residueField_inertiaInvariants K Q
-      (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal y
+      (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal y
     refine ⟨p.map (Int.castRingHom _), hp.map _, ?_⟩
     rw [Polynomial.eval₂_map, ← hpy]
     congr 1
@@ -293,8 +293,8 @@ omit [Finite k₀] [C.Over (Spec (.of k₀))] [IsDedekindDomain Γ(C, W)] [IsGal
 include hxW in
 lemma algebraMap_inertiaInvariants_mem_nonunits_iff [Q.IsMaximal] (a : Γ(C, W)) :
     ¬ IsUnit (algebraMap Γ(C, W) (Ideal.inertiaInvariants C.functionField Q) a) ↔
-      a ∈ (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal := by
-  set m := (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal
+      a ∈ (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal := by
+  set m := (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal
   refine ⟨fun hu ↦ by_contra fun ham ↦
     hu (Ideal.isUnit_algebraMap_inertiaInvariants _ m Q ham), fun ham hu ↦ ?_⟩
   have hu' : IsUnit (algebraMap Γ(C, W) (Localization.AtPrime Q) a) :=
@@ -306,7 +306,7 @@ lemma algebraMap_inertiaInvariants_mem_nonunits_iff [Q.IsMaximal] (a : Γ(C, W))
 
 omit hW in
 omit [Finite k₀] [C.Over (Spec (.of k₀))] [IsDedekindDomain Γ(C, W)] [IsGalois C.functionField Ω]
-  [IsSepClosed Ω] [Q.LiesOver (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal] in
+  [IsSepClosed Ω] [Q.LiesOver (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal] in
 /-- An element of `B_Q^{I_Q}` whose image in `Ω` lies in `Q` is a nonunit. -/
 lemma not_isUnit_of_inertiaInvariantsToField_mem {a : Ideal.inertiaInvariants C.functionField Q}
     {b : integralClosure Γ(C, W) Ω} (hbQ : b ∈ Q)
@@ -319,20 +319,20 @@ lemma not_isUnit_of_inertiaInvariantsToField_mem {a : Ideal.inertiaInvariants C.
   exact hu' hbQ
 
 /-- The map `Γ(C, W) ⟶ κ(x)` for `x ∈ W`. -/
-noncomputable abbrev sectionsResidue : Γ(C, W) ⟶ C.residueField x.1 :=
-  C.presheaf.germ W x.1 hxW ≫ C.residue x.1
+noncomputable abbrev sectionsResidue : Γ(C, W) ⟶ C.residueField x.val :=
+  C.presheaf.germ W x.val hxW ≫ C.residue x.val
 
 omit [Finite k₀] [C.Over (Spec (.of k₀))] [IsDedekindDomain Γ(C, W)] [IsGalois C.functionField Ω]
   [IsIntegral C]
-  [IsSepClosed Ω] [Nonempty W] [Q.LiesOver (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal] in
-lemma specMap_comp_fromSpecResidueField {L : CommRingCat.{u}} (ι : C.residueField x.1 ⟶ L) :
-    Spec.map ι ≫ C.fromSpecResidueField x.1 =
+  [IsSepClosed Ω] [Nonempty W] [Q.LiesOver (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal] in
+lemma specMap_comp_fromSpecResidueField {L : CommRingCat.{u}} (ι : C.residueField x.val ⟶ L) :
+    Spec.map ι ≫ C.fromSpecResidueField x.val =
       Spec.map (sectionsResidue x hxW ≫ ι) ≫ hW.fromSpec := by
   rw [Scheme.fromSpecResidueField, ← hW.fromSpecStalk_eq_fromSpecStalk hxW,
     IsAffineOpen.fromSpecStalk, Spec.map_comp, Spec.map_comp, Category.assoc, Category.assoc]
 
 omit [Finite k₀] [C.Over (Spec (.of k₀))] [IsDedekindDomain Γ(C, W)] [IsGalois C.functionField Ω]
-  [IsSepClosed Ω] [Q.LiesOver (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal] in
+  [IsSepClosed Ω] [Q.LiesOver (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal] in
 /-- **Compatibility of `Q` with a geometric point.** If `ε₀(ι(ā)) ≡ a mod Q` for all
 `a ∈ Γ(C, W)`, then `Spec r ⟶ Spec B_Q^{I_Q} ⟶ C` is `Spec ι ⟶ Spec κ(x) ⟶ C`. -/
 lemma specMap_comp_specInertiaInvariantsTo_of_compatible
@@ -341,11 +341,11 @@ lemma specMap_comp_specInertiaInvariantsTo_of_compatible
     (r : Ideal.inertiaInvariants C.functionField Q →+* AlgebraicClosure k₀)
     (hrε : r.comp ε = RingHom.id _) (hr : ∀ a, r a = 0 ↔ ¬ IsUnit a)
     (hε : ∀ y, Ideal.inertiaInvariantsToField _ Q (ε y) = ε₀ y)
-    (ι : C.residueField x.1 →+* AlgebraicClosure k₀)
+    (ι : C.residueField x.val →+* AlgebraicClosure k₀)
     (hQ : ∀ a : Γ(C, W), ∃ b ∈ Q,
       (b : Ω) = ε₀ (ι (sectionsResidue x hxW a)) - algebraMap Γ(C, W) Ω a) :
     Spec.map (CommRingCat.ofHom r) ≫ specInertiaInvariantsTo hW Q =
-      Spec.map (CommRingCat.ofHom ι) ≫ C.fromSpecResidueField x.1 := by
+      Spec.map (CommRingCat.ofHom ι) ≫ C.fromSpecResidueField x.val := by
   rw [specMap_comp_fromSpecResidueField hW x hxW, specInertiaInvariantsTo, ← Category.assoc,
     ← Spec.map_comp]
   congr 2
@@ -395,10 +395,10 @@ lemma weaklyEtale_specInertiaInvariantsToGeometricFiber
 
 omit [IsIntegral C] in
 omit [Finite k₀] [IsDedekindDomain Γ(C, W)] [Nonempty W] [IsGalois C.functionField Ω]
-  [IsSepClosed Ω] [Q.LiesOver (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal] in
+  [IsSepClosed Ω] [Q.LiesOver (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal] in
 /-- The structure map of the residue field at `x ∈ W` factors through `Γ(C, W)`. -/
 lemma residueFieldAlgebraMap_eq_comp :
-    (C ↘ Spec (.of k₀)).residueFieldAlgebraMap x.1 =
+    (C ↘ Spec (.of k₀)).residueFieldAlgebraMap x.val =
       (sectionsResidue x hxW).hom.comp (sectionsStructHom (k₀ := k₀) hW) := by
   apply_fun (fun f ↦ Spec.map (CommRingCat.ofHom f)) using fun f g h ↦ by
     simpa using congrArg CommRingCat.Hom.hom (Spec.map_injective h)
@@ -416,8 +416,8 @@ omit [IsDedekindDomain Γ(C, W)] [Finite k₀] in
 theorem exists_residueField_emb_compatible (ε₀ : AlgebraicClosure k₀ →+* Ω)
     (hε₀ : ε₀.comp (algebraMap k₀ (AlgebraicClosure k₀)) =
       (algebraMap Γ(C, W) Ω).comp (sectionsStructHom hW)) :
-    ∃ ι₀ : C.residueField x.1 →+* AlgebraicClosure k₀,
-      ι₀.comp ((C ↘ Spec (.of k₀)).residueFieldAlgebraMap x.1) =
+    ∃ ι₀ : C.residueField x.val →+* AlgebraicClosure k₀,
+      ι₀.comp ((C ↘ Spec (.of k₀)).residueFieldAlgebraMap x.val) =
         algebraMap k₀ (AlgebraicClosure k₀) ∧
       ∀ a : Γ(C, W), ∃ b ∈ Q,
         (b : Ω) = ε₀ (ι₀ (sectionsResidue x hxW a)) - algebraMap Γ(C, W) Ω a := by
@@ -425,15 +425,15 @@ theorem exists_residueField_emb_compatible (ε₀ : AlgebraicClosure k₀ →+* 
   have := isStrictlyHenselianLocalRing_inertiaInvariants_of_isAffineOpen hW Q
   have hgm (a : Γ(C, W)) :
       r (algebraMap Γ(C, W) (Ideal.inertiaInvariants C.functionField Q) a) = 0 ↔
-        a ∈ (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal := by
+        a ∈ (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal := by
     rw [hr, algebraMap_inertiaInvariants_mem_nonunits_iff hW Q x hxW]
   -- `r ∘ algebraMap` factors through the stalk at `x` and its residue field
-  let z' : W := ⟨x.1, hxW⟩
+  let z' : W := ⟨x.val, hxW⟩
   let _ : Algebra Γ(C, W) (C.presheaf.stalk z') := TopCat.Presheaf.algebra_section_stalk _ z'
   have := hW.isLocalization_stalk z'
-  have hunit (s : (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal.primeCompl) :
+  have hunit (s : (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal.primeCompl) :
       IsUnit ((r.comp (algebraMap Γ(C, W) (Ideal.inertiaInvariants C.functionField Q))) s) :=
-    isUnit_iff_ne_zero.2 fun h ↦ s.2 ((hgm s).1 h)
+    isUnit_iff_ne_zero.2 fun h ↦ s.property ((hgm s).1 h)
   let g' : C.presheaf.stalk z' →+* AlgebraicClosure k₀ := IsLocalization.lift hunit
   have hg' (a : Γ(C, W)) : g' (algebraMap _ _ a) =
       r (algebraMap Γ(C, W) (Ideal.inertiaInvariants C.functionField Q) a) :=
@@ -441,9 +441,9 @@ theorem exists_residueField_emb_compatible (ε₀ : AlgebraicClosure k₀ →+* 
   have : IsLocalHom g' := ⟨fun y hy ↦ by
     by_contra hns
     obtain ⟨⟨a, s⟩, rfl⟩ :=
-      IsLocalization.mk'_surjective (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal.primeCompl y
+      IsLocalization.mk'_surjective (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal.primeCompl y
     have ha := (IsLocalization.AtPrime.mk'_mem_maximal_iff
-      (C.presheaf.stalk z') (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal a s).1
+      (C.presheaf.stalk z') (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal a s).1
       ((mem_maximalIdeal _).2 hns)
     have h0 : g' (IsLocalization.mk' _ a s) = 0 :=
       (IsLocalization.lift_mk'_spec _ _ _ _).2 (by
@@ -451,7 +451,7 @@ theorem exists_residueField_emb_compatible (ε₀ : AlgebraicClosure k₀ →+* 
         exact (hgm a).2 ha)
     rw [h0] at hy
     exact not_isUnit_zero hy⟩
-  let ι₀ : C.residueField x.1 →+* AlgebraicClosure k₀ := IsLocalRing.ResidueField.lift g'
+  let ι₀ : C.residueField x.val →+* AlgebraicClosure k₀ := IsLocalRing.ResidueField.lift g'
   have hι₀ (a : Γ(C, W)) : ι₀ (sectionsResidue x hxW a) =
       r (algebraMap Γ(C, W) (Ideal.inertiaInvariants C.functionField Q) a) := by
     change IsLocalRing.ResidueField.lift g' (IsLocalRing.residue _ (algebraMap _ _ a)) = _
@@ -505,7 +505,7 @@ pullback of a neighbourhood `h : Spec B_Q^{I_Q} ⟶ C̄` lying over `Spec B_Q^{I
 inclusion. -/
 theorem exists_iso_pullback_geometricFiberMap
     (ϖ : Γ(C, W)) (hϖ : j.opensRange ⊓ W = C.basicOpen ϖ)
-    (hϖx : ϖ ∈ (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal) (hϖ0 : ϖ ≠ 0)
+    (hϖx : ϖ ∈ (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal) (hϖ0 : ϖ ≠ 0)
     (h : Spec (.of (Ideal.inertiaInvariants C.functionField Q)) ⟶
       (C ↘ Spec (.of k₀)).geometricFiber)
     (hh : h ≫ (C ↘ Spec (.of k₀)).geometricFiberProj = specInertiaInvariantsTo hW Q) :
@@ -518,10 +518,10 @@ theorem exists_iso_pullback_geometricFiberMap
     functionField_isFractionRing_of_isAffineOpen C W hW
   have := hW.isMaximal_primeIdealOf x hxW
   have := hW.finite_quotient_primeIdealOf x hxW
-  have : Finite (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal.ResidueField :=
+  have : Finite (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal.ResidueField :=
     Finite.of_surjective _ (Ideal.bijective_algebraMap_quotient_residueField _).2
   have := Ideal.isLocalization_away_inertiaInvariants C.functionField
-    (hW.primeIdealOf ⟨x.1, hxW⟩).asIdeal Q hϖx hϖ0
+    (hW.primeIdealOf ⟨x.val, hxW⟩).asIdeal Q hϖx hϖ0
   set iU := Spec.map (CommRingCat.ofHom (algebraMap (Ideal.inertiaInvariants C.functionField Q)
     (IntermediateField.fixedField (Q.inertia Gal(Ω/C.functionField)))))
   have : IsOpenImmersion iU := IsOpenImmersion.of_isLocalization

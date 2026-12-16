@@ -110,7 +110,7 @@ theorem compactSupport_unbounded_amplitude
   have : IsNoetherian Y := ⟨⟩
   have : IsNoetherian c.Z := ⟨⟩
   have hcover : ∃ (n : ℕ) (U : Fin n → (Spec (.of k)).affineOpens),
-      (⨆ i, (U i).1) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(Spec (.of k), (U i).1) := by
+      (⨆ i, (U i).val) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(Spec (.of k), (U i).val) := by
     refine ⟨1, fun _ ↦ ⟨⊤, isAffineOpen_top _⟩, by simp, ?_⟩
     intro i
     exact IsLocallyNoetherian.component_noetherian _

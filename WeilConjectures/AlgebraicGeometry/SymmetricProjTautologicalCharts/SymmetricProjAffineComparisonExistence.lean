@@ -99,14 +99,14 @@ private theorem symmetric_degree_one_cover {S : Scheme.{u}} (E : S.Modules)
     induction a using SymmetricAlgebra.induction with
     | algebraMap r =>
       change q (algebraMap _ _ r) = q (DirectSum.decompose A _ 0)
-      have hr : algebraMap Γ(S, U.1)
-          (SymmetricAlgebra Γ(S, U.1) (E.val.obj (op U.1))) r ∈ A 0 := by
-        change _ ∈ (SymmetricAlgebra.ι Γ(S, U.1) _).range ^ 0
+      have hr : algebraMap Γ(S, U.val)
+          (SymmetricAlgebra Γ(S, U.val) (E.val.obj (op U.val))) r ∈ A 0 := by
+        change _ ∈ (SymmetricAlgebra.ι Γ(S, U.val) _).range ^ 0
         simpa only [pow_zero] using (Submodule.algebraMap_mem r)
       exact (congrArg q (DirectSum.decompose_of_mem_same A hr)).symm
     | ι m =>
-      have hm : SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) m ∈ A 1 := by
-        change _ ∈ (SymmetricAlgebra.ι Γ(S, U.1) _).range ^ 1
+      have hm : SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) m ∈ A 1 := by
+        change _ ∈ (SymmetricAlgebra.ι Γ(S, U.val) _).range ^ 1
         simpa only [pow_one] using LinearMap.mem_range_self _ m
       change q _ = q (DirectSum.decompose A _ 0)
       exact (Ideal.Quotient.eq_zero_iff_mem.mpr (hp _ hm)).trans
@@ -120,8 +120,8 @@ private theorem symmetric_degree_one_cover {S : Scheme.{u}} (E : S.Modules)
   apply Ideal.Quotient.eq_zero_iff_mem.mp
   have hzero : GradedRing.projZeroRingHom A a = 0 := ha
   change q a = 0
-  exact (congrArg (fun t : SymmetricAlgebra Γ(S, U.1) (E.val.obj (op U.1)) →+*
-    SymmetricAlgebra Γ(S, U.1) (E.val.obj (op U.1)) ⧸ x.asHomogeneousIdeal.toIdeal ↦
+  exact (congrArg (fun t : SymmetricAlgebra Γ(S, U.val) (E.val.obj (op U.val)) →+*
+    SymmetricAlgebra Γ(S, U.val) (E.val.obj (op U.val)) ⧸ x.asHomogeneousIdeal.toIdeal ↦
       t a) heq).trans ((congrArg q hzero).trans (map_zero q))
 
 private theorem invertible_of_symmetric_twist_charts {S : Scheme.{u}} (E : S.Modules)

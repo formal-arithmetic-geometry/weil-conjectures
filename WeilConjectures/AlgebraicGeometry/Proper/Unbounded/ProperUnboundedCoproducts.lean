@@ -120,7 +120,7 @@ theorem properUnbounded_preservesCoproducts
       obtain ⟨c, hc, c', hc', hi⟩ := properUnboundedWindowBounded ℓ E p a b I M hM hb
       refine ⟨c, hc, ?_⟩
       have := hi
-      exact ⟨(Cofan.isColimitMapCoconeEquiv _ M c).2 hc'.ofPointIso⟩
+      exact ⟨(Cofan.isColimitMapCoconeEquiv _ M c).invFun hc'.ofPointIso⟩
 
 /-- The arbitrary-sum theorem for the condensed algebraic closure, whose sections have
 values in a finite subextension, in the standing scheme setting with the same fibre bound. -/
@@ -168,6 +168,6 @@ theorem properUnbounded_preservesCoproducts_padicAlgCl
       obtain ⟨c, hc, c', hc', hi⟩ := properUnboundedWindowBounded_padicAlgCl ℓ p a b I M hM hb
       refine ⟨c, hc, ?_⟩
       have := hi
-      exact ⟨(Cofan.isColimitMapCoconeEquiv _ M c).2 hc'.ofPointIso⟩
+      exact ⟨(Cofan.isColimitMapCoconeEquiv _ M c).invFun hc'.ofPointIso⟩
 
 end AlgebraicGeometry.ProEtale

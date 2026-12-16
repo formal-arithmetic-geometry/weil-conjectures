@@ -101,7 +101,7 @@ lemma twistSectionPairs_eq_bot {d : ℤ} (hd : d < 0) : twistSectionPairs k d = 
 /-- For `D ≥ 0`, the coefficients of `p` in degrees `≤ D` of a pair `(p, q)` in
 `twistSectionPairs k D`; they determine the pair (`bijective_twistSectionPairsCoeff`). -/
 def twistSectionPairsCoeff (D : ℕ) : twistSectionPairs k D →ₗ[k] (Fin (D + 1) → k) where
-  toFun x j := x.1.1.coeff j
+  toFun x j := x.val.1.coeff j
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
 
@@ -142,19 +142,19 @@ lemma bijective_twistSectionPairsCoeff (D : ℕ) :
 determined by the exponent of `x₁`, which is at most `D`. -/
 def degreeEqEquivFin (D : ℕ) :
     {s : ULift.{u} (Fin 2) →₀ ℕ | s.degree = D} ≃ Fin (D + 1) where
-  toFun s := ⟨s.1 ⟨1⟩, by
-    have h : s.1.degree = D := s.2
+  toFun s := ⟨s.val ⟨1⟩, by
+    have h : s.val.degree = D := s.property
     rw [Finsupp.degree_eq_sum, ← Equiv.ulift.symm.sum_comp, Fin.sum_univ_two] at h
-    change s.1 ⟨0⟩ + s.1 ⟨1⟩ = D at h
+    change s.val ⟨0⟩ + s.val ⟨1⟩ = D at h
     omega⟩
   invFun j := ⟨Finsupp.single (ULift.up 0) (D - j) + Finsupp.single (ULift.up 1) (j : ℕ), by
     change Finsupp.degree _ = D
     rw [map_add, Finsupp.degree_single, Finsupp.degree_single]
     omega⟩
   left_inv s := by
-    have h : s.1.degree = D := s.2
+    have h : s.val.degree = D := s.property
     rw [Finsupp.degree_eq_sum, ← Equiv.ulift.symm.sum_comp, Fin.sum_univ_two] at h
-    change s.1 ⟨0⟩ + s.1 ⟨1⟩ = D at h
+    change s.val ⟨0⟩ + s.val ⟨1⟩ = D at h
     refine Subtype.ext (Finsupp.ext fun i ↦ ?_)
     obtain ⟨i⟩ := i
     fin_cases i <;> simp; omega

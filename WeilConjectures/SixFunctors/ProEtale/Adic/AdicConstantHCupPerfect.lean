@@ -103,7 +103,7 @@ theorem exists_integral_trace {n : ℕ} [Module.Finite ℤ_[l] (IntegralAdicH S 
   have hc (k) : T.mkQ (c k) = bC k := (T.mkQ_surjective (bC k)).choose_spec
   have hT (z : IntegralAdicH S l n) (hz : ∀ k, bC.repr (T.mkQ z) k = 0) : z ∈ T := by
     rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply]
-    exact bC.ext_elem fun k ↦ by rw [hz, map_zero, Finsupp.zero_apply]
+    exact bC.ext_elem fun k ↦ by rw [hz, map_zero, zero_apply]
   let g : IntegralAdicH S l n →ₗ[ℤ_[l]] (Module.Free.ChooseBasisIndex ℤ_[l]
       (IntegralAdicH S l n ⧸ T) → K) :=
     LinearMap.pi fun k ↦ (Algebra.linearMap ℤ_[l] K) ∘ₗ (bC.coord k ∘ₗ T.mkQ)
@@ -142,7 +142,7 @@ theorem exists_integral_trace {n : ℕ} [Module.Finite ℤ_[l] (IntegralAdicH S 
       have hdec : z - r • c k₀ ∈ T := by
         refine hT _ fun k ↦ ?_
         obtain rfl := Subsingleton.elim k k₀
-        rw [map_sub, map_smul, hc, map_sub, map_smul, Finsupp.sub_apply, Finsupp.smul_apply,
+        rw [map_sub, map_smul, hc, map_sub, map_smul, sub_apply, smul_apply,
           Module.Basis.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
         exact sub_self _
       have hz := LinearMap.map_eq_zero_of_mem_torsion K ι hdec
@@ -187,7 +187,7 @@ theorem isPerfPair_adicConstantHCup {i j n : ℕ} (h : i + j = n)
       Q (integralToAdicConstantH l S i a) (integralToAdicConstantH l S j b) =
         algebraMap ℤ_[l] (PadicAlgCl l) (P a b) := by
     simp only [Q, P, LinearMap.smul_apply, LinearMap.compr₂_apply,
-      adicConstantHCup_integralToAdicConstantH, LinearEquiv.coe_coe, ht, smul_eq_mul,
+      adicConstantHCup_integralToAdicConstantH, LinearEquiv.coe_toLinearMap, ht, smul_eq_mul,
       inv_mul_cancel_left₀ hc₀]
   have hspan (k : ℕ) :
       Submodule.span (PadicAlgCl l) (Set.range (integralToAdicConstantH l S k)) = ⊤ :=

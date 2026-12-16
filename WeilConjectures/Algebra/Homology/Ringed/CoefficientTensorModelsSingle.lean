@@ -128,10 +128,10 @@ def CoefficientTensorModels.leftComparison [HasDerivedCategory.{w} 𝓜]
     (T : CoefficientTensorModels.{u, c, v, w} J A S) (X : ObjectProperty.FullSubcategory
       (CochainComplex.IsKFlatIndependentCoefficients.{c, v, max c v u} (J := J) (R := A))) :
     coefficientKFlatInclusion.{u, c, v} J A ⋙
-        (Functor.curry.obj (coefficientTotalTensor.{u, c, v} J A)).obj X.1 ⋙
+        (Functor.curry.obj (coefficientTotalTensor.{u, c, v} J A)).obj X.obj ⋙
         DerivedCategory.Q ≅
       (coefficientKFlatInclusion.{u, c, v} J A ⋙ DerivedCategory.Q) ⋙
-        (Functor.curry.obj S.tensor).obj (DerivedCategory.Q.obj X.1) :=
+        (Functor.curry.obj S.tensor).obj (DerivedCategory.Q.obj X.obj) :=
   NatIso.ofComponents (fun P ↦ T.comparison.app (X, P)) (fun {P P'} f ↦ by
     have h := T.comparison.hom.naturality (X := (X, P)) (Y := (X, P')) (𝟙 X, f)
     simp only [Functor.comp_map, Functor.prod_map, CategoryTheory.Functor.map_id,

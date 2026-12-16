@@ -37,16 +37,16 @@ private theorem exists_lift_to_injective_complex
   have ha₀ : I.ι.f 0 ≫ a₀ = f := by simp [a₀]
   let a₁ : I.cocomplex.X 1 ⟶ L.X 1 :=
     I.exact₀.descToInjective (a₀ ≫ L.d 0 1) (by rw [← Category.assoc, ha₀, hf])
-  have ha₁ : a₀ ≫ L.d 0 1 = I.cocomplex.d 0 1 ≫ a₁ := by
-    exact (I.exact₀.comp_descToInjective _ _).symm
+  have ha₁ : I.cocomplex.d 0 1 ≫ a₁ = a₀ ≫ L.d 0 1 := by
+    exact I.exact₀.comp_descToInjective _ _
   let next (n : ℕ) (a : I.cocomplex.X n ⟶ L.X n)
       (b : I.cocomplex.X (n + 1) ⟶ L.X (n + 1))
-      (h : a ≫ L.d n (n + 1) = I.cocomplex.d n (n + 1) ≫ b) :
+      (h : I.cocomplex.d n (n + 1) ≫ b = a ≫ L.d n (n + 1)) :
       Σ' c : I.cocomplex.X (n + 2) ⟶ L.X (n + 2),
-        b ≫ L.d (n + 1) (n + 2) = I.cocomplex.d (n + 1) (n + 2) ≫ c :=
+        I.cocomplex.d (n + 1) (n + 2) ≫ c = b ≫ L.d (n + 1) (n + 2) :=
     ⟨(I.exact_succ n).descToInjective (b ≫ L.d (n + 1) (n + 2))
-      (by rw [← Category.assoc, ← h, Category.assoc, L.d_comp_d, comp_zero]),
-      ((I.exact_succ n).comp_descToInjective _ _).symm⟩
+      (by rw [← Category.assoc, h, Category.assoc, L.d_comp_d, comp_zero]),
+      (I.exact_succ n).comp_descToInjective _ _⟩
   refine ⟨CochainComplex.mkHom I.cocomplex L a₀ a₁ ha₁
     (fun n ⟨a, b, h⟩ ↦ next n a b h), ?_⟩
   simpa only [CochainComplex.mkHom_f_0] using ha₀

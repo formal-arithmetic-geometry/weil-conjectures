@@ -88,8 +88,8 @@ theorem isRegular_formalFiber_of_isQuasiFiniteAtPrime
   let C' := AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime p'))
     (Localization.AtPrime p')
   have _hqpR : q ≤ p := Ideal.comap_mono hqp
-  have : q.IsPrime := Ideal.comap_isPrime _ q'
-  have : p.IsPrime := Ideal.comap_isPrime _ p'
+  have : q.IsPrime := Ideal.comap_isPrime q' _
+  have : p.IsPrime := Ideal.comap_isPrime p' _
   have : q'.LiesOver q := ⟨rfl⟩
   let : Algebra (Localization.AtPrime q) (Localization.AtPrime q') :=
     Localization.AtPrime.algebraOfLiesOver q q'
@@ -112,7 +112,7 @@ theorem isRegular_formalFiber_of_isQuasiFiniteAtPrime
       simpa only [map_one, one_mul] using hφ 1 y
     · change (e (TensorProduct.tmul R (1 : C) y)).2 = β (TensorProduct.tmul R 1 y)
       exact congrArg Prod.snd he'
-  let eS : U ≃ₐ[R'] C' × B := { e with commutes' := heval }
+  let eS : U ≃ₐ[R'] C' × B := .ofCommutes e heval
   let ef : q'.Fiber U ≃ₐ[q'.ResidueField]
       TensorProduct q.ResidueField q'.ResidueField (q.Fiber C) :=
     (Algebra.TensorProduct.congr (.refl : q'.ResidueField ≃ₐ[q'.ResidueField]

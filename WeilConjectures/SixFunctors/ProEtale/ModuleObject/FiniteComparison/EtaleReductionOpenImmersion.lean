@@ -86,7 +86,7 @@ noncomputable def boundedConstructibleUpperShriekIsoUpperStar_padicIntegers :
 (`boundedConstructibleUpperShriekIsoUpperStar_padicIntegers` and
 `Etale.rightDerivedUpperShriekIsoOfIsOpenImmersion`), and reduction commutes with pullback
 (`etaleReductionUpperStarIso`). -/
-noncomputable irreducible_def etaleReductionUpperShriekIsoOfIsOpenImmersion :
+noncomputable def etaleReductionUpperShriekIsoOfIsOpenImmersion :
     have := HasCompactification.of_over j
     PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E j ⋙ etaleReduction ℓ E n U ≅
       etaleReduction ℓ E n X ⋙
@@ -97,6 +97,20 @@ noncomputable irreducible_def etaleReductionUpperShriekIsoOfIsOpenImmersion :
     Functor.isoWhiskerLeft _
       (Etale.leftDerivedUpperStarIsoMapDerivedCategory _ j.left ≪≫
         (Etale.rightDerivedUpperShriekIsoOfIsOpenImmersion _ j.left).symm)
+
+theorem etaleReductionUpperShriekIsoOfIsOpenImmersion_def :
+    etaleReductionUpperShriekIsoOfIsOpenImmersion ℓ E n j =
+      (have := HasCompactification.of_over j
+       Functor.isoWhiskerRight
+         (boundedConstructibleUpperShriekIsoUpperStar_padicIntegers ℓ E j) _ ≪≫
+         etaleReductionUpperStarIso ℓ E n j ≪≫
+         Functor.isoWhiskerLeft _
+           (Etale.leftDerivedUpperStarIsoMapDerivedCategory _ j.left ≪≫
+             (Etale.rightDerivedUpperShriekIsoOfIsOpenImmersion _ j.left).symm)) := rfl
+
+attribute [irreducible] etaleReductionUpperShriekIsoOfIsOpenImmersion
+attribute [eqns etaleReductionUpperShriekIsoOfIsOpenImmersion_def]
+  etaleReductionUpperShriekIsoOfIsOpenImmersion
 
 /-- **Open immersions have a reduction comparison for `Rj_!` and `Rj^!`**, read on the
 étale site: there is an isomorphism

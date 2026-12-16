@@ -140,7 +140,7 @@ theorem Divisor.sectionCondition_restrict (D : X.Divisor) {U V : X.Opens}
     D.sectionCondition X V (fun x ↦ s.val ⟨x.val, leOfHom i x.property⟩) := by
   refine ⟨s.property.1.comp_continuous ?_, fun x hx ↦
     s.property.2 ⟨x.val, leOfHom i x.property⟩ hx⟩
-  exact continuous_subtype_val.subtype_mk _
+  exact continuous_subtypeVal.subtype_mk _
 
 /-- Pointwise restriction of the explicit section submodules. -/
 noncomputable def Divisor.restrictSection (D : X.Divisor) {U V : X.Opens}

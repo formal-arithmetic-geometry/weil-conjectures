@@ -66,7 +66,7 @@ private theorem gabber_open_detection
     apply ULift.ext
     apply LocallyConstant.ext
     intro x
-    exact False.elim (x.2.2 x.2.1)
+    exact False.elim (x.property.2 x.property.1)
   let : ∀ Q : X.Opensᵒᵖ ⥤ Type (u + 1),
       (Opens.map i.base).op.HasPointwiseLeftKanExtension Q :=
     fun Q U ↦ @Types.hasColimit.{u, u + 1, u}

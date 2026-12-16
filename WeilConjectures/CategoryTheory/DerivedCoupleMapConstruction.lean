@@ -63,7 +63,7 @@ private theorem lift_image_of_eq {A B T U : C} (a : A ⟶ B) (g : B ⟶ T)
     simpa using imageSubobject_factors_comp_self a (𝟙 A)))
   have he : S.Exact := (S.exact_iff_image_eq_kernel).mpr h
   let l := KernelFork.IsLimit.lift' he.isLimitImage' u hu
-  exact ⟨l.1, l.2⟩
+  exact ⟨l.val, l.property⟩
 
 /-- The forward map is obtained by restricting to cycles and descending the boundary.
 Source: Stacks Project, Remark 12.21.5, Tag 0AMJ. -/
@@ -126,7 +126,7 @@ private theorem desc_image_of_eq {A B T U : C} (f : A ⟶ B) (a : B ⟶ T)
     simpa using imageSubobject_factors_comp_self f (𝟙 A)))
   have he : S.Exact := (S.exact_iff_image_eq_kernel).mpr h
   let l := CokernelCofork.IsColimit.desc' he.isColimitImage u hu
-  exact ⟨l.1, l.2⟩
+  exact ⟨l.val, l.property⟩
 
 private theorem desc_image_at_index (D E : ℤ → ℤ → C)
     (a : ∀ p q, D p q ⟶ D (p - 1) (q + 1))

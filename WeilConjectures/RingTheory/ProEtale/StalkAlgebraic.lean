@@ -37,7 +37,7 @@ lemma Ideal.IsMaximal.of_isAlgebraic {A B : Type*} [CommRing A] [CommRing B] [Al
   let := Ideal.Quotient.field m
   let lf : m.ResidueField →+* B ⧸ q :=
     IsLocalization.lift (M := nonZeroDivisors _ ) (g := algebraMap (A ⧸ m) (B ⧸ q))
-      fun y ↦ (isUnit_of_mem_nonZeroDivisors y.2).map _
+      fun y ↦ (isUnit_of_mem_nonZeroDivisors y.property).map _
   algebraize [lf]
   have h : IsScalarTower m.ResidueField (B ⧸ q) q.ResidueField := by
     apply IsScalarTower.of_algebraMap_eq'
@@ -92,10 +92,10 @@ lemma PrimeSpectrum.comap_surjective_of_hasGoingDown {A B : Type*} [CommRing A] 
         ∃ (q : PrimeSpectrum B), p = q.comap (algebraMap A B)) :
     Function.Surjective (comap (algebraMap A B)) := by
   intro p
-  obtain ⟨m, hcm, h⟩ := Ideal.exists_le_maximal p.asIdeal p.2.ne_top
+  obtain ⟨m, hcm, h⟩ := Ideal.exists_le_maximal p.asIdeal p.isPrime.ne_top
   obtain ⟨n, hcn⟩ := hs ⟨m, hcm.isPrime⟩ (by simpa [PrimeSpectrum.isClosed_singleton_iff_isMaximal])
-  have : n.asIdeal.LiesOver m := ⟨congr($(hcn).1)⟩
+  have : n.asIdeal.LiesOver m := ⟨congr($(hcn).asIdeal)⟩
   obtain ⟨q, hq, hqp⟩ := Ideal.exists_ideal_le_liesOver_of_le n.asIdeal h
   use ⟨q, hqp.1⟩
   ext1
-  exact hqp.2.1.symm
+  exact hqp.2.over.symm

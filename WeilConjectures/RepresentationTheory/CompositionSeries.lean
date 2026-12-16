@@ -52,7 +52,7 @@ def ofSubquotient (S U : Subrepresentation ρ) (T : Subrepresentation (S.subquot
   toSubmodule := (T.toSubmodule.comap (Submodule.mkQ _)).map S.toSubmodule.subtype
   apply_mem_toSubmodule w := by
     rintro _ ⟨x, hx, rfl⟩
-    exact ⟨⟨ρ w x, S.apply_mem_toSubmodule w x.2⟩, T.apply_mem_toSubmodule w hx, rfl⟩
+    exact ⟨⟨ρ w x, S.apply_mem_toSubmodule w x.property⟩, T.apply_mem_toSubmodule w hx, rfl⟩
 
 theorem mem_ofSubquotient {S U : Subrepresentation ρ} {T : Subrepresentation (S.subquotient U)}
     (x : S.toSubmodule) : (x : V) ∈ ofSubquotient S U T ↔ Submodule.Quotient.mk x ∈ T :=
@@ -61,7 +61,7 @@ theorem mem_ofSubquotient {S U : Subrepresentation ρ} {T : Subrepresentation (S
 theorem ofSubquotient_le (S U : Subrepresentation ρ) (T : Subrepresentation (S.subquotient U)) :
     ofSubquotient S U T ≤ S := by
   rintro _ ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 theorem inf_le_ofSubquotient (S U : Subrepresentation ρ)
     (T : Subrepresentation (S.subquotient U)) : U ⊓ S ≤ ofSubquotient S U T := fun x hx ↦ by
@@ -79,7 +79,7 @@ def toSubquotient (S U C : Subrepresentation ρ) : Subrepresentation (S.subquoti
   toSubmodule := (C.toSubmodule.comap S.toSubmodule.subtype).map (Submodule.mkQ _)
   apply_mem_toSubmodule w := by
     rintro _ ⟨x, hx, rfl⟩
-    exact ⟨⟨ρ w x, S.apply_mem_toSubmodule w x.2⟩, C.apply_mem_toSubmodule w hx, rfl⟩
+    exact ⟨⟨ρ w x, S.apply_mem_toSubmodule w x.property⟩, C.apply_mem_toSubmodule w hx, rfl⟩
 
 theorem toSubquotient_ofSubquotient (S U : Subrepresentation ρ)
     (T : Subrepresentation (S.subquotient U)) : toSubquotient S U (ofSubquotient S U T) = T := by
@@ -110,7 +110,7 @@ def subquotientOrderIso {S U : Subrepresentation ρ} (h : U ≤ S) :
     ofSubquotient_le S U T⟩
   invFun C := toSubquotient S U C
   left_inv T := toSubquotient_ofSubquotient S U T
-  right_inv C := Subtype.ext (ofSubquotient_toSubquotient C.2.1 C.2.2)
+  right_inv C := Subtype.ext (ofSubquotient_toSubquotient C.property.1 C.property.2)
   map_rel_iff' {T₁ T₂} := by
     refine ⟨fun h12 ↦ ?_, fun h12 x hx ↦ ?_⟩
     · intro q hq

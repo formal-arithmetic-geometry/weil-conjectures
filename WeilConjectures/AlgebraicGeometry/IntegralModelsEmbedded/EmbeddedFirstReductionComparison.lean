@@ -110,8 +110,8 @@ isomorphic under the specified constant-function scalar realization. This assert
 concerns only the derived scalar square, with no constructibility or Tor condition. -/
 theorem firstReductionComparison
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X]
     [Finite (completedResidue ℓ E π 0)] [DiscreteTopology (completedResidue ℓ E π 0)]
     (K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})

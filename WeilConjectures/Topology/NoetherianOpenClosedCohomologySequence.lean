@@ -62,18 +62,18 @@ theorem noetherian_open_closed_cohomology_sequence
             (DirectSum.of (fun ψ : V ⟶ U ↦
               (F.over U).obj.obj (Opposite.op (Over.mk ψ))) φ s)) = s) ∧
       (∃ h : a ≫ (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ :
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
             TopCat.of ↥((U : Set X)ᶜ) ⟶ X)).unit.app F = 0,
         (ShortComplex.mk a
           ((TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
-            (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ :
+            (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
               TopCat.of ↥((U : Set X)ᶜ) ⟶ X)).unit.app F) h).ShortExact) ∧
       ∃ F' : TopCat.Sheaf AddCommGrpCat.{u} (TopCat.of ↥(closure (U : Set X))),
         Nonempty
           ((presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
               ((siteExtensionByZeroPresheaf U).obj (F.over U).obj) ≅
             (TopCat.Sheaf.pushforward AddCommGrpCat.{u}
-              (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ :
+              (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
                 TopCat.of ↥(closure (U : Set X)) ⟶ X)).obj F') ∧
         ∀ p : ℕ, Nonempty
           (@CategoryTheory.Sheaf.H' (Opens ↥(closure (U : Set X))) _
@@ -127,7 +127,7 @@ theorem noetherian_open_closed_cohomology_sequence
   refine ⟨a, ha, ?_, ?_⟩
   · exact slice_open_closed_short_exact X U F a ha
   · let i : TopCat.of ↥(closure (U : Set X)) ⟶ X :=
-      TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+      TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let G := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj P
     let F' := (TopCat.Sheaf.pullback AddCommGrpCat.{u} i).obj G
     have hi : IsIso ((TopCat.Sheaf.pullbackPushforwardAdjunction

@@ -107,7 +107,7 @@ theorem Etale.isZero_sheafFiber_higherDirectImage_of_isAffineOpen
     (G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (N : ℕ)
     (hX : topologicalKrullDim X ≤ N) (U : Y.Opens) (hU : IsAffineOpen U) (y : U) (r : ℕ)
     (hr : topologicalKrullDim (closure ({y} : Set U)) = r) (q : ℤ) (hq : (N : ℤ) < q + r) :
-    IsZero ((Y.uliftPointSmallEtale y.1).sheafFiber.obj (Etale.higherDirectImage Λ f q G)) := by
+    IsZero ((Y.uliftPointSmallEtale y.val).sheafFiber.obj (Etale.higherDirectImage Λ f q G)) := by
   have : IsAffine U := hU
   have : HasInvertibleExponent Λ Y := HasInvertibleExponent.of_hom aY
   obtain ⟨p, hp, hpy⟩ := exists_hom_mvPolynomial_apply_eq_bot (U.ι ≫ aY) y r hr
@@ -119,7 +119,7 @@ theorem Etale.isZero_sheafFiber_higherDirectImage_of_isAffineOpen
   let fU : (f ⁻¹ᵁ U : Scheme.{u}) ⟶ U := f ∣_ U
   let f₀ : (f ⁻¹ᵁ U : Scheme.{u}) ⟶ Spec (.of (MvPolynomial (Fin r) k)) := fU ≫ p
   -- the geometric point and its lift to `U`
-  let yb := Y.algClosurePoint y.1
+  let yb := Y.algClosurePoint y.val
   have hyb : Set.range yb.base ⊆ Set.range U.ι.base := by
     rintro _ ⟨z, rfl⟩
     rw [algClosurePoint_base]
@@ -127,7 +127,7 @@ theorem Etale.isZero_sheafFiber_higherDirectImage_of_isAffineOpen
   let yU := IsOpenImmersion.lift U.ι yb hyb
   have hyU : yU ≫ U.ι = yb := IsOpenImmersion.lift_fac _ _ _
   let sA := yU ≫ p
-  have hyU' (z : Spec (.of (AlgebraicClosure (Y.residueField y.1)))) : yU z = y := by
+  have hyU' (z : Spec (.of (AlgebraicClosure (Y.residueField y.val)))) : yU z = y := by
     refine Subtype.ext ?_
     have := congr($hyU z)
     rw [Scheme.Hom.comp_apply] at this
@@ -151,7 +151,7 @@ theorem Etale.isZero_sheafFiber_higherDirectImage_of_isAffineOpen
     inferInstanceAs (IsAffine (pullback (strictLocalizationToBase sA) f₀))
   have : IsAffineHom (c.pt.hom ≫ f) := IsAffineHom.of_comp _ aY
   -- the limit `c.pt` is a scheme of finite type over a separably closed field
-  have hlim : IsZero ((Y.uliftPointSmallEtale y.1).sheafFiber.obj (Etale.higherDirectImage Λ
+  have hlim : IsZero ((Y.uliftPointSmallEtale y.val).sheafFiber.obj (Etale.higherDirectImage Λ
       (c.pt.hom ≫ f) q ((c.pt.hom)^*[ModuleCat.{u + 1} Λ].obj G))) := by
     obtain ⟨K, _, _, ⟨eK⟩⟩ := exists_isSepClosed_strictLocalization_iso (s := sA) hsA
     let s' := eK.inv ≫ strictLocalizationToBase sA
@@ -192,36 +192,36 @@ theorem Etale.isZero_sheafFiber_higherDirectImage_of_isAffineOpen
         (pullback.fst (strictLocalizationToBase sA) f₀ ≫ eK.hom) (N - r)
         (WithBot.ENat.le_natCast_sub_of_add_le hdim) _ q (by omega)
   have hDaff (i : I) : IsAffine (D.obj i).left := by
-    have : IsAffine ((affineNeighborhoodDiagramOver sA).obj (ιI.obj i)).left := (ιI.obj i).2
+    have : IsAffine ((affineNeighborhoodDiagramOver sA).obj (ιI.obj i)).left := (ιI.obj i).property
     dsimp [D]
     infer_instance
   have (i : I) : IsAffineHom ((D.obj i).hom ≫ f) :=
     IsAffineHom.of_comp _ aY
   have : ∀ {i j : I} (φ : i ⟶ j), IsAffineHom (D.map φ).left := fun _ ↦ inferInstance
-  have lim := Etale.higherDirectImage_limit Λ f G D c hc q y.1
+  have lim := Etale.higherDirectImage_limit Λ f G D c hc q y.val
   rw [ModuleCat.isZero_iff_subsingleton]
-  suffices H : ∀ m : ((Y.uliftPointSmallEtale y.1).sheafFiber.obj
+  suffices H : ∀ m : ((Y.uliftPointSmallEtale y.val).sheafFiber.obj
       (Etale.higherDirectImage Λ f q G) : ModuleCat.{u + 1} Λ), m = 0 from
     ⟨fun a b ↦ (H a).trans (H b).symm⟩
   intro m
   obtain ⟨j₀⟩ : Nonempty I := IsCofiltered.nonempty
-  obtain ⟨j, φ, hφ⟩ := lim.2 j₀ (((Y.uliftPointSmallEtale y.1).sheafFiber.map
+  obtain ⟨j, φ, hφ⟩ := lim.2 j₀ (((Y.uliftPointSmallEtale y.val).sheafFiber.map
     (Etale.higherDirectImageTransition Λ (D.obj j₀).hom f _ rfl q G)).hom m)
     ((ModuleCat.isZero_iff_subsingleton.1 hlim).elim _ _)
   have hcomp := Etale.higherDirectImageTransition_comp_higherDirectImageOverMap Λ f G q
     (D.map φ)
-  have h0 : ((Y.uliftPointSmallEtale y.1).sheafFiber.map
+  have h0 : ((Y.uliftPointSmallEtale y.val).sheafFiber.map
       (Etale.higherDirectImageTransition Λ (D.obj j).hom f _ rfl q G)).hom m = 0 := by
     rw [← hcomp, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
     exact hφ
   let W := (affineNeighborhoodDiagramOver sA).obj (ιI.obj j)
-  have : Etale W.hom := (ιI.obj j).obj.1.prop
+  have : Etale W.hom := (ιI.obj j).obj.obj.prop
   let e : pullback W.hom p ⟶ Y := pullback.snd W.hom p ≫ U.ι
   have hsq := (isPullback_morphismRestrict f U).pullback_map_of_isPullback p W.hom
-  let wb : Spec (.of (AlgebraicClosure (Y.residueField y.1))) ⟶ W.left := (ιI.obj j).obj.2.left
-  have hw : wb ≫ W.hom = sA := Over.w (ιI.obj j).obj.2
+  let wb : Spec (.of (AlgebraicClosure (Y.residueField y.val))) ⟶ W.left := (ιI.obj j).obj.val.left
+  have hw : wb ≫ W.hom = sA := Over.w (ιI.obj j).obj.val
   let t := pullback.lift wb yU hw
-  have hte : t ≫ e = Y.algClosurePoint y.1 := by simp [t, e, hyU, yb]
+  have hte : t ≫ e = Y.algClosurePoint y.val := by simp [t, e, hyU, yb]
   have hinj := Etale.injective_sheafFiber_map_higherDirectImageTransition Λ f e
     (pullback.snd W.hom f₀ ≫ (f ⁻¹ᵁ U).ι) _ hsq G t q
   rw [hte] at hinj

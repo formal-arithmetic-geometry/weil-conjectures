@@ -668,12 +668,12 @@ private theorem cocone_hom_ext {A : Type*} [Category A] [Preadditive A]
     _ = a.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
           (CochainComplex.mappingCocone.inl φ).v i i (by omega) +
         (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-          (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) := by
+          (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) := by
       rw [CochainComplex.mappingCocone.id_X φ i (i - 1) (by omega)]
     _ = b.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
           (CochainComplex.mappingCocone.inl φ).v i i (by omega) +
         (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-          (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) := by
+          (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc, h, h₂ i]
     _ = b.f i := by rw [CochainComplex.mappingCocone.id_X φ i (i - 1) (by omega),
       Category.comp_id]

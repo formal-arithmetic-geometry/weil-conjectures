@@ -173,7 +173,7 @@ theorem exists_comparison_tensor_canonical_cocones
     apply RingHom.ext
     intro z
     have hz := DFunLike.congr_fun hd z
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
+    simp only [RingHom.comp_apply,
       RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hz
     change Algebra.TensorProduct.map (μs k) (AlgHom.id P Q)
       (d k ((D.map r).hom z)) = Algebra.TensorProduct.map (μs j) (AlgHom.id P Q) (d j z)
@@ -186,7 +186,7 @@ theorem exists_comparison_tensor_canonical_cocones
     apply RingHom.ext
     intro z
     have hz := DFunLike.congr_fun (hEt r) z
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
+    simp only [RingHom.comp_apply,
       RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hz
     change Algebra.TensorProduct.map (αlim k) (AlgHom.id (F.obj i₀) C₀)
       (c k ((E.map r).hom z)) =
@@ -226,13 +226,7 @@ theorem exists_comparison_tensor_canonical_cocones
             intro z
             exact congrArg cLim.symm (DFunLike.congr_fun (hE r) z) } }
   refine ⟨cD, cE, dLim, cLim, ?_, ?_⟩
-  · intro j
-    apply RingHom.ext
-    intro z
-    exact dLim.apply_symm_apply (gD j z)
-  · intro j
-    apply RingHom.ext
-    intro z
-    exact cLim.apply_symm_apply (gE j z)
+  · exact fun j ↦ RingHom.ext fun z ↦ dLim.apply_symm_apply (gD j z)
+  · exact fun j ↦ RingHom.ext fun z ↦ cLim.apply_symm_apply (gE j z)
 
 end RingHom

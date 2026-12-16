@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SixFunctors.SpecifiedExceptionalClassHom
 public import Mathlib.CategoryTheory.Shift.Adjunction
 import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.PlusBaseChange
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientShift
 import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeShift
 import all WeilConjectures.CategoryTheory.SmoothPurity.CanonicalRightDerivedAdjunctionShift
 
@@ -34,7 +35,7 @@ private theorem exactCompatibility_shift
   change NatTrans.CommShift
     (DerivedCategory.TStructure.t.plus.liftCompιIso
       (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory)
-      (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).hom ℤ
+      (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).hom ℤ
   infer_instance
 
 attribute [local instance] exactCompatibility_shift
@@ -68,17 +69,17 @@ private theorem rightDerivedCompatibility_shift
       HomotopyCategory.Plus.ι A ⋙ DerivedCategory.Qh :=
     DerivedCategory.TStructure.t.plus.liftCompιIso
       (HomotopyCategory.Plus.ι A ⋙ DerivedCategory.Qh)
-      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).2)
+      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).property)
   let qB : DerivedCategory.Plus.Qh ⋙ DerivedCategory.Plus.ι ≅
       HomotopyCategory.Plus.ι B ⋙ DerivedCategory.Qh :=
     DerivedCategory.TStructure.t.plus.liftCompιIso
       (HomotopyCategory.Plus.ι B ⋙ DerivedCategory.Qh)
-      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).2)
+      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).property)
   let hR : R.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι B ≅
       HomotopyCategory.Plus.ι A ⋙ R.mapHomotopyCategory (.up ℤ) :=
     (HomotopyCategory.plus B).liftCompιIso
       (HomotopyCategory.Plus.ι A ⋙ R.mapHomotopyCategory (.up ℤ))
-      (fun X ↦ (R.mapHomotopyCategoryPlus.obj X).2)
+      (fun X ↦ (R.mapHomotopyCategoryPlus.obj X).property)
   have hqA : NatTrans.CommShift qA.hom ℤ := by dsimp [qA]; infer_instance
   have hqB : NatTrans.CommShift qB.hom ℤ := by dsimp [qB]; infer_instance
   have hhR : NatTrans.CommShift hR.hom ℤ := by dsimp [hR]; infer_instance
@@ -187,27 +188,6 @@ private theorem fixedComparison_shift
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
   dsimp only [rightDerivedLowerShriekOfCompactification]
   apply NatTrans.CommShift.comp
-
-private theorem derivedComparison_shift
-    (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u}) :
-    (derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X).CommShift ℤ := by
-  have he : derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X =
-      (comparisonAdjunction (ModuleCat.{u + 1} Λ) X).mapDerivedCategoryRightDerivedAdjunction := by
-    let ad := comparisonAdjunction (ModuleCat.{u + 1} Λ) X
-    let iso :=
-      (comparisonUpperStar (ModuleCat.{u + 1} Λ) X).leftDerivedFunctorIsoMapDerivedCategory
-    have hd : ad.derivedAdjunction =
-        ad.mapDerivedCategoryRightDerivedAdjunction.ofNatIsoLeft iso.symm := by
-      have hf := Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_fac
-        (comparisonUpperStar (ModuleCat.{u + 1} Λ) X)
-      exact Adjunction.derived_eq_ofNatIsoLeft _ _ _ _ _ _ iso hf.symm
-    apply Adjunction.ext
-    change (ad.derivedAdjunction.ofNatIsoLeft iso).unit = _
-    rw [hd]
-    ext M
-    simp [Adjunction.ofNatIsoLeft_unit, ← Functor.map_comp, Category.assoc, ad]
-  rw [he]
-  exact canonicalRightDerivedAdjunctionShift (comparisonAdjunction (ModuleCat.{u + 1} Λ) X)
 
 private theorem adjHom_shift
     {A B : Type*} [Category A] [Category B] [HasShift A ℤ] [HasShift B ℤ]
@@ -428,7 +408,8 @@ theorem specifiedExceptionalRealization_shift
     fullRX faithfulRX fullRY faithfulRY shiftRX shiftRY F G shiftF adj rF rG
     shiftRF hX hY origin hn
   have hFixed := fixedComparison_shift Λ c
-  have hComparison := derivedComparison_shift Λ Y
+  have hComparison : (derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) Y).CommShift ℤ :=
+    inferInstance
   have hEtale := (Adjunction.ofIsLeftAdjoint
     (Etale.rightDerivedLowerShriekOfCompactification
       (ModuleCat.{u + 1} Λ) c)).commShift_of_leftAdjoint ℤ

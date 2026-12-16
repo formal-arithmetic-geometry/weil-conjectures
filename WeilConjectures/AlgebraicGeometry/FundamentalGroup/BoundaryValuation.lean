@@ -182,7 +182,7 @@ lemma valuation_eq_exp_neg_ord (hz : z ∉ Set.range j.base) {f : C.functionFiel
       (algebraMap _ C.functionField (u : C.presheaf.stalk z)) = 1 := by
     have h := congrArg (v.valuation C.functionField) hu₁
     rw [map_mul, HeightOneSpectrum.valuation_of_algebraMap,
-      HeightOneSpectrum.valuation_of_algebraMap, hunit r₁ hr₁, hunit s₁ s₁.2, mul_one] at h
+      HeightOneSpectrum.valuation_of_algebraMap, hunit r₁ hr₁, hunit s₁ s₁.property, mul_one] at h
     exact h
   rw [map_mul, map_zpow₀, hvu, one_mul, ← IsScalarTower.algebraMap_apply,
     HeightOneSpectrum.valuation_of_algebraMap, htv, ← WithZero.exp_zsmul, smul_eq_mul,
@@ -253,7 +253,7 @@ theorem inertia_apply_eq_of_pow_eq (Q : Ideal (integralClosure Γ(C, c.W) Ω)) [
     (u : C.presheaf.stalk z)
   have hr : r ∈ c.ideal.primeCompl :=
     (IsLocalization.AtPrime.isUnit_mk'_iff _ c.ideal r s').1 (hrs ▸ u.isUnit)
-  have hs : (s' : Γ(C, c.W)) ∉ c.ideal := s'.2
+  have hs : (s' : Γ(C, c.W)) ∉ c.ideal := s'.property
   have hrs' : r * (s' : Γ(C, c.W)) ^ (N - 1) ∉ c.ideal := fun h ↦
     ((Ideal.IsPrime.mem_or_mem inferInstance h).elim hr fun h' ↦ hs (Ideal.IsPrime.mem_of_pow_mem
       inferInstance _ h'))

@@ -54,16 +54,14 @@ private theorem tensor_quotient_equiv
         Ideal.Quotient.mk _
           (Algebra.TensorProduct.includeLeftRingHom (R := A) (B := C) b) := by
   let αA : (A ⧸ I) ≃ₐ[A] (C ⧸ I.map (algebraMap A C)) :=
-    { α with commutes' := hα }
+    .ofCommutes α hα
   let e₁ := Algebra.TensorProduct.quotIdealMapEquivTensorQuot B I
   let e₂ := Algebra.TensorProduct.congr (AlgEquiv.refl : B ≃ₐ[A] B) αA
   let e₃ := Algebra.TensorProduct.tensorQuotientEquiv (R := A) A C B
     (I.map (algebraMap A C))
   have hI : (I.map (algebraMap A C)).map
-      (Algebra.TensorProduct.includeRight (R := A) (A := B)) =
+      (Algebra.TensorProduct.includeRightRingHom (R := A) (A := B)) =
       I.map (algebraMap A (TensorProduct A B C)) := by
-    change (I.map (algebraMap A C)).map
-      (Algebra.TensorProduct.includeRight (R := A) (A := B)).toRingHom = _
     rw [Ideal.map_map]
     congr 1
     exact (Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap).symm

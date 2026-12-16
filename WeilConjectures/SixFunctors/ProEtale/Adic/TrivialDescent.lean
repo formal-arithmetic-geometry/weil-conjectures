@@ -327,8 +327,8 @@ lemma comps_descentMap_fst (T : X.ProEt)
   have h₂ := pullbackComp_hom_app_left_comp_fst f (pullback.fst f f) T
   refine Subtype.ext (ContinuousMap.ext fun x ↦ ?_)
   simp only [PadicAlgCl.locallyFiniteFunctionsComp_apply_coe, ContinuousMap.comp_apply,
-    AddSubmonoidClass.coe_finsetSum, ContinuousMap.sum_apply, MulMemClass.coe_mul,
-    ContinuousMap.mul_apply, pullFun]
+    AddSubmonoidClass.coe_finsetSum, sum_apply, MulMemClass.coe_mul,
+    mul_apply, pullFun]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   congr 2
   · exact congrArg (fun φ ↦ φ.base x) h₁
@@ -381,7 +381,7 @@ lemma comps_descentMap_snd (T : X.ProEt)
     exact pullback.hom_ext (by simp) (by simp)
   refine Subtype.ext (ContinuousMap.ext fun x ↦ ?_)
   simp only [PadicAlgCl.locallyFiniteFunctionsComp_apply_coe, ContinuousMap.comp_apply]
-  exact congrArg (fun φ ↦ (comps y i).1 (φ.base x)) key
+  exact congrArg (fun φ ↦ (comps y i).val (φ.base x)) key
 
 /-- **The descent map on sections**: `y ↦ γ · p₁^* y - p₂^* y`. -/
 lemma comps_descentMap (T : X.ProEt)
@@ -540,19 +540,19 @@ lemma bijective_descentTrivApp
   have hrel (y : (⨁ fun _ : Fin n ↦ unit l W).X.obj.obj
       (op ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ f).obj T')))
       (hy : (descentMap (l := l) f γ).hom.hom.app (op T') y = 0) (i : Fin n) (x) :
-      (comps y i).1 x = ∑ j, (γ i j).1 (ψ.base x) *
-        (comps y j).1 (u.left.base ((pullback.fst T'.hom f).base x)) := by
-    have h := congrArg (fun c ↦ (c i).1 (σ.base x)) (comps_descentMap (l := l) f γ T' y)
-    simp only [hy, comps_zero, Pi.zero_apply, ZeroMemClass.coe_zero, ContinuousMap.zero_apply,
-      AddSubgroupClass.coe_sub, ContinuousMap.sub_apply, AddSubmonoidClass.coe_finsetSum,
-      ContinuousMap.sum_apply, MulMemClass.coe_mul, ContinuousMap.mul_apply,
+      (comps y i).val x = ∑ j, (γ i j).val (ψ.base x) *
+        (comps y j).val (u.left.base ((pullback.fst T'.hom f).base x)) := by
+    have h := congrArg (fun c ↦ (c i).val (σ.base x)) (comps_descentMap (l := l) f γ T' y)
+    simp only [hy, comps_zero, Pi.zero_apply, ZeroMemClass.coe_zero, zero_apply,
+      AddSubgroupClass.coe_sub, sub_apply, AddSubmonoidClass.coe_finsetSum,
+      sum_apply, MulMemClass.coe_mul, mul_apply,
       PadicAlgCl.locallyFiniteFunctionsComp_apply_coe, ContinuousMap.comp_apply] at h
     erw [hpt₁ x, hpt₂ x, hpt₃ x] at h
     exact (sub_eq_zero.1 h.symm).symm
   have hmap (y : (⨁ fun _ : Fin n ↦ unit l W).X.obj.obj
       (op ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ f).obj T'))) (j : Fin n) (z) :
-      (comps ((⨁ fun _ : Fin n ↦ unit l W).X.obj.map u.op y) j).1 z =
-        (comps y j).1 (u.left.base z) := by
+      (comps ((⨁ fun _ : Fin n ↦ unit l W).X.obj.map u.op y) j).val z =
+        (comps y j).val (u.left.base z) := by
     rw [comps_map]
     rfl
   constructor
@@ -576,7 +576,7 @@ lemma bijective_descentTrivApp
     rw [hrel _ hy i x]
     refine (Finset.sum_eq_zero fun j _ ↦ ?_).trans rfl
     rw [← hmap, hz, comps_zero]
-    simp
+    exact mul_eq_zero_of_right _ rfl
   · intro z
     let c := comps z
     let yc : Fin n → PadicAlgCl.locallyFiniteFunctions l ↥(Limits.pullback T'.hom f) := fun i ↦
@@ -606,21 +606,21 @@ lemma bijective_descentTrivApp
       have e₂₃ : (pullback.snd (pullback.snd f f) (pullback.fst f f)).base (Θ.base q) =
           (pullback.snd T'.hom (pullback.fst f f ≫ f)).base q := by
         rw [← Scheme.Hom.comp_apply, hΘ₂₃]
-      have hc (k : Fin n) : (γ i k).1 (ψ.base ((descentρ₂ f T').base q)) =
-          ∑ j, (γ i j).1 ((pullback.snd T'.hom (pullback.fst f f ≫ f)).base q) *
-            (γ j k).1 (ψ.base ((descentρ₁ f T').base q)) := by
-        have := congrArg (fun M ↦ (M i k).1 (Θ.base q)) hcoc
+      have hc (k : Fin n) : (γ i k).val (ψ.base ((descentρ₂ f T').base q)) =
+          ∑ j, (γ i j).val ((pullback.snd T'.hom (pullback.fst f f ≫ f)).base q) *
+            (γ j k).val (ψ.base ((descentρ₁ f T').base q)) := by
+        have := congrArg (fun M ↦ (M i k).val (Θ.base q)) hcoc
         simp only [Matrix.map_apply, Matrix.mul_apply, AddSubmonoidClass.coe_finsetSum,
-          ContinuousMap.sum_apply, MulMemClass.coe_mul, ContinuousMap.mul_apply,
+          sum_apply, MulMemClass.coe_mul, mul_apply,
           PadicAlgCl.locallyFiniteFunctionsComp_apply_coe, ContinuousMap.comp_apply] at this
         erw [e₁₃, e₁₂, e₂₃] at this
         exact this
       have hq : (pullback.fst T'.hom f).base ((descentρ₁ f T').base q) =
           (pullback.fst T'.hom f).base ((descentρ₂ f T').base q) := by
         rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hfst]
-      simp only [Pi.zero_apply, ZeroMemClass.coe_zero, ContinuousMap.zero_apply,
-        AddSubgroupClass.coe_sub, ContinuousMap.sub_apply, AddSubmonoidClass.coe_finsetSum,
-        ContinuousMap.sum_apply, MulMemClass.coe_mul, ContinuousMap.mul_apply,
+      simp only [Pi.zero_apply, ZeroMemClass.coe_zero, zero_apply,
+        AddSubgroupClass.coe_sub, sub_apply, AddSubmonoidClass.coe_finsetSum,
+        sum_apply, MulMemClass.coe_mul, mul_apply,
         PadicAlgCl.locallyFiniteFunctionsComp_apply_coe, ContinuousMap.comp_apply, yc]
       rw [sub_eq_zero]
       simp only [Finset.mul_sum]
@@ -632,15 +632,15 @@ lemma bijective_descentTrivApp
     obtain ⟨s, hs⟩ := exists_kernel_ι_eq (descentMap (l := l) f γ) T' y hy
     refine ⟨s, comps_injective (funext fun i ↦ Subtype.ext (ContinuousMap.ext fun x ↦ ?_))⟩
     change (comps ((⨁ fun _ : Fin n ↦ unit l W).X.obj.map u.op
-      ((kernel.ι (descentMap (l := l) f γ)).hom.hom.app (op T') s)) i).1 x = _
+      ((kernel.ι (descentMap (l := l) f γ)).hom.hom.app (op T') s)) i).val x = _
     rw [hmap, hs, comps_ofComps]
     have hψu : u.left ≫ ψ = T.hom ≫ pullback.diagonal f := pullback.hom_ext
       (by simp only [ψ, Category.assoc, pullback.lift_fst, pullback.diagonal_fst]
           rw [← Category.assoc, hu₁]; exact Category.id_comp _)
       (by simp only [ψ, Category.assoc, pullback.lift_snd, pullback.diagonal_snd]
           rw [hu₂]; exact (Category.comp_id _).symm)
-    have hd (j : Fin n) : (γ i j).1 (ψ.base (u.left.base x)) = if i = j then 1 else 0 := by
-      have := congrArg (fun M ↦ (M i j).1 (T.hom.base x)) hdiag
+    have hd (j : Fin n) : (γ i j).val (ψ.base (u.left.base x)) = if i = j then 1 else 0 := by
+      have := congrArg (fun M ↦ (M i j).val (T.hom.base x)) hdiag
       simp only [Matrix.map_apply, PadicAlgCl.locallyFiniteFunctionsComp_apply_coe,
         ContinuousMap.comp_apply, Matrix.one_apply] at this
       have e := congrArg (fun φ ↦ φ.base x) hψu
@@ -652,11 +652,11 @@ lemma bijective_descentTrivApp
       have e := congrArg (fun φ ↦ φ.base x) hu₁
       simp only [Scheme.Hom.comp_apply] at e
       exact e
-    simp only [yc, AddSubmonoidClass.coe_finsetSum, ContinuousMap.sum_apply, MulMemClass.coe_mul,
-      ContinuousMap.mul_apply, PadicAlgCl.locallyFiniteFunctionsComp_apply_coe,
+    simp only [yc, AddSubmonoidClass.coe_finsetSum, sum_apply, MulMemClass.coe_mul,
+      mul_apply, PadicAlgCl.locallyFiniteFunctionsComp_apply_coe,
       ContinuousMap.comp_apply]
     refine (Finset.sum_congr rfl fun j _ ↦
-      (congrArg₂ (· * ·) (hd j) (congrArg (c j).1 hf) :)).trans ?_
+      (congrArg₂ (· * ·) (hd j) (congrArg (c j).val hf) :)).trans ?_
     simp [c]
 
 variable {f γ} in

@@ -64,7 +64,8 @@ theorem tensorAdjunctionExchange_naturality_first
       ext <;> simp
     rw [← Category.assoc, ← Functor.map_comp, hp, Functor.map_comp,
       Category.assoc, ← hn, ← Category.assoc, ← Functor.map_comp]
-    congr 1
+    congr 2
+    ext <;> simp
   rw [he, tensorAdjunctionExchange_uncurry, hc]
 
 end WeilConjectures.IntegralHom

@@ -45,6 +45,12 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.CompletedCoefficientPushforward
+
+/-- The inverse limit of `ℕᵒᵖ`-towers preserves zero morphisms, being a right adjoint. -/
+instance lim_preservesZeroMorphisms {C : Type*} [Category C] [Preadditive C]
+    [HasLimitsOfShape ℕᵒᵖ C] : (lim : (ℕᵒᵖ ⥤ C) ⥤ C).PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_isRightAdjoint _
+
 private instance smallTowerPushZero
     {C D : Type u} [SmallCategory C] [SmallCategory D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
