@@ -91,7 +91,7 @@ theorem isIso_baseChangeMap_app_of_scalarAmbientExchange
 
 end ExchangeIdentification
 
-attribute [local instance] CondensedRing.hasDerivedCategoryModules
+attribute [local instance] hasDerivedCategoryModules
 
 open CondensedRing
 

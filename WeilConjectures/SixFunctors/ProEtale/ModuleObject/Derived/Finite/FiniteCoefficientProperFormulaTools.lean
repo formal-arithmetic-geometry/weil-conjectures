@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.ModuleObjectProjectionMap
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import WeilConjectures.AlgebraicGeometry.FiniteDiscreteOrdinary.FiniteDiscreteOrdinaryEncodingSupplement
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalDerivedScalarComparisons
+public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 public import WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotientExchangeComparison
 import Mathlib.Logic.Function.Basic
 import Mathlib.Lean.Meta.CongrTheorems
@@ -203,17 +204,7 @@ private meta def coefficientCongrGoal : TacticM Unit := do
     goal.assign (← mkEqOfHEq h)
     return []
 
-/-- The section derived category of module objects over a commutative condensed ring. -/
-@[instance_reducible]
-noncomputable def hasDerivedCategoryModules
-    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
-    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
-  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
-    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
-      (Scheme.ProEt.topology T) _)
-
-attribute [local instance] hasDerivedCategoryModules
+attribute [local instance] QuotientChange.hasDerivedCategoryModules
 
 section Helpers
 
