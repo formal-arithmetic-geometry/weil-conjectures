@@ -17,6 +17,11 @@ the constant complex `Λ_X` with `Λ ⊗ ℤ_X` placed in degree zero is pulled 
 `Spec ℤ[1/n]`. Read from the constant sheaf `Λ` in degree zero, it is the image under the
 degree-zero embedding of an explicit isomorphism of sheaves
 (`AlgebraicGeometry.Etale.constantSheafIsoExtendScalarsInt`).
+
+## Implementation details
+
+`AlgebraicGeometry.Etale.hom_comp_trans_hom_eq_map_constantSheafIsoExtendScalarsInt_hom` is
+abstracted over the functors to the derived categories, so that its proof does not unfold them.
 -/
 
 @[expose] public section
@@ -48,10 +53,9 @@ noncomputable def constantSheafIsoExtendScalarsInt :
 section
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 
-/-- The computation behind
-`singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom`, abstracted
-over the functors to the derived categories (`G_S`, `G_X` playing the role of the degree-zero
-embeddings, `F` the role of the derived pullback), so that its proof does not unfold them. -/
+/-- `singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom` for
+arbitrary functors `G_S`, `G_X` in place of the degree-zero embeddings and `F` in place of the
+derived pullback. -/
 theorem hom_comp_trans_hom_eq_map_constantSheafIsoExtendScalarsInt_hom {D_S D_X : Type*}
     [Category* D_S] [Category* D_X]
     (G_S : Sheaf (invertibleExponentBase.{u} Λ).smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤ D_S)

@@ -29,6 +29,14 @@ These comparisons form a twist transport
 
 ## Main statements
 
+- `leftDerivedUpperStarTateTwistObjectIso_hom_comp_tateObjectOneIsoFiniteEtaleTateLine_hom`:
+  `Lf^* Λ_Y(1) ≅ Λ_X(1)` is `upperStarFiniteEtaleTateLineIso` placed in degree zero.
+
+## Implementation details
+
+`AlgebraicGeometry.Etale.comp_tateObjectOneIso_hom_eq_of_functors` is stated for arbitrary
+functors in place of the single-degree embeddings and the pullbacks, which keeps its kernel check
+small.
 -/
 
 @[expose] public section
@@ -168,9 +176,8 @@ lemma finiteEtaleTateLineTwistTransport_line {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- The compatibility of the Tate twist datum with `Λ(1) ≅ (μₙ ⊗ Λ)[0]` (see
 `AlgebraicGeometry.Etale.upperStarFiniteEtaleTateLineIso`), for arbitrary functors `S_Y`, `S_X`,
 `U`, `L` in place of the single-degree embeddings, the pullback and the derived pullback, and a
-natural transformation `c : S_Y ⋙ L ⟶ U ⋙ S_X`: it follows from the compatibility of `c` with
-`Λ(1) ≅ (Λ ⊗ μₙ)[0]` and from the description of the line comparison `ψ` through
-`φ : U (Λ ⊗ μₙ) ⟶ Λ ⊗ μₙ`. Stating it for arbitrary functors keeps its kernel check small. -/
+natural transformation `c : S_Y ⋙ L ⟶ U ⋙ S_X` compatible with `Λ(1) ≅ (Λ ⊗ μₙ)[0]`, and a line
+comparison `ψ` given through `φ : U (Λ ⊗ μₙ) ⟶ Λ ⊗ μₙ`. -/
 theorem comp_tateObjectOneIso_hom_eq_of_functors {X Y : Scheme.{u}} [HasInvertibleExponent Λ X]
     [HasInvertibleExponent Λ Y]
     (SY : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤

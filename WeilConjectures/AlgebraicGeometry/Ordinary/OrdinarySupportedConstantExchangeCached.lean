@@ -44,8 +44,7 @@ attribute [local instance 100000] DerivedCategoryModule.hasSheafify
   DerivedCategoryModule.isGrothendieckAbelian
 
 /-- Cancelling an isomorphism `φ` and the image of a composite isomorphism `s ≪≫ t` against
-two commutative squares. Stated for abstract categories so that the concrete instance only
-compares terms at the arguments. -/
+two commutative squares. -/
 theorem _root_.CategoryTheory.Functor.map_inv_comp_inv_comp_eq_of_comp_eq
     {C E : Type*} [Category C] [Category E] (P : C ⥤ E) {x₀ x₁ x₂ : C}
     (s : x₀ ≅ x₁) (t : x₁ ≅ x₂) {y a b q₁ q₂ : E} (φ : y ≅ P.obj x₀)

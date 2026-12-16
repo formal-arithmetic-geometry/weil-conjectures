@@ -20,6 +20,11 @@ comparison, from étale to pro-étale coefficients, of any étale arrow
 ## Main statements
 
 * `AlgebraicGeometry.ProEtale.DiagonalTrace.evaluatedChern_eq_finiteOrdinaryCoordinateArrow`
+
+## Implementation details
+
+`AlgebraicGeometry.ProEtale.DiagonalTrace.finiteKummerBoundary_evaluatedChern` is a separate
+declaration so that the kernel unfolds the normalization only once.
 -/
 
 @[expose] public noncomputable section
@@ -52,8 +57,7 @@ theorem finiteBoundaryEquality_comp_eq {D : Type*} [Category D] {X X' Y Y' : D}
   rw [h₁, h₂]
 
 /-- The finite Kummer normalization, read as the shared finite Kummer boundary equation for
-the level `n` first Chern class. Kept as a separate declaration so that the kernel unfolds the
-normalization only once. -/
+the level `n` first Chern class. -/
 theorem finiteKummerBoundary_evaluatedChern (T : Scheme.{u})
     (c : Chern l E T) (hc : FiniteChernNormalization l E c) (L : T.Pic)
     (n : ℕ) [Finite (SpTowerShriek.R l E n)] :

@@ -39,6 +39,13 @@ to `-∂κ(f)` (`AlgebraicGeometry.Etale.cartierKummerCycleClass_eq_chernClass_o
 - `AlgebraicGeometry.Etale.cartierKummerCycleClass_eq_chernClass_of_cartierKummerClass_eq`
 - `AlgebraicGeometry.Etale.cartierKummerCycleClass_eq_chernClass_of_frameRestriction`
 - `AlgebraicGeometry.Etale.cartierKummerCycleClass_eq_chernClass_of_forall_frameRestriction`
+
+## Implementation details
+
+The categorical lemmas `CategoryTheory.eq_of_comp_comp_eq_of_comp_comp_eq` and
+`CategoryTheory.comp_eq_comp_of_eq_comp_comp_comp` are stated for arbitrary morphisms, the first
+with the common value of both composites, so that applying them to concrete morphisms neither
+unfolds them nor compares their sources and targets more than once.
 -/
 
 @[expose] public section
@@ -55,8 +62,7 @@ variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [NeZero (ringChar Λ)]
   {T D : Scheme.{u}} [CompactSpace T] [QuasiSeparatedSpace T] [HasInvertibleExponent Λ T]
 
 /-- Two morphisms `x y : b ⟶ c` agree if `u ≫ x ≫ m = u ≫ y ≫ m` for an epimorphism `u` and a
-monomorphism `m`. Stated with the common value `R` of both composites, so that applying it to
-concrete morphisms compares their sources and targets only once. -/
+monomorphism `m`. -/
 theorem _root_.CategoryTheory.eq_of_comp_comp_eq_of_comp_comp_eq {C : Type*} [Category* C]
     {a b c d : C} (u : a ⟶ b) [Epi u] (m : c ⟶ d) [Mono m] {x y : b ⟶ c} {R : a ⟶ d}
     (hx : u ≫ x ≫ m = R) (hy : u ≫ y ≫ m = R) : x = y := by
@@ -142,8 +148,7 @@ noncomputable def supportedExtClass
         ((rightDerivedUpperShriekAdjunction Λ i).homEquiv _ ((tateObject Λ T 1)⟦(2 : ℤ)⟧)
           (supportedExtTateMap Λ i κ))
 
-/-- If `A = u ≫ s ≫ P.hom ≫ g`, `g ≫ k = M` and `M = P.inv ≫ N`, then `A ≫ k = u ≫ s ≫ N`.
-Stated for arbitrary morphisms so that applying it does not unfold them. -/
+/-- If `A = u ≫ s ≫ P.hom ≫ g`, `g ≫ k = M` and `M = P.inv ≫ N`, then `A ≫ k = u ≫ s ≫ N`. -/
 theorem _root_.CategoryTheory.comp_eq_comp_of_eq_comp_comp_comp {C : Type*} [Category* C]
     {a b c d e z : C} {A : a ⟶ e} {u : a ⟶ b} {s : b ⟶ c} {P : c ≅ d} {g : d ⟶ e} {k : e ⟶ z}
     {M : d ⟶ z} {N : c ⟶ z} (hA : A = u ≫ s ≫ P.hom ≫ g) (hg : g ≫ k = M)

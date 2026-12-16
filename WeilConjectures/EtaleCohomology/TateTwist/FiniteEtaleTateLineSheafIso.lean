@@ -16,6 +16,12 @@ finite étale Tate line `Scheme.finiteEtaleTateLine`
 (`AlgebraicGeometry.Etale.extendScalarsRootsOfUnityIsoFiniteEtaleTateLine`), compatibly with the
 identifications of `Λ_X(1)` with both sheaves in degree zero and with the canonical maps
 `μₙ ⟶ Λ ⊗ μₙ` and `AlgebraicGeometry.Etale.ordinaryFiniteRootMap`.
+
+## Implementation details
+
+`AlgebraicGeometry.Etale.inv_comp_hom_eq_map_hom_of_eq_trans` is stated for an arbitrary functor
+and arbitrary proofs of `(n : Λ) = 0`, so that applying it neither unfolds the degree-zero
+embedding nor compares the two finite étale Tate lines under it.
 -/
 
 @[expose] public section
@@ -59,10 +65,9 @@ theorem unit_comp_extendScalarsRootsOfUnityIsoFiniteEtaleTateLine_hom :
 variable {X} [HasInvertibleExponent Λ X] [NeZero (ringChar Λ)]
 
 omit [HasInvertibleExponent Λ X] [NeZero (ringChar Λ)] in
-/-- The computation behind
-`tateTwistObjectOneIso_inv_comp_tateObjectOneIsoFiniteEtaleTateLine_hom`, for an arbitrary functor
-`G` in place of the degree-zero embedding and arbitrary proofs `p`, `p'` of `(n : Λ) = 0`, so that
-applying it neither unfolds `G` nor compares the two finite étale Tate lines under `G`. -/
+/-- `tateTwistObjectOneIso_inv_comp_tateObjectOneIsoFiniteEtaleTateLine_hom` for an arbitrary
+functor `G` in place of the degree-zero embedding and arbitrary proofs `p`, `p'` of
+`(n : Λ) = 0`. -/
 theorem inv_comp_hom_eq_map_hom_of_eq_trans {D : Type*} [Category* D]
     {G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤ D} {T : D}
     {p p' : ((ringChar Λ : ℕ) : Λ) = 0}

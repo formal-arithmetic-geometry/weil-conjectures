@@ -55,8 +55,7 @@ namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 
 open Scheme SpTowerClasses
 
-/-- The diagram chase of `unit_comp_map_η_comp_eq_chernClass`, for abstract functors `R` and
-`Lf`. -/
+/-- `unit_comp_map_η_comp_eq_chernClass` for abstract functors `R` and `Lf`. -/
 private theorem unit_comp_map_comp_eq_of_eq {𝒟 𝒳 : Type*} [Category 𝒟] [Category 𝒳]
     (R : 𝒳 ⥤ 𝒟) (Lf : 𝒟 ⥤ 𝒳) {A₀ A₁ A₂ T T' U V : 𝒟} {X₀ X₁ X₂ X₃ : 𝒳}
     (Cu : A₀ ⟶ A₁) (CRη : A₁ ⟶ A₂) (p : A₂ ⟶ R.obj X₀) (p' : A₁ ⟶ R.obj X₁)

@@ -47,9 +47,8 @@ section UnitIso
 
 variable (Λ : Type (u + 1)) [CommRing Λ] (T : Scheme.{u})
 
-/-- The constant sheaf `Λ` placed in degree zero is the constant complex `Λ_T`: this is
-`singleFunctorObjUnitIso`, stated with the constant sheaf `ordinaryFiniteConstant Λ T` so that it
-composes with morphisms out of `Λ[0]` without unfolding the unit. -/
+/-- The constant sheaf `Λ` placed in degree zero is the constant complex `Λ_T`, for the constant
+sheaf `ordinaryFiniteConstant Λ T`. -/
 noncomputable def singleFunctorObjOrdinaryFiniteConstantIso :
     (DerivedCategory.singleFunctor _ 0).obj (ordinaryFiniteConstant Λ T) ≅ constantComplex Λ T :=
   singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) T

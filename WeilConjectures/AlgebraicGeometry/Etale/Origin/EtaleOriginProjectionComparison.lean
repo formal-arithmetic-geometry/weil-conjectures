@@ -47,6 +47,11 @@ All names below are in the namespace `AlgebraicGeometry.ProEtale`.
   its existential form, to be combined with
   `SpTowerProjection.exists_comparisonCompatible_realizationPullbackSquare`
   at level `n` of the tower calculus.
+
+## Implementation details
+
+The étale projection map is `CategoryTheory.Adjunction.monoidalProjection` of `Lf^* ⊣ Rf_*`
+(`AlgebraicGeometry.Etale.rightDerivedLowerStarProjectionMap_app_app_eq_monoidalProjection`).
 -/
 
 @[expose] public noncomputable section
@@ -314,11 +319,7 @@ if the realization square is compatible with the pro-étale tensor comparison of
 comparison `φ` of the constant-ring derived pullback (for some identifications of the realized
 pro-étale tensor products), then there are tensor isomorphisms of the comparison `C`, compatible
 with `φ` and the commutation `C ⋙ Lf^* ≅ Lf^* ⋙ C`, through which `C` carries the étale
-projection map to the projection map of the constant-ring adjunction for `φ`. At level `n` of
-the tower calculus the hypothesis is
-`SpTowerProjection.exists_comparisonCompatible_realizationPullbackSquare`.
-The étale projection map is `CategoryTheory.Adjunction.monoidalProjection` of `Lf^* ⊣ Rf_*`
-(`AlgebraicGeometry.Etale.rightDerivedLowerStarProjectionMap_app_app_eq_monoidalProjection`). -/
+projection map to the projection map of the constant-ring adjunction for `φ`. -/
 theorem exists_map_rightDerivedLowerStarProjectionMap_finiteCoefficientIntrinsicDerivedComparison
     (h : ∃ (aX : (postcompose₂.obj
           (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory).obj
