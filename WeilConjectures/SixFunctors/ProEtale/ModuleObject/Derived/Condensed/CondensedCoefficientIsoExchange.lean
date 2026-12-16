@@ -16,6 +16,7 @@ import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Shift
 import WeilConjectures.AlgebraicGeometry.Condensed.CondensedCoefficientIsoConstructible
 import WeilConjectures.CategoryTheory.SixFunctors.MateIsoAlongEquivalences
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteCoefficientProperFormulaTools
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ScalarBaseChangeTransfer
 import all WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotientExchangeComparison
 
 /-!
@@ -150,37 +151,15 @@ private theorem scalar_coefficientIso_component
   rw [← scalar_coefficientIso_object_obj e Z K]
   exact h (scalar_coefficientIso_object e Z K)
 
-private noncomputable def chosenScalarPull
-    {R S : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
-    [MonObj R] [IsCommMonObj R] [MonObj S] [IsCommMonObj S]
-    (φ : R ⟶ S) [IsMonHom φ] {U V : Scheme.{u}} (f : U ⟶ V) :
-    D φ V ⋙ L S f ≅ L R f ⋙ D φ U := by
-  let : ∀ T : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (ModuleRingedComparison.modules R T) := sectionDerived R
-  let : ∀ T : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (ModuleRingedComparison.modules S T) := sectionDerived S
-  exact (internal_pull_normalization_exists φ f).choose
-
-private theorem chosenScalarPull_normalized
-    {R S : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
-    [MonObj R] [IsCommMonObj R] [MonObj S] [IsCommMonObj S]
-    (φ : R ⟶ S) [IsMonHom φ] {U V : Scheme.{u}} (f : U ⟶ V) :
-    PullNormalized φ f (chosenScalarPull φ f) := by
-  let : ∀ T : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (ModuleRingedComparison.modules R T) := sectionDerived R
-  let : ∀ T : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (ModuleRingedComparison.modules S T) := sectionDerived S
-  exact (internal_pull_normalization_exists φ f).choose_spec
-
-private theorem chosenScalarPull_mate_iso
+private theorem pullComparison_mate_iso
     {R S : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
     [MonObj R] [IsCommMonObj R] [MonObj S] [IsCommMonObj S]
     (φ : R ⟶ S) [IsMonHom φ] [IsIso φ] {U V : Scheme.{u}} (f : U ⟶ V) :
-    IsIso (rho φ f (chosenScalarPull φ f)) := by
+    IsIso (rho φ f (QuotientChange.pullComparison φ f)) := by
   have hD (T : Scheme.{u}) : (D φ T).IsEquivalence := scalar_derived_equivalence φ T
   unfold rho
   exact isIso_mateEquiv_of_isEquivalence_of_fullyFaithful
-    (adj R f) (adj S f) (D φ V) (D φ U) (chosenScalarPull φ f)
+    (adj R f) (adj S f) (D φ V) (D φ U) (QuotientChange.pullComparison φ f)
 
 /-- Exchange is an isomorphism on constant-model constructible finite-Tor objects
 if it is so after an isomorphism of coefficients. -/
@@ -198,14 +177,15 @@ theorem condensedAmbientExchange_coefficientIso
   have hD (T : Scheme.{u}) : (D e.hom.hom T).IsEquivalence :=
     scalar_derived_equivalence e.hom.hom T
   let : ∀ T : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (ModuleRingedComparison.modules R T) := sectionDerived R
+      (ModuleRingedComparison.modules R T) := hasDerivedCategoryModules R
   let : ∀ T : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (ModuleRingedComparison.modules S T) := sectionDerived S
+      (ModuleRingedComparison.modules S T) := hasDerivedCategoryModules S
   have hraw :=
-    generic_condensed_exchange_iso R S e.hom.hom (chosenScalarPull e.hom.hom) sq K.obj
-      (IntegralQuotient.internal_rectangle e.hom.hom (chosenScalarPull e.hom.hom)
-        (chosenScalarPull_normalized e.hom.hom) sq)
-      (chosenScalarPull_mate_iso _ q) (chosenScalarPull_mate_iso _ q')
+    generic_condensed_exchange_iso R S e.hom.hom (QuotientChange.pullComparison e.hom.hom) sq
+      K.obj
+      (IntegralQuotient.internal_rectangle e.hom.hom (QuotientChange.pullComparison e.hom.hom)
+        (QuotientChange.pullComparison_normalized e.hom.hom) sq)
+      (pullComparison_mate_iso _ q) (pullComparison_mate_iso _ q')
       (by
         have ht := scalar_coefficientIso_component e sq h K
         refine Eq.mp ?_ ht
