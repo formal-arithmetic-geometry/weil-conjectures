@@ -164,6 +164,17 @@ theorem exists_singleCochainMonoidal :
           (singleCochainTensorIso L M).hom := by
   exact ⟨cochainSingleMonoidal, fun _ _ ↦ rfl⟩
 
+/-- The canonical degree-zero cochain tensorator extends to a strong monoidal structure whose unit
+morphism is the identity. -/
+theorem exists_singleCochainMonoidal_ε :
+    ∃ m : (HomologicalComplex.single C (.up ℤ) 0).Monoidal,
+      (∀ L M : C, letI := m
+        Functor.LaxMonoidal.μ (HomologicalComplex.single C (.up ℤ) 0) L M =
+          (singleCochainTensorIso L M).hom) ∧
+      letI := m
+      Functor.LaxMonoidal.ε (HomologicalComplex.single C (.up ℤ) 0) = 𝟙 _ :=
+  ⟨cochainSingleMonoidal, fun _ _ ↦ rfl, rfl⟩
+
 end Cochain
 
 end AlgebraicGeometry.Etale

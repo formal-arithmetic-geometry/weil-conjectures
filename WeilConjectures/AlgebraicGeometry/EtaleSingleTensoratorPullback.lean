@@ -24,7 +24,8 @@ namespace AlgebraicGeometry.Etale
 attribute [local instance] SymmetricCategory.toBraidedCategory
 attribute [local instance] sheafMonoidalCategory sheafBraidedCategory sheafMonoidalClosed
 
-private lemma tensor_comparison_natural
+/-- A natural transformation `F(x ⊗ y) ⟶ F x ⊗ F y` is natural in both variables at once. -/
+lemma tensor_comparison_natural
     {C D : Type*} [Category* C] [Category* D]
     [MonoidalCategory C] [MonoidalCategory D] (F : C ⥤ D)
     (δ : (Functor.postcompose₂.obj F).obj (curriedTensor C) ⟶
@@ -38,7 +39,10 @@ private lemma tensor_comparison_natural
   simp only [tensorHom_def]
   rw [← reassoc_of% hl, ← hr, ← F.map_comp_assoc]
 
-private lemma tensor_comparison_transport
+/-- Transport of the compatibility of a comparison `F(x ⊗ y) ⟶ F x ⊗ F y` with lax monoidal
+functors `Q₁`, `Q₂` along a natural transformation `ε : Q₁ ⋙ F ⟶ H ⋙ Q₂`, to objects isomorphic to
+the images of `Q₁` and `Q₂`. -/
+lemma tensor_comparison_transport
     {C₁ C₂ D₁ D₂ : Type*} [Category* C₁] [Category* C₂]
     [Category* D₁] [Category* D₂] [MonoidalCategory C₁] [MonoidalCategory C₂]
     [MonoidalCategory D₁] [MonoidalCategory D₂]
@@ -86,7 +90,8 @@ variable {B : Type uB} [Category.{u + 1} B] [Abelian B]
 
 omit [MonoidalCategory B] [MonoidalPreadditive B] [SymmetricCategory B]
   [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B] in
-private lemma single_isoQh_naturality
+/-- Naturality of `singleFunctorObjIsoQh`. -/
+lemma single_isoQh_naturality
     {L M : Sheaf X.smallEtaleTopology B} (f : L ⟶ M) :
     (DerivedCategory.singleFunctor _ 0).map f ≫ (singleFunctorObjIsoQh M).hom =
       (singleFunctorObjIsoQh L).hom ≫ DerivedCategory.Qh.map
