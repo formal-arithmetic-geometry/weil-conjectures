@@ -28,6 +28,10 @@ compatibility of the canonical finite orientations with the reduction transition
   (`ProEtale.CondensedRing.map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp`) and
   `Ψ` preserves the section invariant construction at the diagonal
   (`Etale.preservesSectionInvariantIso_reductionSupportedCoefficientChange`).
+
+Consequently the canonical finite orientations lift to an integral smooth orientation
+(`ProEtale.CondensedRing.exists_isIntegralSmoothOrientation`), and there is an invertible canonical
+rational orientation (`ProEtale.CondensedRing.exists_isIso_isCanonicalSmoothOrientation`).
 -/
 
 @[expose] public section
@@ -82,5 +86,18 @@ theorem canonicalIntegralOrientationCompatible :
   canonicalIntegralOrientationCompatible_of_etaleReduction ℓ E f d
     (fun n ↦ etaleReductionTateTwistCompatible ℓ E d (n + 1))
     (fun n ↦ etaleDualizingComplexTwistShiftCompatible ℓ E f d (n + 1))
+
+/-- **The canonical finite orientations lift to an integral smooth orientation**
+`𝒪_{E,X}(d)[2d] ⟶ Rf^! 𝒪_{E,Y}`. -/
+theorem exists_isIntegralSmoothOrientation : ∃ φ, IsIntegralSmoothOrientation ℓ E f d φ :=
+  exists_isIntegralSmoothOrientation_of_compatible ℓ E f d
+    (canonicalIntegralOrientationCompatible ℓ E f d)
+
+/-- **There is an invertible canonical rational smooth orientation**
+`ℚ̄_{ℓ,X}(d)[2d] ≅ Rf^! ℚ̄_{ℓ,Y}`. -/
+theorem exists_isIso_isCanonicalSmoothOrientation :
+    ∃ φ, IsIso φ ∧ IsCanonicalSmoothOrientation ℓ f d φ :=
+  exists_isIso_isCanonicalSmoothOrientation_of_compatible ℓ f d
+    (canonicalIntegralOrientationCompatible ℓ _ f d)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
