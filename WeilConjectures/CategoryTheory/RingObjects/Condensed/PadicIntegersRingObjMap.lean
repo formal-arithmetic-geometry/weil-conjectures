@@ -49,10 +49,10 @@ instance (φ : PadicAlgCl.integers ℓ E →+* T)
 /-- The morphism induced by the composite `𝒪_E → 𝒪_E ⧸ ℓⁿ → T` of the reduction and `ψ` is the
 reduction `𝒪̲_E ⟶ (𝒪_E ⧸ ℓⁿ)̲` followed by the morphism induced by `ψ`. -/
 lemma padicIntegersRingObjMap_comp_integersModPowMk (n : ℕ)
-    (ψ : PadicAlgCl.integersModPow ℓ E n →+* T) (hψ : Continuous ψ)
-    (hφ : letI := PadicAlgCl.normedFieldOfAlgebra ℓ E;
-      Continuous (ψ.comp (PadicAlgCl.integersModPowMk ℓ E n))) :
-    padicIntegersRingObjMap ℓ E (ψ.comp (PadicAlgCl.integersModPowMk ℓ E n)) hφ =
+    (ψ : PadicAlgCl.integersModPow ℓ E n →+* T) (hψ : Continuous ψ) :
+    padicIntegersRingObjMap ℓ E (ψ.comp (PadicAlgCl.integersModPowMk ℓ E n))
+      (letI := PadicAlgCl.normedFieldOfAlgebra ℓ E;
+        hψ.comp (PadicAlgCl.continuous_integersModPowMk ℓ E n)) =
       (padicIntegersRingObjToIntegersModPow.{u} ℓ E n :
         padicIntegersRingObj ℓ E ⟶ continuousMapRingObj (PadicAlgCl.integersModPow ℓ E n)) ≫
       continuousMapRingObjMap ψ hψ :=
