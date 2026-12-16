@@ -134,7 +134,7 @@ noncomputable def upperStarKummerExtendScalarsHom (v : Γ(Y, ⊤)ˣ) :
     exact ((upperStarExtendScalarsIso Λ f).hom.naturality_assoc _ _).symm
 
 /-- Pasting a commutative square onto a commutative triangle, the second one under a functor. -/
-private lemma comp_comp_map_comp_eq {D : Type*} [Category D] (T : D ⥤ D) {a b c d e g k : D}
+lemma comp_comp_map_comp_eq {D : Type*} [Category D] (T : D ⥤ D) {a b c d e g k : D}
     {x : a ⟶ b} {y : b ⟶ T.obj c} {z : c ⟶ d} {w : a ⟶ e} {δ : e ⟶ T.obj d} {t₁ : d ⟶ g}
     {t₃ : e ⟶ k} {δ' : k ⟶ T.obj g} (h₁ : x ≫ y ≫ T.map z = w ≫ δ)
     (h₂ : δ ≫ T.map t₁ = t₃ ≫ δ') :
@@ -151,7 +151,7 @@ variable (A : Type*) [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u 
 the end terms, the connecting morphisms and the components of `σ` given up to equality. Instances
 at a concrete coefficient category only have to match the latter up to these equalities, which
 the kernel checks on the sheaves themselves, instead of under the derived pullback. -/
-private lemma leftDerivedUpperStar_map_singleδ_comp {X Y : Scheme.{u}} (f : X ⟶ Y)
+lemma leftDerivedUpperStar_map_singleδ_comp {X Y : Scheme.{u}} (f : X ⟶ Y)
     {S : ShortComplex (Sheaf Y.smallEtaleTopology A)} (hS : S.ShortExact)
     {S' : ShortComplex (Sheaf X.smallEtaleTopology A)} (hS' : S'.ShortExact)
     (σ : S.map (f)^*[A] ⟶ S') {Z₁ Z₃ : Sheaf Y.smallEtaleTopology A} (h₁ : S.X₁ = Z₁)
