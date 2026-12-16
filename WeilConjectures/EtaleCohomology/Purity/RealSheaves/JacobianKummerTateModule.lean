@@ -64,34 +64,9 @@ variable {K : Type u} [Field K] [Finite K] {C : Scheme.{u}} {p : C ⟶ Spec (.of
 between the inverse limit of the cohomology groups along `z ↦ z ^ l` and the Tate module of the
 Jacobian, acting coordinatewise. -/
 noncomputable def kummerTateEquiv (d : JacobianTorsionDatum p l) (hl : (l : K) ≠ 0) :
-    p.geometricFiber.h1RootsOfUnityLimit l ≃ₗ[ℤ_[l]] d.tateModule l where
-  toFun x := ⟨fun n ↦ (d.kummerEquiv hl n (x.val n) :
-      Additive (Scheme.specAlgebraicClosure K ⟶ d.J)),
-    fun n ↦ (d.kummerEquiv hl n _).property, fun n ↦ by
-      rw [← kummerEquiv_map_rootsOfUnityPowMap,
-        AddCommGroup.torsionInverseLimit.map_coe_succ x n]⟩
-  invFun t := ⟨fun n ↦ (d.kummerEquiv hl n).symm
-      ⟨_, AddCommGroup.tateModule.pow_zsmul_coe t n⟩, fun n ↦ by
-      rw [← map_zsmul]
-      refine ((d.kummerEquiv hl n).symm.map_eq_zero_iff).2 (Subtype.ext ?_)
-      exact AddCommGroup.tateModule.pow_zsmul_coe t n, fun n ↦ by
-      apply (d.kummerEquiv hl n).injective
-      apply Subtype.ext
-      dsimp only
-      rw [kummerEquiv_map_rootsOfUnityPowMap, AddEquiv.apply_symm_apply,
-        AddEquiv.apply_symm_apply]
-      exact AddCommGroup.tateModule.zsmul_coe_succ t n⟩
-  left_inv x := Subtype.ext <| funext fun n ↦ by
-    simp
-  right_inv t := Subtype.ext <| funext fun n ↦ by
-    simp
-  map_add' x y := Subtype.ext <| funext fun n ↦ by
-    simp
-  map_smul' a x := Subtype.ext <| funext fun n ↦ by
-    change (d.kummerEquiv hl n ((a.appr n : ℤ) • x.val n) :
-      Additive (Scheme.specAlgebraicClosure K ⟶ d.J)) = (a.appr n : ℤ) • _
-    rw [map_zsmul]
-    rfl
+    p.geometricFiber.h1RootsOfUnityLimit l ≃ₗ[ℤ_[l]] d.tateModule l :=
+  AddCommGroup.torsionInverseLimit.linearEquivTateModule (d.kummerEquiv hl)
+    (d.kummerEquiv_map_rootsOfUnityPowMap hl)
 
 lemma coe_kummerTateEquiv_apply (d : JacobianTorsionDatum p l) (hl : (l : K) ≠ 0)
     (x : p.geometricFiber.h1RootsOfUnityLimit l) (n : ℕ) :
