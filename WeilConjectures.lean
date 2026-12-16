@@ -16257,6 +16257,7 @@ public import WeilConjectures.CategoryTheory.RingObjects.Condensed.FiniteSubexte
 public import WeilConjectures.CategoryTheory.RingObjects.Condensed.FiniteSubextensionBasis
 public import WeilConjectures.CategoryTheory.RingObjects.Condensed.IntegersModPow
 public import WeilConjectures.CategoryTheory.RingObjects.Condensed.PadicAlgClGlobalSections
+public import WeilConjectures.CategoryTheory.RingObjects.Condensed.PadicIntegersRingObjMap
 public import WeilConjectures.CategoryTheory.RingObjects.Condensed.ProfiniteFunctorExtension
 public import WeilConjectures.CategoryTheory.RingObjects.Condensed.RelativeFiniteProfinitePresentation
 public import WeilConjectures.CategoryTheory.RingObjects.ContinuousMap
