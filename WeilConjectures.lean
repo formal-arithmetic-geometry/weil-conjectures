@@ -13058,6 +13058,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistPus
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistShiftLevels
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistShiftLevelsAll
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistTensor
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTwistPullbackTensorLine
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothTensorCompositionEquation
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothTensorDuality
 public import WeilConjectures.AlgebraicGeometry.SmoothAffineCurveConstantShriekConstructible
@@ -22109,6 +22110,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdComo
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.KFlat
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Pairing
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.PullbackTensorLineShift
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Shift
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.TensorShiftIso
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Unit
