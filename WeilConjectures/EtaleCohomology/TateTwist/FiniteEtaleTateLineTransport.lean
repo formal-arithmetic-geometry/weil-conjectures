@@ -31,6 +31,12 @@ namespace AlgebraicGeometry.Etale
 
 open Scheme
 
+/- The statement is elaborated with the instances cached in `DerivedCategoryModule`, as are the
+ordinary finite derived functors, so that the kernel does not compare instances which differ
+only inside proofs. -/
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
+
 /-- There is a twist transport whose line comparisons are the identifications
 `Lf^* Λ_Y(1) ≅ Λ_X(1)` of the Tate twist datum, read through `Λ(1) ≅ μₙ ⊗ Λ`. -/
 theorem exists_ordinaryFiniteTwistTransport_tateObjectOneIso (Λ : Type (u + 1)) [CommRing Λ]

@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtTateCoreFrame
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTateMapClassFrameTransport
 
 /-!
 # Restricting the class with supports of an Ext class to a frame

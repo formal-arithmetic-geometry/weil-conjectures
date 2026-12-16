@@ -28,6 +28,12 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.Etale
 
+/- The statement is elaborated with the instances cached in `DerivedCategoryModule`, as are the
+ordinary finite derived functors, so that the kernel does not compare instances which differ
+only inside proofs. -/
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
+
 /-- The abelian base change map on the constant sheaf of a closed immersion, placed in degree
 zero, is the derived proper base change isomorphism on the constant complex, through the
 single-degree comparisons of `R i_*`, `R i'_*` and `Lv^*`. -/
@@ -43,9 +49,7 @@ theorem properExchange_inv_app_comp_supportedConstantExchange (A : Type (u + 1))
         (DerivedCategory.singleFunctor _ 0).map
           (supportedConstantExchange A i i' v w sq.toCommSq) =
       (lowerStar (ModuleCat.{u + 1} A) i').singleFunctorCompRightDerivedFunctorIso.hom.app
-        (ordinaryFiniteConstant A D') := by
-  rw [singleFunctorCompRightDerivedFunctorIso_eq_cached A i',
-    singleFunctorCompRightDerivedFunctorIso_eq_cached A i, singleFunctor_map_eq_cached A]
-  exact properExchange_inv_app_comp_supportedConstantExchange_cached A sq
+        (ordinaryFiniteConstant A D') :=
+  properExchange_inv_app_comp_supportedConstantExchange_cached A sq
 
 end AlgebraicGeometry.Etale
