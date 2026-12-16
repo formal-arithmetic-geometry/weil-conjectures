@@ -23,6 +23,11 @@ The tensor inverse of the Tate sheaf of `S` is coherent
 `Λ_S(1) ⊗ Λ_S(-1) ≅ Λ_S` and `Λ_S(-1) ⊗ Λ_S(1) ≅ Λ_S` differ by the braiding, and the Tate sheaf
 becomes the unit on the étale cover adjoining a primitive `n`-th root of unity, along which the
 pullback is faithful.
+
+## Implementation details
+
+The private lemma `copy_addIso_hom_comp` is stated for a generic coherent family, so that the
+kernel does not unfold the specific families.
 -/
 
 @[expose] public section
@@ -53,10 +58,8 @@ noncomputable def tateTwistSheafAddIso (X : Scheme.{u}) [HasInvertibleExponent �
     (toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ].mapIso
       ((tateSheafTensorInverse Λ).addIso a b (a + b) rfl)
 
-
 /-- The products of a copy of a coherent family `P` are carried by isomorphisms
-`ψ m = eqToHom ≫ φ m` to a morphism `g` as soon as the products of `P` are carried by `φ` to `g`.
-Stated generically so that the kernel does not unfold the specific families. -/
+`ψ m = eqToHom ≫ φ m` to a morphism `g` as soon as the products of `P` are carried by `φ` to `g`. -/
 private lemma copy_addIso_hom_comp {C : Type*} [Category C] [MonoidalCategory C]
     {P : IntTensorFamily C} {F : ℤ → C} (hF : F = P.obj) {G : ℤ → C} (ψ : ∀ m, F m ≅ G m)
     (φ : ∀ m, P.obj m ⟶ G m) (hψ : ∀ m, (ψ m).hom = eqToHom (congrFun hF m) ≫ φ m) (a b : ℤ)

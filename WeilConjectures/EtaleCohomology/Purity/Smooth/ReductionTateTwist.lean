@@ -164,7 +164,6 @@ theorem map_tateTwistSheafAddIso_hom_comp_sheafExtendScalarsTateTwistSheafIso_ho
   rw [h₁', h₂', ← Functor.map_comp_assoc, Functor.Monoidal.μ_δ,
     CategoryTheory.Functor.map_id, Category.id_comp, tensorHom_comp_tensorHom_assoc]
 
-
 end Sheaf
 
 section Derived

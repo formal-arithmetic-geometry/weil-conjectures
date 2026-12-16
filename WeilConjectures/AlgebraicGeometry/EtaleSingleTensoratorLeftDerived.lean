@@ -68,7 +68,6 @@ lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp {P : Sheaf X.smallEtaleT
     Iso.hom_inv_id_app_assoc, Functor.map_comp]
   erw [DerivedCategory.Qh.map_id, Category.id_comp]
 
-
 omit [MonoidalCategory B'] [MonoidalPreadditive B'] [SymmetricCategory B'] [MonoidalClosed B']
   [Abelian.HasFunctorialFlatResolution B'] in
 /-- The identifications `L(F)(P[0]) ≅ (F P)[0]` are natural in the flat sheaf `P`. -/

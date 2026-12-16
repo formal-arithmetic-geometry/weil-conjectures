@@ -105,7 +105,6 @@ noncomputable def singleIntTensorFamily :
       ← e.addIso_hom_eqToHom (c := a + (b + c)) rfl (add_assoc a b c).symm, Functor.map_comp,
       eqToHom_map]
 
-
 /-- `L[0]^{⊗ (a + 1)} ≅ (L^{⊗ (a + 1)})[0]` is `L[0]^{⊗ (a + 1)} ≅ L[0] ⊗ L[0]^{⊗ a} ≅
 L[0] ⊗ᴸ (L^{⊗ a})[0] ≅ (L ⊗ L^{⊗ a})[0] ≅ (L^{⊗ (a + 1)})[0]`. -/
 lemma zpowSingleFunctorIso_succ (a : ℤ) :
@@ -181,7 +180,6 @@ lemma zpowSingleFunctorIso_succ (a : ℤ) :
       Iso.inv_hom_id, id_whiskerRight, Category.id_comp]
     erw [leftUnitor_naturality, Iso.inv_hom_id_assoc]
 
-
 /-- `zpowSingleFunctorIso_succ` for a successor `a'` of `a`. -/
 lemma zpowSingleFunctorIso_hom_of_succIso (a a' : ℤ) (ha : a + 1 = a') :
     (e.zpowSingleFunctorIso a').hom = (e.singleFunctor.succIso a a' ha).hom ≫
@@ -223,7 +221,6 @@ lemma addIso_one_hom_comp_zpowSingleFunctorIso_hom (a c : ℤ) (hc : 1 + a = c) 
   rw [hz, associator_naturality_right_assoc, associator_naturality_middle_assoc,
     ← MonoidalCategory.whiskerLeft_comp_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
     Category.assoc, whisker_exchange_assoc, inv_hom_whiskerRight_assoc, leftUnitor_naturality]
-
 
 /-- **The products of the tensor powers of `L[0]` are those of `L`, placed in degree zero**:
 `L[0]^{⊗ a} ⊗ L[0]^{⊗ b} ≅ L[0]^{⊗ c}` is, through `L[0]^{⊗ m} ≅ (L^{⊗ m})[0]`

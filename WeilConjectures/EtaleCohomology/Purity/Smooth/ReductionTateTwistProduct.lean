@@ -26,6 +26,12 @@ scalars of the Tate sheaves
 (`map_tateTwistSheafAddIso_hom_comp_sheafExtendScalarsTateTwistSheafIso_hom`).
 Hence `Ψ Λ_X(m) ≅ Λ'_X(m)` is compatible with the products, along the tensor comparison of `Ψ`
 (`AlgebraicGeometry.Etale.leftDerived_map_tateTwistObjectAddIso_hom_comp`).
+
+## Implementation details
+
+In `AlgebraicGeometry.Etale.leftDerived_map_tateTwistObjectAddIso_hom_comp` the identifications
+are written out, so that the kernel does not unfold
+`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`.
 -/
 
 @[expose] public section
@@ -49,8 +55,7 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'
 derived functor `L(Λ' ⊗_Λ -)`: the identifications
 `L(Λ' ⊗_Λ -) Λ_X(n) ≅ L(Λ' ⊗_Λ -)(Λ_X(n)[0]) ≅ (Λ' ⊗_Λ Λ_X(n))[0] ≅ Λ'_X(n)[0] ≅ Λ'_X(n)` carry
 `Λ_X(m) ⊗ᴸ Λ_X(m') ≅ Λ_X(m + m')` to `Λ'_X(m) ⊗ᴸ Λ'_X(m') ≅ Λ'_X(m + m')`, along the tensor
-comparison of the left derived functor. The identifications are written out, so that the kernel
-does not unfold `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`. -/
+comparison of the left derived functor. -/
 theorem leftDerived_map_tateTwistObjectAddIso_hom_comp (m m' : ℤ) :
     have := preservesKFlatQuasiIso_extendScalars hρ ha X
     (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctor.map
@@ -140,7 +145,5 @@ theorem leftDerived_map_tateTwistObjectAddIso_hom_comp (m m' : ℤ) :
   rw [← Category.assoc ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctor.map _),
     ← hcn]
   simp only [Category.assoc, tensorHom_comp_tensorHom_assoc]
-
-
 
 end AlgebraicGeometry.Etale
