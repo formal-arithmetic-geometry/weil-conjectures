@@ -43,13 +43,13 @@ private noncomputable def subobjectSections {X : Scheme.{u}} (F : X.Modules)
     exact LinearMap.range_comp_le_range _ _
 
 private theorem exists_finite_affine_cover (X : Scheme.{u}) [IsNoetherian X] :
-    ∃ (I : Type u) (_ : Finite I) (U : I → X.affineOpens), ⨆ i, (U i).1 = ⊤ := by
+    ∃ (I : Type u) (_ : Finite I) (U : I → X.affineOpens), ⨆ i, (U i).val = ⊤ := by
   obtain ⟨S, hS, hfin, hcov⟩ :=
     X.isBasis_affineOpens.exists_finite_of_isCompact
       (U := ⊤) (by simpa using (isCompact_univ : IsCompact (Set.univ : Set X)))
-  let U : S → X.affineOpens := fun i ↦ ⟨i.1, hS i.2⟩
+  let U : S → X.affineOpens := fun i ↦ ⟨i.val, hS i.property⟩
   exact ⟨S, hfin.to_subtype, U, by
-    change (⨆ i : S, i.1) = ⊤
+    change (⨆ i : S, i.val) = ⊤
     rw [← sSup_eq_iSup' S]
     exact hcov.symm⟩
 
@@ -70,24 +70,24 @@ theorem noetherian_quasicoherent_submodules (X : Scheme.{u}) [IsNoetherian X]
   classical
   obtain ⟨I, hI, U, hU⟩ := exists_finite_affine_cover X
   have : Finite I := hI
-  have (i : I) : IsNoetherianRing Γ(X, (U i).1) :=
+  have (i : I) : IsNoetherianRing Γ(X, (U i).val) :=
     IsLocallyNoetherian.component_noetherian (U i)
-  have (i : I) : Module.Finite Γ(X, (U i).1) Γ(F, (U i).1) :=
-    Scheme.Modules.coherent_affine_sections_finite X F hF _ (U i).2
+  have (i : I) : Module.Finite Γ(X, (U i).val) Γ(F, (U i).val) :=
+    Scheme.Modules.coherent_affine_sections_finite X F hF _ (U i).property
   let Q := {G : Subobject F // (Subobject.underlying.obj G).IsQuasicoherent}
   have hchain : ∀ a : ℕ →o Q, ∃ n, ∀ m, n ≤ m → a n = a m := by
     intro a
     have hi (i : I) : ∃ n, ∀ m, n ≤ m →
-        subobjectSections F (U i).1 (a n).1 = subobjectSections F (U i).1 (a m).1 :=
+        subobjectSections F (U i).val (a n).val = subobjectSections F (U i).val (a m).val :=
       monotone_stabilizes_iff_noetherian.mpr inferInstance
-        ⟨fun n ↦ subobjectSections F (U i).1 (a n).1,
-          fun n m h ↦ (subobjectSections F (U i).1).monotone (a.monotone h)⟩
+        ⟨fun n ↦ subobjectSections F (U i).val (a n).val,
+          fun n m h ↦ (subobjectSections F (U i).val).monotone (a.monotone h)⟩
     choose n hn using hi
     refine ⟨⨆ i, n i, ?_⟩
     intro m hm
     apply Subtype.ext
     exact Scheme.Modules.quasicoherent_subobject_eq_of_affine_cover X F _ _
-      (a _).2 (a.monotone hm) I U hU (fun i ↦
+      (a _).property (a.monotone hm) I U hU (fun i ↦
         (hn i _ (le_ciSup (Set.Finite.bddAbove (Set.finite_range n)) i)).symm.trans
           (hn i m ((le_ciSup (Set.Finite.bddAbove (Set.finite_range n)) i).trans hm)))
   have : WellFoundedGT Q := wellFoundedGT_iff_monotone_chain_condition.mpr hchain
@@ -97,10 +97,10 @@ theorem noetherian_quasicoherent_submodules (X : Scheme.{u}) [IsNoetherian X]
     exact ⟨n, fun m hm ↦ (congrArg Subtype.val (hn m hm)).symm⟩
   · intro S hS hqc
     obtain ⟨G, hG⟩ := exists_maximal_of_wellFoundedGT
-      (fun G : Q ↦ G.1 ∈ S) (by
+      (fun G : Q ↦ G.val ∈ S) (by
         obtain ⟨G, hG⟩ := hS
         exact ⟨⟨G, hqc G hG⟩, hG⟩)
-    refine ⟨G.1, hG.1, ?_⟩
+    refine ⟨G.val, hG.1, ?_⟩
     intro H hH hGH
     exact le_antisymm (hG.2 (y := ⟨H, hqc H hH⟩) hH hGH) hGH
   · have hchainI : ∀ a : ℕ →o X.IdealSheafData,

@@ -135,62 +135,62 @@ variable (E u) in
 abbrev Idx : Type u := {W : U.Opens // IsRepresentableOver E u W}
 
 /-- The representing finite étale scheme over a good open. -/
-noncomputable def V (i : Idx E u) : Scheme.{u} := i.2.choose
+noncomputable def V (i : Idx E u) : Scheme.{u} := i.property.choose
 
 /-- The structure morphism of the representing scheme over a good open. -/
-noncomputable def v (i : Idx E u) : V i ⟶ i.1 := i.2.choose_spec.choose
+noncomputable def v (i : Idx E u) : V i ⟶ i.val := i.property.choose_spec.choose
 
 /-- The representing scheme over a good open is étale over it. -/
-instance (i : Idx E u) : AlgebraicGeometry.Etale (v i) := i.2.choose_spec.choose_spec.choose
+instance (i : Idx E u) : AlgebraicGeometry.Etale (v i) := i.property.choose_spec.choose_spec.choose
 
 /-- The representing scheme over a good open is finite over it. -/
-instance (i : Idx E u) : IsFinite (v i) := i.2.choose_spec.choose_spec.choose_spec.choose
+instance (i : Idx E u) : IsFinite (v i) := i.property.choose_spec.choose_spec.choose_spec.choose
 
 /-- The representing scheme over a good open, as an étale `T`-scheme. -/
-noncomputable abbrev Y (i : Idx E u) : T.Etale := Etale.mk (v i ≫ i.1.ι ≫ u)
+noncomputable abbrev Y (i : Idx E u) : T.Etale := Etale.mk (v i ≫ i.val.ι ≫ u)
 
 /-- The universal section over a good open. -/
 noncomputable def ξ (i : Idx E u) : E.obj (op (Y i)) :=
-  i.2.choose_spec.choose_spec.choose_spec.choose_spec.choose
+  i.property.choose_spec.choose_spec.choose_spec.choose_spec.choose
 
 /-- The chosen section over a good open is universal. -/
-lemma isUniversal (i : Idx E u) : IsUniversalSection E (i.1.ι ≫ u) (Y i) (v i) (ξ i) :=
-  i.2.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec
+lemma isUniversal (i : Idx E u) : IsUniversalSection E (i.val.ι ≫ u) (Y i) (v i) (ξ i) :=
+  i.property.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec
 
 /-- For good opens `i ≤ j`, the representing scheme over `i` maps to the one over `j`, compatibly
 with the universal sections. -/
-lemma exists_transE {i j : Idx E u} (h : i.1 ≤ j.1) :
+lemma exists_transE {i j : Idx E u} (h : i.val ≤ j.val) :
     ∃ a : Y i ⟶ Y j, a.left ≫ v j = v i ≫ U.homOfLE h ∧ E.map a.op (ξ j) = ξ i :=
   (isUniversal j).exists_hom (W := Y i) (v i ≫ U.homOfLE h)
     (by rw [Category.assoc, Scheme.homOfLE_ι_assoc]; rfl) (ξ i)
 
 /-- The transition morphism between the representing schemes over good opens `i ≤ j`. -/
-noncomputable def transE {i j : Idx E u} (h : i.1 ≤ j.1) : Y i ⟶ Y j := (exists_transE h).choose
+noncomputable def transE {i j : Idx E u} (h : i.val ≤ j.val) : Y i ⟶ Y j := (exists_transE h).choose
 
 /-- The transition morphism lies over the inclusion of opens. -/
-lemma transE_left_v {i j : Idx E u} (h : i.1 ≤ j.1) :
+lemma transE_left_v {i j : Idx E u} (h : i.val ≤ j.val) :
     (transE h).left ≫ v j = v i ≫ U.homOfLE h :=
   (exists_transE h).choose_spec.1
 
 /-- The transition morphism pulls back the universal section over `j` to the one over `i`. -/
-lemma map_transE {i j : Idx E u} (h : i.1 ≤ j.1) : E.map (transE h).op (ξ j) = ξ i :=
+lemma map_transE {i j : Idx E u} (h : i.val ≤ j.val) : E.map (transE h).op (ξ j) = ξ i :=
   (exists_transE h).choose_spec.2
 
 /-- The transition morphism is the only morphism over the inclusion of opens compatible with the
 universal sections. -/
-lemma transE_unique {i j : Idx E u} (h : i.1 ≤ j.1) (a : Y i ⟶ Y j)
+lemma transE_unique {i j : Idx E u} (h : i.val ≤ j.val) (a : Y i ⟶ Y j)
     (ha : a.left ≫ v j = v i ≫ U.homOfLE h) (haξ : E.map a.op (ξ j) = ξ i) :
     a = transE h :=
   (isUniversal j).hom_ext (ha.trans (transE_left_v h).symm)
     (by rw [ha, Category.assoc, Scheme.homOfLE_ι_assoc]; rfl) (haξ.trans (map_transE h).symm)
 
 /-- The transition morphism of `i ≤ i` is the identity. -/
-lemma transE_refl (i : Idx E u) : transE (le_refl i.1) = 𝟙 (Y i) :=
+lemma transE_refl (i : Idx E u) : transE (le_refl i.val) = 𝟙 (Y i) :=
   (transE_unique _ _ (by rw [Etale.id_left_eq, Category.id_comp, Scheme.homOfLE_rfl,
     Category.comp_id]) (by rw [op_id, Functor.map_id_apply])).symm
 
 /-- The transition morphisms are compatible with composition. -/
-lemma transE_trans {i j k : Idx E u} (h₁ : i.1 ≤ j.1) (h₂ : j.1 ≤ k.1) :
+lemma transE_trans {i j k : Idx E u} (h₁ : i.val ≤ j.val) (h₂ : j.val ≤ k.val) :
     transE h₁ ≫ transE h₂ = transE (h₁.trans h₂) :=
   transE_unique _ _ (by rw [Etale.comp_left_eq, Category.assoc, transE_left_v,
       reassoc_of% (transE_left_v h₁), Scheme.homOfLE_homOfLE])
@@ -200,7 +200,7 @@ variable (H : ∀ x : U, ∃ W : U.Opens, x ∈ W ∧ IsRepresentableOver E u W)
 
 include H in
 /-- The good opens form a basis of the topology of `U`. -/
-lemma isBasis : TopologicalSpace.Opens.IsBasis (Set.range fun i : Idx E u ↦ i.1) := by
+lemma isBasis : TopologicalSpace.Opens.IsBasis (Set.range fun i : Idx E u ↦ i.val) := by
   rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
   intro O x hx
   obtain ⟨W, hxW, hW⟩ := H x
@@ -209,8 +209,8 @@ lemma isBasis : TopologicalSpace.Opens.IsBasis (Set.range fun i : Idx E u ↦ i.
 /-- The open cover of `U` by the opens over which `E` is represented. -/
 noncomputable def cover : U.OpenCover where
   I₀ := Idx E u
-  X i := i.1
-  f i := i.1.ι
+  X i := i.val
+  f i := i.val.ι
   mem₀ := by
     rw [presieve₀_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, inferInstance⟩
@@ -223,9 +223,9 @@ instance : Preorder (cover H).I₀ := inferInstanceAs (Preorder (Idx E u))
 /-- The cover by good opens is locally directed, the good opens forming a basis. -/
 noncomputable instance : (cover H).LocallyDirected :=
   .ofIsBasisOpensRange (fun {i j} ↦ by
-      change i.1 ≤ j.1 ↔ i.1.ι.opensRange ≤ j.1.ι.opensRange
+      change i.val ≤ j.val ↔ i.val.ι.opensRange ≤ j.val.ι.opensRange
       rw [Scheme.Opens.opensRange_ι, Scheme.Opens.opensRange_ι]) (by
-    have : (fun i : (cover H).I₀ ↦ ((cover H).f i).opensRange) = fun i : Idx E u ↦ i.1 :=
+    have : (fun i : (cover H).I₀ ↦ ((cover H).f i).opensRange) = fun i : Idx E u ↦ i.val :=
       funext fun i ↦ Scheme.Opens.opensRange_ι _
     rw [this]
     exact isBasis H)
@@ -233,7 +233,7 @@ noncomputable instance : (cover H).LocallyDirected :=
 /-- The transition morphisms of the cover by good opens are the inclusions of opens. -/
 lemma cover_trans {i j : (cover H).I₀} (f : i ⟶ j) :
     (cover H).trans f = U.homOfLE (leOfHom f) := by
-  rw [← cancel_mono (j.1.ι)]
+  rw [← cancel_mono (j.val.ι)]
   exact ((cover H).trans_map f).trans (Scheme.homOfLE_ι _ _).symm
 
 /-- The representing schemes over the good opens, as a functor on the cover. -/
@@ -241,7 +241,7 @@ noncomputable def functor : (cover H).I₀ ⥤ Scheme.{u} where
   obj i := V i
   map f := (transE (leOfHom f)).left
   map_id i := by
-    change (transE (le_refl i.1)).left = _
+    change (transE (le_refl i.val)).left = _
     rw [transE_refl]
     rfl
   map_comp f g := by
@@ -261,9 +261,9 @@ lemma equifibered : (natTrans H).Equifibered := by
   intro i j f
   change IsPullback (transE (leOfHom f)).left (v i) (v j) ((cover H).trans f)
   rw [cover_trans]
-  have hle : i.1 ≤ j.1 := leOfHom f
-  have ho : U.homOfLE hle ≫ j.1.ι ≫ u = i.1.ι ≫ u := by rw [Scheme.homOfLE_ι_assoc]
-  have hB := (isUniversal j).baseChange (u' := i.1.ι ≫ u) rfl ho
+  have hle : i.val ≤ j.val := leOfHom f
+  have ho : U.homOfLE hle ≫ j.val.ι ≫ u = i.val.ι ≫ u := by rw [Scheme.homOfLE_ι_assoc]
+  have hB := (isUniversal j).baseChange (u' := i.val.ι ≫ u) rfl ho
   obtain ⟨e, he, heξ⟩ := (isUniversal i).exists_iso rfl hB rfl
   have ht : transE hle = e.hom ≫ IsUniversalSection.baseChangeHom rfl ho := by
     refine (transE_unique _ _ ?_ ?_).symm
@@ -290,18 +290,18 @@ noncomputable abbrev π : P H ⟶ U := (gluingData H).toBase
 noncomputable abbrev ι (i : (cover H).I₀) : V i ⟶ P H := colimit.ι (gluingData H).functor i
 
 /-- The representing scheme over a good open `i` is the part of the glued scheme over `i`. -/
-lemma isPullback_ι (i : (cover H).I₀) : IsPullback (v i) (ι H i) i.1.ι (π H) :=
+lemma isPullback_ι (i : (cover H).I₀) : IsPullback (v i) (ι H i) i.val.ι (π H) :=
   (gluingData H).isPullback_natTrans_ι_toBase i
 
 /-- The inclusion of the representing scheme over `i` into the glued scheme lies over the inclusion
 of `i`. -/
 @[reassoc]
-lemma ι_π (i : (cover H).I₀) : ι H i ≫ π H = v i ≫ i.1.ι :=
+lemma ι_π (i : (cover H).I₀) : ι H i ≫ π H = v i ≫ i.val.ι :=
   (gluingData H).ι_toBase i
 
 /-- The inclusions into the glued scheme are compatible with the transition morphisms. -/
 @[reassoc]
-lemma transE_ι {i j : (cover H).I₀} (h : i.1 ≤ j.1) :
+lemma transE_ι {i j : (cover H).I₀} (h : i.val ≤ j.val) :
     (transE h).left ≫ ι H j = ι H i :=
   colimit.w (gluingData H).functor (homOfLE h : i ⟶ j)
 
@@ -333,7 +333,7 @@ noncomputable abbrev PE : T.Etale := Etale.mk (π H ≫ u)
 /-- The inclusion `V_i ⟶ P` as a morphism of étale `T`-schemes. -/
 noncomputable abbrev ιE (i : (cover H).I₀) : Y i ⟶ PE H :=
   Over.homMk (ι H i) (by
-    change ι H i ≫ π H ≫ u = v i ≫ i.1.ι ≫ u
+    change ι H i ≫ π H ≫ u = v i ≫ i.val.ι ≫ u
     rw [ι_π_assoc])
 
 section Factor
@@ -342,21 +342,21 @@ variable {Z : T.Etale} (g : Z.left ⟶ P H) (y : Z.left ⟶ U) (hy : g ≫ π H 
   (hZ : y ≫ u = Z.hom) (k : (cover H).I₀)
 
 /-- The open of `Z` over which `g : Z ⟶ P` lands in the representing scheme over `k`. -/
-noncomputable abbrev O : Z.left.Opens := y ⁻¹ᵁ k.1
+noncomputable abbrev O : Z.left.Opens := y ⁻¹ᵁ k.val
 
 include hy in
 /-- Over the part of `Z` lying over a good open `k`, a morphism `g : Z ⟶ P` factors through the
 representing scheme over `k`. -/
 lemma exists_factor : ∃ h : (O H y k).toScheme ⟶ V k,
-    h ≫ ι H k = (O H y k).ι ≫ g ∧ h ≫ v k = y ∣_ k.1 :=
-  ⟨(isPullback_ι H k).lift (y ∣_ k.1) ((O H y k).ι ≫ g)
+    h ≫ ι H k = (O H y k).ι ≫ g ∧ h ≫ v k = y ∣_ k.val :=
+  ⟨(isPullback_ι H k).lift (y ∣_ k.val) ((O H y k).ι ≫ g)
       (by rw [morphismRestrict_ι, Category.assoc, hy]),
     (isPullback_ι H k).lift_snd _ _ _, (isPullback_ι H k).lift_fst _ _ _⟩
 
 /-- The factorisation of `g` through `V_k` over `O`, as a morphism of étale `T`-schemes. -/
 noncomputable def factor : Etale.restrict Z (O H y k) ⟶ Y k :=
   Over.homMk (exists_factor H g y hy k).choose (by
-    change _ ≫ v k ≫ k.1.ι ≫ u = (O H y k).ι ≫ Z.hom
+    change _ ≫ v k ≫ k.val.ι ≫ u = (O H y k).ι ≫ Z.hom
     rw [reassoc_of% (exists_factor H g y hy k).choose_spec.2, morphismRestrict_ι_assoc, hZ])
 
 /-- The factorisation of `g` through `V_k` composed with `V_k ⟶ P` is the restriction of `g`. -/
@@ -364,18 +364,18 @@ lemma factor_left_ι : (factor H g y hy hZ k).left ≫ ι H k = (O H y k).ι ≫
   (exists_factor H g y hy k).choose_spec.1
 
 /-- The factorisation of `g` through `V_k` lies over the restriction of `y`. -/
-lemma factor_left_v : (factor H g y hy hZ k).left ≫ v k = y ∣_ k.1 :=
+lemma factor_left_v : (factor H g y hy hZ k).left ≫ v k = y ∣_ k.val :=
   (exists_factor H g y hy k).choose_spec.2
 
 /-- **Restricting a lift through `V_i` to the part lying over `k ≤ i`.** -/
-lemma map_restrictι_comp {i : (cover H).I₀} (hki : k.1 ≤ i.1) (gi : Z ⟶ Y i)
+lemma map_restrictι_comp {i : (cover H).I₀} (hki : k.val ≤ i.val) (gi : Z ⟶ Y i)
     (hgi : gi.left ≫ ι H i = g) :
     E.map (Etale.restrictι Z (O H y k) ≫ gi).op (ξ i) = E.map (factor H g y hy hZ k).op (ξ k) := by
   have : Etale.restrictι Z (O H y k) ≫ gi = factor H g y hy hZ k ≫ transE hki := by
     refine Over.Hom.ext ((isPullback_ι H i).hom_ext ?_ ?_)
-    · rw [← cancel_mono i.1.ι]
-      change (O H y k).ι ≫ gi.left ≫ v i ≫ i.1.ι = (factor H g y hy hZ k).left ≫
-        (transE hki).left ≫ v i ≫ i.1.ι
+    · rw [← cancel_mono i.val.ι]
+      change (O H y k).ι ≫ gi.left ≫ v i ≫ i.val.ι = (factor H g y hy hZ k).left ≫
+        (transE hki).left ≫ v i ≫ i.val.ι
       rw [reassoc_of% (transE_left_v hki), Scheme.homOfLE_ι, reassoc_of% factor_left_v,
         morphismRestrict_ι, ← ι_π, reassoc_of% hgi, hy]
     · change (O H y k).ι ≫ gi.left ≫ ι H i = (factor H g y hy hZ k).left ≫
@@ -387,11 +387,11 @@ end Factor
 /-- A point in the image of a morphism into an open lies in that open. -/
 lemma comp_ι_mem {Z : Scheme.{u}} {O : U.Opens} (f : Z ⟶ O) (z : Z) : (f ≫ O.ι) z ∈ O := by
   rw [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
-  exact (f z).2
+  exact (f z).property
 
 include H in
 /-- The preimages of the good opens under a morphism to `U` cover its source. -/
-lemma iSup_O {Z : Scheme.{u}} (y : Z ⟶ U) : ⨆ k : (cover H).I₀, y ⁻¹ᵁ k.1 = ⊤ :=
+lemma iSup_O {Z : Scheme.{u}} (y : Z ⟶ U) : ⨆ k : (cover H).I₀, y ⁻¹ᵁ k.val = ⊤ :=
   eq_top_iff.2 fun z _ ↦ by
     obtain ⟨W, hzW, hW⟩ := H (y z)
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨W, hW⟩, hzW⟩
@@ -414,23 +414,23 @@ lemma compatible : Presieve.Arrows.Compatible E (ιE H) (fun i ↦ ξ i) := by
   have hZ : y ≫ u = Z.hom := by
     change (gi.left ≫ ι H i ≫ π H) ≫ u = Z.hom
     rw [Category.assoc, ← Over.w gi]
-    change gi.left ≫ ι H i ≫ π H ≫ u = gi.left ≫ v i ≫ i.1.ι ≫ u
+    change gi.left ≫ ι H i ≫ π H ≫ u = gi.left ≫ v i ≫ i.val.ι ≫ u
     rw [ι_π_assoc]
-  have hyi : y = (gi.left ≫ v i) ≫ i.1.ι := by
+  have hyi : y = (gi.left ≫ v i) ≫ i.val.ι := by
     simp only [y, g, Category.assoc, ι_π]
-  have hyj : y = (gj.left ≫ v j) ≫ j.1.ι := by
+  have hyj : y = (gj.left ≫ v j) ≫ j.val.ι := by
     simp only [y, ← hg, Category.assoc, ι_π]
   refine Etale.ext_of_iSup_eq_top hE
-    (fun k : {k : (cover H).I₀ // k.1 ≤ i.1 ⊓ j.1} ↦ O H y k.1) ?_ fun k ↦ ?_
+    (fun k : {k : (cover H).I₀ // k.val ≤ i.val ⊓ j.val} ↦ O H y k.val) ?_ fun k ↦ ?_
   · refine eq_top_iff.2 fun z _ ↦ ?_
-    have hz : y z ∈ i.1 ⊓ j.1 :=
+    have hz : y z ∈ i.val ⊓ j.val :=
       ⟨hyi ▸ comp_ι_mem _ z, hyj ▸ comp_ι_mem _ z⟩
     obtain ⟨_, ⟨k, rfl⟩, hzk, hk⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.1 (isBasis H)) hz
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨k, hk⟩, hzk⟩
   · rw [← Functor.map_comp_apply, ← op_comp,
-      map_restrictι_comp H g y rfl hZ k.1 (k.2.trans inf_le_left) gi rfl,
+      map_restrictι_comp H g y rfl hZ k.val (k.property.trans inf_le_left) gi rfl,
       ← Functor.map_comp_apply, ← op_comp,
-      map_restrictι_comp H g y rfl hZ k.1 (k.2.trans inf_le_right) gj hg]
+      map_restrictι_comp H g y rfl hZ k.val (k.property.trans inf_le_right) gj hg]
 
 /-- The section of `E` over the glued scheme obtained by gluing the universal sections. -/
 noncomputable def ξP : E.obj (op (PE H)) :=
@@ -479,7 +479,7 @@ section Surjective
 
 variable {W : T.Etale} (w : W.left ⟶ U) (hw : w ≫ u = W.hom) (e : E.obj (op W))
   (c : ∀ k : (cover H).I₀, Etale.restrict W (O H w k) ⟶ Y k)
-  (hc : ∀ k, (c k).left ≫ v k = w ∣_ k.1)
+  (hc : ∀ k, (c k).left ≫ v k = w ∣_ k.val)
   (hcξ : ∀ k, E.map (c k).op (ξ k) = E.map (Etale.restrictι W (O H w k)).op e)
 
 include hc in
@@ -519,11 +519,11 @@ end Surjective
 /-- Every section of `E` over an étale `U`-scheme is the pullback of the glued section. -/
 lemma exists_PE {W : T.Etale} (w : W.left ⟶ U) (hw : w ≫ u = W.hom) (e : E.obj (op W)) :
     ∃ a : W ⟶ PE H, a.left ≫ π H = w ∧ E.map a.op (ξP H hE) = e := by
-  have hk (k : (cover H).I₀) : (w ∣_ k.1) ≫ k.1.ι ≫ u = (Etale.restrict W (O H w k)).hom := by
+  have hk (k : (cover H).I₀) : (w ∣_ k.val) ≫ k.val.ι ≫ u = (Etale.restrict W (O H w k)).hom := by
     rw [morphismRestrict_ι_assoc, hw]
     rfl
   choose c hc hcξ using fun k : (cover H).I₀ ↦
-    (isUniversal k).exists_hom (W := Etale.restrict W (O H w k)) (w ∣_ k.1) (hk k)
+    (isUniversal k).exists_hom (W := Etale.restrict W (O H w k)) (w ∣_ k.val) (hk k)
       (E.map (Etale.restrictι W (O H w k)).op e)
   let aL : W.left ⟶ P H :=
     Scheme.Opens.glueMorphismsOfTop (fun k ↦ O H w k) (iSup_O H w)
@@ -544,7 +544,8 @@ lemma exists_PE {W : T.Etale} (w : W.left ⟶ U) (hw : w ≫ u = W.hom) (e : E.o
 /-- The glued section is universal relative to `u`. -/
 lemma isUniversalSection_ξP : IsUniversalSection E u (PE H) (π H) (ξP H hE) := by
   intro W w hw
-  refine ⟨fun a b hab ↦ Subtype.ext (hom_ext_PE H hE a.1 b.1 (a.2.trans b.2.symm) hab),
+  refine ⟨fun a b hab ↦ Subtype.ext (hom_ext_PE H hE a.val b.val (a.property.trans b.property.symm)
+      hab),
     fun e ↦ ?_⟩
   obtain ⟨a, ha, haξ⟩ := exists_PE H hE w hw e
   exact ⟨⟨a, ha⟩, haξ⟩

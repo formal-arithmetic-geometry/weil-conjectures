@@ -36,7 +36,7 @@ noncomputable def strictHenselizationPointCocone
   ι := {
     app := fun j ↦
       (((equivSmallModel.{v} (strictHenselizationNeighbourhoods barY)).inverse.obj
-        j.unop).2.left).appTop ≫ (ΓSpecIso (.of Ω)).hom
+        j.unop).val.left).appTop ≫ (ΓSpecIso (.of Ω)).hom
     naturality := by
       intro j k f
       dsimp
@@ -44,10 +44,10 @@ noncomputable def strictHenselizationPointCocone
         (strictHenselizationNeighbourhoods barY)).inverse
       have h := (N.map f.unop).map_val
       have hp := congrArg Over.Hom.left h
-      change (N.obj k.unop).2.left ≫
-        Spec.map (N.map f.unop).hom.left.unop = (N.obj j.unop).2.left at hp
+      change (N.obj k.unop).val.left ≫
+        Spec.map (N.map f.unop).hom.left.unop = (N.obj j.unop).val.left at hp
       change (Spec.map (N.map f.unop).hom.left.unop).appTop ≫
-        (N.obj k.unop).2.left.appTop ≫ (ΓSpecIso (.of Ω)).hom = _
+        (N.obj k.unop).val.left.appTop ≫ (ΓSpecIso (.of Ω)).hom = _
       rw [← Category.assoc, ← Hom.comp_appTop, hp]
       simp
       rfl }

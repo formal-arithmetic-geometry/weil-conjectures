@@ -77,11 +77,12 @@ lemma isLocalHom_stalkSpecializes_of_eq (x y : X) (h : x = y) :
 
 lemma stalkClosedPointToOfEq_comp [IsLocalRing R] (ψ : Spec R ⟶ X) (φ : X ⟶ Y) (x : X)
     (hx : ψ (closedPoint R) = x) (y : Y) (hy : φ x = y) :
-    stalkClosedPointToOfEq (ψ ≫ φ) y (by rw [Hom.comp_apply, hx, hy]) =
+    stalkClosedPointToOfEq (ψ ≫ φ) y (by rw [Hom.comp_apply ψ φ (closedPoint R), hx, hy]) =
       Y.presheaf.stalkSpecializes (specializes_of_eq hy) ≫ φ.stalkMap x ≫
         stalkClosedPointToOfEq ψ x hx := by
   subst hx hy
   simp only [stalkClosedPointToOfEq, TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp]
+  erw [Category.id_comp]
   exact stalkClosedPointTo_comp ψ φ
 
 lemma stalkClosedPointToOfEq_congr [IsLocalRing R] {ψ ψ' : Spec R ⟶ X} (h : ψ = ψ') (x : X)
@@ -96,8 +97,9 @@ lemma ΓSpecIso_hom_appLE_mem_asIdeal_iff (ψ : Spec R ⟶ X) {U : X.Opens} (e :
     (ΓSpecIso R).hom (ψ.appLE U ⊤ e s) ∈ z.asIdeal ↔ ψ z ∉ X.basicOpen s := by
   have h := congrArg (z ∈ ·) (basicOpen_appLE ψ ⊤ U e s)
   simp only [basicOpen_eq_of_affine'] at h
-  rw [← not_iff_not, not_not, ← PrimeSpectrum.mem_basicOpen, eq_iff_iff.mp h,
-    TopologicalSpace.Opens.mem_inf]
+  rw [← not_iff_not, not_not]
+  refine (PrimeSpectrum.mem_basicOpen _ z).symm.trans ((eq_iff_iff.mp h).trans ?_)
+  rw [TopologicalSpace.Opens.mem_inf]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨trivial, h⟩⟩
 
 /-- If `ι ≫ φ₁ = ι ≫ φ₂`, the difference of the pullbacks of a function `s` along `φ₁` and `φ₂`
@@ -172,8 +174,10 @@ theorem strictHenselization_maximalIdeal_eq_map_ker {k : Type u} [Field k] [IsAl
     ∃ ρ : CommRingCat.of (A₁ ⊗[k] A₂) ⟶ strictHenselization s,
       Spec.map ρ ≫ productChart a₁ a₂ i₁ i₂ hi₁ hi₂ = strictLocalizationToBase s ∧
       IsLocalRing.maximalIdeal (strictHenselization s) =
-        ((RingHom.ker φ₁).map (Algebra.TensorProduct.includeLeft : A₁ →ₐ[k] A₁ ⊗[k] A₂) ⊔
-          (RingHom.ker φ₂).map (Algebra.TensorProduct.includeRight : A₂ →ₐ[k] A₁ ⊗[k] A₂)).map
+        ((RingHom.ker φ₁.toRingHom).map
+          (Algebra.TensorProduct.includeLeft : A₁ →ₐ[k] A₁ ⊗[k] A₂).toRingHom ⊔
+          (RingHom.ker φ₂.toRingHom).map
+          (Algebra.TensorProduct.includeRight : A₂ →ₐ[k] A₁ ⊗[k] A₂).toRingHom).map
             ρ.hom := by
   let φ : A₁ ⊗[k] A₂ →ₐ[k] k :=
     Algebra.TensorProduct.lift φ₁ φ₂ (fun _ _ ↦ Commute.all _ _)
@@ -196,14 +200,15 @@ theorem strictHenselization_maximalIdeal_eq_map_ker {k : Type u} [Field k] [IsAl
     (productChart a₁ a₂ i₁ i₂ hi₁ hi₂) (Spec.map (CommRingCat.ofHom (φ : A₁ ⊗[k] A₂ →+* k)))
   refine ⟨ρ, hρ, ?_⟩
   rw [hm, Spec_map_closedPoint_asIdeal, Algebra.TensorProduct.ker_lift_eq φ₁ φ₂]
+  rfl
 
 /-- The image of the closed point of the strict localization at `s` is the point of `s`. -/
 lemma strictLocalizationToBase_closedPoint {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
     (s : Spec (.of Ω) ⟶ S) :
     strictLocalizationToBase s (closedPoint (strictHenselization s)) = s default := by
-  have := strictHenselizationStructuralMap_closedPoint_eq (A := strictHenselization s) s
-    (Iso.refl _)
-  rw [Iso.refl_hom, Category.id_comp] at this
+  have := @strictHenselizationStructuralMap_closedPoint_eq S Ω (strictHenselization s) _ _ _
+    (isLocalRing_strictHenselization s) s (Iso.refl (strictLocalization s))
+  erw [Iso.refl_hom, Category.id_comp] at this
   exact this.trans (congrArg _ (Subsingleton.elim _ _))
 
 /-- An affine chart of a scheme `C` over `k` through a `k`-point `c`: an affine open `V ∋ c`,
@@ -214,16 +219,16 @@ lemma exists_affineChart_of_point {k : Type u} [Field k] {C : Scheme.{u}}
     ∃ (V : C.Opens) (hV : IsAffineOpen V) (hcV : c default ∈ V) (_ : Algebra k Γ(C, V))
       (_ : hV.fromSpec ≫ a = Spec.map (CommRingCat.ofHom (algebraMap k Γ(C, V))))
       (φ : Γ(C, V) →ₐ[k] k), Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ hV.fromSpec = c ∧
-        ∀ x ∈ RingHom.ker φ, C.presheaf.germ V (c default) hcV x ∈ maximalIdeal _ := by
+        ∀ x ∈ RingHom.ker φ.toRingHom, C.presheaf.germ V (c default) hcV x ∈ maximalIdeal _ := by
   obtain ⟨_, ⟨V, hV, rfl⟩, hcV, -⟩ := C.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (c default)) isOpen_univ
   have hc' : c (closedPoint k) = c default := congrArg _ (Subsingleton.elim _ _)
   have eV : ⊤ ≤ c ⁻¹ᵁ V := (preimage_eq_top_of_closedPoint_mem c (hc' ▸ hcV)).ge
   let : Algebra k Γ(C, V) :=
-    ((ΓSpecIso (.of k)).inv ≫ a.appLE ⊤ V le_top).hom.toAlgebra
-  have hcomm : (ΓSpecIso (.of k)).inv ≫ a.appLE ⊤ V le_top ≫ c.appLE V ⊤ eV ≫
-      (ΓSpecIso (.of k)).hom = 𝟙 _ := by
-    rw [Hom.appLE_comp_appLE_assoc, Hom.appLE_congr_hom hc _ _ _ (by simp)]
+    ((ΓSpecIso (.of k)).inv ≫ a.appLE ⊤ V (le_top.trans a.preimage_top.ge)).hom.toAlgebra
+  have hcomm : (ΓSpecIso (.of k)).inv ≫ a.appLE ⊤ V (le_top.trans a.preimage_top.ge) ≫
+      c.appLE V ⊤ eV ≫ (ΓSpecIso (.of k)).hom = 𝟙 _ := by
+    rw [Hom.appLE_comp_appLE_assoc, Hom.appLE_congr_hom hc ⊤ ⊤ _ le_rfl]
     simp [Hom.appLE]
   let φ : Γ(C, V) →ₐ[k] k :=
     { toRingHom := (c.appLE V ⊤ eV ≫ (ΓSpecIso (.of k)).hom).hom
@@ -251,7 +256,8 @@ lemma exists_affineChart_of_point {k : Type u} [Field k] {C : Scheme.{u}}
 lemma strictLocalizationToBase_comp_closedPoint {S Y : Scheme.{u}} {Ω : Type u} [Field Ω]
     [IsAlgClosed Ω] (s : Spec (.of Ω) ⟶ S) (f : S ⟶ Y) (y : Spec (.of Ω) ⟶ Y) (h : s ≫ f = y) :
     (strictLocalizationToBase s ≫ f) (closedPoint (strictHenselization s)) = y default := by
-  rw [Hom.comp_apply, strictLocalizationToBase_closedPoint, ← Hom.comp_apply, h]
+  erw [Hom.comp_apply, strictLocalizationToBase_closedPoint]
+  rw [← Hom.comp_apply, h]
 
 lemma map_mem_maximalIdeal_of_isLocalHom {A B : CommRingCat.{u}} [IsLocalRing A] [IsLocalRing B]
     (f : A ⟶ B) [IsLocalHom f.hom] {x : A} (hx : x ∈ maximalIdeal A) : f x ∈ maximalIdeal B :=
@@ -310,13 +316,13 @@ theorem strictHenselization_maximalIdeal_eq_span_stalk_pair {k : Type u} [Field 
     · rw [Ideal.map_le_iff_le_comap]
       intro x hx
       obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp (hξ ▸ hker₁ x hx)
-      rw [Ideal.mem_comap, Ideal.mem_comap,
+      rw [Ideal.mem_comap, Ideal.mem_comap, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
         Algebra.TensorProduct.includeLeft_apply, hρ₁, ← hb, map_mul]
       exact Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp))
     · rw [Ideal.map_le_iff_le_comap]
       intro x hx
       obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp (hη ▸ hker₂ x hx)
-      rw [Ideal.mem_comap, Ideal.mem_comap,
+      rw [Ideal.mem_comap, Ideal.mem_comap, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
         Algebra.TensorProduct.includeRight_apply, hρ₂, ← hb, map_mul]
       exact Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp))
   · rw [Ideal.span_le, Set.insert_subset_iff, Set.singleton_subset_iff]
@@ -378,11 +384,11 @@ theorem tangentConesMeetAtOrigin_specIdeal :
     rw [π_comp_τ, Category.assoc, g_snd, Category.assoc]
   have hψ₁ : ((D.π ≫ M.τ) ≫ pullback.fst M.f M.f) (closedPoint (strictHenselization D.s')) =
       M.y default := by
-    rw [hψ₁', Hom.comp_apply, hq₁, hpc]
+    erw [hψ₁', Hom.comp_apply, hq₁, hpc]
   have hψ₂ : ((D.π ≫ M.τ) ≫ pullback.snd M.f M.f) (closedPoint _) = M.y default := by
-    rw [hψ₂', Hom.comp_apply, hq₂, hpc]
+    erw [hψ₂', Hom.comp_apply, hq₂, hpc]
   have hψ₃ : ((D.π ≫ M.τ) ≫ pullback.snd M.f M.f ≫ M.h) (closedPoint _) = M.y default := by
-    rw [← Category.assoc, Hom.comp_apply, hψ₂, hhy]
+    erw [← Category.assoc, Hom.comp_apply, hψ₂, hhy]
   set j₁ := stalkClosedPointToOfEq (strictLocalizationToBase D.s' ≫ pullback.fst D.fC D.fC)
     (D.c default) hq₁
   set j₂ := stalkClosedPointToOfEq (strictLocalizationToBase D.s' ≫ pullback.snd D.fC D.fC)
@@ -424,7 +430,7 @@ theorem tangentConesMeetAtOrigin_specIdeal :
   -- the functions vanish on the curves
   have hD : U₁ * (U₁ - Φ) ∈ specIdeal D.dD' := by
     rw [dD', specIdeal_reducedClosedι, PrimeSpectrum.mem_vanishingIdeal]
-    rintro z (⟨g, hg⟩ | ⟨g, hg⟩)
+    rintro (z : D.T') (⟨g, hg⟩ | ⟨g, hg⟩)
     · refine Ideal.mul_mem_left _ _ (ΓSpecIso_hom_appLE_sub_mem_asIdeal (D.π ≫ M.τ)
         (pullback.fst M.f M.f) (pullback.snd M.f M.f ≫ M.h) ũ _ _ M.graph
         (by rw [graph_fst, graph_snd_assoc]) z ⟨pullback.fst M.graph M.τ g, ?_⟩)
@@ -438,7 +444,7 @@ theorem tangentConesMeetAtOrigin_specIdeal :
       exact hϖ.not_isUnit
   have hB : U₁ - U₂ ∈ specIdeal D.dB' := by
     rw [dB', specIdeal_reducedClosedι, PrimeSpectrum.mem_vanishingIdeal]
-    rintro z ⟨g, hg⟩
+    rintro (z : D.T') ⟨g, hg⟩
     refine ΓSpecIso_hom_appLE_sub_mem_asIdeal (D.π ≫ M.τ) (pullback.fst M.f M.f)
       (pullback.snd M.f M.f) ũ _ _ (pullback.diagonal M.f)
       (by rw [pullback.diagonal_fst, pullback.diagonal_snd]) z
@@ -446,7 +452,7 @@ theorem tangentConesMeetAtOrigin_specIdeal :
     rw [← Hom.comp_apply, pullback.condition, Hom.comp_apply, hg, Hom.comp_apply]
   have hH : η₁ ∈ specIdeal D.dH' := by
     rw [dH', specIdeal_reducedClosedι, PrimeSpectrum.mem_vanishingIdeal]
-    rintro z ⟨g, hg⟩
+    rintro (z : D.T') ⟨g, hg⟩
     have hz : ((D.π ≫ M.τ) ≫ pullback.snd M.f M.f) z = M.y default := by
       rw [Hom.comp_apply, Hom.comp_apply, ← hg, ← Hom.comp_apply M.hH, ← pullback.condition,
         Hom.comp_apply, ← Hom.comp_apply M.horizontal, horizontal_snd,

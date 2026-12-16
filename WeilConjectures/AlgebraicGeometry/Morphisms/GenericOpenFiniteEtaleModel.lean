@@ -186,7 +186,7 @@ theorem GaloisCover.exists_generic_open_finiteEtale_model {S C : Scheme.{u}}
     have hd : Limits.IsLimit d := Limits.isLimitOfIsPullbackOfIsConnected ρ d b v
       (fun i ↦ Limits.isPullback_pullback_map c _ _ (b.π.app i) (hbp i)) hb
     have (i : Iᵒᵖ) : IsAffine (D.obj i) :=
-      inferInstanceAs (IsAffine (Spec Γ(S, (R.obj i).1)))
+      inferInstanceAs (IsAffine (Spec Γ(S, (R.obj i).val)))
     have (i : Iᵒᵖ) : CompactSpace (E.obj i) :=
       QuasiCompact.compactSpace_of_compactSpace (Limits.pullback.snd c (p.app i))
     have (i : Iᵒᵖ) : QuasiSeparatedSpace (E.obj i) :=
@@ -207,14 +207,14 @@ theorem GaloisCover.exists_generic_open_finiteEtale_model {S C : Scheme.{u}}
     have : Etale g := by dsimp [g]; infer_instance
     obtain ⟨i, P, π, hfin, het, ψ, H⟩ := exists_finiteEtale_limit_stage E d hd g
     -- Identify this affine-base-change stage with the corresponding open of C.
-    let U := (R.obj (Opposite.op i)).1
+    let U := (R.obj (Opposite.op i)).val
     have hU : genericPoint S ∈ U := (R.obj (Opposite.op i)).genericPoint_mem
     have ht : IsPullback (c ⁻¹ᵁ U).ι
-        ((c ∣_ U) ≫ (R.obj (Opposite.op i)).2.1.isoSpec.hom) c (p.app (Opposite.op i)) :=
+        ((c ∣_ U) ≫ (R.obj (Opposite.op i)).property.1.isoSpec.hom) c (p.app (Opposite.op i)) :=
       (isPullback_morphismRestrict c U).flip.of_iso
-        (Iso.refl _) (Iso.refl _) (R.obj (Opposite.op i)).2.1.isoSpec (Iso.refl _)
+        (Iso.refl _) (Iso.refl _) (R.obj (Opposite.op i)).property.1.isoSpec (Iso.refl _)
         (by simp) (by simp) (by simp)
-        (by exact (R.obj (Opposite.op i)).2.1.isoSpec_hom_fromSpec.symm)
+        (by exact (R.obj (Opposite.op i)).property.1.isoSpec_hom_fromSpec.symm)
     let t : (c ⁻¹ᵁ U).toScheme ≅ E.obj (Opposite.op i) := ht.isoPullback
     let jU : Cη ⟶ (c ⁻¹ᵁ U).toScheme := e.hom ≫ d.π.app (Opposite.op i) ≫ t.inv
     have hjU : jU ≫ (c ⁻¹ᵁ U).ι = j := by

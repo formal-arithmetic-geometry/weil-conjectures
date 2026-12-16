@@ -58,7 +58,7 @@ private theorem exists_flat_tensor_model
   have hU : IsOpen U := PrimeSpectrum.isOpen_setOf_flat_localization
   let J : Ideal (T ⊗[A₀] B₀) := Ideal.span
     {g | (PrimeSpectrum.basicOpen g : Set _) ⊆ U}
-  have hJ : J.map (Algebra.TensorProduct.map T.val (AlgHom.id A₀ B₀)) = ⊤ := by
+  have hJ : J.map (Algebra.TensorProduct.map T.val (AlgHom.id A₀ B₀)).toRingHom = ⊤ := by
     by_contra h
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ h
     let q : PrimeSpectrum (T ⊗[A₀] B₀) := PrimeSpectrum.comap
@@ -129,8 +129,7 @@ private theorem exists_flat_model_of_equiv.{w}
     exists_flat_model_same_universe (A := A) (B := B)
   let : Algebra P R := (eA.toRingHom.comp (algebraMap P A)).toAlgebra
   let eR : R ≃ₐ[P] A :=
-    { eA.symm with
-      commutes' := fun p ↦ by simp [RingHom.algebraMap_toAlgebra] }
+    .ofCommutes eA.symm fun p ↦ by simp [RingHom.algebraMap_toAlgebra]
   let e' : R ⊗[P] Q ≃+* S :=
     (((Algebra.TensorProduct.congr (S := P) eR
       (AlgEquiv.refl : Q ≃ₐ[P] Q)).toRingEquiv).trans e).trans eB

@@ -339,7 +339,8 @@ fibre. -/
 theorem isTraitModelOfGenericBase_shrink (h : M.IsTraitModelOfGenericBase X₁ ι q g) :
     h.shrink.IsTraitModelOfGenericBase (traitGenericBase q) (𝟙 _) q g := by
   have hM := h.isTraitModelOver
-  refine ⟨⟨hM.1, hM.2, hM.3, hM.4, hM.5⟩, inv (pullback.fst (traitGenericBase q).hom (𝟙 _)),
+  refine ⟨⟨hM.locallyOfFiniteType, hM.quasiCompact, hM.isSeparated, hM.isPullback_j,
+      hM.isPullback_i⟩, inv (pullback.fst (traitGenericBase q).hom (𝟙 _)),
     inferInstance, ?_, ?_⟩
   · rw [IsIso.inv_comp_eq, ← Category.comp_id (pullback.snd (traitGenericBase q).hom _),
       ← pullback.condition]

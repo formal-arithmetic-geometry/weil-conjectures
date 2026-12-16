@@ -173,6 +173,15 @@ theorem mono_pullbackPathIso_comp_upperStarStalkIso {l : ℕ} [Fact l.Prime] {Ω
     lisseStalk_map_eq, lisseStalk_map_eq, lisseStalk_map_eq]
   exact stalk_frobenius_pullback y φ p hφ h H.obj.X G.obj.X e.inv.hom s.hom.hom key
 
+/-- Transports of pullbacks along two proofs of the same equation agree after any composite. Stated
+for variable proofs, so that the kernel compares them by proof irrelevance instead of unfolding the
+transports. -/
+private lemma comp_adicUpperStarCongr_hom_app {l : ℕ} [Fact l.Prime] {Z Y : Scheme.{u}}
+    {g g' : Z ⟶ Y} (h₁ h₂ : g = g') {A : AdicSheaf l Z} (H : AdicSheaf l Y)
+    (f : A ⟶ (g)^*ᵃ[l].obj H) :
+    f ≫ (adicUpperStarCongr l h₁).hom.app H = f ≫ (adicUpperStarCongr l h₂).hom.app H :=
+  congrArg (fun h ↦ f ≫ (adicUpperStarCongr l h).hom.app H) (rfl : h₁ = h₂)
+
 end ProEtale
 
 namespace FrobeniusBasePoint
@@ -304,10 +313,12 @@ lemma adicFrobStr_geometricFiberPullback {H : AdicSheaf l X} (hH : IsAdicLisseSh
         α.hom.app (((X ↘ Spec (.of K)).geometricFiberProj)^*ᵃ[l].obj H) := rfl
   rw [geometricFiberPullbackCarrierIso, Iso.refl_hom, Category.comp_id,
     CategoryTheory.Functor.map_id, Category.id_comp, WeilSheaf.adicFrobStr, Iso.trans_hom,
-    Iso.app_hom, hstr, h]
-  simp only [ProEtaleWeilSheaf.geometricFiberPullbackFrobeniusIso, Iso.trans_hom, Iso.app_hom,
-    NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Iso.symm_hom,
-    Iso.hom_inv_id_app_assoc]
+    Iso.app_hom, hstr, h, ProEtaleWeilSheaf.geometricFiberPullbackFrobeniusIso, Iso.app_hom,
+    Iso.trans_hom, Iso.trans_hom, NatTrans.comp_app, NatTrans.comp_app,
+    Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Iso.symm_hom, Iso.symm_hom]
+  -- the transports differ only in the proof of `Fr ≫ p = p`; comparing them under the
+  -- composite would make the kernel unfold the pullbacks
+  exact (Iso.hom_inv_id_app_assoc _ _ _).trans (comp_adicUpperStarCongr_hom_app _ _ _ _)
 
 end FrobeniusBasePoint
 

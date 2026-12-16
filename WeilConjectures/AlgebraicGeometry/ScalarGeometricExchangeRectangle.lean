@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.AlgebraicGeometry.InternalScalarPullbackNormalization
 public import WeilConjectures.AlgebraicGeometry.ScalarPullbackSquareCoherence
+public import WeilConjectures.CategoryTheory.Adjunction.MateRoute
 import all WeilConjectures.AlgebraicGeometry.ScalarPullbackSquareCoherence
 import all WeilConjectures.AlgebraicGeometry.SectionDerivedPushpullNormalization
 import WeilConjectures.AlgebraicGeometry.SectionPullNormalizationTransport
@@ -57,36 +58,6 @@ attribute [local irreducible] CategoryTheory.mateEquiv
   AlgebraicGeometry.ProEtale.ModuleRingedComparison.derivedPushComparison
   AlgebraicGeometry.ProEtale.ModuleRingedComparison.derivedPullbackComposition
   AlgebraicGeometry.ProEtale.QuotientChange.scalarSectionPullComparison
-
-namespace CategoryTheory
-
-/-- The left route in a square of mates, with endpoint types kept abstract. -/
-def mateRouteLeft
-    {A₀ A₁ A₃ B₀ B₁ B₂ B₃ : Type*}
-    [Category* A₀] [Category* A₁] [Category* A₃]
-    [Category* B₀] [Category* B₁] [Category* B₂] [Category* B₃]
-    {rf : A₁ ⥤ A₀} {T₀ : A₀ ⥤ B₀} {T₁ : A₁ ⥤ B₁}
-    {rfb : B₁ ⥤ B₀} {ab : B₁ ⥤ B₃} {rgb : B₃ ⥤ B₂}
-    {a : A₁ ⥤ A₃} {T₃ : A₃ ⥤ B₃}
-    (cb : B₀ ⥤ B₂) (r : rf ⋙ T₀ ⟶ T₁ ⋙ rfb)
-    (eb : rfb ⋙ cb ⟶ ab ⋙ rgb) (la : T₁ ⋙ ab ⟶ a ⋙ T₃) (J : A₁) :
-    cb.obj (T₀.obj (rf.obj J)) ⟶ rgb.obj (T₃.obj (a.obj J)) :=
-  cb.map (r.app J) ≫ eb.app (T₁.obj J) ≫ rgb.map (la.app J)
-
-/-- The right route in a square of mates, with endpoint types kept abstract. -/
-def mateRouteRight
-    {A₀ A₁ A₂ A₃ B₀ B₂ B₃ : Type*}
-    [Category* A₀] [Category* A₁] [Category* A₂] [Category* A₃]
-    [Category* B₀] [Category* B₂] [Category* B₃]
-    {rf : A₁ ⥤ A₀} {c : A₀ ⥤ A₂} {rg : A₃ ⥤ A₂}
-    {a : A₁ ⥤ A₃} {T₀ : A₀ ⥤ B₀} {T₃ : A₃ ⥤ B₃}
-    {cb : B₀ ⥤ B₂} {rgb : B₃ ⥤ B₂}
-    (T₂ : A₂ ⥤ B₂) (lc : T₀ ⋙ cb ⟶ c ⋙ T₂)
-    (e : rf ⋙ c ⟶ a ⋙ rg) (t : rg ⋙ T₂ ⟶ T₃ ⋙ rgb) (J : A₁) :
-    cb.obj (T₀.obj (rf.obj J)) ⟶ rgb.obj (T₃.obj (a.obj J)) :=
-  lc.app (rf.obj J) ≫ T₂.map (e.app J) ≫ t.app (a.obj J)
-
-end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale.QuotientChange
 

@@ -114,7 +114,6 @@ private theorem finiteStripRowInclusion_projection
       biprod.inr_map]
     rw [← Category.assoc, finiteStripTotalProjection_ι K p n (n - p) p (by omega)]
     simp
-    rfl
 
 
 set_option backward.isDefEq.respectTransparency false in

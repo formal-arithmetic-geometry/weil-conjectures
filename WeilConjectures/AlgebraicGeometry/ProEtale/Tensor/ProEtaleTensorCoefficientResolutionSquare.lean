@@ -95,7 +95,6 @@ abbrev proEtaleResolutionTensorMap (Z : Scheme.{u})
     {H M : CochainComplex (proEtaleRingModules Z R) ℤ} (q : H ⟶ M) :=
   (proEtaleResolutionTotal Z R).map (Prod.mkHom (𝟙 P) q)
 
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] proEtaleTensorPullbackTotal proEtaleTensorPullbackTotalIso
   proEtaleRingDerivedPullbackFactors CategoryTheory.Functor.mapDerivedCategory
   CategoryTheory.Functor.leftAdjoint CategoryTheory.presheafToSheaf

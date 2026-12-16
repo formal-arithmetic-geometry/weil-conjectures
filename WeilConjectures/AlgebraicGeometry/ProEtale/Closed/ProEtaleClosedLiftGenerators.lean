@@ -32,6 +32,9 @@ noncomputable def closedLiftGeneratorAugmentation
         Epi φ → Function.Surjective (φ.hom.app (op t.1))) ∧
       (∀ x : t.1.left, ∃ y : ↥(pullback t.1.hom z),
         Specializes x ((pullback.fst t.1.hom z) y)) }
+  have : HasColimitsOfShape (Discrete J)
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} (ULift.{u + 1, u} A))) :=
+    Sheaf.instHasColimitsOfShape
   exact Arrow.mk (Sigma.desc (f := fun t : J ↦ F.obj t.val.1) (fun t ↦ t.val.2))
 
 end AlgebraicGeometry.Scheme

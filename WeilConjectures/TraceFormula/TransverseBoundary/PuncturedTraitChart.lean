@@ -54,7 +54,7 @@ variable {k : Type u} [Field k] (C : TransverseCorner k)
 
 /-- An affine chart around the corner point on which the divisor `Y` is principal. -/
 lemma exists_affineOpen_ker_iY_eq_span :
-    ∃ (W : C.Z.affineOpens) (t : Γ(C.Z, W.1)), C.z ∈ W.1 ∧
+    ∃ (W : C.Z.affineOpens) (t : Γ(C.Z, W.val)), C.z ∈ W.val ∧
       C.iY.ker.ideal W = Ideal.span {t} := by
   obtain ⟨W, hzW, r, hr, -, hI⟩ :=
     IsRegularImmersion.exists_isWeaklyRegular_generators (c := 1) (i := C.iY) C.z
@@ -65,7 +65,7 @@ lemma exists_affineOpen_ker_iY_eq_span :
 
 /-- On an affine chart `W` on which `Y` is cut out by `t`, the complement `Z - Y` meets `W` in
 the basic open of `t`. -/
-lemma range_j_inter_eq_basicOpen (W : C.Z.affineOpens) (t : Γ(C.Z, W.1))
+lemma range_j_inter_eq_basicOpen (W : C.Z.affineOpens) (t : Γ(C.Z, W.val))
     (ht : C.iY.ker.ideal W = Ideal.span {t}) :
     Set.range C.j ∩ (W : Set C.Z) = C.Z.basicOpen t := by
   ext x
@@ -121,16 +121,16 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
       ConnectedSpace (C.puncturedStrictLocalization zbar) := by
   classical
   obtain ⟨W, t, hzW, hYt⟩ := C.exists_affineOpen_ker_iY_eq_span
-  have hzbar : Set.range zbar ⊆ Set.range W.2.fromSpec := by
-    rw [hz, W.2.range_fromSpec, Set.singleton_subset_iff]
+  have hzbar : Set.range zbar ⊆ Set.range W.property.fromSpec := by
+    rw [hz, W.property.range_fromSpec, Set.singleton_subset_iff]
     exact hzW
-  obtain ⟨xR, rfl⟩ : ∃ xR, xR ≫ W.2.fromSpec = zbar :=
-    ⟨_, IsOpenImmersion.lift_fac W.2.fromSpec zbar hzbar⟩
+  obtain ⟨xR, rfl⟩ : ∃ xR, xR ≫ W.property.fromSpec = zbar :=
+    ⟨_, IsOpenImmersion.lift_fac W.property.fromSpec zbar hzbar⟩
   obtain ⟨q, hq, K', _, _, _, _, _, _, ρ, hρ, hbase, hH, hqx⟩ :=
-    strictHenselizationRing_chart_presentation Γ(C.Z, W.1) W.2.fromSpec xR
+    strictHenselizationRing_chart_presentation Γ(C.Z, W.val) W.property.fromSpec xR
   subst hqx
   -- the base change of `X` to `S`
-  set J : Ideal (strictHenselization (xR ≫ W.2.fromSpec)) := (C.iX.ker.ideal W).map ρ.hom
+  set J : Ideal (strictHenselization (xR ≫ W.property.fromSpec)) := (C.iX.ker.ideal W).map ρ.hom
   have hX := IsClosedImmersion.isPullback_specMap_fromSpec C.iX W ρ
   rw [hρ] at hX
   -- the base change of `Z - Y` to `S`
@@ -138,7 +138,7 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
     (C.range_j_inter_eq_basicOpen W t hYt) ρ
   rw [hρ] at hU
   -- the affine model of the punctured trait
-  set π : strictHenselization (xR ≫ W.2.fromSpec) ⧸ J := Ideal.Quotient.mk J (ρ.hom t)
+  set π : strictHenselization (xR ≫ W.property.fromSpec) ⧸ J := Ideal.Quotient.mk J (ρ.hom t)
   set Sm := Localization.Away π
   have hSm : IsLocalization ((Submonoid.powers (ρ.hom t)).map (Ideal.Quotient.mk J)) Sm := by
     rw [Submonoid.map_powers]
@@ -153,8 +153,9 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
       (Submonoid.powers (ρ.hom t)))
   have hP := hX.pullback_snd_pullback_fst hU hK
   -- the points over the corner
-  have hyz : W.2.fromSpec (xR (closedPoint Ω)) = C.z := by
-    have h : (xR ≫ W.2.fromSpec) (closedPoint Ω) ∈ Set.range (xR ≫ W.2.fromSpec) := ⟨_, rfl⟩
+  have hyz : W.property.fromSpec (xR (closedPoint Ω)) = C.z := by
+    have h : (xR ≫ W.property.fromSpec) (closedPoint Ω) ∈ Set.range (xR ≫ W.property.fromSpec) :=
+        ⟨_, rfl⟩
     rw [hz] at h
     exact h
   have hzXY : C.z ∈ Set.range C.iX ∩ Set.range C.iY := by
@@ -211,7 +212,7 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
   have hJ : ((C.iX.ker.ideal W).map
       (algebraMap _ (Localization.AtPrime (xR (closedPoint Ω)).asIdeal))).map
       (algebraMap (Localization.AtPrime (xR (closedPoint Ω)).asIdeal)
-        (strictHenselization (xR ≫ W.2.fromSpec))) = J := by
+        (strictHenselization (xR ≫ W.property.fromSpec))) = J := by
     rw [Ideal.map_map]
     congr 1
     ext r
@@ -219,7 +220,7 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
   obtain ⟨_, _, hπ⟩ := hH.isDiscreteValuationRing_quotient _ hdim _
     (IsLocalRing.maximalIdeal_quotient_eq_span_singleton hmaxO) J hJ (ρ.hom t) (hbase t)
   have := ‹IsDomain (_ ⧸ J)›
-  have hJle : J ≤ maximalIdeal (strictHenselization (xR ≫ W.2.fromSpec)) := by
+  have hJle : J ≤ maximalIdeal (strictHenselization (xR ≫ W.property.fromSpec)) := by
     refine IsLocalRing.le_maximalIdeal fun h ↦ ?_
     have : Subsingleton (_ ⧸ J) := Ideal.Quotient.subsingleton_iff.2 h
     exact not_subsingleton _ this
@@ -234,7 +235,7 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
       (C.aZ.appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom)))
   have hu₀ : IsUnit (algebraMap _ (Localization.Away (ρ.hom t)) (ρ.hom t)) :=
     IsLocalization.Away.algebraMap_isUnit _
-  let u : Γ(C.puncturedStrictLocalization (xR ≫ W.2.fromSpec), ⊤)ˣ :=
+  let u : Γ(C.puncturedStrictLocalization (xR ≫ W.property.fromSpec), ⊤)ˣ :=
     ((hu₀.map (Scheme.ΓSpecIso (.of (Localization.Away (ρ.hom t)))).inv.hom).map
       hU.isoPullback.inv.appTop.hom).unit
   refine ⟨_ ⧸ J, inferInstance, inferInstance, inferInstance, hsh, φk, π, hπ,
@@ -242,7 +243,7 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
   · have hnat {R S : CommRingCat.{u}} (f : R ⟶ S) (a : R) :
         (Spec.map f).appTop ((Scheme.ΓSpecIso R).inv a) = (Scheme.ΓSpecIso S).inv (f a) := by
       rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality, CommRingCat.comp_apply]
-    have hι : C.puncturedTraitι (xR ≫ W.2.fromSpec) =
+    have hι : C.puncturedTraitι (xR ≫ W.property.fromSpec) =
         eP.inv ≫ Spec.map (CommRingCat.ofHom fm) ≫ hU.isoPullback.hom := by
       rw [← hP.isoPullback_hom_snd, Iso.inv_hom_id_assoc]
     have hcancel {X Y : Scheme.{u}} (e : X ≅ Y) (a : Γ(X, ⊤)) :
@@ -261,7 +262,7 @@ theorem exists_puncturedTrait_iso_spec_fractionRing_of_isAlgClosed
     exact (IsLocalization.map_eq (S := Localization.Away (ρ.hom t)) (Q := Sm)
       (Submonoid.le_comap_map _) (ρ.hom t)).trans (eK.symm.commutes π).symm
   · have hO : IsRegularLocalRing (Localization.AtPrime (xR (closedPoint Ω)).asIdeal) :=
-      W.2.isRegularLocalRing_localization (fun _ _ ↦ inferInstance) _
+      W.property.isRegularLocalRing_localization (fun _ _ ↦ inferInstance) _
     have := hH.isDomain_of_isRegularLocalRing hO
     have ht0 : ρ.hom t ≠ 0 := fun h ↦ hπ.ne_zero (by simp [h])
     have : IsDomain (Localization.Away (ρ.hom t)) :=

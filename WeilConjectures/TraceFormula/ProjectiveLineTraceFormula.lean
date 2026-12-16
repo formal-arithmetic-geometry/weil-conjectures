@@ -52,7 +52,7 @@ The cohomology `ℚ̄_ℓ ⊕ ℚ̄_ℓ(-1)[-2]` of the global side, degree by d
 `AlgebraicGeometry.projectiveLine_frobenius_trace_formula`. -/
 theorem projectiveLine_weilTraceFormula (m : ℕ) [NeZero m] :
     (∀ x : frobeniusFixedPoints (Iso.refl (overProjectiveLine (point k))) m,
-      weilStalkTraceAlternatingSum ℓ m x.1 x.2.2
+      weilStalkTraceAlternatingSum ℓ m x.val x.property.2
         (weilUnit ℓ (Iso.refl (overProjectiveLine (point k)))) = 1) ∧
     Nat.card (frobeniusFixedPoints (Iso.refl (overProjectiveLine (point k))) m) =
       Nat.card k ^ m + 1 ∧
@@ -69,7 +69,7 @@ theorem projectiveLine_weilTraceFormula (m : ℕ) [NeZero m] :
     simp only [overProjectiveLine, Over.mk_hom]
     rw [Nat.add_comm (Nat.card k ^ (n + 1)) 1, ← h]
     congr 2
-  refine ⟨fun x ↦ weilStalkTraceAlternatingSum_weilUnit ℓ _ (n + 1) x.1 x.2.2, hcard, ?_⟩
+  refine ⟨fun x ↦ weilStalkTraceAlternatingSum_weilUnit ℓ _ (n + 1) x.val x.property.2, hcard, ?_⟩
   rw [weilPointCount ℓ (Iso.refl _) ⟨1, Nat.one_pos, Iso.pow_refl 1⟩, hcard]
   push_cast
   rfl

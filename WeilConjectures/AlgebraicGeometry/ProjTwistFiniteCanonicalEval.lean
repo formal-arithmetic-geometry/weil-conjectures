@@ -24,37 +24,37 @@ theorem twist_finiteLocal_canonical_eval
     (𝒜 : ℕ → σ) [GradedRing 𝒜] (f : A) (g : HomogeneousLocalization.Away 𝒜 f)
     (p : basicOpen 𝒜 f)
     (hunit : IsUnit ((IsLocalization.map (M := Submonoid.powers f)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-      (Submonoid.powers_le.mpr p.2))
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+      (Submonoid.powers_le.mpr p.property))
       (algebraMap (HomogeneousLocalization.Away 𝒜 f) (Localization.Away f) g))) :
     let M := LocalizedModule.Away f A
     letI : Module (HomogeneousLocalization.Away 𝒜 f) M :=
       Module.compHom M (algebraMap _ (Localization.Away f))
     ∃ e : LocalizedModule.Away g M →+
-        Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal,
+        Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal,
       (∀ z : M, e (LocalizedModule.mkLinearMap (Submonoid.powers g) M z) =
         IsLocalization.map (M := Submonoid.powers f)
-          (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-          (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-          (Submonoid.powers_le.mpr p.2) z) ∧
+          (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+          (Submonoid.powers_le.mpr p.property) z) ∧
       (∀ (a : HomogeneousLocalization.Away 𝒜 f)
         (x : LocalizedModule.Away g M),
         e (a • x) =
           (IsLocalization.map (M := Submonoid.powers f)
-            (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-            (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-            (Submonoid.powers_le.mpr p.2)
+            (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+            (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+            (Submonoid.powers_le.mpr p.property)
             (algebraMap (HomogeneousLocalization.Away 𝒜 f)
               (Localization.Away f) a)) * e x) := by
   classical
   let B := HomogeneousLocalization.Away 𝒜 f
   let M := LocalizedModule.Away f A
-  let T := Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal
+  let T := Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal
   let F : Localization.Away f →+* T :=
     IsLocalization.map (M := Submonoid.powers f)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl) T (RingHom.id A)
-      (Submonoid.powers_le.mpr p.2)
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl) T (RingHom.id A)
+      (Submonoid.powers_le.mpr p.property)
   let φ : B →+* T := F.comp (algebraMap B (Localization.Away f))
   let : Module B M := Module.compHom M (algebraMap B (Localization.Away f))
   let : Algebra B T := φ.toAlgebra
@@ -65,7 +65,7 @@ theorem twist_finiteLocal_canonical_eval
   have hu : ∀ x : Submonoid.powers g,
       IsUnit (algebraMap B (Module.End B T) x) := by
     intro x
-    obtain ⟨n, hn⟩ := x.2
+    obtain ⟨n, hn⟩ := x.property
     have hx : IsUnit (φ x) := by
       rw [← hn, map_pow]
       exact hunit.pow n

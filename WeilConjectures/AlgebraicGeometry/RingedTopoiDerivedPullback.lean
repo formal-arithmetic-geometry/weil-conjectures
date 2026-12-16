@@ -152,7 +152,6 @@ private theorem scalarExtension_additive
   dsimp only [scalarExtension]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def scalarExtensionPresheafIdIso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (R : Sheaf J CommRingCat.{u})
@@ -180,7 +179,6 @@ private noncomputable def scalarExtensionIdIsoApp
       (scalarExtensionPresheafIdIso R M).symm ≪≫
     asIso ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).counit.app M)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def scalarExtensionIdIso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (R : Sheaf J CommRingCat.{u}) : scalarExtension (𝟙 R) ≅ 𝟭 _ := by
@@ -258,7 +256,6 @@ private theorem flat_onSite_of_flat
   let := monoidalCategory R
   exact ObjectProperty.prop_of_iso (exactFunctor _ _) (siteTensorRightIso R M) hM
 
-set_option synthInstance.maxSize 256 in
 open MonoidalCategory in
 private theorem isKFlat_of_iso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
@@ -307,6 +304,65 @@ private theorem isKFlat_inverseImage
     Functor.isoWhiskerLeft I.modules (scalarExtensionIdIso RI) ≪≫ I.modules.rightUnitor
   exact isKFlat_of_iso ((NatIso.mapHomologicalComplex e (ComplexShape.up ℤ)).app P)
     ((CochainComplex.isKFlatIndependentCoefficients_iff_isKFlat _).1 hk)
+
+/-- The pullback `uStar` preserves quasi-isomorphisms between K-flat complexes with flat terms. -/
+private theorem ringedTopoiDerivedPullback_quasiIso
+    {C D : Type u} [Category.{u} C] [Category.{u} D]
+    {JC : GrothendieckTopology C} {JD : GrothendieckTopology D}
+    {R : Sheaf JC CommRingCat.{u}} {S RI : Sheaf JD CommRingCat.{u}}
+    (uInv : Sheaf JC (Type u) ⥤ Sheaf JD (Type u))
+    (uPush : Sheaf JD (Type u) ⥤ Sheaf JC (Type u))
+    (adj : uInv ⊣ uPush) [PreservesFiniteLimits uInv]
+    (I : AlgebraicInverseImage uInv R RI) (c : RI ⟶ S)
+    (uStar : SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⥤
+      SheafOfModules.{u}
+      ((sheafCompose JD (forget₂ CommRingCat.{u} RingCat.{u})).obj S))
+    (hobj : ∀ M : SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R), uStar.obj M = changeOfRings
+        c (I.modules.obj M))
+    (hmap : ∀ {M N : SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)} (a : M ⟶ N), uStar.map a =
+      eqToHom (hobj M) ≫ changeOfRingsHom c (I.modules.obj M) (I.modules.map a) ≫
+        eqToHom (hobj N).symm)
+    [uStar.Additive]
+    {P Q : CochainComplex (SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) ℤ} (s : P ⟶ Q)
+    (hp : P.IsKFlatTensor) (hf : ∀ n : ℤ, (P.X n).IsFlat)
+    (hq : Q.IsKFlatTensor) (hqf : ∀ n : ℤ, (Q.X n).IsFlat) (hs : QuasiIso s) :
+    QuasiIso ((uStar.mapHomologicalComplex (ComplexShape.up ℤ)).map s) := by
+  let T := uStar.mapHomologicalComplex (ComplexShape.up ℤ)
+  have := algebraicInverseImage_finiteLimits uInv I
+  have : I.modules.Additive := Functor.additive_of_preserves_binary_products I.modules
+  have := algebraicInverseImage_epi uInv uPush adj I
+  have : I.modules.PreservesHomology :=
+    Functor.preservesHomology_of_preservesEpis_and_kernels I.modules
+  have := hs
+  have hkP := isKFlat_inverseImage uInv uPush adj I P hp hf
+  have hkQ := isKFlat_inverseImage uInv uPush adj I Q hq hqf
+  have := scalarExtension_additive c
+  let E := scalarExtension c
+  have heobj (M) : E.obj M = changeOfRings c M := rfl
+  have hemap {M N} (a : M ⟶ N) : E.map a = eqToHom (heobj M) ≫
+      changeOfRingsHom c M a ≫ eqToHom (heobj N).symm := by
+    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+    rfl
+  have ht := changeOfRings_kFlat_quasiIso c E heobj hemap
+    ((I.modules.mapHomologicalComplex (ComplexShape.up ℤ)).map s) hkP hkQ
+      (by infer_instance)
+  let e : uStar ≅ I.modules ⋙ E := NatIso.ofComponents (fun M ↦ eqToIso (hobj M))
+    (fun {M N} a ↦ by
+      rw [hmap]
+      simp only [eqToIso.hom, Category.assoc, eqToHom_trans, eqToHom_refl,
+        Category.comp_id]
+      rfl)
+  let e' : T ≅ I.modules.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+      E.mapHomologicalComplex (ComplexShape.up ℤ) :=
+    NatIso.mapHomologicalComplex e (ComplexShape.up ℤ) ≪≫
+      (Functor.mapHomologicalComplexCompIso (Iso.refl (I.modules ⋙ E))
+        (ComplexShape.up ℤ)).symm
+  exact (quasiIso_iff_of_arrow_mk_iso _ _
+    (Arrow.isoMk (e'.app P) (e'.app Q) (e'.hom.naturality s).symm)).2 ht
 
 /-- A morphism of ringed topoi admits an exact derived pullback computed on
 K-flat complexes with flat terms.  The functor `uStar` is the module-sheaf
@@ -409,39 +465,8 @@ theorem ringedTopoiDerivedPullback
   let F := uStar.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
   have hpres : ∀ {P Q : CochainComplex A ℤ} (s : P ⟶ Q),
       P.IsKFlatTensor → (∀ n : ℤ, (P.X n).IsFlat) →
-      Q.IsKFlatTensor → (∀ n : ℤ, (Q.X n).IsFlat) → QuasiIso s → QuasiIso (T.map s) := by
-    have := algebraicInverseImage_finiteLimits uInv I
-    have : I.modules.Additive := Functor.additive_of_preserves_binary_products I.modules
-    have := algebraicInverseImage_epi uInv uPush adj I
-    have : I.modules.PreservesHomology :=
-      Functor.preservesHomology_of_preservesEpis_and_kernels I.modules
-    intro P Q s hp hf hq hqf hs
-    have := hs
-    have hkP := isKFlat_inverseImage uInv uPush adj I P hp hf
-    have hkQ := isKFlat_inverseImage uInv uPush adj I Q hq hqf
-    have := scalarExtension_additive c
-    let E := scalarExtension c
-    have heobj (M) : E.obj M = changeOfRings c M := rfl
-    have hemap {M N} (a : M ⟶ N) : E.map a = eqToHom (heobj M) ≫
-        changeOfRingsHom c M a ≫ eqToHom (heobj N).symm := by
-      simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-      rfl
-    have ht := changeOfRings_kFlat_quasiIso c E heobj hemap
-      ((I.modules.mapHomologicalComplex (ComplexShape.up ℤ)).map s) hkP hkQ
-        (by infer_instance)
-    let e : uStar ≅ I.modules ⋙ E := NatIso.ofComponents (fun M ↦ eqToIso (hobj M))
-      (fun {M N} a ↦ by
-        rw [hmap]
-        simp only [eqToIso.hom, Category.assoc, eqToHom_trans, eqToHom_refl,
-          Category.comp_id]
-        rfl)
-    let e' : T ≅ I.modules.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        E.mapHomologicalComplex (ComplexShape.up ℤ) :=
-      NatIso.mapHomologicalComplex e (ComplexShape.up ℤ) ≪≫
-        (Functor.mapHomologicalComplexCompIso (Iso.refl (I.modules ⋙ E))
-          (ComplexShape.up ℤ)).symm
-    exact (quasiIso_iff_of_arrow_mk_iso _ _
-      (Arrow.isoMk (e'.app P) (e'.app Q) (e'.hom.naturality s).symm)).2 ht
+      Q.IsKFlatTensor → (∀ n : ℤ, (Q.X n).IsFlat) → QuasiIso s → QuasiIso (T.map s) :=
+    fun s ↦ ringedTopoiDerivedPullback_quasiIso uInv uPush adj I c uStar hobj hmap s
   let K : Set (HomotopyCategory A (ComplexShape.up ℤ)) :=
     {X | ∃ P : CochainComplex A ℤ, H.obj P = X ∧
       P.IsKFlatTensor ∧ ∀ n : ℤ, (P.X n).IsFlat}

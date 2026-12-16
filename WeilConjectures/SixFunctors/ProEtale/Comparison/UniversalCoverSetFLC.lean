@@ -113,8 +113,9 @@ lemma UniversalCovers.natCard_le_sections_upperStar' (P : Y.FiniteEtale)
   let T := Etale.mk (𝟙 (U.cover y))
   let g : {f : U.cover y ⟶ P.obj.left // f ≫ P.obj.hom = U.proj y} →
       ((FiniteEtale.toFLC (U.cover y)).obj ((FiniteEtale.pullback p).obj P)).obj.obj.obj (op T) :=
-    fun a ↦ ULift.up (MorphismProperty.Over.homMk (pullback.lift a.1 (𝟙 _) (by simp [a.2, p]))
-      (by simp [T, FiniteEtale.pullback]; rfl) trivial)
+    fun a ↦ ULift.up (MorphismProperty.Over.homMk
+      (pullback.lift a.val (𝟙 _) (by simp [a.property, p]))
+      (by simp [T, FiniteEtale.pullback]) trivial)
   have hg : Function.Injective g := by
     intro a b hab
     have := congrArg (fun z ↦ z.down.left ≫ pullback.fst _ _) hab

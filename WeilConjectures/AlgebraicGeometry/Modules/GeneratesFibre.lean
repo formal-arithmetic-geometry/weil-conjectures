@@ -55,14 +55,14 @@ lemma generatesAt_of_isFreeGenerator_pullbackSection (g : X ⟶ Y) (L : Y.Module
   obtain ⟨a, ha⟩ := hℓ.exists_smul_eq (L.presheaf.map (homOfLE le_top).op s)
   refine generatesAt_of_mem_basicOpen hℓ ha.symm ?_
   -- on `W ⊓ g⁻¹ V`, the pullback of `s` is `g^♯ a` times a free generator
-  set W' := W ⊓ g ⁻¹ᵁ V.1
-  have hW'V : W' ≤ g ⁻¹ᵁ V.1 := inf_le_right
+  set W' := W ⊓ g ⁻¹ᵁ V.val
+  have hW'V : W' ≤ g ⁻¹ᵁ V.val := inf_le_right
   have hℓ' := (hℓ.pullback_unit_app g).map hW'V
   have h1 : ((Modules.pullback g).obj L).presheaf.map (homOfLE (le_top : W' ≤ g ⁻¹ᵁ ⊤)).op
-      (pullbackSection g s) = X.presheaf.map (homOfLE hW'V).op (g.app V.1 a) •
+      (pullbackSection g s) = X.presheaf.map (homOfLE hW'V).op (g.app V.val a) •
         ((Modules.pullback g).obj L).presheaf.map (homOfLE hW'V).op (pullbackSection g ℓ) := by
-    rw [← presheaf_map_homOfLE_map_homOfLE (le_top : g ⁻¹ᵁ V.1 ≤ g ⁻¹ᵁ ⊤) hW'V]
-    erw [← pullbackSection_map g (le_top : V.1 ≤ ⊤)]
+    rw [← presheaf_map_homOfLE_map_homOfLE (le_top : g ⁻¹ᵁ V.val ≤ g ⁻¹ᵁ ⊤) hW'V]
+    erw [← pullbackSection_map g (le_top : V.val ≤ ⊤)]
     rw [← ha, pullbackSection_smul, map_smul]
   obtain ⟨u, hu⟩ := hℓ'.exists_unit_smul_eq
     (show IsFreeGenerator (((Modules.pullback g).obj L).presheaf.map
@@ -70,9 +70,9 @@ lemma generatesAt_of_isFreeGenerator_pullbackSection (g : X ⟶ Y) (L : Y.Module
       have := hs.map (inf_le_left : W' ≤ W)
       rwa [presheaf_map_homOfLE_map_homOfLE] at this)
   rw [h1] at hu
-  have hua : X.presheaf.map (homOfLE hW'V).op (g.app V.1 a) = u.1 :=
+  have hua : X.presheaf.map (homOfLE hW'V).op (g.app V.val a) = u.val :=
     hℓ'.smul_left_injective hu
-  have hmem : x ∈ X.basicOpen (X.presheaf.map (homOfLE hW'V).op (g.app V.1 a)) := by
+  have hmem : x ∈ X.basicOpen (X.presheaf.map (homOfLE hW'V).op (g.app V.val a)) := by
     rw [hua, X.basicOpen_of_isUnit u.isUnit]
     exact ⟨hxW, hxV⟩
   rw [Scheme.basicOpen_res, ← Scheme.preimage_basicOpen] at hmem
@@ -156,7 +156,7 @@ lemma exists_isFreeGenerator_of_isFreeGenerator_pullbackSection {A : Scheme.{u}}
   rw [pullbackSection_smul] at hs
   have hℓ' := hℓ.pullback_unit_app σ
   obtain ⟨u, hu⟩ := hℓ'.exists_unit_smul_eq hs
-  have hau : σ.app O a = u.1 := hℓ'.smul_left_injective hu
+  have hau : σ.app O a = u.val := hℓ'.smul_left_injective hu
   have hle : P.basicOpen a ≤ O := P.basicOpen_le a
   refine ⟨P.basicOpen a, hle, ?_, ?_⟩
   · have hq' : q ∈ σ ⁻¹ᵁ P.basicOpen a := by

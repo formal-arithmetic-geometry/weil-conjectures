@@ -61,7 +61,7 @@ private theorem section_of_formallySmoothAdic
     (h : Algebra.FormallySmoothAdic A B (IsLocalRing.maximalIdeal B))
     (q : C →ₐ[A] B) (hq : Function.Surjective q) :
     ∃ s : B →ₐ[A] C, q.comp s = AlgHom.id A B := by
-  let J := RingHom.ker q
+  let J := RingHom.ker (q : C →+* B)
   let I := IsLocalRing.maximalIdeal C
   have hlocal : IsLocalHom q.toRingHom := IsLocalHom.of_surjective q.toRingHom hq
   have hmax : I.map q.toRingHom = IsLocalRing.maximalIdeal B :=
@@ -180,7 +180,7 @@ private theorem flat_of_formallySmoothAdic_complete
     exact RingHom.congr_fun hcomm y
   let : Algebra A B := φ.toAlgebra
   let : Algebra A C := a.toAlgebra
-  let pA : C →ₐ[A] B := ⟨p, fun x => RingHom.congr_fun hpa x⟩
+  let pA : C →ₐ[A] B := { toRingHom := p, commutes' := fun x => RingHom.congr_fun hpa x }
   have : Module.Flat A C := ha
   obtain ⟨s, hs⟩ := section_of_formallySmoothAdic h pA hp
   exact Module.Flat.of_retract s.toLinearMap pA.toLinearMap

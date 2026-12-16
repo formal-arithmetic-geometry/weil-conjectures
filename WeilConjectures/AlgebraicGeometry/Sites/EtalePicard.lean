@@ -45,8 +45,8 @@ private noncomputable def presheafIsoDifference
       (F.presheafIso G O N).toFunctor ⋙ uliftFunctor.{w})
     (U : Dᵒᵖ) (x : ((F.presheafIso G O M).toFunctor ⋙ uliftFunctor.{w}).obj U) :
     ((G.op ⋙ F.presheafHom M N) ⋙ uliftFunctor.{w}).obj U :=
-  haveI : IsIso x.down.1 := x.down.2
-  ULift.up (inv x.down.1 ≫ (e.app U x).down.1)
+  haveI : IsIso x.down.val := x.down.property
+  ULift.up (inv x.down.val ≫ (e.app U x).down.val)
 
 private lemma presheafIsoDifference_naturality
     (e : (F.presheafIso G O M).toFunctor ⋙ uliftFunctor.{w} ⟶
@@ -58,16 +58,16 @@ private lemma presheafIsoDifference_naturality
       presheafIsoDifference G e V
         (((F.presheafIso G O M).toFunctor ⋙ uliftFunctor.{w}).map f x) := by
   apply ULift.ext
-  have : IsIso x.down.1 := x.down.2
+  have : IsIso x.down.val := x.down.property
   have hn := NatTrans.naturality_apply e f x
   change (F.presheafHom M N).map (G.map f.unop).op
-      (inv x.down.1 ≫ (e.app U x).down.1) =
-    inv ((F.presheafHom O M).map (G.map f.unop).op x.down.1) ≫
-      (e.app V (((F.presheafIso G O M).toFunctor ⋙ uliftFunctor.{w}).map f x)).down.1
+      (inv x.down.val ≫ (e.app U x).down.val) =
+    inv ((F.presheafHom O M).map (G.map f.unop).op x.down.val) ≫
+      (e.app V (((F.presheafIso G O M).toFunctor ⋙ uliftFunctor.{w}).map f x)).down.val
   rw [hn]
-  exact (Pseudofunctor.presheafHom_map_comp (G.map f.unop) (inv x.down.1)
-    (e.app U x).down.1).trans
-      (congrArg (· ≫ _) (Pseudofunctor.presheafHom_map_inv (G.map f.unop) x.down.1))
+  exact (Pseudofunctor.presheafHom_map_comp (G.map f.unop) (inv x.down.val)
+    (e.app U x).down.val).trans
+      (congrArg (· ≫ _) (Pseudofunctor.presheafHom_map_inv (G.map f.unop) x.down.val))
 
 /-- Postcompose local isomorphisms by a natural family of isomorphisms. -/
 private noncomputable def presheafIsoPostcomp
@@ -78,14 +78,14 @@ private noncomputable def presheafIsoPostcomp
     (F.presheafIso G O M).toFunctor ⋙ uliftFunctor.{w} ⟶
       (F.presheafIso G O N).toFunctor ⋙ uliftFunctor.{w} where
   app U := TypeCat.ofHom fun x ↦
-    ⟨⟨x.down.1 ≫ ε U, @IsIso.comp_isIso' _ _ _ _ _ _ _ x.down.2 (hε U)⟩⟩
+    ⟨⟨x.down.val ≫ ε U, @IsIso.comp_isIso' _ _ _ _ _ _ _ x.down.property (hε U)⟩⟩
   naturality U V f := by
     ext x
     apply ULift.ext
     apply Subtype.ext
-    change (F.presheafHom O M).map (G.map f.unop).op x.down.1 ≫ ε V =
-      (F.presheafHom O N).map (G.map f.unop).op (x.down.1 ≫ ε U)
-    exact ((Pseudofunctor.presheafHom_map_comp (G.map f.unop) x.down.1 (ε U)).trans
+    change (F.presheafHom O M).map (G.map f.unop).op x.down.val ≫ ε V =
+      (F.presheafHom O N).map (G.map f.unop).op (x.down.val ≫ ε U)
+    exact ((Pseudofunctor.presheafHom_map_comp (G.map f.unop) x.down.val (ε U)).trans
       (congrArg (_ ≫ ·) (hεmap f))).symm
 
 end
@@ -105,11 +105,11 @@ def etaleIsoTorsorVal {U : X.Etaleᵒᵖ} (x : (etaleIsoTorsor L).sheaf.obj.obj 
       (modulesPseudofunctor.map
         ((toProEt X ⋙ ProEt.forget X).obj U.unop).hom.op.toLoc).toFunctor.obj
         L :=
-  x.down.1
+  x.down.val
 
 instance {U : X.Etaleᵒᵖ} (x : (etaleIsoTorsor L).sheaf.obj.obj U) :
     IsIso (etaleIsoTorsorVal L x) :=
-  x.down.2
+  x.down.property
 
 lemma etaleIsoTorsorVal_injective {U : X.Etaleᵒᵖ} :
     Function.Injective (etaleIsoTorsorVal L (U := U)) :=
@@ -186,14 +186,14 @@ lemma nonempty_iso_of_etaleIsoTorsor_iso
   have hiso : IsIso σ.down := Pseudofunctor.isIso_of_isIso_presheafHom_map G σ.down
     (hsh L' L) (hsh L L) (hsh L' L') (fun W f hf ↦ by
       obtain ⟨x⟩ := hf
-      have : IsIso (etaleIsoTorsorVal L x) := x.down.2
+      have : IsIso (etaleIsoTorsorVal L x) := x.down.property
       have h1 := hσ (op W) x
       rw [show hT.from W = f from hT.hom_ext _ _] at h1
       have h2 : inv (etaleIsoTorsorVal L x) ≫ etaleIsoTorsorVal L' (e.iso.hom.hom.app _ x) =
           (modulesPseudofunctor.presheafHom L L').map (G.map f).op σ.down :=
         congrArg ULift.down h1
       have : IsIso (etaleIsoTorsorVal L' (e.iso.hom.hom.app _ x)) :=
-        (e.iso.hom.hom.app _ x).down.2
+        (e.iso.hom.hom.app _ x).down.property
       rw [← h2]
       exact IsIso.comp_isIso)
   exact ⟨(Cat.Hom.toNatIso (modulesPseudofunctor.mapId _)).symm.app L ≪≫

@@ -125,7 +125,8 @@ instance (X : Scheme.{u}) : IsGrothendieckAbelian.{u + 1}
 /-- Continuous `ℓ`-adic functions form a torsion-free abelian group. -/
 instance (T : Type*) [TopologicalSpace T] : IsAddTorsionFree (ULift.{u + 1} C(T, ℤ_[l])) :=
   Function.Injective.isAddTorsionFree
-    ((ContinuousMap.coeFnAddMonoidHom).comp (AddEquiv.ulift (α := C(T, ℤ_[l]))).toAddMonoidHom)
+    ((FunLike.coeAddMonoidHom C(T, ℤ_[l]) T fun _ ↦ ℤ_[l]).comp
+      (AddEquiv.ulift (α := C(T, ℤ_[l]))).toAddMonoidHom)
     (DFunLike.coe_injective.comp ULift.down_injective)
 
 /-- The sections of `ℤ_ℓ,X` are flat `ℤ`-modules, being torsion-free. -/

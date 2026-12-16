@@ -147,9 +147,9 @@ def openModuleStalkRestrictionComparison
         (homOfLE hVW : V ⟶ W) ⋙ openModuleStalkFunctor X V ⟨x, hxV⟩ ≅
       openModuleStalkFunctor X W ⟨x, hxW⟩ := by
   let j : V.toScheme ⟶ W.toScheme := (X.homOfLE hVW).copyBase
-    (fun y ↦ ⟨y.1, hVW y.2⟩) (by
+    (fun y ↦ ⟨y.val, hVW y.property⟩) (by
       ext y
-      exact Scheme.homOfLE_apply' hVW y.1 y.2)
+      exact Scheme.homOfLE_apply' hVW y.val y.property)
   have hj : j = X.homOfLE hVW := Scheme.Hom.copyBase_eq _ _ _
   have : IsOpenImmersion j := by rw [hj]; infer_instance
   let v : V.toScheme := ⟨x, hxV⟩

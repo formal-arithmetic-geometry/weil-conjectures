@@ -96,7 +96,7 @@ theorem jacobian_compatibility
       fun {T T'} φ ↦ by
         ext L
         apply Subtype.ext
-        exact NatTrans.naturality_apply eP.hom φ L.1
+        exact NatTrans.naturality_apply eP.hom φ L.val
   let E : (Over.map b).op ⋙ (picardFunctorDegree f 0).obj ≅
       (picardFunctorDegree fK 0).obj :=
     overMapOpCompSheafifyIso b _ ≪≫

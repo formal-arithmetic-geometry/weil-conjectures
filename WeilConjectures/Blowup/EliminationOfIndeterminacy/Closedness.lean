@@ -69,7 +69,7 @@ private lemma Scheme.isClosed_range_pullbackLift_of_chartwise {Bl : Scheme.{u}} 
   · intro k
     have hsubO : Set.range ((chart k ⁻¹ᵁ W).ι ≫ chart k).base ⊆ Set.range W.ι.base := by
       rintro - ⟨z, rfl⟩
-      exact ⟨⟨_, z.2⟩, rfl⟩
+      exact ⟨⟨_, z.property⟩, rfl⟩
     let lam := IsOpenImmersion.lift W.ι _ hsubO
     have hlam : lam ≫ W.ι = (chart k ⁻¹ᵁ W).ι ≫ chart k :=
       IsOpenImmersion.lift_fac _ _ _
@@ -79,11 +79,11 @@ private lemma Scheme.isClosed_range_pullbackLift_of_chartwise {Bl : Scheme.{u}} 
 /-- **Closedness of the graph of the glued extension.** -/
 lemma Scheme.IdealSheafData.isClosed_range_pullbackLift_of_awaySlope
     (K : X.IdealSheafData) (V : X.affineOpens) {σ ι : Type u}
-    {a : ι → Γ(X, V.1)} (ha : ∀ i, a i ∈ K.ideal V)
-    {b : ι → σ → Γ(X, V.1)} (hb : ∀ i j, b i j ∈ K.ideal V)
+    {a : ι → Γ(X, V.val)} (ha : ∀ i, a i ∈ K.ideal V)
+    {b : ι → σ → Γ(X, V.val)} (hb : ∀ i j, b i j ∈ K.ideal V)
     (hrel : ∀ i i' j, b i j * a i' = b i' j * a i)
     (hspan : Ideal.span (Set.range (Sum.elim a fun p : ι × σ ↦ b p.1 p.2)) = K.ideal V)
-    (hcover : ∀ z : K.blowup, z ∈ K.blowupMap ⁻¹ᵁ V.1)
+    (hcover : ∀ z : K.blowup, z ∈ K.blowupMap ⁻¹ᵁ V.val)
     {W : K.blowup.Opens} (hW : W = ⨆ i, (K.blowupChart V (ha i)).opensRange)
     (ci : ∀ i : ι, Spec (.of (HomogeneousLocalization.Away (reesGrading (K.ideal V))
       (reesX (K.ideal V) (a i) (ha i)))) ⟶ W.toScheme)
@@ -95,7 +95,7 @@ lemma Scheme.IdealSheafData.isClosed_range_pullbackLift_of_awaySlope
     IsClosed (Set.range (pullback.lift W.ι g hg.symm)) := by
   classical
   -- Only bind the generators: rewriting the dependent goal with `set` unfolds chart rings.
-  let gen : ι ⊕ ι × σ → Γ(X, V.1) := Sum.elim a fun p ↦ b p.1 p.2
+  let gen : ι ⊕ ι × σ → Γ(X, V.val) := Sum.elim a fun p ↦ b p.1 p.2
   have hgen : ∀ k, gen k ∈ K.ideal V := by
     rintro (i | ⟨i, j⟩)
     · exact ha i

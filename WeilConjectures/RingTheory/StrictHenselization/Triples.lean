@@ -83,10 +83,10 @@ lemma toAlgHom_apply (t : EtaleTriple R p K) (s : t.S) :
   rfl
 
 /-- The kernel of `S → K` is the prime `q` of the triple. -/
-lemma ker_toAlgHom (t : EtaleTriple R p K) : RingHom.ker t.toAlgHom = t.q := by
+lemma ker_toAlgHom (t : EtaleTriple R p K) : RingHom.ker (t.toAlgHom : t.S →+* K) = t.q := by
   have : Function.Injective t.φ := t.φ.toRingHom.injective
   ext s
-  rw [RingHom.mem_ker, toAlgHom_apply, map_eq_zero_iff _ this,
+  rw [RingHom.mem_ker, RingHom.coe_coe, toAlgHom_apply, map_eq_zero_iff _ this,
     Ideal.algebraMap_residueField_eq_zero]
 
 /-- A morphism of étale triples `(S, q, φ) ⟶ (S', q', φ')`: an `R`-algebra map `β : S → S'`
@@ -149,14 +149,14 @@ the map induced by `χ`. -/
 noncomputable def ofAlgHom (hK : RingHom.ker (algebraMap R K) = p) (S : Type u) [CommRing S]
     [Algebra R S] [Algebra.Etale R S] (χ : S →ₐ[R] K) : EtaleTriple R p K where
   S := S
-  q := RingHom.ker χ
+  q := RingHom.ker (χ : S →+* K)
   isPrime := RingHom.ker_isPrime _
   comap_eq := by
     rw [← hK]
     ext r
     simp
   φ :=
-    letI : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime _
+    letI : (RingHom.ker (χ : S →+* K)).IsPrime := RingHom.ker_isPrime _
     Ideal.ResidueField.liftₐ _ χ le_rfl fun s hs ↦ by
       simpa [IsUnit.submonoid, isUnit_iff_ne_zero] using hs
 
@@ -168,7 +168,7 @@ lemma ofAlgHom_S (hK : RingHom.ker (algebraMap R K) = p) (S : Type u) [CommRing 
 @[simp]
 lemma toAlgHom_ofAlgHom (hK : RingHom.ker (algebraMap R K) = p) (S : Type u) [CommRing S]
     [Algebra R S] [Algebra.Etale R S] (χ : S →ₐ[R] K) : (ofAlgHom hK S χ).toAlgHom = χ := by
-  have : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime _
+  have : (RingHom.ker (χ : S →+* K)).IsPrime := RingHom.ker_isPrime _
   ext s
   rw [toAlgHom_apply]
   exact Ideal.ResidueField.liftₐ_algebraMap _ _ _ _ _

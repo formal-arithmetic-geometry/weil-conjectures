@@ -47,7 +47,7 @@ theorem integralClosure_finiteFibre_image_clopen
     let φ := PrimeSpectrum.comap ι
     let β := (RingHom.fst C₁ C₂).comp (e.toRingHom.comp π)
     let T := Set.range (PrimeSpectrum.comap β)
-    T ⊆ φ ⁻¹' U.1 →
+    T ⊆ φ ⁻¹' U.carrier →
       ∃ (f : R' →+* R),
         (∀ b, f (π' b) = π (ι b)) ∧
         IsClopen ((PrimeSpectrum.comap π') ⁻¹' (φ '' T)) ∧
@@ -105,7 +105,7 @@ theorem integralClosure_finiteFibre_image_clopen
     ext q
     constructor
     · rintro ⟨t, ht, heq⟩
-      have hq : φ q ∈ U.1 := heq ▸ hT ht
+      have hq : φ q ∈ U.carrier := heq ▸ hT ht
       let qU : (Spec.map (CommRingCat.ofHom ι) ⁻¹ᵁ U).toScheme := ⟨q, hq⟩
       let tU : (Spec.map (CommRingCat.ofHom ι) ⁻¹ᵁ U).toScheme := ⟨t, hT ht⟩
       have hqt : qU = tU := (Scheme.Hom.homeomorph

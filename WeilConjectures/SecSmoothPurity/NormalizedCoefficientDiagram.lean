@@ -60,7 +60,7 @@ noncomputable def total {R : Sheaf J CommRingCat.{w}} (P Q : Complex R) : Comple
       (PresheafOfModules.{w}
         ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj R).obj) :=
     fun _ _ ↦ PresheafOfModules.hasColimitsOfShape _ _
-  let : HasCoproducts.{0} (Modules R) := fun I ↦ by
+  let : HasCoproducts.{0} (Modules R) := .mk fun I ↦ by
     let : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
         ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj R).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _
@@ -77,7 +77,7 @@ abbrev totalMap {R : Sheaf J CommRingCat.{w}} {P Q P' Q' : Complex R}
       (PresheafOfModules.{w}
         ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj R).obj) :=
     fun _ _ ↦ PresheafOfModules.hasColimitsOfShape _ _
-  let : HasCoproducts.{0} (Modules R) := fun I ↦ by
+  let : HasCoproducts.{0} (Modules R) := .mk fun I ↦ by
     let : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
         ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj R).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _

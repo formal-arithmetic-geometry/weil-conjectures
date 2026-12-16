@@ -50,7 +50,7 @@ theorem exists_smith_pow {A : Type u} [CommRing A] [IsDomain A]
   let f := F.mulVecLin
   obtain ⟨r, snf⟩ := (LinearMap.range f).smithNormalForm (Pi.basisFun A (Fin n))
   have hrank : r = F.rank := by
-    change r = Module.finrank A (LinearMap.range f)
+    rw [← Matrix.finrank_range_mulVecLin]
     exact by simpa using (Module.finrank_eq_card_basis snf.bN).symm
   have hrn : r ≤ n := by
     simpa using Fintype.card_le_of_injective snf.f snf.f.injective
@@ -138,7 +138,7 @@ theorem exists_smith_pow {A : Type u} [CommRing A] [IsDomain A]
       simp [Module.Basis.equivFun_symm_apply]
     have hv' := congrFun hv i
     simpa only [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply,
-      LinearMap.comp_apply, LinearEquiv.coe_coe, hb, Module.Basis.equivFun_apply] using hv'
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hb, Module.Basis.equivFun_apply] using hv'
   intro i j
   rw [hD]
   by_cases hj : j.val < r
@@ -149,15 +149,15 @@ theorem exists_smith_pow {A : Type u} [CommRing A] [IsDomain A]
           congrArg (fun a ↦ f (bSrc a)) hj'
         _ = _ := by rw [hSrc, hfS, himage]
     rw [hf, map_smul, Module.Basis.repr_self]
-    simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    simp only [smul_apply, Finsupp.single_apply, smul_eq_mul]
     by_cases hi : i.val = j.val
-    · have hij : Fin.castLE hrn ⟨j.val, hj⟩ = i := Fin.ext hi.symm
+    · have hij : i = Fin.castLE hrn ⟨j.val, hj⟩ := Fin.ext hi
       rw [ite_eq_left hij, mul_one, dite_eq_left ⟨hi, by omega⟩]
       congr 2
       exact Fin.ext hi.symm
-    · have hij : Fin.castLE hrn ⟨j.val, hj⟩ ≠ i := by
+    · have hij : i ≠ Fin.castLE hrn ⟨j.val, hj⟩ := by
         intro h
-        exact hi (congrArg Fin.val h).symm
+        exact hi (congrArg Fin.val h)
       rw [ite_eq_right hij, mul_zero, dite_eq_right (fun h ↦ hi h.1)]
   · obtain ⟨a, ha⟩ : ∃ a : Fin k, j = Fin.cast hsize' (Fin.natAdd r a) := by
       refine ⟨⟨j.val - r, by omega⟩, ?_⟩
@@ -165,7 +165,7 @@ theorem exists_smith_pow {A : Type u} [CommRing A] [IsDomain A]
       simp only [Fin.val_cast, Fin.val_natAdd]
       omega
     rw [ha, hSrcK, hfK, map_zero]
-    simp only [Finsupp.zero_apply, Fin.val_cast, Fin.val_natAdd]
+    simp only [zero_apply, Fin.val_cast, Fin.val_natAdd]
     split_ifs with h
     · omega
     · rfl

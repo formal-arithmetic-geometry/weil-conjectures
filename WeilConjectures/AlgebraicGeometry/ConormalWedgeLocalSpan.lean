@@ -60,7 +60,7 @@ pullback-unit images of ideal sections on a fixed ambient affine chart (Stacks, 
 -/
 theorem conormal_wedge_mem_span_locally
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i] (n : ℕ)
-    (V : Y.affineOpens) (W : Z.Opens) (hW : W ≤ i ⁻¹ᵁ V.1)
+    (V : Y.affineOpens) (W : Z.Opens) (hW : W ≤ i ⁻¹ᵁ V.val)
     (a : Fin n → ((Scheme.Modules.tensorPullback i).obj i.ker.toModules).val.obj (op W))
     (x : Z) (hx : x ∈ W) :
     let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
@@ -70,10 +70,10 @@ theorem conormal_wedge_mem_span_locally
     ∃ (W' : Z.Opens) (hW' : W' ≤ W), x ∈ W' ∧
       E.val.map (homOfLE hW').op (wedge (M := N) (r := n) (U := W) a) ∈
         Submodule.span (Z.presheaf.obj (op W'))
-          (Set.range (fun b : Fin n → i.ker.toModules.val.obj (op V.1) ↦
+          (Set.range (fun b : Fin n → i.ker.toModules.val.obj (op V.val) ↦
             wedge (M := N) (r := n) (U := W')
               (fun j ↦ N.val.map (homOfLE (hW'.trans hW)).op
-                (η.val.app (op V.1) (b j))))) := by
+                (η.val.app (op V.val) (b j))))) := by
   classical
   dsimp only
   let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
@@ -88,18 +88,18 @@ theorem conormal_wedge_mem_span_locally
     i.ker.toModules
   have hqc := (Scheme.Modules.affine_conormal_sections.{u, u} i).1
   let : N.IsQuasicoherent := hqc
-  let O := i ⁻¹ᵁ V.1
-  have hO : IsAffineOpen O := V.2.preimage i
+  let O := i ⁻¹ᵁ V.val
+  have hO : IsAffineOpen O := V.property.preimage i
   obtain ⟨f, hfW, hxf⟩ := hO.exists_basicOpen_le ⟨x, hx⟩ (hW hx)
   let D := Z.basicOpen f
   have hDO : D ≤ O := Z.basicOpen_le f
-  have hglob : Function.Surjective (η.val.app (op V.1)) := by
+  have hglob : Function.Surjective (η.val.app (op V.val)) := by
     obtain ⟨e, he⟩ := (Scheme.Modules.affine_conormal_sections.{u, u} i).2
-      V (Γ(Y, V.1) : Type u) (RingEquiv.refl _) (i.ker.ideal V) (by
+      V (Γ(Y, V.val) : Type u) (RingEquiv.refl _) (i.ker.ideal V) (by
         simp)
     intro q
     obtain ⟨a, ha⟩ := (i.ker.ideal V).toCotangent_surjective (e.symm q)
-    have ha' : (a : Γ(Y, V.1)) ∈ Set.range (i.ker.toModulesι.app V.1) := by
+    have ha' : (a : Γ(Y, V.val)) ∈ Set.range (i.ker.toModulesι.app V.val) := by
       rw [i.ker.range_toModulesι_app V]
       exact a.property
     obtain ⟨b, hb⟩ := ha' 
@@ -122,14 +122,14 @@ theorem conormal_wedge_mem_span_locally
     rfl
   have hfac (j : Fin n) : N.val.map (homOfLE hfW).op (a j) =
       ((u j)⁻¹ : (Z.presheaf.obj (op D))ˣ) •
-        N.val.map (homOfLE hDO).op (η.val.app (op V.1) (b j)) := by
+        N.val.map (homOfLE hDO).op (η.val.app (op V.val) (b j)) := by
     rw [hb j, ht j, ← hu j]
     exact (inv_smul_smul (u j) _).symm
   refine ⟨D, hfW, hxf, ?_⟩
   rw [exterior_section_map N n (homOfLE hfW)]
   have htuple : (fun j ↦ N.val.map (homOfLE hfW).op (a j)) =
       (fun j ↦ (↑((u j)⁻¹) : Z.presheaf.obj (op D)) •
-        N.val.map (homOfLE hDO).op (η.val.app (op V.1) (b j))) := by
+        N.val.map (homOfLE hDO).op (η.val.app (op V.val) (b j))) := by
     funext j
     exact hfac j
   rw [htuple, exterior_section_smul]

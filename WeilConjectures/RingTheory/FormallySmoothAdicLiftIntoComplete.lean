@@ -54,7 +54,7 @@ theorem FormallySmoothAdic.exists_lift_into_complete
   have hdiag (b : ℕ) : J ^ (b * t) ⊔ I ^ b ≤ I ^ b := by
     apply sup_le _ le_rfl
     rw [Nat.mul_comm, pow_mul]
-    exact pow_le_pow_left' hJI b
+    exact pow_le_pow_left hJI b
   let d (b : ℕ) : S →ₐ[R] A ⧸ I ^ b :=
     (Ideal.Quotient.factorₐ R (hdiag b)).comp (F (b * t) b)
   have hd {b c : ℕ} (hbc : b ≤ c) :
@@ -126,7 +126,7 @@ theorem FormallySmoothAdic.exists_lift_into_complete
           · exact (pow_succ J k).symm.le.trans le_sup_right
   have hbound : (n ^ (r * t)).map f.toRingHom ≤ I := by
     rw [pow_mul, Ideal.map_pow]
-    exact (pow_le_pow_left' hnr t).trans ((hpow t).trans (sup_le le_rfl hJI))
+    exact (pow_le_pow_left hnr t).trans ((hpow t).trans (sup_le le_rfl hJI))
   intro x hx
   exact hbound (Ideal.mem_map_of_mem f.toRingHom hx)
 

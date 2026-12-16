@@ -168,16 +168,16 @@ private theorem image_free_slice_isQuasicoherent_isFiniteType (X : Scheme.{u}) (
 with it on a compact open where it is already of finite type (Stacks, Tag 01PF). -/
 theorem exists_finiteType_affine_capture
     (X : Scheme.{u}) (V : X.affineOpens) (K : X.Opens)
-    (hK : IsCompact (K : Set X)) (hKV : K ≤ V.1)
+    (hK : IsCompact (K : Set X)) (hKV : K ≤ V.val)
     (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [H.IsQuasicoherent]
     [(H.over K).IsFiniteType] :
-    ∃ Q : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V.1),
-      Q.IsQuasicoherent ∧ Q.IsFiniteType ∧ ∃ (ι : Q ⟶ H.over V.1),
+    ∃ Q : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V.val),
+      Q.IsQuasicoherent ∧ Q.IsFiniteType ∧ ∃ (ι : Q ⟶ H.over V.val),
         Mono ι ∧ IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace)
           (homOfLE hKV)).map ι) := by
   obtain ⟨n, φ, hφ⟩ := exists_finiteType_affine_generators X V K hK hKV H
-  obtain ⟨hqc, hft⟩ := image_free_slice_isQuasicoherent_isFiniteType X V.1 n φ
-    (SheafOfModules.isQuasicoherent_over H V.1)
+  obtain ⟨hqc, hft⟩ := image_free_slice_isQuasicoherent_isFiniteType X V.val n φ
+    (SheafOfModules.isQuasicoherent_over H V.val)
   refine ⟨Abelian.image φ, hqc, hft, Abelian.image.ι φ, inferInstance, ?_⟩
   have := overMap_preservesMonomorphisms X hKV
   exact isIso_map_image_ι _ φ hφ

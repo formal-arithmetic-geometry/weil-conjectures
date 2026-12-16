@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.TensorProduct.Free
 public import WeilConjectures.AlgebraicGeometry.AffineSpaceEmbedding
 public import WeilConjectures.AlgebraicGeometry.PolynomialAffineHyperplane
 public import WeilConjectures.AlgebraicGeometry.ZeroLocusSubschemeRegular
+public import Mathlib.RingTheory.RingHom.EssFiniteType
 
 /-!
 # Smooth uniformizers at codimension one regular points
@@ -42,7 +43,7 @@ theorem Module.Projective.exists_linearMap_apply_eq_one {R M : Type*} [CommRing 
   obtain ⟨s, hs⟩ := Module.projective_def'.mp ‹_›
   by_cases h : ∃ i, IsUnit (s v i)
   · obtain ⟨i, hi⟩ := h
-    refine ⟨(↑hi.unit⁻¹ : R) • (Finsupp.lapply i ∘ₗ s), ?_⟩
+    refine ⟨(↑hi.unit⁻¹ : R) • (FunLike.evalLinearMap R (M →₀ R) i ∘ₗ s), ?_⟩
     simp
   · push Not at h
     refine (hv ?_).elim

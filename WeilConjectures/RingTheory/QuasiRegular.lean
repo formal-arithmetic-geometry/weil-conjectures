@@ -120,7 +120,7 @@ lemma coeff_mem_of_eval_mem_pow_succ_of_eval_eq_zero {n : ℕ} {a : Fin n → R}
     exact Ideal.sum_mem _ fun i _ ↦ by
       rw [coeff_C_mul]; exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨i, rfl⟩)
   have h3 := I.add_mem h1 h2
-  rwa [coeff_sub, sub_add_cancel] at h3
+  simpa using h3
 
 /-- **Regular sequences are quasi-regular.** Let `a₀, …, a_{n-1}` be regular, read from the end
 (`MvPolynomial.IsRevRegular`), and `I = (a₀, …, a_{n-1})`. If `F` is homogeneous of degree `d` and
@@ -233,7 +233,7 @@ theorem coeff_mem_of_eval_mem_pow_succ : ∀ {n : ℕ} {a : Fin n → R}, IsRevR
       have hQ0I (t : Fin n →₀ ℕ) : (P.coeff 0).coeff t ∈ I := by
         have h1 := hJI (hQ t)
         have h2 : a 0 * H.coeff t ∈ I := Ideal.mul_mem_right _ _ ha0I
-        simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul] at h1
+        simp only [AddMonoidAlgebra.coeff_add, add_apply, coeff_C_mul] at h1
         simpa using I.sub_mem h1 h2
       rw [← Finsupp.cons_tail m]
       cases h : m 0 with

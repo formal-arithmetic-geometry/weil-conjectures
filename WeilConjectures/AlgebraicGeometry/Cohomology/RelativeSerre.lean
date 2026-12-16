@@ -235,11 +235,11 @@ theorem isFinitePresentation_higherDirectImage_zero_of_projectiveSpace (G : Y'.M
     have := finite_sections_top_of_finite (((higherDirectImage π 0).obj G).restrict g)
     have := isQuasicoherent_higherDirectImage π G 0
     exact exists_presentation_isFinite _
-  have (V : Y.affineOpens) : IsOpenImmersion (IsAffineOpen.fromSpec (U := V.1) V.2) :=
-    IsAffineOpen.isOpenImmersion_fromSpec V.2
-  choose P _ using fun V : Y.affineOpens ↦ hP V.1 V.2
+  have (V : Y.affineOpens) : IsOpenImmersion (IsAffineOpen.fromSpec (U := V.val) V.property) :=
+    IsAffineOpen.isOpenImmersion_fromSpec V.property
+  choose P _ using fun V : Y.affineOpens ↦ hP V.val V.property
   refine isFinitePresentation_of_iSup_opensRange_eq_top _ _ ?_ P
-  exact (iSup_congr fun V ↦ IsAffineOpen.opensRange_fromSpec V.2).trans
+  exact (iSup_congr fun V ↦ IsAffineOpen.opensRange_fromSpec V.property).trans
     (iSup_affineOpens_eq_top Y)
 
 end AlgebraicGeometry.Scheme.Modules

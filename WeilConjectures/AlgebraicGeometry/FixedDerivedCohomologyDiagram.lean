@@ -6,7 +6,7 @@ Authors: Bin Wu
 
 module
 public import WeilConjectures.AlgebraicGeometry.EtaleComplexPullbackTransport
-import WeilConjectures.AlgebraicGeometry.EtaleComplexPullbackCoherence
+import all WeilConjectures.AlgebraicGeometry.EtaleComplexPullbackCoherence
 import all WeilConjectures.AlgebraicGeometry.RawAffineComplexSystemMapCoherence
 
 /-! # Canonical cohomology diagram for a fixed derived coefficient -/
@@ -135,7 +135,24 @@ theorem exists_fixedDerivedCohomologyDiagram {I : Type u} [SmallCategory I]
   let G := (Functor.const Iᵒᵖ).obj CY
   let eG := presentationConeIso D c t p hp C
   let L : Cocone G := constCocone Iᵒᵖ CY
-  obtain ⟨hid, hcomp, hG⟩ := presentation_pullback_coherence T D c t p hp C
+  obtain ⟨-, hcomp, hG⟩ := presentation_pullback_coherence T D c t p hp C
+  have hid' : ∀ i, φ (𝟙 i) =
+      (NatIso.mapHomologicalComplex
+        (eqToIso (congrArg (upperStar AddCommGrpCat.{u + 1}) (D.map_id i)))
+        (ComplexShape.up ℤ)).hom.app (F i) ≫
+      (NatIso.mapHomologicalComplex (upperStarId AddCommGrpCat.{u + 1} (D.obj i))
+        (ComplexShape.up ℤ)).hom.app (F i) := by
+    intro i
+    apply HomologicalComplex.hom_ext
+    intro m
+    change (upperStarComp AddCommGrpCat.{u + 1} (D.map (𝟙 i)) (t.app i) (t.app i)
+      ((Category.comp_id (t.app i)).symm.trans (t.naturality (𝟙 i)).symm)).inv.app
+        (C.X m) =
+      (eqToIso (congrArg (upperStar AddCommGrpCat.{u + 1}) (D.map_id i))).hom.app
+        ((upperStar AddCommGrpCat.{u + 1} (t.app i)).obj (C.X m)) ≫
+      (upperStarId AddCommGrpCat.{u + 1} (D.obj i)).hom.app
+        ((upperStar AddCommGrpCat.{u + 1} (t.app i)).obj (C.X m))
+    exact unit_comparison (D.map (𝟙 i)) (D.map_id i) (t.app i) _ (C.X m)
   have hF (i : I) : CochainComplex.plus _ (F i) := by
     change CochainComplex.plus _ (presentationPullback (t.app i) C)
     refine ⟨a, ?_⟩
@@ -150,7 +167,7 @@ theorem exists_fixedDerivedCohomologyDiagram {I : Type u} [SmallCategory I]
     exact (upperStar AddCommGrpCat.{u + 1} p).map_isZero
       (C.isZero_of_isStrictlyGE a r hr)
   obtain ⟨H, B, eC, eCY, hmC, hsC⟩ := complexCohomologyDiagram
-    D c F hF φ hid hcomp G eG hG L hCY n
+    D c F hF φ hid' hcomp G eG hG L hCY n
   let e := fun i ↦ eC i ≪≫ (presentationRepresentativeIso (t.app i) q n).symm
   let eY := eCY ≪≫ (presentationRepresentativeIso p q n).symm
   refine ⟨⟨H, B, e, eY, ?_, ?_⟩⟩

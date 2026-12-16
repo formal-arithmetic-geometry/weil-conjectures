@@ -486,7 +486,7 @@ set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma leftAdjoint_of_coefficientIso (F : PadicAlgCl.FiniteIntermediateField l)
     {Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}} [MonObj Λ'] [IsCommMonObj Λ']
-    (a : Profinite.continuousMapRingObj.{u} F.1 ⟶ Λ') [IsMonHom a] [IsIso a]
+    (a : Profinite.continuousMapRingObj.{u} F.val ⟶ Λ') [IsMonHom a] [IsIso a]
     (T U : Base k) (h : T.scheme ⟶ U.scheme) [h.IsOver (Spec (.of k))] :
     (boundedConstructibleUpperStar Λ' l (Base.map T U h)).IsLeftAdjoint := by
   have hflat (X : Scheme.{u}) :
@@ -542,12 +542,12 @@ theorem fieldUpperStar_isLeftAdjoint (T U : Base k) (h : T.scheme ⟶ U.scheme)
   let σ := i.equivFieldRange
   have : FiniteDimensional ℚ_[l] i.fieldRange := σ.toLinearEquiv.finiteDimensional
   let F : PadicAlgCl.FiniteIntermediateField l := ⟨i.fieldRange, inferInstance⟩
-  let ea : F.1 ≃ₐ[ℚ_[l]] E := σ.symm.trans es
+  let ea : F.val ≃ₐ[ℚ_[l]] E := σ.symm.trans es
   have hc : Continuous ea :=
     he.continuous.comp (LinearMap.continuous_of_finiteDimensional σ.symm.toLinearMap)
   have hci : Continuous ea.symm :=
     (LinearMap.continuous_of_finiteDimensional σ.toLinearMap).comp hei.continuous
-  let q : Profinite.continuousMapRingSheaf.{u} F.1 ≅
+  let q : Profinite.continuousMapRingSheaf.{u} F.val ≅
       Profinite.continuousCoefficientRingSheaf E :=
     { hom := ⟨
         { app := fun _ ↦ RingCat.ofHom

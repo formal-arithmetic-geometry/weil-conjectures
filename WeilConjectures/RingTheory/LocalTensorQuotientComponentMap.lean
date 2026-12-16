@@ -47,56 +47,56 @@ theorem tensor_quotient_component_map
     let m := IsLocalRing.maximalIdeal A
     ∃ φ : ((Localization.AtPrime p ⧸ (m ^ n)) ⊗[R] S) →ₗ[R]
         (∀ q : p.primesOver S,
-          (Localization.AtPrime q.1 ⧸ (m ^ n).map
-            (Localization.localRingHom p q.1 (algebraMap R S)
-              (Ideal.LiesOver.over (P := q.1) (p := p))))) ,
+          (Localization.AtPrime q.val ⧸ (m ^ n).map
+            (Localization.localRingHom p q.val (algebraMap R S)
+              (Ideal.LiesOver.over (P := q.val) (p := p))))) ,
       Function.Injective φ ∧
         ∀ (r : A) (s : S) (q : p.primesOver S),
           φ ((Ideal.Quotient.mk (m ^ n) r) ⊗ₜ[R] s) q =
             Ideal.Quotient.mk ((m ^ n).map
-              (Localization.localRingHom p q.1 (algebraMap R S)
-                (Ideal.LiesOver.over (P := q.1) (p := p))))
-              (Localization.localRingHom p q.1 (algebraMap R S)
-                (Ideal.LiesOver.over (P := q.1) (p := p)) r *
-                algebraMap S (Localization.AtPrime q.1) s) := by
+              (Localization.localRingHom p q.val (algebraMap R S)
+                (Ideal.LiesOver.over (P := q.val) (p := p))))
+              (Localization.localRingHom p q.val (algebraMap R S)
+                (Ideal.LiesOver.over (P := q.val) (p := p)) r *
+                algebraMap S (Localization.AtPrime q.val) s) := by
   classical
   let A := Localization.AtPrime p
   let m := IsLocalRing.maximalIdeal A
   let B := A ⊗[R] S
   let := Algebra.TensorProduct.rightAlgebra (R := R) (A := A) (B := S)
   let I := (m ^ n).map (algebraMap A B)
-  let f (q : p.primesOver S) : A →ₐ[R] Localization.AtPrime q.1 :=
-    { toRingHom := Localization.localRingHom p q.1 (algebraMap R S)
-        (Ideal.LiesOver.over (P := q.1) (p := p))
+  let fr (q : p.primesOver S) : A →+* Localization.AtPrime q.val :=
+    Localization.localRingHom p q.val (algebraMap R S) (Ideal.LiesOver.over (P := q.val) (p := p))
+  let f (q : p.primesOver S) : A →ₐ[R] Localization.AtPrime q.val :=
+    { toRingHom := fr q
       commutes' := fun r ↦ by
-        change Localization.localRingHom p q.1 (algebraMap R S)
-          (Ideal.LiesOver.over (P := q.1) (p := p)) (algebraMap R A r) = _
+        change Localization.localRingHom p q.val (algebraMap R S)
+          (Ideal.LiesOver.over (P := q.val) (p := p)) (algebraMap R A r) = _
         rw [Localization.localRingHom_to_map]
-        exact (IsScalarTower.algebraMap_apply R S (Localization.AtPrime q.1) r).symm }
-  let ψ (q : p.primesOver S) : B →ₐ[R] Localization.AtPrime q.1 :=
+        exact (IsScalarTower.algebraMap_apply R S (Localization.AtPrime q.val) r).symm }
+  let ψ (q : p.primesOver S) : B →ₐ[R] Localization.AtPrime q.val :=
     Algebra.TensorProduct.lift (f q) (IsScalarTower.toAlgHom R S _)
       (fun _ _ ↦ Commute.all _ _)
   have hψ (q : p.primesOver S) :
       (ψ q).toRingHom.comp (algebraMap A B) = (f q).toRingHom := by
     ext a
     simp [ψ, B]
-  have hI (q : p.primesOver S) : I.map (ψ q).toRingHom = (m ^ n).map (f q) := by
+  have hI (q : p.primesOver S) : I.map (ψ q).toRingHom = (m ^ n).map (fr q) := by
     dsimp only [I]
     rw [Ideal.map_map, hψ]
-    rfl
   let g (q : p.primesOver S) :
-      B ⧸ I →ₐ[R] Localization.AtPrime q.1 ⧸ (m ^ n).map (f q) :=
+      B ⧸ I →ₐ[R] Localization.AtPrime q.val ⧸ (m ^ n).map (fr q) :=
     Ideal.quotientMapₐ _ (ψ q) (Ideal.map_le_iff_le_comap.mp (hI q).le)
   let e := Algebra.TensorProduct.quotientTensorEquiv (R := R) R S A (m ^ n)
   let φ : (A ⧸ m ^ n) ⊗[R] S →ₗ[R]
-      (∀ q : p.primesOver S, Localization.AtPrime q.1 ⧸ (m ^ n).map (f q)) :=
+      (∀ q : p.primesOver S, Localization.AtPrime q.val ⧸ (m ^ n).map (fr q)) :=
     (LinearMap.pi fun q ↦ (g q).toLinearMap).comp e.toLinearMap
   refine ⟨φ, ?_, ?_⟩
   · have hlocal (b : B) (hb : ∀ q, ψ q b ∈ I.map (ψ q).toRingHom) : b ∈ I := by
       apply Ideal.mem_of_localization_maximal
       intro P hP
       let q := P.comap (algebraMap S B)
-      have hq : q.IsPrime := Ideal.comap_isPrime _ P
+      have hq : q.IsPrime := Ideal.comap_isPrime P _
       let := hq
       have hPA : P.comap (algebraMap A B) = m :=
         IsLocalRing.eq_maximalIdeal
@@ -139,13 +139,13 @@ theorem tensor_quotient_component_map
     have hz : g q (Ideal.Quotient.mk I b) = 0 := by
       rw [hb, map_sub]
       exact sub_eq_zero.mpr (congrFun hxy q)
-    change Ideal.Quotient.mk ((m ^ n).map (f q)) (ψ q b) = 0 at hz
+    change Ideal.Quotient.mk ((m ^ n).map (fr q)) (ψ q b) = 0 at hz
     rw [hI]
     exact Ideal.Quotient.eq_zero_iff_mem.mp hz
   · intro r s q
     change g q (e ((Ideal.Quotient.mk (m ^ n) r) ⊗ₜ[R] s)) = _
     rw [Algebra.TensorProduct.quotientTensorEquiv_apply_tmul]
-    change Ideal.Quotient.mk ((m ^ n).map (f q)) (ψ q (r ⊗ₜ[R] s)) = _
+    change Ideal.Quotient.mk ((m ^ n).map (fr q)) (ψ q (r ⊗ₜ[R] s)) = _
     rw [Algebra.TensorProduct.lift_tmul]
     rfl
 

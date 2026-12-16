@@ -52,30 +52,30 @@ private theorem unit_zero_iff {X Y : Scheme.{u}} (g : X ⟶ Y)
 
 private theorem unit_zero_iff_tensor {X Y : Scheme.{u}} (g : X ⟶ Y)
     (G : Y.Modules) (hG : G.IsQuasicoherent) (V : Y.affineOpens)
-    (W : X.affineOpens) (hW : W.1 = g ⁻¹ᵁ V.1)
+    (W : X.affineOpens) (hW : W.val = g ⁻¹ᵁ V.val)
     (a : Scheme.Modules.tensorPullback g ⊣ Scheme.Modules.pushforward g)
-    (s : Γ(G, V.1)) :
-    letI : Algebra Γ(Y, V.1) Γ(X, W.1) :=
-      (g.appLE V.1 W.1 hW.le).hom.toAlgebra
-    (a.unit.app G).val.app (op V.1) s = 0 ↔
-      TensorProduct.tmul Γ(Y, V.1) (1 : Γ(X, W.1)) s = 0 := by
+    (s : Γ(G, V.val)) :
+    letI : Algebra Γ(Y, V.val) Γ(X, W.val) :=
+      (g.appLE V.val W.val hW.le).hom.toAlgebra
+    (a.unit.app G).val.app (op V.val) s = 0 ↔
+      TensorProduct.tmul Γ(Y, V.val) (1 : Γ(X, W.val)) s = 0 := by
   classical
   dsimp only
-  let : Algebra Γ(Y, V.1) Γ(X, W.1) :=
-    (g.appLE V.1 W.1 hW.le).hom.toAlgebra
+  let : Algebra Γ(Y, V.val) Γ(X, W.val) :=
+    (g.appLE V.val W.val hW.le).hom.toAlgebra
   obtain ⟨c, hc, _, hp, _⟩ :=
     Scheme.Modules.exists_tensorPullback_affine_sections g V W hW.le
-  let e := TensorProduct.comm Γ(Y, V.1) Γ(X, W.1) Γ(G, V.1)
+  let e := TensorProduct.comm Γ(Y, V.val) Γ(X, W.val) Γ(G, V.val)
   let b := Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction g)
-  have ht : c G hG (TensorProduct.tmul Γ(Y, V.1) s (1 : Γ(X, W.1))) =
+  have ht : c G hG (TensorProduct.tmul Γ(Y, V.val) s (1 : Γ(X, W.val))) =
       ((Scheme.Modules.tensorPullback g).obj G).presheaf.map (homOfLE hW.le).op
-        ((b.unit.app G).val.app (op V.1) s) := by
+        ((b.unit.app G).val.app (op V.val) s) := by
     simpa only [one_smul] using hp G hG s 1
-  have hzero : c G hG (TensorProduct.tmul Γ(Y, V.1) s (1 : Γ(X, W.1))) = 0 ↔
-      TensorProduct.tmul Γ(Y, V.1) s (1 : Γ(X, W.1)) = 0 := by
+  have hzero : c G hG (TensorProduct.tmul Γ(Y, V.val) s (1 : Γ(X, W.val))) = 0 ↔
+      TensorProduct.tmul Γ(Y, V.val) s (1 : Γ(X, W.val)) = 0 := by
     exact (hc G hG).1.eq_iff' (map_zero (c G hG))
-  have hcomm : TensorProduct.tmul Γ(Y, V.1) s (1 : Γ(X, W.1)) = 0 ↔
-      TensorProduct.tmul Γ(Y, V.1) (1 : Γ(X, W.1)) s = 0 := by
+  have hcomm : TensorProduct.tmul Γ(Y, V.val) s (1 : Γ(X, W.val)) = 0 ↔
+      TensorProduct.tmul Γ(Y, V.val) (1 : Γ(X, W.val)) s = 0 := by
     constructor
     · intro h
       have := congrArg e.symm h
@@ -84,7 +84,7 @@ private theorem unit_zero_iff_tensor {X Y : Scheme.{u}} (g : X ⟶ Y)
       have := congrArg e h
       simpa only [e, TensorProduct.comm_tmul, map_zero] using this
   rw [← hcomm, ← hzero, ht]
-  rw [unit_zero_iff g G V.1 s a
+  rw [unit_zero_iff g G V.val s a
     (Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction g))]
   have hmap : Function.Injective
       (((Scheme.Modules.tensorPullback g).obj G).presheaf.map (homOfLE hW.le).op) := by
@@ -185,13 +185,13 @@ theorem section_affine_open_zero_at_stage
   let W : (pullback f (c.π.app (op i))).affineOpens := ⟨(pullback.fst f (c.π.app (op i))) ⁻¹ᵁ U,
       hU.preimage (pullback.fst f (c.π.app (op i)))⟩
   let g := baseChangeMap f (AffineBaseChangeChart.projection R i j hij c j₀)
-  have hW : W.1 = g ⁻¹ᵁ V.1 := by
+  have hW : W.val = g ⁻¹ᵁ V.val := by
     dsimp [W, V, g, AffineBaseChangeChart.projection, AffineBaseChangeChart.stage]
     simp [← Scheme.Hom.comp_preimage, baseChangeMap]
   have hy' := (unit_zero_iff_tensor g G hG_qc V W hW adjlim y).mp hy
   obtain ⟨l, hjl, hl⟩ :=
-    @cocone_tensor_one_zero_at_stage J _ _ F B hB j₀ Γ(G, V.1)
-      (inferInstance : AddCommGroup Γ(G, V.1)) (G.val.obj (op V.1)).isModule y hy'
+    @cocone_tensor_one_zero_at_stage J _ _ F B hB j₀ Γ(G, V.val)
+      (inferInstance : AddCommGroup Γ(G, V.val)) (G.val.obj (op V.val)).isModule y hy'
   let gl := baseChangeMap f
     (AffineBaseChangeChart.transition R i j hij (homOfLE hjl : j₀ ⟶ l))
   let : IsAffineHom (AffineBaseChangeChart.stage R i j hij l).hom :=
@@ -203,7 +203,7 @@ theorem section_affine_open_zero_at_stage
   let Wl : (pullback f (AffineBaseChangeChart.stage R i j hij l).hom).affineOpens :=
     ⟨AffineBaseChangeChart.chart R i f j hij U l,
       hU.preimage (pullback.fst f (AffineBaseChangeChart.stage R i j hij l).hom)⟩
-  have hWl : Wl.1 = gl ⁻¹ᵁ V.1 := by
+  have hWl : Wl.val = gl ⁻¹ᵁ V.val := by
     dsimp [Wl, V, gl, AffineBaseChangeChart.chart,
       AffineBaseChangeChart.transition, AffineBaseChangeChart.stage]
     simp [← Scheme.Hom.comp_preimage, baseChangeMap]

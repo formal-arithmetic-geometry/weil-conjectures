@@ -66,9 +66,9 @@ lemma eq_zero_of_upperStar_map_eq_zero_of_specializes (k : W ⟶ Y) [h : WeaklyE
     congrArg (fun φ ↦ φ.hom.app (op b)) hres
   have h2 := congrArg (fun φ ↦ φ x) (ψ.hom.naturality ε.op)
   simp only [h1] at h2
-  have hz : ∀ p, c.down.1 ((pullback.fst U.hom k).base p) = 0 := by
+  have hz : ∀ p, c.down.val ((pullback.fst U.hom k).base p) = 0 := by
     intro p
-    have := congrArg (fun y ↦ y.down.1 p) h2
+    have := congrArg (fun y ↦ y.down.val p) h2
     simp only [comp_zero] at this
     exact this.symm
   -- every point of `U` specializes from a point of `U ×_Y W`
@@ -77,7 +77,7 @@ lemma eq_zero_of_upperStar_map_eq_zero_of_specializes (k : W ⟶ Y) [h : WeaklyE
   obtain ⟨w, hw⟩ := hk (U.hom.base y)
   obtain ⟨y', hy', hy'w⟩ := Flat.generalizingMap U.hom hw
   obtain ⟨p, hp1, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := U.hom) (g := k) y' w hy'w
-  rw [← (hy'.map c.down.1.continuous).eq, ← hp1, hz p]
+  rw [← (hy'.map c.down.val.continuous).eq, ← hp1, hz p]
   rfl
 
 /-- **Morphisms into a lisse sheaf are detected on a generizing open.** Let `k : W ⟶ Y` be

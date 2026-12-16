@@ -69,8 +69,8 @@ theorem bijective_tensorRight [IsModuleTopology R (M ⊗[R] N)] {κ : Type*} [Fi
       ext i x
       have hx := congrArg (fun g : C(U, M ⊗[R] N) ↦ g x) ht
       rw [ht'] at hx
-      simp only [map_sum, ContinuousMap.coe_sum, Finset.sum_apply, tensorRight_tmul_apply,
-        ContinuousMap.zero_apply] at hx
+      simp only [map_sum, FunLike.coe_sum, Finset.sum_apply, tensorRight_tmul_apply,
+        zero_apply] at hx
       have := TensorProduct.sum_tmul_basis_right_eq_zero b
         (Finsupp.equivFunOnFinite.symm fun i ↦ e' t i x) (by
           rw [Finsupp.sum_fintype _ _ (by simp)]
@@ -80,11 +80,11 @@ theorem bijective_tensorRight [IsModuleTopology R (M ⊗[R] N)] {κ : Type*} [Fi
     simp
   · let e := TensorProduct.equivFinsuppOfBasisRight (M := M) b
     let c (i : κ) : M ⊗[R] N →ₗ[R] M :=
-      Finsupp.lapply i ∘ₗ e.toLinearMap
+      FunLike.evalLinearMap R (κ →₀ M) i ∘ₗ e.toLinearMap
     let g' (i : κ) : C(U, M) := ⟨fun x ↦ c i (g x),
       (IsModuleTopology.continuous_of_linearMap (c i)).comp g.continuous⟩
     refine ⟨∑ i, g' i ⊗ₜ b i, ext fun x ↦ ?_⟩
-    rw [map_sum, ContinuousMap.coe_sum, Finset.sum_apply]
+    rw [map_sum, FunLike.coe_sum, Finset.sum_apply]
     simp only [tensorRight_tmul_apply]
     conv_rhs => rw [← e.symm_apply_apply (g x), TensorProduct.equivFinsuppOfBasisRight_symm_apply,
       Finsupp.sum_fintype _ _ (by simp)]

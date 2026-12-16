@@ -143,7 +143,7 @@ theorem Scheme.Hom.exists_etale_to_affineSpace_of_isStandardSmoothOfRelativeDime
     rw [RingHom.comp_apply] at this
     have hε : ε (C r) = C (U.topIso.hom r) := by simp [ε]
     rw [Scheme.Hom.resLE_app_top]
-    simp only [ψ, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hε,
+    simp only [ψ, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hε,
       this]
     rfl
   have : Etale (Spec.map (CommRingCat.ofHom ψ)) := HasRingHomProperty.Spec_iff.mpr hψ
@@ -267,7 +267,7 @@ theorem coheight_le_of_etale_mvPolynomial {K : Type u} [Field K] {A : CommRingCa
   have : Etale g := HasRingHomProperty.Spec_iff.mpr hφ
   rw [← g.coheight_apply_of_flat y, ← idealHeight_eq_coheight]
   refine ⟨?_, fun hy ↦ ?_⟩
-  · have h := Ideal.height_le_ringKrullDim_of_ne_top (g y).2.ne_top
+  · have h := Ideal.height_le_ringKrullDim_of_ne_top (g y).isPrime.ne_top
     rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite,
       ringKrullDim_eq_zero_of_field] at h
     simp only [Nat.card_eq_fintype_card, Fintype.card_fin, zero_add] at h
@@ -335,7 +335,7 @@ theorem topologicalKrullDim_eq_of_smoothOfRelativeDimension {K : Type u} [Field 
   refine le_antisymm (topologicalKrullDim_le_of_smoothOfRelativeDimension f n) ?_
   obtain ⟨x⟩ := ‹Nonempty X›
   obtain ⟨V, hV, hx, φ, hφ⟩ := SmoothOfRelativeDimension.exists_etale_mvPolynomial_of_field f n x
-  obtain ⟨M, hM, -⟩ := Ideal.exists_le_maximal _ (hV.primeIdealOf ⟨x, hx⟩).2.ne_top
+  obtain ⟨M, hM, -⟩ := Ideal.exists_le_maximal _ (hV.primeIdealOf ⟨x, hx⟩).isPrime.ne_top
   let y : Spec Γ(X, V) := ⟨M, hM.isPrime⟩
   have := (coheight_le_of_etale_mvPolynomial φ hφ y).2
     ((PrimeSpectrum.isClosed_singleton_iff_isMaximal _).mpr hM)
@@ -645,7 +645,7 @@ theorem Scheme.Hom.mem_smoothLocus_of_isRegularLocalRing {K : Type u} [Field K] 
   have := RingHom.FormallySmooth.respectsIso.2 _ e.symm h
   convert this using 1
   refine RingHom.ext fun a ↦ ?_
-  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
     RingEquiv.apply_symm_apply]
 
 open Limits in

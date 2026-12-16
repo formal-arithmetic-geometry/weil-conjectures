@@ -28,7 +28,7 @@ theorem coherentFormalModule_kernel_stabilized_bound {X : Scheme.{u}} [IsNoether
             F.obj.map (homOfLE (Nat.le_add_right m c)).op)) := by
   classical
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : X.affineOpens ↦ (U.1 : Set X)) (fun U ↦ U.1.isOpen) (by
+    (fun U : X.affineOpens ↦ (U.val : Set X)) (fun U ↦ U.val.isOpen) (by
       intro x _
       obtain ⟨U, hxU, hx, _⟩ := exists_isAffineOpen_mem_and_subset
         (show x ∈ (⊤ : X.Opens) from trivial)
@@ -36,16 +36,16 @@ theorem coherentFormalModule_kernel_stabilized_bound {X : Scheme.{u}} [IsNoether
   choose c hc using coherentFormalModule_kernel_affine_bound I F H α
   refine ⟨s.sup c, ?_⟩
   intro l m h
-  apply module_subobject_eq_on_cover (fun U : s ↦ U.1.1)
+  apply module_subobject_eq_on_cover (fun U : s ↦ U.val.val)
     (by
       intro x
       obtain ⟨U, hx⟩ := Set.mem_iUnion.mp (hs (Set.mem_univ x))
       obtain ⟨hUs, hxU⟩ := Set.mem_iUnion.mp hx
       exact ⟨⟨U, hUs⟩, hxU⟩)
   intro U W hW
-  have hbound : c U.1 ≤ s.sup c := Finset.le_sup U.2
-  have hlocal : m + c U.1 ≤ m + s.sup c := Nat.add_le_add_left hbound m
-  exact (hc U.1 l m (hlocal.trans h) W hW).trans
-    (hc U.1 (m + s.sup c) m hlocal W hW).symm
+  have hbound : c U.val ≤ s.sup c := Finset.le_sup U.property
+  have hlocal : m + c U.val ≤ m + s.sup c := Nat.add_le_add_left hbound m
+  exact (hc U.val l m (hlocal.trans h) W hW).trans
+    (hc U.val (m + s.sup c) m hlocal W hW).symm
 
 end AlgebraicGeometry

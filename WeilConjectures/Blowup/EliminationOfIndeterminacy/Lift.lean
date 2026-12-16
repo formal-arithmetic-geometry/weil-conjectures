@@ -56,7 +56,7 @@ theorem exists_extend_of_lift {X X' Y Bl : Scheme.{u}} {p : Y ⟶ X} {π : X' �
     rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, hεinv]
   have key : ρ ≫ b ≫ V.ι = (π ⁻¹ᵁ V).ι ≫ π := by
     rw [← Category.assoc, hρ, morphismRestrict_ι]
-  have hpt : ∀ y : (π ⁻¹ᵁ V).toScheme, V.ι (b (ρ y)) = π y.1 := by
+  have hpt : ∀ y : (π ⁻¹ᵁ V).toScheme, V.ι (b (ρ y)) = π y.val := by
     intro y
     have h := congr($key y)
     simpa [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply] using h

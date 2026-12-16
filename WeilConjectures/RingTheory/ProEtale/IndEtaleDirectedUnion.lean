@@ -32,7 +32,7 @@ variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (𝒜 : Set (Sub
 /-- The diagram of the members of a family of subalgebras, ordered by inclusion. -/
 @[simps]
 def setDiag : 𝒜 ⥤ CommAlgCat.{u} R where
-  obj A := .of R A.1
+  obj A := .of R A.val
   map h := CommAlgCat.ofHom (Subalgebra.inclusion (Subtype.coe_le_coe.mpr h.le))
   map_id _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl)
   map_comp _ _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl)
@@ -41,9 +41,9 @@ variable {𝒜} (hdir : DirectedOn (· ≤ ·) 𝒜) (hcov : ∀ x, ∃ A ∈ �
 
 include hdir in
 /-- The images of an element in a cocone under the members containing it agree. -/
-lemma cocone_setDiag_eq (c : Cocone (setDiag 𝒜)) {A B : 𝒜} {x : S} (hA : x ∈ A.1)
-    (hB : x ∈ B.1) : (c.ι.app A).hom ⟨x, hA⟩ = (c.ι.app B).hom ⟨x, hB⟩ := by
-  obtain ⟨C, hC, hAC, hBC⟩ := hdir A.1 A.2 B.1 B.2
+lemma cocone_setDiag_eq (c : Cocone (setDiag 𝒜)) {A B : 𝒜} {x : S} (hA : x ∈ A.val)
+    (hB : x ∈ B.val) : (c.ι.app A).hom ⟨x, hA⟩ = (c.ι.app B).hom ⟨x, hB⟩ := by
+  obtain ⟨C, hC, hAC, hBC⟩ := hdir A.val A.property B.val B.property
   have h₁ := congrArg (fun f ↦ f.hom ⟨x, hA⟩) (c.w (homOfLE (show A ≤ ⟨C, hC⟩ from hAC)))
   have h₂ := congrArg (fun f ↦ f.hom ⟨x, hB⟩) (c.w (homOfLE (show B ≤ ⟨C, hC⟩ from hBC)))
   exact h₁.symm.trans h₂
@@ -53,12 +53,12 @@ noncomputable def setDescFun (c : Cocone (setDiag 𝒜)) (x : S) : c.pt :=
   (c.ι.app ⟨(hcov x).choose, (hcov x).choose_spec.1⟩).hom ⟨x, (hcov x).choose_spec.2⟩
 
 include hdir in
-lemma setDescFun_eq (c : Cocone (setDiag 𝒜)) (A : 𝒜) {x : S} (hx : x ∈ A.1) :
+lemma setDescFun_eq (c : Cocone (setDiag 𝒜)) (A : 𝒜) {x : S} (hx : x ∈ A.val) :
     setDescFun hcov c x = (c.ι.app A).hom ⟨x, hx⟩ :=
   cocone_setDiag_eq hdir c _ hx
 
 include hdir hcov in
-lemma exists_mem_of_mem₂ (x y : S) : ∃ A : 𝒜, x ∈ A.1 ∧ y ∈ A.1 := by
+lemma exists_mem_of_mem₂ (x y : S) : ∃ A : 𝒜, x ∈ A.val ∧ y ∈ A.val := by
   obtain ⟨A, hA, hxA⟩ := hcov x
   obtain ⟨B, hB, hyB⟩ := hcov y
   obtain ⟨C, hC, hAC, hBC⟩ := hdir A hA B hB
@@ -99,11 +99,11 @@ include hdir in
 noncomputable def setColimitPresentation : ColimitPresentation 𝒜 (CommAlgCat.of R S) where
   diag := setDiag 𝒜
   ι :=
-    { app A := CommAlgCat.ofHom A.1.val
+    { app A := CommAlgCat.ofHom A.val.val
       naturality _ _ _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl) }
   isColimit :=
     { desc c := CommAlgCat.ofHom (setDescAlgHom hdir hcov c)
-      fac c A := CommAlgCat.hom_ext (AlgHom.ext fun x ↦ setDescFun_eq hdir hcov c A x.2)
+      fac c A := CommAlgCat.hom_ext (AlgHom.ext fun x ↦ setDescFun_eq hdir hcov c A x.property)
       uniq c m hm := by
         refine CommAlgCat.hom_ext (AlgHom.ext fun x ↦ ?_)
         obtain ⟨A, hA, hxA⟩ := hcov x
@@ -119,7 +119,7 @@ theorem Algebra.IndEtale.of_directedOn {R S : Type u} [CommRing R] [CommRing S] 
   obtain ⟨A₀, hA₀, -⟩ := hcov 0
   have : Nonempty 𝒜 := ⟨⟨A₀, hA₀⟩⟩
   have : IsDirected 𝒜 (· ≤ ·) := ⟨fun A B ↦ by
-    obtain ⟨C, hC, hAC, hBC⟩ := hdir A.1 A.2 B.1 B.2
+    obtain ⟨C, hC, hAC, hBC⟩ := hdir A.val A.property B.val B.property
     exact ⟨⟨C, hC⟩, hAC, hBC⟩⟩
   exact ⟨𝒜, inferInstance, inferInstance, Subalgebra.setColimitPresentation hdir hcov,
-    fun A ↦ het A.1 A.2⟩
+    fun A ↦ het A.val A.property⟩

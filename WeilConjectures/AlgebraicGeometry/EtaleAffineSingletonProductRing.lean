@@ -170,7 +170,7 @@ theorem singletonProduct_affine_ring
   let : Algebra Γ(U.left, ⊤) cR.pt := (cR.ι.app (op none)).hom.toAlgebra
   let eA : (⨂[Γ(U.left, ⊤)] (_ : Fin (n + 1)), Γ(W.left, ⊤)) ≃ₐ[Γ(U.left, ⊤)]
       Γ(P.left.left, ⊤) :=
-    AlgEquiv.ofRingEquiv (f := e.commRingCatIsoToRingEquiv)
+    AlgEquiv.ofCommutes (e := e.commRingCatIsoToRingEquiv)
       (fun a ↦ congrArg (fun t ↦ t.hom a) (he (op none)))
   have heq : eA.toAlgHom = PiTensorProduct.liftCommAlgHom (coconeAlgHom cR) := by
     apply PiTensorProduct.algHom_ext

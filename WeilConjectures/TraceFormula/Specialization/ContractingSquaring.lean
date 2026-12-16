@@ -82,9 +82,10 @@ theorem map_comap_expand_span_X_le_sq :
       Ideal.span {(X : k[X])} ^ 2 := by
   rw [Ideal.map_le_iff_le_comap]
   intro a ha
-  rw [Ideal.mem_comap, Ideal.mem_span_singleton, X_dvd_iff, coeff_expand two_pos] at ha
+  rw [Ideal.mem_comap, RingHom.coe_coe, Ideal.mem_span_singleton, X_dvd_iff,
+    coeff_expand two_pos] at ha
   obtain ⟨b, rfl⟩ := X_dvd_iff.mpr (by simpa using ha)
-  rw [Ideal.mem_comap, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
+  rw [Ideal.mem_comap, RingHom.coe_coe, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
   exact ⟨expand k 2 b, by simp⟩
 
 end Polynomial

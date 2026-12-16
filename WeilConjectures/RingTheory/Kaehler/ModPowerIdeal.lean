@@ -80,9 +80,9 @@ theorem tensorMapBaseChange_bijective (h : Function.Surjective (algebraMap S S')
     simp only [AlgebraTensorModule.curry_apply, curry_apply, LinearMap.coe_restrictScalars,
       LinearMap.lTensor_tmul, Submodule.subtype_apply, kerCotangentToTensor_toCotangent,
       LinearMap.zero_apply, map_zero]
-    rw [show e (q ⊗ₜ[S'] ((1 : S') ⊗ₜ[S] D R S a.1)) = q ⊗ₜ[S] D R S a.1 by simp [e]]
-    rw [show q ⊗ₜ[S] D R S a.1 = q • ((1 : Q) ⊗ₜ[S] D R S a.1) by
-      rw [smul_tmul', smul_eq_mul, mul_one], hD a.1 a.2, smul_zero]
+    rw [show e (q ⊗ₜ[S'] ((1 : S') ⊗ₜ[S] D R S a.val)) = q ⊗ₜ[S] D R S a.val by simp [e]]
+    rw [show q ⊗ₜ[S] D R S a.val = q • ((1 : Q) ⊗ₜ[S] D R S a.val) by
+      rw [smul_tmul', smul_eq_mul, mul_one], hD a.val a.property, smul_zero]
   have key : ∀ x, tensorMapBaseChange R S S' Q x =
       (mapBaseChange R S S').lTensor Q (e.symm x) := fun x => by
     rw [tensorMapBaseChange, LinearMap.comp_apply, LinearMap.baseChange_eq_lTensor]

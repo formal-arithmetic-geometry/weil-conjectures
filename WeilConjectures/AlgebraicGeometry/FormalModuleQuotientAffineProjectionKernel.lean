@@ -42,27 +42,29 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem quotient_kernel_multiplication_range {X : Scheme.{u}} {K : X.Modules}
     (i : K ⟶ SheafOfModules.unit X.ringCatSheaf) (M : X.Modules)
     [K.IsQuasicoherent] [M.IsQuasicoherent] (U : X.affineOpens) :
-    let I : Ideal Γ(X, U.1) := LinearMap.range (i.val.app (op U.1)).hom
-    Set.range ((idealModuleProductι i M).app U.1) =
-      {s | s ∈ I • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1))} := by
+    let I : Ideal Γ(X, U.val) := LinearMap.range (i.val.app (op U.val)).hom
+    Set.range ((idealModuleProductι i M).app U.val) =
+      {s | s ∈ I • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val))} := by
   let : MonoidalCategory X.Modules := SheafOfModules.monoidalCategory X.sheaf
   let a := i ▷ M ≫ (λ_ M).hom
   have := (quasiCoherent_tensor_product_affine_sections K M).1
-  have ht := (quasiCoherent_tensor_product_affine_sections K M).2 U.1 U.2
-  let I : Ideal Γ(X, U.1) := LinearMap.range (i.val.app (op U.1)).hom
-  have hp (s : Γ(K, U.1)) (t : Γ(M, U.1)) :
-      a.app U.1 (tensorSectionsMap K M U.1 (s ⊗ₜ t)) = (show Γ(X, U.1) from i.app U.1 s) • t := by
+  have ht := (quasiCoherent_tensor_product_affine_sections K M).2 U.val U.property
+  let I : Ideal Γ(X, U.val) := LinearMap.range (i.val.app (op U.val)).hom
+  have hp (s : Γ(K, U.val)) (t : Γ(M, U.val)) :
+      a.app U.val (tensorSectionsMap K M U.val (s ⊗ₜ t)) = (show Γ(X, U.val) from i.app U.val s) •
+          t := by
     rw [tensorSectionsMap_tmul]
-    change (λ_ M).hom.app U.1 ((i ▷ M).app U.1 (tmulSection s t)) = _
+    change (λ_ M).hom.app U.val ((i ▷ M).app U.val (tmulSection s t)) = _
     rw [whiskerRight_app_tmulSection, leftUnitor_hom_app_tmulSection']
     rfl
-  have ha : LinearMap.range (a.val.app (op U.1)).hom = I • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+  have ha : LinearMap.range (a.val.app (op U.val)).hom = I • (⊤ : Submodule Γ(X, U.val) Γ(M,
+      U.val)) := by
     apply le_antisymm
     · rintro _ ⟨z, rfl⟩
       obtain ⟨w, rfl⟩ := ht.2 z
       induction w using TensorProduct.inductionOn with
       | tmul s t =>
-        change a.app U.1 (tensorSectionsMap K M U.1 (s ⊗ₜ t)) ∈ I • ⊤
+        change a.app U.val (tensorSectionsMap K M U.val (s ⊗ₜ t)) ∈ I • ⊤
         rw [hp]
         exact Submodule.smul_mem_smul ⟨s, rfl⟩ (Submodule.mem_top)
       | add x y hx hy =>
@@ -71,28 +73,28 @@ private theorem quotient_kernel_multiplication_range {X : Scheme.{u}} {K : X.Mod
     · apply Submodule.smul_le.mpr
       intro r hr t _
       obtain ⟨s, rfl⟩ := hr
-      exact ⟨tensorSectionsMap K M U.1 (s ⊗ₜ t), hp s t⟩
+      exact ⟨tensorSectionsMap K M U.val (s ⊗ₜ t), hp s t⟩
   have hb := (quasiCoherent_cokernel_image a).2.2.2.2.2.2.2.2 U
-  have hi : Set.range ((idealModuleProductι i M).app U.1) =
-      Set.range ((Abelian.image.ι a).app U.1) := by
+  have hi : Set.range ((idealModuleProductι i M).app U.val) =
+      Set.range ((Abelian.image.ι a).app U.val) := by
     let e := Abelian.imageIsoImage a
     ext s
     constructor
     · rintro ⟨t, rfl⟩
-      refine ⟨e.inv.app U.1 t, ?_⟩
+      refine ⟨e.inv.app U.val t, ?_⟩
       have h : e.inv ≫ Abelian.image.ι a = image.ι a := by
         calc
           _ = e.inv ≫ e.hom ≫ image.ι a :=
             congrArg (fun f ↦ e.inv ≫ f)
               (Abelian.imageIsoImage_hom_comp_image_ι a).symm
           _ = _ := by simp
-      exact congrArg (fun f ↦ f.app U.1 t) h
+      exact congrArg (fun f ↦ f.app U.val t) h
     · rintro ⟨t, rfl⟩
-      refine ⟨e.hom.app U.1 t, ?_⟩
-      exact congrArg (fun f ↦ f.app U.1 t)
+      refine ⟨e.hom.app U.val t, ?_⟩
+      exact congrArg (fun f ↦ f.app U.val t)
         (Abelian.imageIsoImage_hom_comp_image_ι a)
   rw [hi, hb.1]
-  exact congrArg (fun P : Submodule Γ(X, U.1) Γ(M, U.1) ↦ (P : Set Γ(M, U.1))) ha
+  exact congrArg (fun P : Submodule Γ(X, U.val) Γ(M, U.val) ↦ (P : Set Γ(M, U.val))) ha
 
 
 set_option backward.isDefEq.respectTransparency false in
@@ -120,8 +122,8 @@ theorem formalModuleQuotient_affine_projection_kernel
   have hr := quotient_kernel_multiplication_range
     (Scheme.idealSheafPower J.toModulesι m).2 F U
   have hpow : (LinearMap.range
-      ((Scheme.idealSheafPower J.toModulesι m).2.val.app (op U.1)).hom :
-        Ideal Γ(Spec (CommRingCat.of A), U.1)) = J.ideal U ^ m := by
+      ((Scheme.idealSheafPower J.toModulesι m).2.val.app (op U.val)).hom :
+        Ideal Γ(Spec (CommRingCat.of A), U.val)) = J.ideal U ^ m := by
     apply SetLike.coe_injective
     exact (ht.2.2.2.1 U).2.2.2 m hm
   dsimp only at hr
@@ -134,21 +136,21 @@ theorem formalModuleQuotient_affine_projection_kernel
   rw [hj] at hr
   let e := (tilde.toTildeΓNatIso (R := CommRingCat.of A)).app M
   ext x
-  change (formalModuleQuotientπ J m F).app U.1 (e.hom x) = 0 ↔ _
-  have hx : (formalModuleQuotientπ J m F).app U.1 (e.hom x) = 0 ↔
+  change (formalModuleQuotientπ J m F).app U.val (e.hom x) = 0 ↔ _
+  have hx : (formalModuleQuotientπ J m F).app U.val (e.hom x) = 0 ↔
       e.hom x ∈ ((I ^ m).map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom) •
-        (⊤ : Submodule Γ(Spec (CommRingCat.of A), U.1) Γ(F, U.1)) := by
+        (⊤ : Submodule Γ(Spec (CommRingCat.of A), U.val) Γ(F, U.val)) := by
     change e.hom x ∈ LinearMap.ker
       ((cokernel.π (Scheme.idealModuleProductι
-        (Scheme.idealSheafPower J.toModulesι m).2 F)).val.app (op U.1)).hom ↔ _
+        (Scheme.idealSheafPower J.toModulesι m).2 F)).val.app (op U.val)).hom ↔ _
     rw [hk.2.2.1]
     exact Set.ext_iff.mp hr (e.hom x)
   rw [hx]
   constructor
   · intro hx
-    have hh : ∀ (y : Γ(F, U.1)),
+    have hh : ∀ (y : Γ(F, U.val)),
         y ∈ ((I ^ m).map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom) •
-          (⊤ : Submodule Γ(Spec (CommRingCat.of A), U.1) Γ(F, U.1)) →
+          (⊤ : Submodule Γ(Spec (CommRingCat.of A), U.val) Γ(F, U.val)) →
         e.inv y ∈ I ^ m • (⊤ : Submodule A M) := by
       intro y hy
       refine Submodule.smul_induction_on hy (fun r hr y _ ↦ ?_) (fun y z hy hz ↦ ?_)
@@ -163,12 +165,12 @@ theorem formalModuleQuotient_affine_projection_kernel
   · intro hx
     have hh : ∀ (y : M), y ∈ I ^ m • (⊤ : Submodule A M) →
         e.hom y ∈ ((I ^ m).map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom) •
-          (⊤ : Submodule Γ(Spec (CommRingCat.of A), U.1) Γ(F, U.1)) := by
+          (⊤ : Submodule Γ(Spec (CommRingCat.of A), U.val) Γ(F, U.val)) := by
       intro y hy
       refine Submodule.smul_induction_on hy (fun r hr y _ ↦ ?_) (fun y z hy hz ↦ ?_)
       · rw [_root_.map_smul]
         change (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom r •
-          (show Γ(F, U.1) from e.hom y) ∈ _
+          (show Γ(F, U.val) from e.hom y) ∈ _
         exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ hr) (Submodule.mem_top)
       · rw [map_add]
         exact Submodule.add_mem _ hy hz

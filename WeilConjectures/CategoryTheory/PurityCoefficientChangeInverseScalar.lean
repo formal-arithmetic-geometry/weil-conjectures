@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.Algebra.GroupWithZero.Units.Basic
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-! # Transport of invertible integral scalar endomorphisms
 -/
@@ -39,7 +40,7 @@ theorem map_inverse_nsmul_id_natural
   have : IsIso (n • (1 : End X)).asHom := ‹IsIso (n • 𝟙 X)›
   have : IsIso (n • (1 : End Y)).asHom := ‹IsIso (n • 𝟙 Y)›
   rw [ringInverse_eq_categoricalInv, ringInverse_eq_categoricalInv, F.map_inv]
-  simp only [End.nsmul_asHom, End.one_asHom]
+  simp only [End.smul_asHom, End.one_asHom]
   have hs : F.map (n • 𝟙 X) ≫ e = e ≫ (n • 𝟙 Y) := by
     simp only [F.map_nsmul, F.map_id, Preadditive.nsmul_comp,
       Preadditive.comp_nsmul, Category.id_comp, Category.comp_id]

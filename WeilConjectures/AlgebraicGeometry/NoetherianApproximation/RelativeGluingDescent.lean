@@ -172,7 +172,7 @@ noncomputable def limitOverlap (a b : R.J) : (pullback (M.p a) (c.π.app M.stage
 omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
 lemma isCompact_limitOverlap [QuasiSeparatedSpace X] (a b : R.J) :
     IsCompact (M.limitOverlap a b : Set ↥(pullback (M.p a) (c.π.app M.stage))) :=
-  QuasiCompact.isCompact_preimage _ (M.ℓ b).opensRange.2
+  QuasiCompact.isCompact_preimage _ (M.ℓ b).opensRange.is_open'
     (isCompact_range (M.ℓ b).continuous)
 
 /-- The overlap map `Lₐ ∩ ℓₐ⁻¹(L_b) ⟶ L_b` in the limit. -/
@@ -181,7 +181,7 @@ noncomputable def limitOverlapMap (a b : R.J) :
   IsOpenImmersion.lift (M.ℓ b) ((M.limitOverlap a b).ι ≫ M.ℓ a) (by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Hom.comp_apply]
-    exact x.2)
+    exact x.property)
 
 omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
 @[reassoc (attr := simp)]

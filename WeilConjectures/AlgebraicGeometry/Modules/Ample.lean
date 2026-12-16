@@ -258,10 +258,8 @@ theorem Scheme.Hom.degree_tensorPow (f : X ⟶ Spec (.of K)) [IsProper f] (M : X
     | monomial m a =>
       simp only [Polynomial.monomial_comp, mul_pow, ← Polynomial.C_pow, ← mul_assoc,
         ← Polynomial.C_mul, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_monomial_apply]
-      split_ifs with h₁ h₂ h₂
+      split_ifs with h₁
       · subst h₁; ring
-      · exact absurd h₁.symm h₂
-      · exact absurd h₂.symm h₁
       · simp
   obtain ⟨P, hP, hPM, hdeg⟩ := f.exists_polynomial_degree_eq_factorial_mul_coeff M hM
   set g := ((topologicalKrullDim X).unbotD 0).toNat
@@ -599,7 +597,7 @@ theorem Scheme.Hom.degree_pos_of_isAmple [IsAlgClosed K] (f : X ⟶ Spec (.of K)
         (h _ (Finset.mem_univ _)).not_gt ((hdeg _).2 h1))
     have hd : DiscreteTopology (U (ConnectedComponents.mk x)) :=
       IsLocallyArtinian.discreteTopology (X := (U (ConnectedComponents.mk x)).toScheme)
-    have := (U (ConnectedComponents.mk x)).isOpen.isOpenMap_subtype_val _
+    have := (U (ConnectedComponents.mk x)).isOpen.isOpenMap_subtypeVal _
       (@isOpen_discrete _ _ hd {(⟨x, rfl⟩ : U (ConnectedComponents.mk x))})
     convert this using 1
     ext y

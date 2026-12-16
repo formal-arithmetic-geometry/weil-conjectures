@@ -123,9 +123,9 @@ theorem ellAdic_localizingLowerStar_preservesCoproducts (I : Type (u + 1)) :
   let F : DerivedCategory C ⥤ DerivedCategory D := R((g.left)_*⟦Λ⟧)
   have : HasColimitsOfSize.{u + 1, u + 1} C := IsGrothendieckAbelian.hasColimits C
   have : HasColimitsOfSize.{u + 1, u + 1} D := IsGrothendieckAbelian.hasColimits D
-  have : HasCoproducts.{u + 1} C := fun J ↦
+  have : HasCoproducts.{u + 1} C := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
-  have : HasCoproducts.{u + 1} D := fun J ↦
+  have : HasCoproducts.{u + 1} D := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   have : HasCoproducts.{u + 1} (DerivedCategory C) := derived_hasCoproducts
   have : HasCoproducts.{u + 1} (DerivedCategory D) := derived_hasCoproducts

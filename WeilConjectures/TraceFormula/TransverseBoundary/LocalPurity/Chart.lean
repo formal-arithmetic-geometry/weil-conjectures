@@ -127,7 +127,7 @@ theorem exists_isLimit_chart {I : Type u} [SmallCategory I] [IsCofiltered I]
       c.π.app j z ∈ (E.obj j).basicOpen t ↔ z ∈ c.pt.basicOpen f := by
     rw [mem_basicOpen _ _ _ ((hV z).mpr hz), mem_basicOpen _ _ _ (hV'A hz), ← hgerm z hz]
     exact (isUnit_map_iff _ _).symm
-  have hsupp (z : c.pt) (hz : z ∈ A.1) : z ∈ Set.range iD ↔ z ∉ c.pt.basicOpen f := by
+  have hsupp (z : c.pt) (hz : z ∈ A.val) : z ∈ Set.range iD ↔ z ∉ c.pt.basicOpen f := by
     rw [← iD.isClosedEmbedding.isClosed_range.closure_eq, ← Hom.support_ker]
     refine (IdealSheafData.mem_support_iff_of_mem hz).trans ?_
     rw [← hI, zeroLocus_span, zeroLocus_singleton]
@@ -142,9 +142,9 @@ theorem exists_isLimit_chart {I : Type u} [SmallCategory I] [IsCofiltered I]
     exact (hsupp _ hxA).mp ⟨x, rfl⟩
   have hg₀ : g ≠ 0 := by
     let := c.pt.presheaf.algebra_section_stalk ⟨iD x, hxA⟩
-    have := A.2.isLocalization_stalk ⟨iD x, hxA⟩
-    have : Module.Flat Γ(c.pt, A.1) R :=
-      IsLocalization.flat _ (A.2.primeIdealOf ⟨iD x, hxA⟩).asIdeal.primeCompl
+    have := A.property.isLocalization_stalk ⟨iD x, hxA⟩
+    have : Module.Flat Γ(c.pt, A.val) R :=
+      IsLocalization.flat _ (A.property.primeIdealOf ⟨iD x, hxA⟩).asIdeal.primeCompl
     have hreg' := hreg.of_flat (S := R)
     rw [List.map_singleton, RingTheory.Sequence.isWeaklyRegular_singleton_iff] at hreg'
     intro hg₀

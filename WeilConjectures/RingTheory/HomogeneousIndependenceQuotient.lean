@@ -40,7 +40,7 @@ private theorem homogeneous_eval_mem_pow
     refine ⟨MvPolynomial.map (algebraMap k A) f, hf.map _, ?_⟩
     simp only [eval_map]
     rfl
-  exact pow_le_pow_left' (Ideal.span_le.mpr (Set.range_subset_iff.mpr hx)) r hmem
+  exact pow_le_pow_left (Ideal.span_le.mpr (Set.range_subset_iff.mpr hx)) r hmem
 
 private theorem homogeneous_representatives
     {k A ι : Type*} [Field k] [CommRing A] [Algebra k A] [Finite ι]

@@ -54,7 +54,7 @@ theorem brownHypotheses_structural
   have hclosed (I : Type (u + 2)) : L.IsClosedUnderColimitsOfShape (Discrete I) :=
     hloc.isClosedUnderColimitsOfShape_discrete I
   have hsum : HasCoproducts.{u + 1} L.FullSubcategory := by
-    intro I
+    refine .mk fun I ↦ ?_
     have := hclosed (ULift.{u + 2} I)
     let : L.IsClosedUnderColimitsOfShape (Discrete I) :=
       ObjectProperty.IsClosedUnderColimitsOfShape.of_equivalence

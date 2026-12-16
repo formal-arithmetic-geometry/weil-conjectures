@@ -37,7 +37,7 @@ theorem diagonalConormal_iso_relativeDifferentials (f : X ⟶ S) :
     (f.relativeDifferentialsHomEquiv (diagonalConormal f)).symm D
   let B := { U : X.Opens // IsAffineOpen U ∧
     ∃ V : S.Opens, IsAffineOpen V ∧ U ≤ f ⁻¹ᵁ V }
-  have hB : TopologicalSpace.Opens.IsBasis (Set.range (fun U : B ↦ U.1)) := by
+  have hB : TopologicalSpace.Opens.IsBasis (Set.range (fun U : B ↦ U.val)) := by
     rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro U x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, _⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
@@ -46,9 +46,9 @@ theorem diagonalConormal_iso_relativeDifferentials (f : X ⟶ S) :
       (show x ∈ U ⊓ f ⁻¹ᵁ V from ⟨hx, hxV⟩) (U ⊓ f ⁻¹ᵁ V).isOpen
     exact ⟨W, ⟨⟨W, hW, V, hV, hWU.trans inf_le_right⟩, rfl⟩,
       hxW, hWU.trans inf_le_left⟩
-  have hφ (U : B) : Function.Bijective (φ.app U.1) := by
-    obtain ⟨V, hV, hUV⟩ := U.2.2
-    exact diagonalConormalComparison_bijective_on_affine f D hD ⟨U.1, U.2.1⟩ ⟨V, hV⟩ hUV
+  have hφ (U : B) : Function.Bijective (φ.app U.val) := by
+    obtain ⟨V, hV, hUV⟩ := U.property.2
+    exact diagonalConormalComparison_bijective_on_affine f D hD ⟨U.val, U.property.1⟩ ⟨V, hV⟩ hUV
   have hIso : IsIso ((SheafOfModules.toSheaf X.ringCatSheaf).map φ) := by
     apply TopCat.Sheaf.isIso_iff_isIso_basis hB
     intro U

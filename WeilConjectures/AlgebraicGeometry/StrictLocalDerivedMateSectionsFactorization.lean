@@ -93,6 +93,7 @@ theorem strictLocalComplexSectionRestriction_derivedMate {X S : Scheme.{v}}
       (A.obj L)
     have hcore := strictLocalDerivedExchange_globalSections f s K n J q
     have hh := congrArg (fun z ↦ e ≫ H.map (DerivedCategory.Q.map a) ≫ z) hcore
+    dsimp only
     unfold strictLocalComplexSectionRestriction
     dsimp only
     calc

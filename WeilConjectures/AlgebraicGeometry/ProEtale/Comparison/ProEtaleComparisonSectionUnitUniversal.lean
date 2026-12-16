@@ -533,7 +533,6 @@ private lemma diagonal_transition {X T : Scheme.{u}}
     apply MorphismProperty.Over.Hom.ext
     change m.left ≫ p.left = d'.left
     dsimp [m, p, d, d', i, terminalLift, I]
-    rw [MorphismProperty.Over.pullbackComp_inv_app_left]
     apply pullback.hom_ext <;>
       simp [Category.assoc, pullback_inv_snd_fst_of_left_isIso]
     rfl
@@ -635,7 +634,6 @@ private lemma unit_lift_composition {X T : Scheme.{u}} (f : T ⟶ X)
   change (d.left ≫ ((b V.hom).map a).left) ≫ p.left = _
   rw [MorphismProperty.Over.pullback_map_left]
   dsimp [d, terminalLift, p]
-  rw [MorphismProperty.Over.pullbackComp_inv_app_left]
   apply pullback.hom_ext <;> simp [Category.assoc]
 
 private lemma transition_representative {X T : Scheme.{u}} (f : T ⟶ X)

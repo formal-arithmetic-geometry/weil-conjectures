@@ -155,7 +155,9 @@ private noncomputable def restrictionAdjunction
     change c.hom.hom.app W ≫ R.obj.map (𝟙 (F.op.obj W)) = c.hom.hom.app W
     rw [R.obj.map_id]
     exact Category.comp_id _
-  exact SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁ H₂
+  exact SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
 
 /-- Ordinary normalized open restriction is the ambient integral module pullback. -/
 theorem clopenOrdinaryPullbackComparison

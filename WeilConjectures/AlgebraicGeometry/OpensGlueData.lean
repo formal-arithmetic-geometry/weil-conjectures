@@ -57,7 +57,7 @@ structure OpensGlueData where
   t : ∀ i j, (V i j).toScheme ⟶ (V j i).toScheme
   t_self : ∀ i, t i i = 𝟙 _
   /-- `t i j` maps `V i j ⊓ V i k` into `V j k`. -/
-  t_mem : ∀ i j k (x : V i j), x.1 ∈ V i k → (t i j x).1 ∈ V j k
+  t_mem : ∀ i j k (x : V i j), x.val ∈ V i k → (t i j x).val ∈ V j k
   /-- The cocycle condition on `V i j ⊓ V i k`. -/
   cocycle : ∀ i j k,
     IsOpenImmersion.lift (V j k).ι
@@ -66,7 +66,7 @@ structure OpensGlueData where
           rw [Scheme.Opens.range_ι]
           exact t_mem i j k _ (by
             have h := Scheme.homOfLE_apply (X := U i) (inf_le_left : V i j ⊓ V i k ≤ V i j) x
-            exact h ▸ x.2.2)) ≫ t j k ≫ (V k j).ι =
+            exact h ▸ x.property.2)) ≫ t j k ≫ (V k j).ι =
       (U i).homOfLE (inf_le_right : V i j ⊓ V i k ≤ V i k) ≫ t i k ≫ (V k i).ι
 
 namespace OpensGlueData
@@ -83,8 +83,8 @@ noncomputable def tInf (i j k : D.J) :
       refine ⟨D.t_mem i j k _ ?_, ?_⟩
       · have h := Scheme.homOfLE_apply (X := D.U i)
           (inf_le_left : D.V i j ⊓ D.V i k ≤ D.V i j) x
-        exact h ▸ x.2.2
-      · exact (D.t i j _).2)
+        exact h ▸ x.property.2
+      · exact (D.t i j _).property)
 
 @[reassoc (attr := simp)]
 lemma tInf_ι (i j k : D.J) :
@@ -164,7 +164,7 @@ lemma ι_jointly_surjective (x : D.glued) : ∃ (i : D.J) (y : D.U i), D.ι i y 
 
 /-- Two points of the charts agree in the glued scheme iff they are related by some `t i j`. -/
 lemma ι_eq_iff {i j : D.J} (x : D.U i) (y : D.U j) :
-    D.ι i x = D.ι j y ↔ ∃ z : D.V i j, z.1 = x ∧ (D.t i j z).1 = y :=
+    D.ι i x = D.ι j y ↔ ∃ z : D.V i j, z.val = x ∧ (D.t i j z).val = y :=
   D.toGlueData.ι_eq_iff i j x y
 
 lemma iSup_opensRange_ι : ⨆ i, (D.ι i).opensRange = ⊤ := by
@@ -178,9 +178,9 @@ lemma preimage_opensRange_ι (i j : D.J) : D.ι i ⁻¹ᵁ (D.ι j).opensRange =
   constructor
   · rintro ⟨y, hy⟩
     obtain ⟨z, rfl, -⟩ := (D.ι_eq_iff x y).mp hy.symm
-    exact z.2
+    exact z.property
   · intro hx
-    refine ⟨(D.t i j ⟨x, hx⟩).1, ?_⟩
+    refine ⟨(D.t i j ⟨x, hx⟩).val, ?_⟩
     exact ((D.ι_eq_iff x _).mpr ⟨⟨x, hx⟩, rfl, rfl⟩).symm
 
 lemma opensRange_ι_inf_opensRange_ι (i j : D.J) :

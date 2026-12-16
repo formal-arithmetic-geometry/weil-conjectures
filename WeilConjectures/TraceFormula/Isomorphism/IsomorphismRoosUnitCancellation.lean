@@ -72,7 +72,7 @@ private theorem cone_hom_ext
         (CochainComplex.mappingCocone.inl δ).v (p + 1) (p + 1) (add_zero _) +
         (CochainComplex.mappingCocone.snd δ).v (p + 1) p
           (add_neg_cancel_right p 1) ≫
-        (CochainComplex.mappingCocone.inr δ).1.v p (p + 1) (by omega)) := by
+        (CochainComplex.mappingCocone.inr δ).val.v p (p + 1) (by omega)) := by
       rw [CochainComplex.mappingCocone.id_X]
     _ = _ := by
       rw [Preadditive.comp_add, ← Category.assoc, ← Category.assoc,

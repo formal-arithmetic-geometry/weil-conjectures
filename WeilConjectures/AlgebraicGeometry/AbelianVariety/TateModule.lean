@@ -164,22 +164,22 @@ noncomputable def tateModuleEquivTorsionPoints :
       ⟨(t : ∀ _ : ℕ, Additive (Scheme.specAlgebraicClosure K ⟶ A)) n, by
         rw [AddSubgroup.torsionBy, Submodule.mem_toAddSubgroup, Submodule.mem_torsionBy_iff,
           Nat.cast_pow]
-        exact t.2.1 n⟩, fun n ↦ by
+        exact t.property.1 n⟩, fun n ↦ by
     refine (cancel_mono (torsionSubgroupScheme.ι A (ℓ ^ n))).mp ?_
     dsimp only
     rw [Category.assoc, torsionSubgroupSchemeMul_ι, comp_pow, torsionByPointsEquiv_comp_ι,
       torsionByPointsEquiv_comp_ι]
     change ((t : ∀ _ : ℕ, Additive (Scheme.specAlgebraicClosure K ⟶ A)) (n + 1)).toMul ^ ℓ =
       ((t : ∀ _ : ℕ, Additive (Scheme.specAlgebraicClosure K ⟶ A)) n).toMul
-    rw [← t.2.2 n, natCast_zsmul, toMul_nsmul]⟩
-  invFun x := ⟨fun n ↦ .ofMul (x.1 n ≫ torsionSubgroupScheme.ι A (ℓ ^ n)), fun n ↦ by
-      change Additive.ofMul ((x.1 n ≫ torsionSubgroupScheme.ι A (ℓ ^ n)) ^ (ℓ ^ n)) = 0
+    rw [← t.property.2 n, natCast_zsmul, toMul_nsmul]⟩
+  invFun x := ⟨fun n ↦ .ofMul (x.val n ≫ torsionSubgroupScheme.ι A (ℓ ^ n)), fun n ↦ by
+      change Additive.ofMul ((x.val n ≫ torsionSubgroupScheme.ι A (ℓ ^ n)) ^ (ℓ ^ n)) = 0
       rw [← comp_pow, torsionSubgroupScheme.ι_pow, MonObj.comp_one]
       rfl,
     fun n ↦ by
-      change Additive.ofMul ((x.1 (n + 1) ≫ torsionSubgroupScheme.ι A (ℓ ^ (n + 1))) ^ ℓ) =
-        .ofMul (x.1 n ≫ torsionSubgroupScheme.ι A (ℓ ^ n))
-      rw [← x.2 n, Category.assoc, torsionSubgroupSchemeMul_ι, comp_pow]⟩
+      change Additive.ofMul ((x.val (n + 1) ≫ torsionSubgroupScheme.ι A (ℓ ^ (n + 1))) ^ ℓ) =
+        .ofMul (x.val n ≫ torsionSubgroupScheme.ι A (ℓ ^ n))
+      rw [← x.property n, Category.assoc, torsionSubgroupSchemeMul_ι, comp_pow]⟩
   left_inv t := Subtype.ext <| funext fun n ↦
     congrArg Additive.ofMul (torsionByPointsEquiv_comp_ι A (ℓ ^ n) _ _)
   right_inv x := Subtype.ext <| funext fun n ↦
@@ -191,7 +191,7 @@ omit [Fact ℓ.Prime] in
 `AlgebraicGeometry.IsAbelianVariety.tateModuleEquivTorsionPoints` is the `n`-th coordinate of
 `t`, viewed in `A[ℓ ^ n]`. -/
 theorem tateModuleEquivTorsionPoints_apply_comp_ι (t : tateModule ℓ A) (n : ℕ) :
-    (tateModuleEquivTorsionPoints ℓ A t).1 n ≫ torsionSubgroupScheme.ι A (ℓ ^ n) =
+    (tateModuleEquivTorsionPoints ℓ A t).val n ≫ torsionSubgroupScheme.ι A (ℓ ^ n) =
       ((t : ∀ _ : ℕ, Additive (Scheme.specAlgebraicClosure K ⟶ A)) n).toMul := by
   rw [tateModuleEquivTorsionPoints, Equiv.coe_fn_mk]
   exact torsionByPointsEquiv_comp_ι A (ℓ ^ n) _ _

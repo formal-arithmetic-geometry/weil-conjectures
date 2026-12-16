@@ -26,7 +26,7 @@ theorem diagonalUniformizer_annihilator
     ((l ^ (n + 1) : ℕ) : ULift.{u + 1} (completedResidue l E π n)) = 0 := by
   have hl : (l : PadicAlgCl.integers l E) ∈ Ideal.span {π} := by
     rw [hπ]
-    exact PadicAlgCl.natCast_mem_maximalIdeal_integers l E.1
+    exact PadicAlgCl.natCast_mem_maximalIdeal_integers l E.val
   have hp := Ideal.pow_mem_pow hl (n + 1)
   have hq : (Ideal.Quotient.mk (Ideal.span {π} ^ (n + 1)))
       ((l : PadicAlgCl.integers l E) ^ (n + 1)) = 0 :=

@@ -134,7 +134,7 @@ lemma finite_quotient_maximalIdealShrink_pow (n : ℕ) :
     Finite (Shrink.{u + 1} (PadicAlgCl.integers l E) ⧸ PadicAlgCl.maximalIdealShrink l E ^ n) :=
   .of_equiv _ (Ideal.quotientEquiv (IsLocalRing.maximalIdeal (PadicAlgCl.integers l E) ^ n) _
     (PadicAlgCl.shrinkRingEquiv l E)
-    (by rw [PadicAlgCl.maximalIdealShrink, Ideal.map_pow]; rfl)).toEquiv
+    (by rw [PadicAlgCl.maximalIdealShrink, Ideal.map_pow])).toEquiv
 
 /-- If `K` and `L` are bounded constructible, derived complete for `𝔪_E` and of finite Tor
 amplitude, then `ρ(PF_{f, K, L})`, the image of the projection map under the reduction

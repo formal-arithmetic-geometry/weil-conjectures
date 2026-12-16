@@ -125,7 +125,7 @@ noncomputable def compositumMap :
     D.toSliceTrait.compositum →+* traitTensorCompositum (PowerSeries (traitSliceField k'))
       (traitGenericField k') (traitGenericField (traitSliceField k')) :=
   (D.sliceωK.comp D.toSliceTrait.compositum.val.toRingHom).codRestrict _ fun x ↦
-    D.sliceωK_mem_compositum x x.2
+    D.sliceωK_mem_compositum x x.property
 
 /-- `l` is the restriction of `ω_K`. -/
 @[simp]
@@ -154,7 +154,7 @@ noncomputable def compositumSepMap :
     D.toSliceTrait.compositumSep →+* traitTensorCompositumSep (PowerSeries (traitSliceField k'))
       (traitGenericField k') (traitGenericField (traitSliceField k')) :=
   (D.sliceωK.comp D.toSliceTrait.compositumSep.val.toRingHom).codRestrict _ fun x ↦
-    D.sliceωK_mem_compositumSep x x.2
+    D.sliceωK_mem_compositumSep x x.property
 
 /-- `ω` is the restriction of `ω_K`. -/
 @[simp]

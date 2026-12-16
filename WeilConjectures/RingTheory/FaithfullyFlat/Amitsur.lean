@@ -386,7 +386,7 @@ lemma amitsurCodegeneracy_δ_one (x : B ⊗[A] (M ⊗[A] (⨂[A] _ : Fin 1, B)))
     rw [LinearMap.lTensor_tmul, amitsurSplitFirstAux_tmul, AlgHom.toLinearMap_apply,
       ← AlgHom.comp_apply, amitsurSplitFirst_comp_amitsurMap_succAbove_one, AlgHom.comp_apply,
       includeLeft_apply, _root_.TensorProduct.leftComm_tmul, LinearMap.comp_apply,
-      LinearMap.lTensor_tmul, LinearEquiv.coe_coe, _root_.TensorProduct.comm_tmul,
+      LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, _root_.TensorProduct.comm_tmul,
       LinearMap.lTensor_tmul, AlgHom.toLinearMap_apply]
     rfl
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
@@ -400,7 +400,7 @@ lemma amitsurCodegeneracyAugmentation_augmentation (x : B ⊗[A] M) :
   intro m
   rw [LinearMap.lTensor_id, LinearMap.id_apply, mk_apply, amitsurAugmentation,
     LinearMap.flip_apply, mk_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul,
-    AlgHom.toLinearMap_apply, map_one, LinearEquiv.coe_coe, _root_.TensorProduct.comm_tmul]
+    AlgHom.toLinearMap_apply, map_one, LinearEquiv.coe_toLinearMap, _root_.TensorProduct.comm_tmul]
 
 lemma amitsurMap_comp_augmentation {n : ℕ} (θ : Fin 1 → Fin (n + 1)) :
     (amitsurMap A B θ).toLinearMap.lTensor M ∘ₗ amitsurAugmentation A B M =

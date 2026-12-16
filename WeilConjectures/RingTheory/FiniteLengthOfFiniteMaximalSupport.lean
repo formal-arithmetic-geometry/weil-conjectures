@@ -42,18 +42,18 @@ theorem length_lt_top_of_finite_maximal_support
   classical
   let : Finite S := hS.to_subtype
   let L (m : S) :=
-    Submodule (Localization m.1.asIdeal.primeCompl)
-      (LocalizedModule m.1.asIdeal.primeCompl Q)
+    Submodule (Localization m.val.asIdeal.primeCompl)
+      (LocalizedModule m.val.asIdeal.primeCompl Q)
   have hfin (m : S) :=
-    Module.length_ne_top_iff.mp (ne_of_lt (hlength m.1 m.2))
-  have (m : S) : IsNoetherian (Localization m.1.asIdeal.primeCompl)
-      (LocalizedModule m.1.asIdeal.primeCompl Q) :=
+    Module.length_ne_top_iff.mp (ne_of_lt (hlength m.val m.property))
+  have (m : S) : IsNoetherian (Localization m.val.asIdeal.primeCompl)
+      (LocalizedModule m.val.asIdeal.primeCompl Q) :=
     (isFiniteLength_iff_isNoetherian_isArtinian.mp (hfin m)).1
-  have (m : S) : IsArtinian (Localization m.1.asIdeal.primeCompl)
-      (LocalizedModule m.1.asIdeal.primeCompl Q) :=
+  have (m : S) : IsArtinian (Localization m.val.asIdeal.primeCompl)
+      (LocalizedModule m.val.asIdeal.primeCompl Q) :=
     (isFiniteLength_iff_isNoetherian_isArtinian.mp (hfin m)).2
   let f : Submodule R Q → ∀ m : S, L m :=
-    fun N m ↦ N.localized m.1.asIdeal.primeCompl
+    fun N m ↦ N.localized m.val.asIdeal.primeCompl
   have hf : ∀ N P : Submodule R Q, f N ≤ f P ↔ N ≤ P := by
     intro N P
     constructor

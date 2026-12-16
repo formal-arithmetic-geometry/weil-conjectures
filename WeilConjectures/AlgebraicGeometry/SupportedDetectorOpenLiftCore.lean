@@ -124,7 +124,7 @@ theorem exists_supported_detector_open_lift_core
     · exact Finset.mem_image.mpr ⟨⟨W, hW⟩, Finset.mem_univ _, rfl⟩
     · exact hxW
   let S : Set U.toScheme := Subtype.val ⁻¹' T
-  have hS : IsClosed S := hT.preimage continuous_subtype_val
+  have hS : IsClosed S := hT.preimage continuous_subtypeVal
   have hSc : IsCompact Sᶜ := by
     have hi : IsCompact ((U : Set X) ∩ Tᶜ) :=
       hU.inter_of_isOpen hTc U.isOpen hT.isOpen_compl

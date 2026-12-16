@@ -53,25 +53,25 @@ set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem affine_coefficient_coordinates_for_H
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
-    (U : Y.affineOpens) (n m : ℕ) (f : Fin n → Γ(Y, U.1))
+    (U : Y.affineOpens) (n m : ℕ) (f : Fin n → Γ(Y, U.val))
     (a : SheafOfModules.unit Y.ringCatSheaf ⟶
       (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf))
     (ha : a = (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app _ ≫
       (Scheme.Modules.pushforward i).map (Scheme.Modules.pullbackObjUnitIso i).hom)
-    (H : CochainComplex (SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ℤ ⥤
-      CochainComplex (SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ℤ)
+    (H : CochainComplex (SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ℤ ⥤
+      CochainComplex (SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ℤ)
     (hH : H =
-      let A := (Γ(Y, U.1) : Type u)
-      let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+      let A := (Γ(Y, U.val) : Type u)
+      let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
       let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((ExteriorAlgebra.koszulComplex A n f).extend ComplexShape.embeddingDownNat)
-      (homComplexFunctor (R := U.1.toScheme.toRingedSpace.sheaf)).obj (op E)) :
+      (homComplexFunctor (R := U.val.toScheme.toRingedSpace.sheaf)).obj (op E)) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
-    let R := Scheme.Modules.restrictFunctor U.1.ι
-    let S := CochainComplex.singleFunctor U.1.toScheme.Modules 0
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-    let D := HomologicalComplex.homologyFunctor U.1.toScheme.Modules
+    let R := Scheme.Modules.restrictFunctor U.val.ι
+    let S := CochainComplex.singleFunctor U.val.toScheme.Modules 0
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+    let D := HomologicalComplex.homologyFunctor U.val.toScheme.Modules
       (ComplexShape.up ℤ) (m : ℤ)
     let P := (ExteriorAlgebra.koszulDualComplex A n f).homology m
     let Q := (ExteriorAlgebra.koszulQuotientDualComplex A (i.ker.ideal U) n f).homology m
@@ -80,12 +80,12 @@ private theorem affine_coefficient_coordinates_for_H
     ∃ (eF : D.obj (H.obj (S.obj (R.obj (SheafOfModules.unit Y.ringCatSheaf)))) ≅ T.obj P)
       (eG : D.obj (H.obj (S.obj (R.obj B))) ≅ T.obj Q),
       D.map (H.map (S.map (R.map a))) ≫ eG.hom = eF.hom ≫ T.map q := by
-  let A := (Γ(Y, U.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
   let I := i.ker.ideal U
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-  let R := Scheme.Modules.restrictFunctor U.1.ι
-  let S := CochainComplex.singleFunctor U.1.toScheme.Modules 0
-  let D := HomologicalComplex.homologyFunctor U.1.toScheme.Modules
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+  let R := Scheme.Modules.restrictFunctor U.val.ι
+  let S := CochainComplex.singleFunctor U.val.toScheme.Modules 0
+  let D := HomologicalComplex.homologyFunctor U.val.toScheme.Modules
     (ComplexShape.up ℤ) (m : ℤ)
   let G := S ⋙ H ⋙ D
   obtain ⟨eO, eB, hb⟩ := affine_closedImmersion_coefficient_square i U a ha
@@ -98,20 +98,20 @@ private theorem affine_coefficient_coordinates_for_H
 precisely the coefficient reduction on dual Koszul homology (Stacks, Tags 0BQZ, 01HV). -/
 theorem affine_koszul_coefficient_hom_coordinates
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
-    (U : Y.affineOpens) (n m : ℕ) (f : Fin n → Γ(Y, U.1))
+    (U : Y.affineOpens) (n m : ℕ) (f : Fin n → Γ(Y, U.val))
     (a : SheafOfModules.unit Y.ringCatSheaf ⟶
       (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf))
     (ha : a = (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app _ ≫
       (Scheme.Modules.pushforward i).map (Scheme.Modules.pullbackObjUnitIso i).hom) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
-    let R := Scheme.Modules.restrictFunctor U.1.ι
-    let S := CochainComplex.singleFunctor U.1.toScheme.Modules 0
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    let R := Scheme.Modules.restrictFunctor U.val.ι
+    let S := CochainComplex.singleFunctor U.val.toScheme.Modules 0
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       ((ExteriorAlgebra.koszulComplex A n f).extend ComplexShape.embeddingDownNat)
-    let H := (homComplexFunctor (R := U.1.toScheme.toRingedSpace.sheaf)).obj (op E)
-    let D := HomologicalComplex.homologyFunctor U.1.toScheme.Modules
+    let H := (homComplexFunctor (R := U.val.toScheme.toRingedSpace.sheaf)).obj (op E)
+    let D := HomologicalComplex.homologyFunctor U.val.toScheme.Modules
       (ComplexShape.up ℤ) (m : ℤ)
     let P := (ExteriorAlgebra.koszulDualComplex A n f).homology m
     let Q := (ExteriorAlgebra.koszulQuotientDualComplex A (i.ker.ideal U) n f).homology m

@@ -83,7 +83,7 @@ private noncomputable def freeRegularIso
   congr 1
   monoidal
 private noncomputable def freeAbUnitIso : AddCommGrpCat.free.obj PUnit.{u + 2} ≅ 𝟙_ Ab.{u + 1} :=
-  ((FreeAbelianGroup.uniqueEquiv PUnit).trans ULift.ringEquiv.toAddEquiv.symm).toAddCommGrpIso
+  ((FreeAddCommGroup.uniqueEquiv PUnit).trans ULift.ringEquiv.toAddEquiv.symm).toAddCommGrpIso
 private noncomputable def freeGeneratorConstUnitIso
     (R : Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) [MonObj R] :
     (Sheaf.composeAndSheafify (Scheme.ProEt.topology X) AddCommGrpCat.free.{u + 1} ⋙

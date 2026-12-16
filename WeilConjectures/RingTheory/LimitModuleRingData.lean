@@ -60,9 +60,9 @@ theorem exists_limit_module_ring_data
           (∀ i, IsLocalRing (B.obj i)) ∧ (∀ i, IsLocalHom (κ i)) ∧
           (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
             IsLocalHom (B.map (homOfLE h)).hom) ∧
-          ∃ (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.1 →+* B.obj i),
+          ∃ (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.val →+* B.obj i),
             (∀ i, IsLocalHom (τ₀ i)) ∧ (∀ i, (τ₀ i).EssFiniteType) ∧
-            (∀ i, (κ i).comp (τ₀ i) = τ.comp (c.ι.app i.1).hom) ∧
+            (∀ i, (κ i).comp (τ₀ i) = τ.comp (c.ι.app i.val).hom) ∧
             (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
               (B.map (homOfLE h)).hom.comp (τ₀ i) =
                 (τ₀ j).comp (F.map (homOfLE h)).hom) := by

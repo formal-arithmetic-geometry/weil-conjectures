@@ -65,17 +65,17 @@ constructible `𝒪_E`-complexes to bounded constructible complexes, then so it 
 `E`-complexes. -/
 theorem boundedConstructible_rightDerivedLowerStar_obj_continuousMapRingObj_of_padicIntegers
     (E : FiniteIntermediateField ℓ)
-    (h : ∀ K₀ : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧,
-      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)
-        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀.obj))
-    (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E.1⟧) :
-    boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) Y)
-      ((R((f)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj K.obj) := by
+    (h : ∀ K₀ : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧,
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)
+        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀.obj))
+    (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E.val⟧) :
+    boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) Y)
+      ((R((f)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj K.obj) := by
   obtain ⟨K₀, ⟨e⟩⟩ := exists_boundedConstructibleExtendScalars_obj_iso X ℓ E K
   have := integralLocalizationDirectImageComparison_isIso ℓ E f K₀.obj K₀.property.1.1
   exact (boundedConstructible _).prop_of_iso
     (asIso (integralLocalizationDirectImageComparison ℓ E f K₀.obj) ≪≫
-      (R((f)_*⟦Profinite.continuousMapRingObj E.1⟧)).mapIso
+      (R((f)_*⟦Profinite.continuousMapRingObj E.val⟧)).mapIso
         ((boundedConstructible _).ι.mapIso e))
     (boundedConstructible_derivedExtendScalars_obj Y ℓ E ⟨_, h K₀⟩)
 
@@ -83,9 +83,9 @@ theorem boundedConstructible_rightDerivedLowerStar_obj_continuousMapRingObj_of_p
 constructible `E`-complexes to bounded constructible complexes for every finite subextension
 `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ`, then so it does for `ℚ̄_ℓ`-complexes. -/
 theorem boundedConstructible_rightDerivedLowerStar_obj_padicAlgCl_of_continuousMapRingObj
-    (h : ∀ (E : FiniteIntermediateField ℓ) (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E.1⟧),
-      boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) Y)
-        ((R((f)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj K.obj))
+    (h : ∀ (E : FiniteIntermediateField ℓ) (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E.val⟧),
+      boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) Y)
+        ((R((f)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj K.obj))
     (K : Dᵇc(X)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) Y)
       ((R((f)_*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj K.obj) := by
@@ -101,9 +101,9 @@ theorem boundedConstructible_rightDerivedLowerStar_obj_padicAlgCl_of_continuousM
 constructible `𝒪_E`-complexes to bounded constructible complexes for every finite subextension
 `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ`, then so it does for `ℚ̄_ℓ`-complexes. -/
 theorem boundedConstructible_rightDerivedLowerStar_obj_padicAlgCl_of_padicIntegers
-    (h : ∀ (E : FiniteIntermediateField ℓ) (K₀ : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
-      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)
-        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀.obj))
+    (h : ∀ (E : FiniteIntermediateField ℓ) (K₀ : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧),
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)
+        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀.obj))
     (K : Dᵇc(X)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) Y)
       ((R((f)_*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj K.obj) :=

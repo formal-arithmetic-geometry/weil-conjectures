@@ -68,10 +68,10 @@ lemma isPullback_resLE_inf {Z X Y S : Scheme.{u}} {f₁ : Z ⟶ X} {f₂ : Z ⟶
     refine ⟨?_, ?_⟩
     · change f₁ _ ∈ V
       rw [← Scheme.Hom.comp_apply, h.lift_fst, Scheme.Hom.comp_apply]
-      exact (s.fst x).2
+      exact (s.fst x).property
     · change f₂ _ ∈ W
       rw [← Scheme.Hom.comp_apply, h.lift_snd, Scheme.Hom.comp_apply]
-      exact (s.snd x).2
+      exact (s.snd x).property
   · intro s
     rw [← cancel_mono V.ι]
     simp

@@ -44,20 +44,21 @@ theorem isIso_fromNormalization_denseOpen
   rw [← MorphismProperty.isomorphisms.iff,
     IsZariskiLocalAtTarget.iff_of_iSup_eq_top
       (P := MorphismProperty.isomorphisms Scheme)
-      (fun U : X.affineOpens ↦ U.1) (iSup_affineOpens_eq_top X)]
+      (fun U : X.affineOpens ↦ U.val) (iSup_affineOpens_eq_top X)]
   intro U
-  change IsIso (V.ι.fromNormalization ∣_ U.1)
-  refine (isIso_morphismRestrict_iff_isIso_app V.ι.fromNormalization U.2).mpr ?_
-  let := (V.ι.app U.1).hom.toAlgebra
-  rw [Hom.fromNormalization_app V.ι U.2]
+  change IsIso (V.ι.fromNormalization ∣_ U.val)
+  refine (isIso_morphismRestrict_iff_isIso_app V.ι.fromNormalization U.property).mpr ?_
+  let := (V.ι.app U.val).hom.toAlgebra
+  rw [Hom.fromNormalization_app V.ι U.property]
   have hbij : Function.Bijective
-      (algebraMap Γ(X, U.1) (integralClosure Γ(X, U.1) Γ(V, V.ι ⁻¹ᵁ U.1))) := by
-    refine ⟨fun a b hab ↦ V.ι.app_injective U.1 (congrArg Subtype.val hab), ?_⟩
+      (algebraMap Γ(X, U.val) (integralClosure Γ(X, U.val) Γ(V, V.ι ⁻¹ᵁ U.val))) := by
+    refine ⟨fun a b hab ↦ V.ι.app_injective U.val (congrArg Subtype.val hab), ?_⟩
     intro s
-    obtain ⟨t, ht⟩ := exists_integral_section_denseOpen hnormal V hV U.1 U.2 s.1 s.2
+    obtain ⟨t, ht⟩ := exists_integral_section_denseOpen hnormal V hV U.val U.property s.val
+        s.property
     exact ⟨t, Subtype.ext ht⟩
-  have : IsIso (CommRingCat.ofHom (algebraMap Γ(X, U.1)
-      (integralClosure Γ(X, U.1) Γ(V, V.ι ⁻¹ᵁ U.1)))) :=
+  have : IsIso (CommRingCat.ofHom (algebraMap Γ(X, U.val)
+      (integralClosure Γ(X, U.val) Γ(V, V.ι ⁻¹ᵁ U.val)))) :=
     (RingEquiv.ofBijective _ hbij).toCommRingCatIso.isIso_hom
   infer_instance
 

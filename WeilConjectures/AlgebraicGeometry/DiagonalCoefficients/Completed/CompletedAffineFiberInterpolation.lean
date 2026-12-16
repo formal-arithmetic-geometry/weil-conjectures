@@ -220,7 +220,7 @@ theorem completedAffine_fiber_interpolation (l : ℕ) [Fact l.Prime]
     simp only [b, RingEquiv.apply_symm_apply]
     apply ContinuousMap.ext
     intro y
-    simp only [ContinuousMap.comp_apply, ContinuousMap.prod_apply]
+    simp only [ContinuousMap.comp_apply, prod_apply]
     apply Finset.prod_congr rfl
     intro j _
     have he := M.naturality f.left
@@ -233,7 +233,7 @@ theorem completedAffine_fiber_interpolation (l : ℕ) [Fact l.Prime]
   change M.equiv W (b (Over.mk (𝟙 W)) (q j).down) x = _
   dsimp only [b, Over.mk_left]
   rw [RingEquiv.apply_symm_apply]
-  simp only [ContinuousMap.prod_apply, stageSection_eval]
+  simp only [prod_apply, stageSection_eval]
   by_cases hj : W.left.fromSpecResidueField x ≫ (q j).down.left =
       W.left.fromSpecResidueField x ≫ (q i).down.left
   · rw [ite_eq_left hj]

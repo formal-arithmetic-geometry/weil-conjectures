@@ -41,9 +41,9 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 /-- Invertibility of the coefficient-changed Künneth map over `ℚ̄_ℓ`. -/
 def padicAlgClKunnethIsIso (φ₁ : P.Hom M f₁ f₁') (φ₂ : P.Hom N f₂ f₂')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) : Prop :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) : Prop :=
   IsIso (kunnethMap (Profinite.padicAlgClRingObj ℓ) φ₁ φ₂
     ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
       X)).leftDerivedFunctor.obj ((Mod.extendScalars (coefficientMap
@@ -55,9 +55,9 @@ def padicAlgClKunnethIsIso (φ₁ : P.Hom M f₁ f₁') (φ₂ : P.Hom N f₂ f�
 /-- The named Künneth condition is the original invertibility condition. -/
 theorem padicAlgClKunnethIsIso_eq (φ₁ : P.Hom M f₁ f₁') (φ₂ : P.Hom N f₂ f₂')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) :
     padicAlgClKunnethIsIso ℓ E φ₁ φ₂ A₀ B₀ =
       IsIso (kunnethMap (Profinite.padicAlgClRingObj ℓ) φ₁ φ₂
         ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
@@ -75,17 +75,17 @@ theorem isIso_map_map_kunnethMap_iff_padicAlgCl [QuasiCompact M.j] [QuasiSeparat
     [QuasiCompact N.j] [QuasiSeparated N.j] [QuasiCompact P.j] [QuasiSeparated P.j]
     (φ₁ : P.Hom M f₁ f₁') (φ₂ : P.Hom N f₂ f₂')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) (n m : ℤ) [A₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) (n m : ℤ) [A₀.IsGE n]
     [B₀.IsGE n]
-    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE m] :
+    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE m] :
     IsIso ((Mod.extendScalars (coefficientMap
         (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Z')).leftDerivedFunctor.map
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
           Z')).leftDerivedFunctor.map
-          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀ B₀))) ↔
+          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀ B₀))) ↔
       padicAlgClKunnethIsIso ℓ E φ₁ φ₂ A₀ B₀ :=
   (MorphismProperty.isomorphisms _).arrow_mk_iso_iff
     (nonempty_arrowIso_map_map_kunnethMap_padicAlgCl ℓ E φ₁ φ₂ A₀ B₀ n m).some
@@ -94,9 +94,9 @@ theorem isIso_map_map_kunnethMap_iff_padicAlgCl [QuasiCompact M.j] [QuasiSeparat
 def restrictedPadicAlgClKunnethIsIso (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}} (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) : Prop :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) : Prop :=
   IsIso (L((h)^*⟦Profinite.padicAlgClRingObj ℓ⟧).map
     (kunnethMap (Profinite.padicAlgClRingObj ℓ) φ₁ φ₂
       ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
@@ -110,9 +110,9 @@ def restrictedPadicAlgClKunnethIsIso (φ₁ : P.Hom M f₁ f₁')
 theorem restrictedPadicAlgClKunnethIsIso_eq (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}} (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) :
     restrictedPadicAlgClKunnethIsIso ℓ E φ₁ φ₂ h A₀ B₀ =
       IsIso (L((h)^*⟦Profinite.padicAlgClRingObj ℓ⟧).map
         (kunnethMap (Profinite.padicAlgClRingObj ℓ) φ₁ φ₂
@@ -132,18 +132,18 @@ theorem isIso_map_map_map_kunnethMap_iff_padicAlgCl [QuasiCompact M.j]
     [QuasiSeparated P.j] (φ₁ : P.Hom M f₁ f₁') (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}}
     (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) (n m : ℤ) [A₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) (n m : ℤ) [A₀.IsGE n]
     [B₀.IsGE n]
-    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE m] :
+    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE m] :
     IsIso ((Mod.extendScalars (coefficientMap
         (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) W)).leftDerivedFunctor.map
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
           W)).leftDerivedFunctor.map
-          (L((h)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).map
-            (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀ B₀)))) ↔
+          (L((h)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).map
+            (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀ B₀)))) ↔
       restrictedPadicAlgClKunnethIsIso ℓ E φ₁ φ₂ h A₀ B₀ :=
   (MorphismProperty.isomorphisms _).arrow_mk_iso_iff
     (nonempty_arrowIso_map_map_map_kunnethMap_padicAlgCl ℓ E φ₁ φ₂ h A₀ B₀ n m).some

@@ -44,68 +44,68 @@ The `B`-action on `G(V) ⊗[A] B` is written by swapping to `B ⊗[A] G(V)`, app
 left-factor action, and swapping back. -/
 theorem exists_tensorPullback_affine_sections
     {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.affineOpens) (U : X.affineOpens)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    letI : Algebra Γ(Y, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-    letI : ∀ G : Y.Modules, Module Γ(Y, V.1) Γ((tensorPullback f).obj G, U.1) :=
-      fun _G ↦ Module.compHom _ (f.appLE V.1 U.1 hUV).hom
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    letI : Algebra Γ(Y, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
+    letI : ∀ G : Y.Modules, Module Γ(Y, V.val) Γ((tensorPullback f).obj G, U.val) :=
+      fun _G ↦ Module.compHom _ (f.appLE V.val U.val hUV).hom
     ∃ c : ∀ (G : Y.Modules) (_ : G.IsQuasicoherent),
-      (Γ(G, V.1) ⊗[Γ(Y, V.1)] Γ(X, U.1)) →ₗ[Γ(Y, V.1)]
-        Γ((tensorPullback f).obj G, U.1),
+      (Γ(G, V.val) ⊗[Γ(Y, V.val)] Γ(X, U.val)) →ₗ[Γ(Y, V.val)]
+        Γ((tensorPullback f).obj G, U.val),
       (∀ (G : Y.Modules) (hG : G.IsQuasicoherent), Function.Bijective (c G hG)) ∧
-      (∀ (G : Y.Modules) (hG : G.IsQuasicoherent) (b : Γ(X, U.1))
-          (t : Γ(G, V.1) ⊗[Γ(Y, V.1)] Γ(X, U.1)),
-        c G hG ((TensorProduct.comm Γ(Y, V.1) Γ(G, V.1) Γ(X, U.1)).symm
-          (b • TensorProduct.comm Γ(Y, V.1) Γ(G, V.1) Γ(X, U.1) t)) = b • c G hG t) ∧
-      (∀ (G : Y.Modules) (hG : G.IsQuasicoherent) (s : Γ(G, V.1)) (b : Γ(X, U.1)),
-        c G hG (s ⊗ₜ[Γ(Y, V.1)] b) =
+      (∀ (G : Y.Modules) (hG : G.IsQuasicoherent) (b : Γ(X, U.val))
+          (t : Γ(G, V.val) ⊗[Γ(Y, V.val)] Γ(X, U.val)),
+        c G hG ((TensorProduct.comm Γ(Y, V.val) Γ(G, V.val) Γ(X, U.val)).symm
+          (b • TensorProduct.comm Γ(Y, V.val) Γ(G, V.val) Γ(X, U.val) t)) = b • c G hG t) ∧
+      (∀ (G : Y.Modules) (hG : G.IsQuasicoherent) (s : Γ(G, V.val)) (b : Γ(X, U.val)),
+        c G hG (s ⊗ₜ[Γ(Y, V.val)] b) =
           b • ((tensorPullback f).obj G).presheaf.map (homOfLE hUV).op
             (((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app G).val.app
-              (op V.1) s)) ∧
+              (op V.val) s)) ∧
       (∀ (G G' : Y.Modules) (hG : G.IsQuasicoherent) (hG' : G'.IsQuasicoherent)
-          (a : G ⟶ G') (t : Γ(G, V.1) ⊗[Γ(Y, V.1)] Γ(X, U.1)),
-        ((tensorPullback f).map a).app U.1 (c G hG t) =
-          c G' hG' (TensorProduct.map (a.val.app (op V.1)).hom LinearMap.id t)) := by
+          (a : G ⟶ G') (t : Γ(G, V.val) ⊗[Γ(Y, V.val)] Γ(X, U.val)),
+        ((tensorPullback f).map a).app U.val (c G hG t) =
+          c G' hG' (TensorProduct.map (a.val.app (op V.val)).hom LinearMap.id t)) := by
   classical
   dsimp only
-  let : Algebra Γ(Y, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  let : ∀ G : Y.Modules, Module Γ(Y, V.1) Γ((tensorPullback f).obj G, U.1) :=
-    fun G ↦ Module.compHom _ (f.appLE V.1 U.1 hUV).hom
-  let e (G : Y.Modules) : Γ(G, V.1) →ₗ[Γ(Y, V.1)]
-      Γ((tensorPullback f).obj G, U.1) :=
+  let : Algebra Γ(Y, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
+  let : ∀ G : Y.Modules, Module Γ(Y, V.val) Γ((tensorPullback f).obj G, U.val) :=
+    fun G ↦ Module.compHom _ (f.appLE V.val U.val hUV).hom
+  let e (G : Y.Modules) : Γ(G, V.val) →ₗ[Γ(Y, V.val)]
+      Γ((tensorPullback f).obj G, U.val) :=
     { toFun := fun s ↦ ((tensorPullback f).obj G).presheaf.map (homOfLE hUV).op
         (((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app G).val.app
-          (op V.1) s)
+          (op V.val) s)
       map_add' := by
         intro s t
         rw [((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app G).val.app
-          (op V.1) |>.hom.map_add]
+          (op V.val) |>.hom.map_add]
         exact (((tensorPullback f).obj G).presheaf.map (homOfLE hUV).op).hom.map_add _ _
       map_smul' := by
         intro a s
         rw [((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app G).val.app
-          (op V.1) |>.hom.map_smul]
+          (op V.val) |>.hom.map_smul]
         change ((tensorPullback f).obj G).presheaf.map (homOfLE hUV).op
-          ((f.app V.1).hom a • _) = _
+          ((f.app V.val).hom a • _) = _
         rw [Scheme.Modules.map_smul]
         rfl }
-  let c (G : Y.Modules) : (Γ(G, V.1) ⊗[Γ(Y, V.1)] Γ(X, U.1)) →ₗ[Γ(Y, V.1)]
-      Γ((tensorPullback f).obj G, U.1) :=
-    TensorProduct.lift (LinearMap.mk₂ Γ(Y, V.1) (fun s b ↦ b • e G s)
+  let c (G : Y.Modules) : (Γ(G, V.val) ⊗[Γ(Y, V.val)] Γ(X, U.val)) →ₗ[Γ(Y, V.val)]
+      Γ((tensorPullback f).obj G, U.val) :=
+    TensorProduct.lift (LinearMap.mk₂ Γ(Y, V.val) (fun s b ↦ b • e G s)
       (by intros; simp [smul_add])
       (by
         intro a s b
         rw [LinearMap.map_smul]
-        change b • ((f.appLE V.1 U.1 hUV).hom a • e G s) =
-          (f.appLE V.1 U.1 hUV).hom a • (b • e G s)
+        change b • ((f.appLE V.val U.val hUV).hom a • e G s) =
+          (f.appLE V.val U.val hUV).hom a • (b • e G s)
         exact smul_comm _ _ _)
       (by intros; simp [add_smul])
       (by
         intro a s b
-        change ((f.appLE V.1 U.1 hUV).hom a * b) • e G s =
-          (f.appLE V.1 U.1 hUV).hom a • (b • e G s)
+        change ((f.appLE V.val U.val hUV).hom a * b) • e G s =
+          (f.appLE V.val U.val hUV).hom a • (b • e G s)
         exact mul_smul _ _ _))
-  have hp (G : Y.Modules) (s : Γ(G, V.1)) (b : Γ(X, U.1)) :
-      c G (s ⊗ₜ[Γ(Y, V.1)] b) = b • e G s := by
+  have hp (G : Y.Modules) (s : Γ(G, V.val)) (b : Γ(X, U.val)) :
+      c G (s ⊗ₜ[Γ(Y, V.val)] b) = b • e G s := by
     exact TensorProduct.lift.tmul _ _
   refine ⟨fun G _ ↦ c G, ?_, ?_, ?_, ?_⟩
   · intro G hG
@@ -124,12 +124,12 @@ theorem exists_tensorPullback_affine_sections
       rw [Hom.app_smul]
       congr 1
       have hn := (Classical.choose (exists_tensorPullbackAdjunction f)).unit_naturality a
-      have hv := congrArg (fun q ↦ q.val.app (op V.1) s) hn
+      have hv := congrArg (fun q ↦ q.val.app (op V.val) s) hn
       have hr := ((tensorPullback f).map a).val.naturality (homOfLE hUV).op
       have hr' := congrArg (fun q ↦ q
         (((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app G).val.app
-          (op V.1) s)) hr
-      change ((tensorPullback f).map a).app U.1
+          (op V.val) s)) hr
+      change ((tensorPullback f).map a).app U.val
           (((tensorPullback f).obj G).presheaf.map (homOfLE hUV).op _) = _
       exact hr'.trans (congrArg (fun z ↦
         ((tensorPullback f).obj G').presheaf.map (homOfLE hUV).op z) hv)

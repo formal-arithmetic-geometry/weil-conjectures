@@ -43,7 +43,7 @@ theorem ideal_power_complement
   let P : TopCat.Presheaf Ab X.toTopCat := I.presheaf
   let Q : TopCat.Presheaf Ab X.toTopCat := O.presheaf
   let f : P ⟶ Q := ι.mapPresheaf
-  let U : X.Opens := ⨆ W : {W : X.Opens // ∃ b : Γ(I, W), ι.app W b = (1 : Γ(X, W))}, W.1
+  let U : X.Opens := ⨆ W : {W : X.Opens // ∃ b : Γ(I, W), ι.app W b = (1 : Γ(X, W))}, W.val
   have hlocal (x : X) :
       x ∈ U ↔ ∃ (W : X.Opens), x ∈ W ∧ ∃ b : Γ(I, W), ι.app W b = (1 : Γ(X, W)) := by
     simp only [U, TopologicalSpace.Opens.mem_iSup]

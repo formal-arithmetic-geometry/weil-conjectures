@@ -135,14 +135,15 @@ lemma descentData_hom_app_pullSec {Y Y' : Scheme.{u}} (q : Y ⟶ S) {i₁ i₂ :
   have h₂ := modulesPseudofunctor_pullHom_eq (M₁ := (D.obj i₁ : (X i₁).Modules))
     (M₂ := (D.obj i₂ : (X i₂).Modules)) (f₁ := f₁) (f₂ := f₂) (D.hom q f₁ f₂ hf₁ hf₂) g
   have key := h₁.symm.trans h₂
-  rw [key,  Hom.comp_app, Hom.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
   have e : ((pullbackComp g f₁).inv.app (D.obj i₁ : (X i₁).Modules)).app O'
       (((pullbackComp g f₁).hom.app (D.obj i₁ : (X i₁).Modules)).app O' (pullSec g x hO')) =
       pullSec g x hO' := by
     rw [← ConcreteCategory.comp_apply, ← Hom.comp_app, Iso.hom_inv_id_app, Hom.id_app]
     rfl
-  erw [e, app_pullSec]
-  rfl
+  rw [key]
+  exact congrArg (((pullbackComp g f₂).hom.app (D.obj i₂ : (X i₂).Modules)).app O')
+    ((congrArg (((pullback g).map (D.hom q f₁ f₂ hf₁ hf₂)).app O') e).trans
+      (app_pullSec g _ x hO'))
 
 /-- `D.hom q f₂ f₁` inverts `D.hom q f₁ f₂` on sections. -/
 lemma descentData_hom_app_hom_app {Y : Scheme.{u}} (q : Y ⟶ S) {i₁ i₂ : ι}
@@ -704,9 +705,9 @@ theorem exists_isQuasicoherent_toDescentData_iso_of_mem_fpqcTopology {T : Scheme
       Nonempty ((modulesPseudofunctor.toDescentData g).obj M ≅ D) := by
   choose κ Wf w hfin haff hflat hS hcov using fun U : T.affineOpens ↦
     Scheme.exists_finite_affine_flat_of_mem_fpqcTopology
-      (Scheme.fpqcTopology.pullback_stable U.2.fromSpec hg)
+      (Scheme.fpqcTopology.pullback_stable U.property.fromSpec hg)
   choose i k hk using fun a : Σ U, κ U ↦ (Sieve.mem_ofArrows_iff _ _ _).1 (hS a.1 a.2)
-  let ιU : ∀ U : T.affineOpens, Spec Γ(T, U.1) ⟶ T := fun U ↦ U.2.fromSpec
+  let ιU : ∀ U : T.affineOpens, Spec Γ(T, U.val) ⟶ T := fun U ↦ U.property.fromSpec
   let F : ∀ a : Σ U, κ U, Wf a.1 a.2 ⟶ T := fun a ↦ w a.1 a.2 ≫ ιU a.1
   have hF : Sieve.ofArrows _ F ∈ Scheme.fpqcTopology T := by
     have hZ := ofArrows_mem_fpqcTopology_of_isOpenImmersion ιU (by
@@ -793,11 +794,12 @@ theorem isQuasicoherent_of_toDescentData_iso_of_mem_fpqcTopology {T : Scheme.{u}
   obtain ⟨e⟩ := hM
   choose κ Wf w hfin haff hflat hS hcov using fun U : T.affineOpens ↦
     Scheme.exists_finite_affine_flat_of_mem_fpqcTopology
-      (Scheme.fpqcTopology.pullback_stable U.2.fromSpec hg)
+      (Scheme.fpqcTopology.pullback_stable U.property.fromSpec hg)
   choose i k hk using fun a : Σ U, κ U ↦ (Sieve.mem_ofArrows_iff _ _ _).1 (hS a.1 a.2)
-  let F : ∀ a : Σ U, κ U, Wf a.1 a.2 ⟶ T := fun a ↦ w a.1 a.2 ≫ a.1.2.fromSpec
+  let F : ∀ a : Σ U, κ U, Wf a.1 a.2 ⟶ T := fun a ↦ w a.1 a.2 ≫ a.1.property.fromSpec
   have hF : Sieve.ofArrows _ F ∈ Scheme.fpqcTopology T := by
-    have hZ := ofArrows_mem_fpqcTopology_of_isOpenImmersion (fun U : T.affineOpens ↦ U.2.fromSpec)
+    have hZ := ofArrows_mem_fpqcTopology_of_isOpenImmersion (fun U : T.affineOpens ↦
+        U.property.fromSpec)
       (by simpa only [IsAffineOpen.opensRange_fromSpec] using iSup_affineOpens_eq_top T)
     refine Scheme.fpqcTopology.transitive hZ _ fun Y h hh ↦ ?_
     obtain ⟨U, m, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hh

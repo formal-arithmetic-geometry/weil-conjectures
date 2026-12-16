@@ -80,7 +80,7 @@ theorem exists_isPurelyInseparable_dense_isClosedImmersion_smooth (K : Type u) [
     fun f ↦
     isAffineHom_of_isAffine (X := Spec _) (Y := Spec _) _
   have : ∀ i : (IntermediateField.FiniteSubext K E)ᵒᵖ, IsNoetherian (D.obj i) := fun i ↦
-    inferInstanceAs (IsNoetherian (Spec (.of i.unop.1)))
+    inferInstanceAs (IsNoetherian (Spec (.of i.unop.val)))
   let i₀ : (IntermediateField.FiniteSubext K E)ᵒᵖ := Opposite.op ⟨⊥, inferInstance⟩
   let e : Spec (.of K) ≅ D.obj i₀ := Scheme.Spec.mapIso
     (RingEquiv.toCommRingCatIso (IntermediateField.botEquiv K E).toRingEquiv).op
@@ -95,7 +95,7 @@ theorem exists_isPurelyInseparable_dense_isClosedImmersion_smooth (K : Type u) [
   have hWc : IsCompact (SetLike.coe W) := TopologicalSpace.NoetherianSpace.isCompact _
   obtain ⟨j, f, Wj, Zj, zj, s, hzj₁, hzj₂, hpre, hs⟩ :=
     exists_open_isClosedImmersion_of_isLimit hc p W hWc z
-  have hD : D.map f = Spec.map (CommRingCat.ofHom (algebraMap K j.unop.1)) ≫ e.hom := by
+  have hD : D.map f = Spec.map (CommRingCat.ofHom (algebraMap K j.unop.val)) ≫ e.hom := by
     change Spec.map _ = Spec.map _ ≫ Spec.map _
     rw [← Spec.map_comp]
     congr 1
@@ -108,9 +108,9 @@ theorem exists_isPurelyInseparable_dense_isClosedImmersion_smooth (K : Type u) [
       Function.comp_apply, SetLike.coe_eq_coe]
     erw [IntermediateField.botEquiv_def]
     rfl
-  have hcπ := surjective_inf_flat_inf_quasiCompact_Spec_map_algebraMap j.unop.1 E
-  refine ⟨j.unop.1, inferInstance, inferInstance, j.unop.2,
-    IsPurelyInseparable.tower_bot K j.unop.1 E, pullback p (D.map f), pullback.fst _ _,
+  have hcπ := surjective_inf_flat_inf_quasiCompact_Spec_map_algebraMap j.unop.val E
+  refine ⟨j.unop.val, inferInstance, inferInstance, j.unop.property,
+    IsPurelyInseparable.tower_bot K j.unop.val E, pullback p (D.map f), pullback.fst _ _,
     pullback.snd _ _, Wj, Zj, zj, ?_, ?_, hzj₁, hzj₂, ?_⟩
   · refine (IsPullback.of_hasPullback p (D.map f)).of_iso (Iso.refl _) (Iso.refl _)
       (Iso.refl _) e.symm (by simp) (by simp) (by simp [p]) (by simp [hD])

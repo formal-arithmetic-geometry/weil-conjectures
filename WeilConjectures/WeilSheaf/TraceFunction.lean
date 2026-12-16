@@ -49,9 +49,9 @@ namespace AlgebraicGeometry
 field: its residue field embeds into the finite field. -/
 theorem Scheme.Hom.base_mem_finitePoints_of_fieldPoints {X : Scheme.{u}} {k : Type u}
     [Field k] (f : X.Hom (Spec (.of k))) (K : Type u) [Field K] [Algebra k K] [Finite K]
-    (p : f.fieldPoints K) (z : Spec (.of K)) : p.1.base z ∈ X.finitePoints := by
-  have hz : p.1.base default = p.1.base z := congrArg p.1.base (Subsingleton.elim _ _)
-  obtain ⟨φ, -⟩ := (f.exists_fieldPoints_base_eq_iff K (p.1.base z)).1 ⟨p, hz⟩
+    (p : f.fieldPoints K) (z : Spec (.of K)) : p.val.base z ∈ X.finitePoints := by
+  have hz : p.val.base default = p.val.base z := congrArg p.val.base (Subsingleton.elim _ _)
+  obtain ⟨φ, -⟩ := (f.exists_fieldPoints_base_eq_iff K (p.val.base z)).1 ⟨p, hz⟩
   exact X.mem_finitePoints.mpr (Finite.of_injective _ φ.hom.injective)
 
 namespace WeilSheaf
@@ -70,7 +70,7 @@ noncomputable def finitePointOfFieldPoint {n : ℕ}
 /-- The degree of the closed point under an `𝔽_{qⁿ}`-rational point divides `n`. -/
 theorem degreeOver_finitePointOfFieldPoint_dvd {n : ℕ}
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n)) :
-    (X ↘ Spec (CommRingCat.of k₀)).degreeOver (finitePointOfFieldPoint y).1 ∣ n :=
+    (X ↘ Spec (CommRingCat.of k₀)).degreeOver (finitePointOfFieldPoint y).val ∣ n :=
   (X ↘ Spec (CommRingCat.of k₀)).degreeOver_dvd_of_fieldPoints n y
 
 variable (F G : WeilSheaf k₀ l X)
@@ -81,7 +81,7 @@ theorem traceFunction_eq_trace (n : ℕ)
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n)) :
     F.traceFunction n y = LinearMap.trace (PadicAlgCl l) _
       ((F.stalk (finitePointOfFieldPoint y)).frobeniusEnd ^
-        (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver (finitePointOfFieldPoint y).1)) :=
+        (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver (finitePointOfFieldPoint y).val)) :=
   F.traceFunction_eq_trace_frobeniusEnd_stalk_pow n y _ rfl
 
 /-- The trace function of the constant twist `F ⊗ 𝓑_b` is `bⁿ` times that of `F`: at a closed
@@ -129,7 +129,7 @@ theorem norm_map_traceFunction_le {ι : PadicAlgCl l →+* ℂ} {w : ℝ} (h : F
   rw [traceFunction_eq_trace]
   refine ((h _).norm_map_trace_frobeniusEnd_pow_le _).trans_eq ?_
   obtain ⟨c, hc⟩ := degreeOver_finitePointOfFieldPoint_dvd y
-  set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver (finitePointOfFieldPoint y).1
+  set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver (finitePointOfFieldPoint y).val
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
   congr 1
   rcases Nat.eq_zero_or_pos d with hd | hd

@@ -8,6 +8,7 @@ module
 
 public import WeilConjectures.RingTheory.IsStrictHenselization
 import WeilConjectures.RingTheory.PointedEtaleQuotientFinal
+import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-! # Strict henselization and surjective local quotients
 

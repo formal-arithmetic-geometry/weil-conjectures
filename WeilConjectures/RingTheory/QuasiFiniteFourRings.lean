@@ -98,7 +98,7 @@ theorem finiteType_and_isQuasiFiniteAtPrime_of_four_rings
     refine ⟨∑ i, TensorProduct.tmul R (rr i) (ss i), ?_⟩
     simp [f, mul_comm]
   let Q := q'.asIdeal.comap f.toRingHom
-  have : Q.IsPrime := Ideal.comap_isPrime f.toRingHom q'.asIdeal
+  have : Q.IsPrime := Ideal.comap_isPrime q'.asIdeal f.toRingHom
   have hQ : q.asIdeal = Q.comap Algebra.TensorProduct.includeRight.toRingHom := by
     ext x
     simp [Q, q, f]

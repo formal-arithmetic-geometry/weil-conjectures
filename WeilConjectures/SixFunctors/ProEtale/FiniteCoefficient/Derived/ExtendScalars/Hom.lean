@@ -234,9 +234,9 @@ lemma isDerivedBaseChange_leftDerivedSheafExtendScalarsAdjunction_unit
     (K : DerivedCategory (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} R))) :
     Sheaf.IsDerivedBaseChange (f := algebraMap R S)
       ((leftDerivedSheafExtendScalarsAdjunction R S X).unit.app K) := fun N ↦ by
-  convert ((leftDerivedSheafExtendScalarsAdjunction R S X).homEquiv K N).bijective using 1
-  ext g
-  exact ((leftDerivedSheafExtendScalarsAdjunction R S X).homEquiv_unit K N g).symm
+  have h := ((leftDerivedSheafExtendScalarsAdjunction R S X).homEquiv K N).bijective
+  rwa [show ⇑((leftDerivedSheafExtendScalarsAdjunction R S X).homEquiv K N) = _ from
+    funext ((leftDerivedSheafExtendScalarsAdjunction R S X).homEquiv_unit K N)] at h
 
 /-- Any derived base change `K'` of `K` along `R → S` is isomorphic to `Ψ K = K ⊗ᴸ_R S`. -/
 lemma nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange

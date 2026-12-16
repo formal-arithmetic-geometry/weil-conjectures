@@ -72,7 +72,7 @@ theorem coherentFormalModule_kernel_stalk_presentation
             LinearMap.ker (p (n + d)) ≤
               J ^ (n + 1) • (⊤ : Submodule (X.presheaf.stalk x) M)) := by
   classical
-  have local_bound (U : X.affineOpens) : ∃ b : ℕ, ∀ (x : X), x ∈ U.1 →
+  have local_bound (U : X.affineOpens) : ∃ b : ℕ, ∀ (x : X), x ∈ U.val →
       ∀ e : (RingedSpace.moduleStalkFunctor X.toRingedSpace x).obj
           (SheafOfModules.unit X.ringCatSheaf) ≅
           ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x),
@@ -89,7 +89,7 @@ theorem coherentFormalModule_kernel_stalk_presentation
           (∀ (d : ℕ), b ≤ d → ∀ n : ℕ,
             LinearMap.ker (p (n + d)) ≤
               J ^ (n + 1) • (⊤ : Submodule (X.presheaf.stalk x) M)) := by
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let R := AdicCompletion (I.ideal U) A
     let K := (I.ideal U).map (algebraMap A R)
     have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian U
@@ -106,7 +106,7 @@ theorem coherentFormalModule_kernel_stalk_presentation
     rw [hk, ← hφ (n + 1)]
     exact φ.monotone (hb n d hd)
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : X.affineOpens ↦ (U.1 : Set X)) (fun U ↦ U.1.isOpen) (by
+    (fun U : X.affineOpens ↦ (U.val : Set X)) (fun U ↦ U.val.isOpen) (by
       intro x _
       obtain ⟨U, hU, hx, _⟩ := exists_isAffineOpen_mem_and_subset
         (show x ∈ (⊤ : X.Opens) from trivial)

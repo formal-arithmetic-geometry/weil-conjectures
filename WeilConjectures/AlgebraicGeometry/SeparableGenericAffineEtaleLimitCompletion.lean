@@ -212,7 +212,7 @@ theorem separableGeneric_affineEtale_limit
   have hsurj (y : Fs) : ∃ a, ev a = y := by
     have hy : (y : Ω) ∈ separableClosure (S.residueField (η (IsLocalRing.closedPoint Ω))) Ω := by
       rw [← SetLike.mem_coe, hset]
-      exact y.2
+      exact y.property
     obtain ⟨b, hb⟩ := Scheme.strictHenselizationPointEvaluationToSep_surjective η rfl ⟨y, hy⟩
     refine ⟨c.inv.hom b, ?_⟩
     have hcb : c.hom.hom (c.inv.hom b) = b := ConcreteCategory.congr_hom c.inv_hom_id b
@@ -259,11 +259,11 @@ theorem separableGeneric_affineEtale_pointed
           Spec.map (Scheme.ΓSpecIso
             (Opposite.unop ((equivSmallModel
               (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-                (Opposite.unop (R.obj i))).1.left)).inv ≫
+                (Opposite.unop (R.obj i))).obj.left)).inv ≫
             ((Scheme.AffineEtale.Spec S).obj
               ((equivSmallModel
                 (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-                (Opposite.unop (R.obj i))).1).hom),
+                (Opposite.unop (R.obj i))).obj).hom),
       ∀ i : A,
         Spec.map (CommRingCat.ofHom e.toRingHom) ≫ π₀ (op i) ≫ u i =
           Spec.map (CommRingCat.ofHom (algebraMap F Fs)) ≫ S.fromSpecFunctionField := by
@@ -282,14 +282,14 @@ theorem separableGeneric_affineEtale_pointed
       (Scheme.strictHenselizationCone η).π.app (R.op.obj (op i)) ≫
       (Spec (Opposite.unop ((equivSmallModel
         (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-          (Opposite.unop (R.obj i))).1.left)).isoSpec.inv =
+          (Opposite.unop (R.obj i))).obj.left)).isoSpec.inv =
       ((equivSmallModel (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-        (Opposite.unop (R.obj i))).2.left :=
+        (Opposite.unop (R.obj i))).val.left :=
     Scheme.strictHenselizationRingPointEvaluation_pointed η (Opposite.unop (R.obj i))
   rw [← Spec.map_comp_assoc, hev, ← Spec.map_comp_assoc, hF, hπcan, hucan,
     ← Scheme.isoSpec_Spec_inv, reassoc_of% hp]
   exact Over.w ((equivSmallModel (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-    (Opposite.unop (R.obj i))).2
+    (Opposite.unop (R.obj i))).val
 
 end
 end AlgebraicGeometry

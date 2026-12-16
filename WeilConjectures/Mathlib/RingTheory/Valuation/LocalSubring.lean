@@ -53,7 +53,7 @@ theorem exists_comap_eq (f : K →+* L) (A : ValuationSubring K) :
   have hab : (a : K) * (b : K) = 1 := congrArg Subtype.val hb
   have hunit : IsUnit (Subring.inclusion hsub
       (A.toSubring.equivMapOfInjective f f.injective a)) :=
-    isUnit_iff_exists_inv.mpr ⟨⟨f (b : K), b.2⟩, Subtype.ext (by
+    isUnit_iff_exists_inv.mpr ⟨⟨f (b : K), b.property⟩, Subtype.ext (by
       simpa [Subring.coe_equivMapOfInjective_apply, ← map_mul] using congrArg f hab)⟩
   have hEa : IsUnit ((A.toSubring.equivMapOfInjective f f.injective).symm
       (A.toSubring.equivMapOfInjective f f.injective a)) :=

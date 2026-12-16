@@ -16,6 +16,7 @@ import Mathlib.RingTheory.TensorProduct.Pi
 import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
 import Mathlib.Data.Fintype.Order
 import WeilConjectures.FieldTheory.SeparableSplitPurelyInseparableResidueFields
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Splitting the reduction of a finite algebra after a separable extension
@@ -72,7 +73,7 @@ private theorem exists_reduction_equiv_pi_of_finite_dimensional
 private theorem reductionEquivOfSurjective
     (R A B : Type*) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (f : A →ₐ[R] B)
-    (hs : Function.Surjective f) (hk : RingHom.ker f ≤ nilradical A) :
+    (hs : Function.Surjective f) (hk : RingHom.ker (f : A →+* B) ≤ nilradical A) :
     Nonempty ((A ⧸ nilradical A) ≃ₐ[R] (B ⧸ nilradical B)) := by
   have hmap : nilradical A ≤ (nilradical B).comap f := by
     intro x hx
@@ -80,7 +81,7 @@ private theorem reductionEquivOfSurjective
   have hback : (nilradical B).comap f ≤ nilradical A := by
     intro x hx
     obtain ⟨n, hn⟩ := mem_nilradical.mp hx
-    have hxpow : x ^ n ∈ RingHom.ker f := by
+    have hxpow : x ^ n ∈ RingHom.ker (f : A →+* B) := by
       change f (x ^ n) = 0
       rwa [map_pow]
     exact mem_nilradical.mpr (IsNilpotent.of_pow (mem_nilradical.mp (hk hxpow)))
@@ -104,7 +105,7 @@ private theorem tensorReductionEquiv
     Nonempty (((F ⊗[K] C) ⧸ nilradical (F ⊗[K] C)) ≃ₐ[F]
       ((F ⊗[K] (C ⧸ nilradical C)) ⧸ nilradical (F ⊗[K] (C ⧸ nilradical C)))) := by
   let I : Ideal (F ⊗[K] C) :=
-    (nilradical C).map (Algebra.TensorProduct.includeRight (R := K) (A := F))
+    (nilradical C).map (Algebra.TensorProduct.includeRight (R := K) (A := F) (B := C)).toRingHom
   have hI : I ≤ nilradical (F ⊗[K] C) := by
     apply Ideal.map_le_iff_le_comap.mpr
     intro x hx
@@ -133,7 +134,8 @@ private theorem piReductionEquiv
     intro x
     choose y hy using (fun i ↦ Ideal.Quotient.mk_surjective (x i))
     exact ⟨y, funext hy⟩
-  have hk : RingHom.ker f = nilradical (∀ i, B i) := by
+  have hk : RingHom.ker (f : (∀ i, B i) →+* ∀ i, B i ⧸ nilradical (B i)) =
+      nilradical (∀ i, B i) := by
     apply le_antisymm
     · intro x hx
       have hxnil : ∀ i, IsNilpotent (x i) := by
@@ -180,8 +182,7 @@ private theorem exists_tensor_reduction_equiv_pi_of_reduction_equiv_pi
   let := hEfin
   obtain ⟨ered⟩ := hred
   let swap : (C ⊗[K] K') ≃ₐ[K'] (K' ⊗[K] C) :=
-    { __ := (Algebra.TensorProduct.comm K C K').toRingEquiv
-      commutes' _ := rfl }
+    .ofCommutes (Algebra.TensorProduct.comm K C K').toRingEquiv fun _ ↦ rfl
   obtain ⟨e₁⟩ := reductionEquivOfEquiv K' _ _ swap
   obtain ⟨e₂⟩ := tensorReductionEquiv K K' C
   let eprod := (Algebra.TensorProduct.congr (AlgEquiv.refl : K' ≃ₐ[K'] K') ered).trans
@@ -198,13 +199,14 @@ private theorem exists_tensor_reduction_equiv_pi_of_reduction_equiv_pi
       (∀ x : I, Q x) :=
     (AlgEquiv.piCongrRight (fun j ↦
       (IsArtinianRing.quotNilradicalEquivPi (K' ⊗[K] E j)).restrictScalars K')).trans
-      { toFun := fun f x ↦ f x.1 x.2
-        invFun := fun f j p ↦ f ⟨j, p⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl
-        map_mul' := fun _ _ ↦ rfl
-        map_add' := fun _ _ ↦ rfl
-        commutes' := fun _ ↦ rfl }
+      (.ofCommutes
+        { toFun := fun f x ↦ f x.1 x.2
+          invFun := fun f j p ↦ f ⟨j, p⟩
+          left_inv := fun _ ↦ rfl
+          right_inv := fun _ ↦ rfl
+          map_mul' := fun _ _ ↦ rfl
+          map_add' := fun _ _ ↦ rfl }
+        fun _ ↦ rfl)
   let := Fintype.ofFinite I
   let ef := Fintype.equivFin I
   let L := fun j : Fin (Fintype.card I) ↦ Q (ef.symm j)

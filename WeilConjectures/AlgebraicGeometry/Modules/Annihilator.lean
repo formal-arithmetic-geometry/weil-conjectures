@@ -151,7 +151,7 @@ noncomputable def annihilatorIdealSheaf [SheafOfModules.IsQuasicoherent (R := X.
     [SheafOfModules.IsFinitePresentation (R := X.ringCatSheaf) M] : X.IdealSheafData where
   ideal U := Module.annihilator Γ(X, U) Γ(M, U)
   map_ideal_basicOpen U f :=
-    map_annihilator_basicOpen M U.2 f (finite_sections_of_isFinitePresentation M U.2)
+    map_annihilator_basicOpen M U.property f (finite_sections_of_isFinitePresentation M U.property)
 
 lemma annihilatorIdealSheaf_ideal [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M]
     [SheafOfModules.IsFinitePresentation (R := X.ringCatSheaf) M] (U : X.affineOpens) :

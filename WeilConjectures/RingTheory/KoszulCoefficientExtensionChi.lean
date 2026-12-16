@@ -212,7 +212,7 @@ theorem exists_koszul_coefficient_extension_chi
   refine ⟨CochainComplex.ofHom (fun n ↦ coefficientDegreeMap A S r n f) ?_, ?_⟩
   · intro n
     simpa only [Functor.mapHomologicalComplex_obj_d, koszulDualComplex,
-      CochainComplex.of_d] using coefficientDegreeMap_comm A S r n f
+      CochainComplex.of_d] using (coefficientDegreeMap_comm A S r n f).symm
   · intro n x v
     exact coefficientFunctional_eval A S r n x.hom v
 

@@ -107,8 +107,8 @@ lemma Presheaf.hasLocallyTrivialRelations_of_field (P : Cᵒᵖ ⥤ ModuleCat.{u
       ext i
       simp [f, Pi.single_apply, Matrix.vecMul, dotProduct]
     simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.zero_apply,
-      Finsupp.coe_zero, Pi.zero_apply, hf, map_sum, map_smul, Finsupp.coe_finsetSum,
-      Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] at h
+      FunLike.coe_zero, Pi.zero_apply, hf, map_sum, map_smul, FunLike.coe_sum,
+      Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul] at h
     rw [Matrix.mul_apply, Matrix.zero_apply, ← h]
     rfl
   · have hy : y j = ∑ m, a (Pi.single j 1) m • z (Finsupp.single m 1) := by

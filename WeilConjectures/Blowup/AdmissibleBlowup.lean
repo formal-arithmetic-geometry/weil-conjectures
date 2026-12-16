@@ -639,37 +639,37 @@ lemma Scheme.IdealSheafData.isCompact_coe_compl_support {X : Scheme.{u}} [Compac
     {K : X.IdealSheafData} (hK : K.ofFiniteType) :
     IsCompact ((K.support.compl : X.Opens) : Set X) := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens ↦ (V.1 : Set X)) (fun V ↦ V.1.isOpen) (by
+    (fun V : X.affineOpens ↦ (V.val : Set X)) (fun V ↦ V.val.isOpen) (by
       intro x _
       have hx : x ∈ (⊤ : X.Opens) := trivial
       rw [← iSup_affineOpens_eq_top X] at hx
       obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
       exact Set.mem_iUnion.mpr ⟨V, hV⟩)
   have hpiece : ∀ V : X.affineOpens,
-      (K.support : Set X)ᶜ ∩ (V.1 : Set X) =
-        V.2.fromSpec '' (PrimeSpectrum.zeroLocus ((K.ideal V : Ideal _) : Set _))ᶜ := by
+      (K.support : Set X)ᶜ ∩ (V.val : Set X) =
+        V.property.fromSpec '' (PrimeSpectrum.zeroLocus ((K.ideal V : Ideal _) : Set _))ᶜ := by
     intro V
     ext x
     simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_image]
     constructor
     · rintro ⟨hxs, hxV⟩
-      have hxr : x ∈ Set.range V.2.fromSpec := by rw [V.2.range_fromSpec]; exact hxV
+      have hxr : x ∈ Set.range V.property.fromSpec := by rw [V.property.range_fromSpec]; exact hxV
       obtain ⟨p, rfl⟩ := hxr
       refine ⟨p, fun hp ↦ hxs ?_, rfl⟩
-      have hmem : V.2.fromSpec p ∈ X.zeroLocus (U := V.1) (K.ideal V : Set _) ∩ V.1 := by
-        rw [← V.2.fromSpec_image_zeroLocus]
+      have hmem : V.property.fromSpec p ∈ X.zeroLocus (U := V.val) (K.ideal V : Set _) ∩ V.val := by
+        rw [← V.property.fromSpec_image_zeroLocus]
         exact ⟨p, hp, rfl⟩
       exact ((K.coe_support_inter V).symm ▸ hmem).1
     · rintro ⟨p, hp, rfl⟩
-      have hxV : V.2.fromSpec p ∈ (V.1 : Set X) := by
-        rw [← V.2.range_fromSpec]; exact ⟨p, rfl⟩
+      have hxV : V.property.fromSpec p ∈ (V.val : Set X) := by
+        rw [← V.property.range_fromSpec]; exact ⟨p, rfl⟩
       refine ⟨fun hsupp ↦ hp ?_, hxV⟩
-      have hmem : V.2.fromSpec p ∈ X.zeroLocus (U := V.1) (K.ideal V : Set _) ∩ V.1 :=
+      have hmem : V.property.fromSpec p ∈ X.zeroLocus (U := V.val) (K.ideal V : Set _) ∩ V.val :=
         (K.coe_support_inter V) ▸ ⟨hsupp, hxV⟩
-      have := V.2.fromSpec_preimage_zeroLocus (K.ideal V : Set _)
+      have := V.property.fromSpec_preimage_zeroLocus (K.ideal V : Set _)
       exact this ▸ (Set.mem_preimage.mpr hmem.1)
   have hcover : ((K.support.compl : X.Opens) : Set X) =
-      ⋃ V ∈ t, ((K.support : Set X)ᶜ ∩ (V.1 : Set X)) := by
+      ⋃ V ∈ t, ((K.support : Set X)ᶜ ∩ (V.val : Set X)) := by
     ext x
     constructor
     · intro hx
@@ -682,20 +682,20 @@ lemma Scheme.IdealSheafData.isCompact_coe_compl_support {X : Scheme.{u}} [Compac
   refine t.finite_toSet.isCompact_biUnion fun V _ ↦ ?_
   rw [hpiece V]
   exact ((PrimeSpectrum.isCompact_isOpen_iff_ideal.mpr
-    ⟨K.ideal V, hK V le_top, rfl⟩).1).image V.2.fromSpec.continuous
+    ⟨K.ideal V, hK V le_top, rfl⟩).1).image V.property.fromSpec.continuous
 
 /-- **The charts at pure degree-one elements cover the blow-up of a sum**: every point
 of `Bl_{I₁ ⊔ I₂}(X)` lies in a chart at a degree-one element coming from a local
 section of `I₁` or of `I₂`, since `D₊(b₁ + b₂) ⊆ D₊(b₁) ∪ D₊(b₂)`. -/
 lemma Scheme.IdealSheafData.exists_mem_range_chart_sup {X : Scheme.{u}}
     (I₁ I₂ : X.IdealSheafData) (x : (I₁ ⊔ I₂).blowup) :
-    ∃ (U : X.affineOpens) (b : Γ(X, U.1)) (hb : b ∈ (I₁ ⊔ I₂).ideal U),
+    ∃ (U : X.affineOpens) (b : Γ(X, U.val)) (hb : b ∈ (I₁ ⊔ I₂).ideal U),
       (b ∈ I₁.ideal U ∨ b ∈ I₂.ideal U) ∧
       x ∈ Set.range ((I₁ ⊔ I₂).blowupChart U hb) := by
   have hx : (I₁ ⊔ I₂).blowupMap x ∈ (⊤ : X.Opens) := trivial
   rw [← iSup_affineOpens_eq_top X] at hx
   obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-  have hx2 : x ∈ (I₁ ⊔ I₂).blowupMap ⁻¹ᵁ U.1 := hU
+  have hx2 : x ∈ (I₁ ⊔ I₂).blowupMap ⁻¹ᵁ U.val := hU
   rw [(I₁ ⊔ I₂).blowupMap_preimage U] at hx2
   obtain ⟨y, rfl⟩ := hx2
   have hy : y ∈ (⊤ : (AffineBlowup ((I₁ ⊔ I₂).ideal U)).Opens) := trivial
@@ -734,10 +734,10 @@ over an affine probe `Spec.map φ ≫ fromSpec : Spec S ⟶ X` on which the exte
 `V(J)` along the blow-up of `K` is disjoint from the image of `c`. -/
 lemma disjoint_range_strictTransformMap_of_probe
     {X : Scheme.{u}} (K J : X.IdealSheafData) (U : X.affineOpens)
-    (b : Γ(X, U.1)) (hbJ : b ∈ J.ideal U) {S : CommRingCat.{u}} (φ : Γ(X, U.1) ⟶ S)
+    (b : Γ(X, U.val)) (hbJ : b ∈ J.ideal U) {S : CommRingCat.{u}} (φ : Γ(X, U.val) ⟶ S)
     (hspan : (K.ideal U).map φ.hom = Ideal.span {φ.hom b})
     (c : Spec S ⟶ K.blowup) [IsOpenImmersion c]
-    (hcomp : c ≫ K.blowupMap = Spec.map φ ≫ U.2.fromSpec)
+    (hcomp : c ≫ K.blowupMap = Spec.map φ ≫ U.property.fromSpec)
     [QuasiCompact (strictTransformOpen J.subschemeι K.blowupMap K.support.compl).ι] :
     Disjoint
       (Set.range (strictTransformMap J.subschemeι K.blowupMap K.support.compl))
@@ -779,7 +779,7 @@ lemma disjoint_range_strictTransformMap_of_probe
   obtain ⟨y', hy'⟩ := Set.mem_preimage.mp hw'o
   -- the base point of `w'` lies in the support of `J` but not in the support of `K`
   have hz1 : K.blowupMap (pullback.snd J.subschemeι K.blowupMap w') =
-      (Spec.map φ ≫ U.2.fromSpec) y' := by
+      (Spec.map φ ≫ U.property.fromSpec) y' := by
     rw [← hy', ← Scheme.Hom.comp_apply, hcomp]
   have hz2 : J.subschemeι (pullback.fst J.subschemeι K.blowupMap w') =
       K.blowupMap (pullback.snd J.subschemeι K.blowupMap w') := by
@@ -791,14 +791,15 @@ lemma disjoint_range_strictTransformMap_of_probe
   have hzK : K.blowupMap (pullback.snd J.subschemeι K.blowupMap w') ∉
       (K.support : Set X) := hw'W
   -- transfer both statements to the affine probe
-  have hy'J : y' ∈ ((J.comap (Spec.map φ ≫ U.2.fromSpec)).support : Set _) := by
+  have hy'J : y' ∈ ((J.comap (Spec.map φ ≫ U.property.fromSpec)).support : Set _) := by
     rw [Scheme.IdealSheafData.support_comap, TopologicalSpace.Closeds.coe_preimage]
     exact Set.mem_preimage.mpr (hz1 ▸ hzJ)
-  have hy'K : y' ∉ ((K.comap (Spec.map φ ≫ U.2.fromSpec)).support : Set _) := by
+  have hy'K : y' ∉ ((K.comap (Spec.map φ ≫ U.property.fromSpec)).support : Set _) := by
     rw [Scheme.IdealSheafData.support_comap, TopologicalSpace.Closeds.coe_preimage]
     exact fun hmem ↦ hzK (hz1 ▸ Set.mem_preimage.mp hmem)
   -- the pulled-back center is contained in the pulled-back ideal of `J`
-  have hle : K.comap (Spec.map φ ≫ U.2.fromSpec) ≤ J.comap (Spec.map φ ≫ U.2.fromSpec) :=
+  have hle : K.comap (Spec.map φ ≫ U.property.fromSpec) ≤ J.comap (Spec.map φ ≫
+      U.property.fromSpec) :=
     Scheme.IdealSheafData.comap_le_comap_of_ideal_map_eq_span K J U hbJ φ hspan
   exact hy'K (Scheme.IdealSheafData.support_antitone hle hy'J)
 

@@ -105,17 +105,17 @@ private theorem closed_pushforward_coherent_independent {X Y : Scheme.{u}}
   let := hqc
   refine ⟨hqc, ?_⟩
   let ι := {V : Y.Opens // IsAffineOpen V}
-  have (j : ι) : Module.Finite Γ(X, i ⁻¹ᵁ j.1) Γ(F, i ⁻¹ᵁ j.1) :=
-    finite_sections_of_isFinitePresentation F (j.2.preimage i)
-  have (j : ι) : IsNoetherianRing Γ(Y, j.1) :=
-    IsLocallyNoetherian.component_noetherian ⟨j.1, j.2⟩
-  have (j : ι) : Module.Finite Γ(Y, j.1)
-      Γ(((pushforward i).obj F).restrict j.2.fromSpec, ⊤) := by
-    have := finite_sections_pushforward_of_surjective i F j.1 (i.app_surjective j.1 j.2)
-    exact Module.Finite.equiv (sectionsTopRestrictFromSpecEquiv _ j.2).symm
+  have (j : ι) : Module.Finite Γ(X, i ⁻¹ᵁ j.val) Γ(F, i ⁻¹ᵁ j.val) :=
+    finite_sections_of_isFinitePresentation F (j.property.preimage i)
+  have (j : ι) : IsNoetherianRing Γ(Y, j.val) :=
+    IsLocallyNoetherian.component_noetherian ⟨j.val, j.property⟩
+  have (j : ι) : Module.Finite Γ(Y, j.val)
+      Γ(((pushforward i).obj F).restrict j.property.fromSpec, ⊤) := by
+    have := finite_sections_pushforward_of_surjective i F j.val (i.app_surjective j.val j.property)
+    exact Module.Finite.equiv (sectionsTopRestrictFromSpecEquiv _ j.property).symm
   choose P hP using fun j : ι ↦
-    exists_presentation_isFinite (((pushforward i).obj F).restrict j.2.fromSpec)
-  refine isFinitePresentation_of_iSup_opensRange_eq_top _ (fun j : ι ↦ j.2.fromSpec) ?_ P
+    exists_presentation_isFinite (((pushforward i).obj F).restrict j.property.fromSpec)
+  refine isFinitePresentation_of_iSup_opensRange_eq_top _ (fun j : ι ↦ j.property.fromSpec) ?_ P
   refine eq_top_iff.mpr fun y _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ?_
   obtain ⟨V, hV, hyV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
     (U := ⊤) (Set.mem_univ y)

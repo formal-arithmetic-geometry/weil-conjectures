@@ -81,16 +81,16 @@ noncomputable def weilMonodromyData : WeilMonodromyData B where
 both are Frobenius elements at `x`. -/
 theorem isConj_frobenius (x : C.finitePoints)
     (π : fiber ((C ↘ Spec (.of K)).geometricFiberPointOfFinitePoint x) ≅ fiber B.t) :
-    IsConj (W.frobenius x) (B.frobLift ^ (C ↘ Spec (.of K)).degreeOver x.1 *
+    IsConj (W.frobenius x) (B.frobLift ^ (C ↘ Spec (.of K)).degreeOver x.val *
       B.geomHom (.of (B.frobeniusLoop x π ≪≫ (B.frobPathPow _).symm))) := by
   have := W.geometricallyConnected
   have := W.connectedSpace
-  have : Finite (C.residueField x.1) := x.2
-  have hg : (W.weilGroupEquiv (B.frobLift ^ (C ↘ Spec (.of K)).degreeOver x.1 *
+  have : Finite (C.residueField x.val) := x.property
+  have hg : (W.weilGroupEquiv (B.frobLift ^ (C ↘ Spec (.of K)).degreeOver x.val *
       B.geomHom (.of (B.frobeniusLoop x π ≪≫ (B.frobPathPow _).symm))) :
         W.fundamentalGroup × Multiplicative ℤ) =
       (B.downAut (B.frobeniusLoop x π) (B.frobeniusLoop_comp_geometricFiberProj x),
-        Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.1 : ℤ)) := by
+        Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.val : ℤ)) := by
     rw [map_mul, map_pow, Subgroup.coe_mul, Subgroup.coe_pow, weilGroupEquiv_frobLift,
       weilGroupEquiv_geomHom, B.downAut_eq_mul_geomAut _ (B.frobPathPow _), B.downAut_frobPathPow]
     ext
@@ -105,7 +105,7 @@ theorem isConj_frobenius (x : C.finitePoints)
   have hdeg := W.deg_frobenius x
   rw [W.deg_eq] at hdeg
   have hdeg' : (W.weilGroupEquiv (W.frobenius x) : W.fundamentalGroup × Multiplicative ℤ).2 =
-      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.1 : ℤ) := hdeg
+      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.val : ℤ) := hdeg
   ext
   · rw [← hconj]
     rfl

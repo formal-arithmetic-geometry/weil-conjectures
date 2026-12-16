@@ -30,8 +30,8 @@ private theorem local_dimension_le_of_embedding {A B : Type*}
   refine le_iInf₂ fun W ha ↦ ?_
   let V : TopologicalSpace.Opens A := ⟨j ⁻¹' W, W.isOpen.preimage hj.continuous⟩
   refine (iInf₂_le V ha).trans ?_
-  apply IsInducing.topologicalKrullDim_le (f := fun x : V ↦ (⟨j x, x.2⟩ : W))
-  apply IsInducing.of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val
+  apply IsInducing.topologicalKrullDim_le (f := fun x : V ↦ (⟨j x, x.property⟩ : W))
+  apply IsInducing.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal
   exact hj.isInducing.comp IsInducing.subtypeVal
 
 private theorem local_dimension_eq_of_embedding_interior {A B : Type*}
@@ -55,7 +55,7 @@ private theorem local_dimension_eq_of_embedding_interior {A B : Type*}
     ext y
     constructor
     · rintro ⟨x, rfl⟩
-      exact x.2
+      exact x.property
     · intro hy
       obtain ⟨x, rfl⟩ := interior_subset hy.2
       exact ⟨⟨x, hy⟩, rfl⟩
@@ -63,8 +63,8 @@ private theorem local_dimension_eq_of_embedding_interior {A B : Type*}
     rw [hemb.topologicalKrullDim_eq_range, hrange]
     rfl
   refine (iInf₂_le W' haW).trans (heq.symm.le.trans ?_)
-  apply IsInducing.topologicalKrullDim_le (f := fun x : V' ↦ (⟨x, hsub x.2⟩ : V))
-  apply IsInducing.of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val
+  apply IsInducing.topologicalKrullDim_le (f := fun x : V' ↦ (⟨x, hsub x.property⟩ : V))
+  apply IsInducing.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal
   exact IsInducing.subtypeVal
 
 private theorem component_of_embedding {A B : Type*}

@@ -45,13 +45,13 @@ theorem isUniversalHomeomorphism_of_universally_isHomeomorph
     exact (hr a b f hf).injective⟩
   have hsurj : Surjective r := ⟨hhome.surjective⟩
   let V (U : X.affineOpens) : Y.Opens :=
-    ⟨r '' (U : Set X), hhome.isOpenMap _ U.1.isOpen⟩
-  have hpre (U : X.affineOpens) : r ⁻¹ᵁ V U = U.1 := by
+    ⟨r '' (U : Set X), hhome.isOpenMap _ U.val.isOpen⟩
+  have hpre (U : X.affineOpens) : r ⁻¹ᵁ V U = U.val := by
     apply Opens.ext
     exact Set.preimage_image_eq _ hhome.injective
   have haffpre (U : X.affineOpens) : IsAffine (r ⁻¹ᵁ V U).toScheme := by
     rw [hpre]
-    exact U.2
+    exact U.property
   have haff (U : X.affineOpens) : IsAffine (V U).toScheme := by
     have := haffpre U
     have : Surjective (r ∣_ V U) :=

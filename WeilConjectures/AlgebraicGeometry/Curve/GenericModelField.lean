@@ -86,15 +86,15 @@ lemma exists_integral_component_cover {X : Scheme.{u}} [IsReduced X] [IsNoetheri
   have : Fintype A := (finite_irreducibleComponents_of_isNoetherian (X := X)).fintype
   let e : Fin (Fintype.card A) ≃ A := (Fintype.equivFin A).symm
   let Z (i : Fin (Fintype.card A)) : TopologicalSpace.Closeds X :=
-    ⟨(e i).1, isClosed_of_mem_irreducibleComponents _ (e i).2⟩
+    ⟨(e i).val, isClosed_of_mem_irreducibleComponents _ (e i).property⟩
   let I (i : Fin (Fintype.card A)) := Scheme.IdealSheafData.vanishingIdeal (Z i)
   refine ⟨Fintype.card A, fun i => (I i).subscheme, fun i => (I i).subschemeι, ?_, ?_, ?_⟩
   · intro i
-    have hr : Set.range (I i).subschemeι = (e i).1 := by
+    have hr : Set.range (I i).subschemeι = (e i).val := by
       simp [I, Z]
-    have hi : IrreducibleSpace (I i).subscheme := Subtype.irreducibleSpace (e i).2.1
+    have hi : IrreducibleSpace (I i).subscheme := Subtype.irreducibleSpace (e i).property.1
     have : IsIntegral (I i).subscheme := isIntegral_of_irreducibleSpace_of_isReduced _
-    exact ⟨inferInstance, inferInstance, hr.symm ▸ (e i).2⟩
+    exact ⟨inferInstance, inferInstance, hr.symm ▸ (e i).property⟩
   · intro i j hij
     apply e.injective
     apply Subtype.ext
@@ -232,7 +232,7 @@ theorem exists_isPurelyInseparable_isGenericCurveModelData (K : Type u) [Field K
   set p : X ⟶ D.obj i₀ := g ≫ e.hom
   set gE : pullback p (c.π.app i₀) ⟶ Spec (.of E) := pullback.snd p (c.π.app i₀)
   have hdimE : topologicalKrullDim (pullback p (c.π.app i₀) : Scheme.{u}) ≤ 1 := by
-    rw [topologicalKrullDim_pullback_eq_of_field (k := i₀.unop.1) p (c.π.app i₀)]
+    rw [topologicalKrullDim_pullback_eq_of_field (k := i₀.unop.val) p (c.π.app i₀)]
     exact hdim
   obtain ⟨ι, _, Y, ν, d, W, hfin, hsm, hsurj, hci, hWfin⟩ :=
     isGenericCurveModelData_of_perfectField gE hdimE
@@ -271,7 +271,7 @@ theorem exists_isPurelyInseparable_isGenericCurveModelData (K : Type u) [Field K
   have hWk : cb.π.app k ⁻¹ᵁ Wk = W := by
     rw [← Scheme.Hom.comp_preimage, cb.w fW, hOW]
   -- the stage `k` is a finite purely inseparable extension `L`
-  let L := k.left.unop.1
+  let L := k.left.unop.val
   have hD : D.map k.hom = Spec.map (CommRingCat.ofHom (algebraMap K L)) ≫ e.hom := by
     change Spec.map _ = Spec.map _ ≫ Spec.map _
     rw [← Spec.map_comp]
@@ -295,7 +295,7 @@ theorem exists_isPurelyInseparable_isGenericCurveModelData (K : Type u) [Field K
   have hsq (a : ι) := (H a).paste_vert (isPullback_baseChangeCone_π D c p k)
   -- the sum of the descended morphisms
   have Hσ := isPullback_sigmaDesc p' ν h' (cb.π.app k) H
-  refine ⟨L, inferInstance, inferInstance, k.left.unop.2,
+  refine ⟨L, inferInstance, inferInstance, k.left.unop.property,
     IsPurelyInseparable.tower_bot K L E, pullback p (D.map k.hom), pullback.fst _ _,
     pullback.snd _ _, ?_, ι, inferInstance, Y', p', d, Wk, fun a ↦ ?_, fun a ↦ ⟨(hsm a).1, ?_⟩,
     ?_, ?_, ?_⟩

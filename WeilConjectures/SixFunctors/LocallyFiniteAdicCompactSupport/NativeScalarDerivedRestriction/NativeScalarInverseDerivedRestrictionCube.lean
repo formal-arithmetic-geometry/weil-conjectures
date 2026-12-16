@@ -54,7 +54,7 @@ theorem inverseCube (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l))
         (P.integralEquivalence T).inverse ≅
       (P.closureEquivalence T).inverse ⋙ proEtaleRingRestrictScalars (a.map T))
     {U V : Scheme.{u}} (g : U ⟶ V)
-    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g ⋙
+    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g ⋙
               (P.integralEquivalence V).inverse ≅
             (P.integralEquivalence U).inverse ⋙
               proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g))
@@ -93,17 +93,17 @@ theorem inverseCube (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l))
       Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
           (condensedRingObj (Profinite.padicAlgClRingObj l) T) ⥤
         Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-          (condensedRingObj (Profinite.continuousMapRingObj E.1) T) :=
+          (condensedRingObj (Profinite.continuousMapRingObj E.val) T) :=
     Mod.comap (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T)
   let c₂ (T : Scheme.{u}) :
       Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-          (condensedRingObj (Profinite.continuousMapRingObj E.1) T) ⥤
+          (condensedRingObj (Profinite.continuousMapRingObj E.val) T) ⥤
         Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-          (condensedRingObj (Profinite.padicIntegersRingObj l E.1) T) :=
+          (condensedRingObj (Profinite.padicIntegersRingObj l E.val) T) :=
     Mod.comap (padicIntegersToPadicSubfield T l E)
   let pC := CondensedRing.lowerStar (Profinite.padicAlgClRingObj l) g
-  let pE := CondensedRing.lowerStar (Profinite.continuousMapRingObj E.1) g
-  let pI := CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g
+  let pE := CondensedRing.lowerStar (Profinite.continuousMapRingObj E.val) g
+  let pI := CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g
   let qR := proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)
   let qS := proEtaleRingModuleDirectImage g (S.ring V) (S.ring U) (S.pull g)
   let r (T : Scheme.{u}) := proEtaleRingRestrictScalars (a.map T)

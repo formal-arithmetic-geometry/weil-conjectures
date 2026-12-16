@@ -54,7 +54,7 @@ theorem projective_symmetric_presentation_conormal_equiv
         ≃ₗ[SymmetricAlgebra A M] (Extension.ofSurjective α hα).Cotangent,
       ∀ (c : SymmetricAlgebra A M) (k : LinearMap.ker q)
         (y : (Extension.ofSurjective α hα).ker),
-        y.1 = ∑ j, MvPolynomial.C (k.1 j) * MvPolynomial.X j →
+        y.val = ∑ j, MvPolynomial.C (k.val j) * MvPolynomial.X j →
           lam (c ⊗ₜ k) = c • Extension.Cotangent.mk y := by
   classical
   have hαeq : α = MvPolynomial.aeval
@@ -72,13 +72,13 @@ theorem projective_symmetric_presentation_conormal_equiv
   let : IsScalarTower A (MvPolynomial (Fin m) A) C := G.toExtension.isScalarTower
   obtain ⟨s, hs⟩ := Module.projective_lifting_property q LinearMap.id hq
   let e := ((LinearMap.exact_subtype_ker_map q).splitSurjectiveEquiv
-    (Submodule.injective_subtype _) ⟨s, hs⟩).1
+    (Submodule.injective_subtype _) ⟨s, hs⟩).val
   let t := (LinearMap.fst A (LinearMap.ker q) M).comp e.toLinearMap
   have ht : t.comp (LinearMap.ker q).subtype = LinearMap.id := by
     rw [show (LinearMap.ker q).subtype =
       e.symm.toLinearMap.comp (LinearMap.inl A (LinearMap.ker q) M) from
       ((LinearMap.exact_subtype_ker_map q).splitSurjectiveEquiv
-        (Submodule.injective_subtype _) ⟨s, hs⟩).2.1]
+        (Submodule.injective_subtype _) ⟨s, hs⟩).property.1]
     ext k
     simp [t]
   let inc := (LinearMap.ker q).subtype.baseChange C
@@ -97,7 +97,7 @@ theorem projective_symmetric_presentation_conormal_equiv
     change d (G.toExtension.cotangentComplex (lam (1 ⊗ₜ k))) j = v (inc (1 ⊗ₜ k)) j
     rw [hdlam]
     simp only [one_mul]
-    change d (∑ l, algebraMap A C (k.1 l) •
+    change d (∑ l, algebraMap A C (k.val l) •
       ((1 : C) ⊗ₜ[MvPolynomial (Fin m) A]
         KaehlerDifferential.D A (MvPolynomial (Fin m) A) (MvPolynomial.X l))) j = _
     simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply]

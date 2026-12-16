@@ -28,7 +28,7 @@ private noncomputable def restrictGerm {S T : Scheme.{u}} (e : T ⟶ S)
     (H : Sheaf T.smallEtaleTopology (Type (u + 1)))
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ S)
     (t : {t : Spec (.of Ω) ⟶ T // t ≫ e = x}) :=
-  colimit.pre ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙ H.obj)
+  colimit.pre ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙ H.obj)
     (Etale.baseChangeNbhd e x t).op
 
 private theorem restrictGerm_apply {S T : Scheme.{u}} (e : T ⟶ S)
@@ -41,10 +41,11 @@ private theorem restrictGerm_apply {S T : Scheme.{u}} (e : T ⟶ S)
       ((Scheme.pointSmallEtale x).toPresheafFiber U z
         ((e.Etale.sheafPushforwardContinuous (Type (u + 1))
           S.smallEtaleTopology T.smallEtaleTopology).obj H).obj s) =
-    (Scheme.pointSmallEtale t.1).toPresheafFiber ((MorphismProperty.Over.pullback @Etale ⊤ e).obj U)
-      ((Etale.baseChangeNbhd e x t).obj (Functor.elementsMk _ U z)).2 H.obj s :=
+    (Scheme.pointSmallEtale t.val).toPresheafFiber ((MorphismProperty.Over.pullback @Etale ⊤ e).obj
+        U)
+      ((Etale.baseChangeNbhd e x t).obj (Functor.elementsMk _ U z)).val H.obj s :=
   ConcreteCategory.congr_hom (colimit.ι_pre
-    ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙ H.obj)
+    ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙ H.obj)
     (Etale.baseChangeNbhd e x t).op (op (Functor.elementsMk _ U z))) s
 
 private noncomputable def unitGerm {S T : Scheme.{u}} (e : T ⟶ S)
@@ -64,9 +65,10 @@ private theorem unitGerm_apply {S T : Scheme.{u}} (e : T ⟶ S)
     (U : S.Etale) (z : (Scheme.pointSmallEtale x).fiber.obj U)
     (s : H.obj.obj (op U)) :
     unitGerm e H x t ((Scheme.pointSmallEtale x).toPresheafFiber U z H.obj s) =
-      (Scheme.pointSmallEtale t.1).toPresheafFiber ((MorphismProperty.Over.pullback @Etale ⊤ e).obj
+      (Scheme.pointSmallEtale t.val).toPresheafFiber ((MorphismProperty.Over.pullback @Etale ⊤
+          e).obj
         U)
-        ((Etale.baseChangeNbhd e x t).obj (Functor.elementsMk _ U z)).2
+        ((Etale.baseChangeNbhd e x t).obj (Functor.elementsMk _ U z)).val
         ((Scheme.etaleSetPullback e).obj H).obj
         (etaleSetDescentUnit e H U s) := by
   change restrictGerm e ((Scheme.etaleSetPullback e).obj H) x t
@@ -95,7 +97,7 @@ private noncomputable def sectionGerm {X Y : Scheme.{u}} (f : Y ⟶ X)
     (U : X.Etale) (z : (Scheme.pointSmallEtale x).fiber.obj U)
     (s : ((Scheme.etaleSetPullback f).obj G).obj.obj (op ((MorphismProperty.Over.pullback @Etale ⊤
       f).obj U))) :
-    (Scheme.pointSmallEtale t.1).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) :=
+    (Scheme.pointSmallEtale t.val).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) :=
   restrictGerm f ((Scheme.etaleSetPullback f).obj G) x t
     ((Scheme.pointSmallEtale x).toPresheafFiber U z
       ((f.Etale.sheafPushforwardContinuous (Type (u + 1))
@@ -109,23 +111,23 @@ private theorem etaleSetDescentComparison_coordinates
     (hk : g ≫ f = k) (G : Sheaf X.smallEtaleTopology (Type (u + 1)))
     (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X)
     (t : {t : Spec (.of Ω) ⟶ Y // t ≫ f = x})
-    (w : {w : Spec (.of Ω) ⟶ W // w ≫ k = x}) (hw : w.1 ≫ g = t.1)
-    (c : (Scheme.pointSmallEtale t.1).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
+    (w : {w : Spec (.of Ω) ⟶ W // w ≫ k = x}) (hw : w.val ≫ g = t.val)
+    (c : (Scheme.pointSmallEtale t.val).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
       (Scheme.pointSmallEtale x).sheafFiber.obj G)
     (hc : Function.Bijective c)
     (hdiag : ∀ a, c ((colimit.pre
-      ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙ ((Scheme.etaleSetPullback
+      ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙ ((Scheme.etaleSetPullback
         f).obj G).obj)
       (Etale.baseChangeNbhd f x t).op)
       ((Scheme.pointSmallEtale x).sheafFiber.map
         (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
         (MorphismProperty.Over.pullback @Etale ⊤ f) (Type (u + 1)) (X.smallGrothendieckTopology
         @Etale) (Y.smallGrothendieckTopology @Etale)).unit).app G) a)) = a)
-    (d : (Scheme.pointSmallEtale w.1).sheafFiber.obj ((Scheme.etaleSetPullback k).obj G) →
+    (d : (Scheme.pointSmallEtale w.val).sheafFiber.obj ((Scheme.etaleSetPullback k).obj G) →
       (Scheme.pointSmallEtale x).sheafFiber.obj G)
     (hd : Function.Bijective d)
     (hddiag : ∀ a, d ((colimit.pre
-      ((Functor.Elements.π (Scheme.pointSmallEtale w.1).fiber).op ⋙ ((Scheme.etaleSetPullback
+      ((Functor.Elements.π (Scheme.pointSmallEtale w.val).fiber).op ⋙ ((Scheme.etaleSetPullback
         k).obj G).obj)
       (Etale.baseChangeNbhd k x w).op)
       ((Scheme.pointSmallEtale x).sheafFiber.map
@@ -143,9 +145,9 @@ private theorem etaleSetDescentComparison_coordinates
   subst k
   let H := (Scheme.etaleSetPullback f).obj G
   let K := (Scheme.etaleSetPullback (g ≫ f)).obj G
-  let w' : {w' : Spec (.of Ω) ⟶ W // w' ≫ g = t.1} := ⟨w.1, hw⟩
+  let w' : {w' : Spec (.of Ω) ⟶ W // w' ≫ g = t.val} := ⟨w.val, hw⟩
   let φ := ((Classical.choose etaleSetInverseImageCompositionUnits.2.2) X Y W f g).hom.app G
-  let Q := unitGerm g H t.1 w' ≫ (Scheme.pointSmallEtale w.1).sheafFiber.map φ
+  let Q := unitGerm g H t.val w' ≫ (Scheme.pointSmallEtale w.val).sheafFiber.map φ
   have hQ : ∀ (V : X.Etale) (y : (Scheme.pointSmallEtale x).fiber.obj V)
       (a : H.obj.obj (op ((MorphismProperty.Over.pullback @Etale ⊤ f).obj V))),
       Q (restrictGerm f H x t
@@ -159,32 +161,32 @@ private theorem etaleSetDescentComparison_coordinates
           (etaleSetDescentComparison f g G V a)) := by
     intro V y a
     rw [restrictGerm_apply]
-    change (Scheme.pointSmallEtale w.1).presheafFiber.map φ.hom
-      (unitGerm g H t.1 w'
-        ((Scheme.pointSmallEtale t.1).toPresheafFiber ((MorphismProperty.Over.pullback @Etale ⊤
+    change (Scheme.pointSmallEtale w.val).presheafFiber.map φ.hom
+      (unitGerm g H t.val w'
+        ((Scheme.pointSmallEtale t.val).toPresheafFiber ((MorphismProperty.Over.pullback @Etale ⊤
           f).obj V)
-          ((Etale.baseChangeNbhd f x t).obj (Functor.elementsMk _ V y)).2 H.obj a)) = _
+          ((Etale.baseChangeNbhd f x t).obj (Functor.elementsMk _ V y)).val H.obj a)) = _
     rw [unitGerm_apply]
     erw [GrothendieckTopology.Point.toPresheafFiber_naturality_apply]
     rw [restrictGerm_apply]
     let j := (MorphismProperty.Over.pullbackComp (P := @Etale) (Q := ⊤) g f).hom.app V
-    let z₀ := ((Etale.baseChangeNbhd (g ≫ f) x w).obj (Functor.elementsMk _ V y)).2
-    let z₁ := ((Etale.baseChangeNbhd g t.1 w').obj
+    let z₀ := ((Etale.baseChangeNbhd (g ≫ f) x w).obj (Functor.elementsMk _ V y)).val
+    let z₁ := ((Etale.baseChangeNbhd g t.val w').obj
       (Functor.elementsMk _ ((MorphismProperty.Over.pullback @Etale ⊤ f).obj V)
-        ((Etale.baseChangeNbhd f x t).obj (Functor.elementsMk _ V y)).2)).2
-    have hz : (Scheme.pointSmallEtale w.1).fiber.map j z₀ = z₁ := by
+        ((Etale.baseChangeNbhd f x t).obj (Functor.elementsMk _ V y)).val)).val
+    have hz : (Scheme.pointSmallEtale w.val).fiber.map j z₀ = z₁ := by
       apply Over.OverMorphism.ext
       change z₀.left ≫ j.left = z₁.left
       change Scheme.Hom.basePt (g ≫ f) (Functor.elementsMk _ V y) w ≫ j.left =
         Scheme.Hom.basePt g
           (Functor.elementsMk _ ((MorphismProperty.Over.pullback @Etale ⊤ f).obj V)
-            ((Etale.baseChangeNbhd f x t).obj (Functor.elementsMk _ V y)).2) w'
+            ((Etale.baseChangeNbhd f x t).obj (Functor.elementsMk _ V y)).val) w'
       dsimp only [j]
       rw [MorphismProperty.Over.pullbackComp_hom_app_left]
       simp only [pullback.map_id, Category.id_comp]
-      change pullback.lift y.left w.1 _ ≫
+      change pullback.lift y.left w.val _ ≫
         (pullbackLeftPullbackSndIso V.hom f g).inv =
-          pullback.lift (pullback.lift y.left t.1 _) w.1 _
+          pullback.lift (pullback.lift y.left t.val _) w.val _
       apply pullback.hom_ext
       · apply pullback.hom_ext
         · simp only [Category.assoc, pullbackLeftPullbackSndIso_inv_fst,
@@ -194,7 +196,7 @@ private theorem etaleSetDescentComparison_coordinates
           exact hw
       · simp only [Category.assoc, pullbackLeftPullbackSndIso_inv_snd_snd,
           pullback.lift_snd]
-    have he := (Scheme.pointSmallEtale w.1).toPresheafFiber_w_apply j z₀ K.obj
+    have he := (Scheme.pointSmallEtale w.val).toPresheafFiber_w_apply j z₀ K.obj
       (φ.hom.app (op ((MorphismProperty.Over.pullback @Etale ⊤ g).obj
         ((MorphismProperty.Over.pullback @Etale ⊤ f).obj V)))
         (etaleSetDescentUnit g H ((MorphismProperty.Over.pullback @Etale ⊤ f).obj V) a))
@@ -259,12 +261,12 @@ private theorem descent_coordinate_at_lift
     (G : Sheaf X.smallEtaleTopology (Type (u + 1)))
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X)
     (t : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x}) :
-    ∃ c : (Scheme.pointSmallEtale t.1).sheafFiber.obj
+    ∃ c : (Scheme.pointSmallEtale t.val).sheafFiber.obj
         ((Scheme.etaleSetPullback f).obj G) →
         (Scheme.pointSmallEtale x).sheafFiber.obj G,
       Function.Bijective c ∧ ∀ a : (Scheme.pointSmallEtale x).sheafFiber.obj G,
         c ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op)
           ((Scheme.pointSmallEtale x).sheafFiber.map
@@ -326,11 +328,11 @@ private theorem coordinates_on_square
     (G : Sheaf X.smallEtaleTopology (Type (u + 1)))
     (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X)
     (c : ∀ t : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x},
-      (Scheme.pointSmallEtale t.1).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
+      (Scheme.pointSmallEtale t.val).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
         (Scheme.pointSmallEtale x).sheafFiber.obj G)
     (hc : ∀ t, Function.Bijective (c t))
     (hdiag : ∀ t a, c t ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op) ((Scheme.pointSmallEtale x).sheafFiber.map
             ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
@@ -351,7 +353,7 @@ private theorem coordinates_on_square
     (z : (Scheme.pointSmallEtale x).fiber.obj U)
     (t v : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x})
     (w : {w : Spec (.of Ω) ⟶ W // w ≫ k = x})
-    (hwfst : w.1 ≫ g₁ = t.1) (hwsnd : w.1 ≫ g₂ = v.1) :
+    (hwfst : w.val ≫ g₁ = t.val) (hwsnd : w.val ≫ g₂ = v.val) :
       c t (sectionGerm f G x t U z s') =
         c v (sectionGerm f G x v U z s') := by
   obtain ⟨d, hd, hddiag⟩ := descent_coordinate_at_lift k G x w
@@ -371,11 +373,11 @@ private theorem coordinates_on_commuting_square
     (G : Sheaf X.smallEtaleTopology (Type (u + 1)))
     (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X)
     (c : ∀ t : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x},
-      (Scheme.pointSmallEtale t.1).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
+      (Scheme.pointSmallEtale t.val).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
         (Scheme.pointSmallEtale x).sheafFiber.obj G)
     (hc : ∀ t, Function.Bijective (c t))
     (hdiag : ∀ t a, c t ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op) ((Scheme.pointSmallEtale x).sheafFiber.map
             ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
@@ -396,14 +398,14 @@ private theorem coordinates_on_commuting_square
               U s'))
     (z : (Scheme.pointSmallEtale x).fiber.obj U)
     (t v : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x})
-    (w₀ : Spec (.of Ω) ⟶ W) (hwfst : w₀ ≫ g₁ = t.1) (hwsnd : w₀ ≫ g₂ = v.1) :
+    (w₀ : Spec (.of Ω) ⟶ W) (hwfst : w₀ ≫ g₁ = t.val) (hwsnd : w₀ ≫ g₂ = v.val) :
       c t (sectionGerm f G x t U z s') =
         c v (sectionGerm f G x v U z s') := by
   generalize hk₁ : g₁ ≫ f = k
   have hk₂ : g₂ ≫ f = k := hp.symm.trans hk₁
   have hw : w₀ ≫ k = x := by
     rw [← hk₁, ← Category.assoc, hwfst]
-    exact t.2
+    exact t.property
   have hs₀ := hs.trans (eqToHom_apply_cast _ _)
   have hs' := cast_section_eq
     (fun k : W ⟶ X ↦ ((Scheme.etaleSetPullback k).obj G).obj.obj (op
@@ -422,11 +424,11 @@ theorem finiteSurjectiveSetDescent_coordinates_constant
     (G : Sheaf X.smallEtaleTopology (Type (u + 1)))
     (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X)
     (c : ∀ t : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x},
-      (Scheme.pointSmallEtale t.1).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
+      (Scheme.pointSmallEtale t.val).sheafFiber.obj ((Scheme.etaleSetPullback f).obj G) →
         (Scheme.pointSmallEtale x).sheafFiber.obj G)
     (hc : ∀ t, Function.Bijective (c t))
     (hdiag : ∀ t a, c t ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op) ((Scheme.pointSmallEtale x).sheafFiber.map
             ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
@@ -447,7 +449,7 @@ theorem finiteSurjectiveSetDescent_coordinates_constant
     (z : (Scheme.pointSmallEtale x).fiber.obj (Scheme.Etale.mk (𝟙 X))) :
     ∀ t v : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x},
       c t ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op)
         ((Scheme.pointSmallEtale x).toPresheafFiber (Scheme.Etale.mk (𝟙 X)) z
@@ -455,7 +457,7 @@ theorem finiteSurjectiveSetDescent_coordinates_constant
         X.smallEtaleTopology X'.smallEtaleTopology).obj
           ((Scheme.etaleSetPullback f).obj G)).obj s')) =
       c v ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale v.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale v.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x v).op)
         ((Scheme.pointSmallEtale x).toPresheafFiber (Scheme.Etale.mk (𝟙 X)) z
@@ -463,7 +465,8 @@ theorem finiteSurjectiveSetDescent_coordinates_constant
         X.smallEtaleTopology X'.smallEtaleTopology).obj
           ((Scheme.etaleSetPullback f).obj G)).obj s')) := by
   intro t v
-  obtain ⟨w₀, hwfst, hwsnd⟩ := pullback.exists_lift f f t.1 v.1 (t.2.trans v.2.symm)
+  obtain ⟨w₀, hwfst, hwsnd⟩ := pullback.exists_lift f f t.val v.val (t.property.trans
+      v.property.symm)
   exact coordinates_on_commuting_square f (pullback.fst f f) (pullback.snd f f)
     (pullback.condition (f := f) (g := f)) G Ω x c hc hdiag
     (Scheme.Etale.mk (𝟙 X)) s' hs z t v w₀ hwfst hwsnd

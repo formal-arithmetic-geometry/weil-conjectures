@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotien
 public import WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotientCoefficients
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalDerivedScalarComparisons
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMap
+import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 public import Mathlib.Algebra.Homology.Localization
 import all Mathlib.Algebra.Homology.Localization
 import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
@@ -252,17 +253,7 @@ end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.ProEtale.QuotientChange
 
--- Keep the chosen section-category localization fixed across all proof applications.
-@[instance_reducible]
-private def proofSectionDerived
-    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
-    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
-  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
-    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
-      (Scheme.ProEt.topology T) _)
-
-attribute [local instance] proofSectionDerived
+attribute [local instance] hasDerivedCategoryModules
 
 section ScalarNormalizations
 variable {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
@@ -344,7 +335,7 @@ end AlgebraicGeometry.ProEtale.QuotientChange
 
 namespace AlgebraicGeometry.ProEtale.IntegralQuotient
 
-attribute [local instance] proofSectionDerived
+attribute [local instance] hasDerivedCategoryModules
 
 attribute [local irreducible] AlgebraicGeometry.ProEtale.upperStarFromPoint
   CategoryTheory.Functor.leftDerivedFunctor
@@ -422,8 +413,7 @@ private theorem pullUnit_eq
     (CondensedRing.upperStar Λ f).leftDerivedFunctorIsoMapDerivedCategory_hom_fac φ
   unfold CondensedRing.leftDerivedUpperStarUnitIso
   dsimp only [Iso.trans_hom, Iso.app_hom, asIso_hom, Functor.mapIso_hom, Iso.symm_hom]
-  convert h using 1
-  dsimp only [CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory, id, φ]
+  convert h using 1 <;> rfl
 
 attribute [-instance] ModuleRingedComparison.internalPullMonoidal in
 private theorem scalarCoefficientPull_eq
@@ -501,27 +491,6 @@ private theorem scalarProjection_eq {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
       (F (integral l E) f).map
         (((CondensedRing.derivedTensor (integral l E) X).obj K).map z))
     (coefficientPull_eq l E f n)
-
-private theorem scalarProjection_isIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
-    (K : DerivedCategory (Modules (integral l E) X)) :
-    IsIso (scalarProjection (reduction l E n) f K) := by
-  obtain ⟨br⟩ := DerivedCategory.nonempty_braidedCategory (Modules (integral l E) Y)
-  let := br
-  have hp := Adjunction.isIso_rightAdjointProjectionMap_app_app_of_isDualizable
-    (CondensedRing.derivedUpperStarLowerStarAdjunction (integral l E) f)
-    (CondensedRing.leftDerivedUpperStarTensor (integral l E) f)
-    (fun _ _ ↦ rfl) K (quotient_dualizable l E Y n)
-  unfold scalarProjection CondensedRing.moduleObjectProjectionMap
-    CondensedRing.moduleObjectProjectionData
-  dsimp only
-  unfold F CondensedRing.moduleObjectDerivedPushforward
-  apply IsIso.comp_isIso'
-  · exact hp
-  · have hi : IsIso
-        ((((CondensedRing.derivedTensor (integral l E) X).obj K).map
-          (scalarCoefficientPull (reduction l E n) f).hom)) :=
-        Functor.map_isIso _ _
-    exact Functor.map_isIso _ _
 
 attribute [-instance] cachedProofInstance1 cachedProofInstance2 cachedProofInstance3
   cachedProofInstance4 cachedProofInstance5 cachedProofInstance7 cachedProofInstance8
@@ -607,7 +576,8 @@ theorem integral_quotient_direct_image_comparison :
           IsIso ((rho (reduction l E n) f (b f n)).app K) := by
         have H := internal_scalar_mate_projection (reduction l E n) f
           (t X n) (t Y n) (b f n) (ht X n) (ht Y n) (hb f n)
-        exact (H.2.2.2.2.1 K).mpr (scalarProjection_isIso l E f n K)
+        exact (H.2.2.2.2.1 K).mpr
+          (isIso_scalarProjection_of_isDualizable _ f K (quotient_dualizable l E Y n))
       exact NatIso.isIso_of_isIso_app _
     · intro X Y f n K
       have H := normalizedProjectionEquation (reduction l E n) f

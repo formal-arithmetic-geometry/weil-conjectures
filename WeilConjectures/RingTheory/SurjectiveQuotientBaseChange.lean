@@ -94,7 +94,7 @@ noncomputable def quotientBaseChangeObjIso
     Under.isoMk hp.isoPushout.symm hp.inr_isoPushout_inv
   let e' : (commAlgCatEquivUnder (CommRingCat.of B)).inverse.obj
       (CommRingCat.mkUnder (CommRingCat.of B) (C ⧸ J)) ≅ CommAlgCat.of B (C ⧸ J) :=
-    CommAlgCat.isoMk (@AlgEquiv.ofRingEquiv B (C ⧸ J) (C ⧸ J) _ _ _
+    CommAlgCat.isoMk (@AlgEquiv.ofCommutes B (C ⧸ J) (C ⧸ J) _ _ _
       (algebraMap B (C ⧸ J)).toAlgebra _ (.refl _) fun _ ↦ rfl)
   (commAlgCatEquivUnder (CommRingCat.of B)).inverse.mapIso e ≪≫ e'
 

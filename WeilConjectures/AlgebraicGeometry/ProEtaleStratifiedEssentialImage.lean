@@ -9,6 +9,8 @@ public import WeilConjectures.ConstructibleSheaf.Defs
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Defs
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.Defs
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.OpenCover
+import WeilConjectures.SixFunctors.ProEtale.Comparison.FullyFaithful
+import WeilConjectures.SixFunctors.ProEtale.Comparison.SectionsFunctor
 import WeilConjectures.SixFunctors.ProEtale.FullCohomologicalDimension
 import WeilConjectures.AlgebraicGeometry.ConstructiblePartitionLocalClosedStratum
 import WeilConjectures.AlgebraicGeometry.ProEtaleOpenClosedSequence
@@ -34,29 +36,37 @@ private theorem comparison_essImage_of_openCover
     (h : ∀ i, (ν^*(U i)[ModuleCat.{u + 1} Λ]).essImage
       ((((U i).ι)^*[ModuleCat.{u + 1} Λ]).obj F)) :
     (ν^*(X)[ModuleCat.{u + 1} Λ]).essImage F := by
-  let R := (DerivedCategory.singleFunctor _ 0).obj F
-  have hR : DerivedCategory.TStructure.t.plus
-      ((R(ν_*(X)[ModuleCat.{u + 1} Λ])).obj R) := by
-    have := Functor.isGE_rightDerivedFunctor_obj_singleFunctor
-      (ν_*(X)[ModuleCat.{u + 1} Λ]) F
-    exact ⟨0, inferInstance⟩
-  have hloc : ∀ i, ∃ N, Nonempty
-      (D(((U i).ι)^*[ModuleCat.{u + 1} Λ]).obj R ≅
-        D(ν^*(U i)[ModuleCat.{u + 1} Λ]).obj N) := by
-    intro i
-    obtain ⟨G, ⟨e⟩⟩ := h i
-    refine ⟨(DerivedCategory.singleFunctor _ 0).obj G, ⟨?_⟩⟩
-    exact ((((U i).ι)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app F ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso e.symm ≪≫
-      (((ν^*(U i)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app G).symm
-  have := isIso_derivedComparisonAdjunction_counit_app_of_openCover
-    (ModuleCat.{u + 1} Λ) U hU R hR hloc
-  let M := (R(ν_*(X)[ModuleCat.{u + 1} Λ])).obj R
-  refine ⟨(DerivedCategory.homologyFunctor _ 0).obj M, ⟨?_⟩⟩
-  exact (((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategoryHomologyFunctorIso 0).app M) ≪≫
-    (DerivedCategory.homologyFunctor _ 0).mapIso
-      (asIso ((derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X).counit.app R)) ≪≫
-    (DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app F
+  let adj := comparisonAdjunction (ModuleCat.{u + 1} Λ) X
+  rw [← adj.isIso_counit_app_iff_mem_essImage]
+  -- the counit is invertible after restriction to every member of the cover
+  refine ProEtale.isIso_of_isIso_localizationRestriction _ _ (fun i ↦ (U i).ι)
+    (ofArrows_opens_ι_mem_proetalePrecoverage U hU) fun i ↦ ?_
+  let adjU := comparisonAdjunction (ModuleCat.{u + 1} Λ) (U i)
+  let f := (ProEtale.openImmersionRestriction (ModuleCat.{u + 1} Λ) (U i).ι).map
+    (adj.counit.app F)
+  change IsIso f
+  -- `ν_*` of the restricted counit is the restriction of `ν_*` of the counit
+  have : IsIso ((ν_*(U i)[ModuleCat.{u + 1} Λ]).map f) :=
+    (NatIso.isIso_map_iff (comparisonLowerStarOpenImmersionRestrictionIso _ (U i).ι) _).mp
+      (Functor.map_isIso (Etale.openImmersionRestriction _ (U i).ι) _)
+  -- the source and the target of the restricted counit are of étale origin
+  let e := ProEtale.upperStarIsoLocalizationRestriction (ModuleCat.{u + 1} Λ) (U i).ι
+    inferInstance
+  have : IsIso (adjU.counit.app ((ProEtale.openImmersionRestriction _ (U i).ι).obj
+      ((ν_*(X)[ModuleCat.{u + 1} Λ] ⋙ ν^*(X)[ModuleCat.{u + 1} Λ]).obj F))) :=
+    adjU.isIso_counit_app_of_iso
+      ((e.app _).symm ≪≫ (comparisonUpperStarCompUpperStarIso _ (U i).ι).app _)
+  have : IsIso (adjU.counit.app ((ProEtale.openImmersionRestriction _ (U i).ι).obj F)) := by
+    obtain ⟨G, ⟨e'⟩⟩ := h i
+    exact adjU.isIso_counit_app_of_iso ((e.app F).symm ≪≫ e'.symm)
+  have : IsIso (adjU.counit.app ((ProEtale.openImmersionRestriction _ (U i).ι).obj
+      ((ν_*(X)[ModuleCat.{u + 1} Λ] ⋙ ν^*(X)[ModuleCat.{u + 1} Λ]).obj F)) ≫ f) := by
+    rw [show _ ≫ f = (ν^*(U i)[ModuleCat.{u + 1} Λ]).map ((ν_*(U i)[ModuleCat.{u + 1} Λ]).map f) ≫
+      adjU.counit.app ((ProEtale.openImmersionRestriction _ (U i).ι).obj F) from
+      (adjU.counit.naturality f).symm]
+    infer_instance
+  exact IsIso.of_isIso_comp_left (adjU.counit.app ((ProEtale.openImmersionRestriction _ (U i).ι).obj
+    ((ν_*(X)[ModuleCat.{u + 1} Λ] ⋙ ν^*(X)[ModuleCat.{u + 1} Λ]).obj F))) f
 
 private theorem comparison_essImage_openClosed
     (Λ : Type (u + 1)) [CommRing Λ]

@@ -137,7 +137,7 @@ private theorem tensorTotalComparisonOfAdjunction
     (fun P ↦ @asIso _ _ _ _ (tensorPullbackTotal F e he P.1 P.2) (hiso P.1 P.2)) (by
       intro P Q f
       dsimp only [EC, tR, tS, Functor.comp_map, Functor.prod_map, Functor.prod_obj]
-      simp only [Functor.uncurry_obj_map, Functor.map₂CochainComplex,
+      simp only [Functor.uncurry_obj_map,
         Functor.map₂HomologicalComplex, asIso_hom,
         ScalarHomTensor.tensorMap_factor]
       exact ScalarHomTensor.tensorPullbackTotal_naturality F e he f.1 f.2)

@@ -146,7 +146,7 @@ theorem affine_module_tensor_comparison_isIso [IsAffineHom f]
       (SheafOfModules.unit U.ringCatSheaf)
   have hβ (G : SheafOfModules.{u} RA) (hG : G.IsQuasicoherent) :
       IsIso (β.app G) := by
-    have hBasis : Opens.IsBasis (Set.range (fun V : X.affineOpens ↦ V.1)) := by
+    have hBasis : Opens.IsBasis (Set.range (fun V : X.affineOpens ↦ V.val)) := by
       rw [Subtype.range_coe]
       exact X.isBasis_affineOpens
     have : IsIso ((SheafOfModules.toSheaf RA).map (β.app G)) := by
@@ -154,7 +154,7 @@ theorem affine_module_tensor_comparison_isIso [IsAffineHom f]
       intro V
       apply (ConcreteCategory.isIso_iff_bijective _).mpr
       exact affine_module_tensor_unit_sections_bijective f B b t ε hring P pobj κ hP
-        H hobj γ hH β hcomp.2 G hG V.1 V.2
+        H hobj γ hH β hcomp.2 G hG V.val V.property
     exact isIso_of_reflects_iso (β.app G) (SheafOfModules.toSheaf RA)
   refine ⟨?_, hβ⟩
   intro F hF
@@ -183,7 +183,7 @@ theorem affine_module_tensor_comparison_isIso [IsAffineHom f]
   have : IsIso (Rf.map (α.app F)) :=
     IsIso.of_isIso_comp_left (β.app (Rf.obj F)) (Rf.map (α.app F))
   apply Hom.isIso_of_bijective_on_affine_open_cover (α.app F)
-    (fun V : X.affineOpens ↦ f ⁻¹ᵁ V.1)
+    (fun V : X.affineOpens ↦ f ⁻¹ᵁ V.val)
   · apply Opens.ext
     ext x
     simp only [Opens.coe_iSup, Set.mem_iUnion]
@@ -195,11 +195,11 @@ theorem affine_module_tensor_comparison_isIso [IsAffineHom f]
       (show f.base x ∈ (⊤ : X.Opens) from trivial)
     exact ⟨⟨V, hV⟩, hxV⟩
   · intro V
-    exact V.2.preimage f
+    exact V.property.preimage f
   · intro V
-    have hEval : IsIso ((Rf.map (α.app F)).val.app (op V.1)) :=
-      (SheafOfModules.evaluation RA (op V.1)).map_isIso (Rf.map (α.app F))
-    exact ConcreteCategory.bijective_of_isIso ((Rf.map (α.app F)).val.app (op V.1))
+    have hEval : IsIso ((Rf.map (α.app F)).val.app (op V.val)) :=
+      (SheafOfModules.evaluation RA (op V.val)).map_isIso (Rf.map (α.app F))
+    exact ConcreteCategory.bijective_of_isIso ((Rf.map (α.app F)).val.app (op V.val))
 
 end
 end AlgebraicGeometry.Scheme.Modules

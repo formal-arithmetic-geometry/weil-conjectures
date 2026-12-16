@@ -35,27 +35,27 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Tensor extension of an arbitrary affine module computes the chart model sections. -/
 theorem exists_selfTor_affine_tensor_sections
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsAffineHom i]
-    (U : Y.affineOpens) (M : ModuleCat.{u} (Γ(Y, U.1) : Type u)) :
-    letI : Algebra Γ(Y, U.1) Γ(Z, i ⁻¹ᵁ U.1) := (i.app U.1).hom.toAlgebra
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
-    ∃ e : (Γ(Z, i ⁻¹ᵁ U.1) ⊗[Γ(Y, U.1)] M) ≃ₗ[Γ(Z, i ⁻¹ᵁ U.1)]
-        (T.obj M).val.obj (op (i ⁻¹ᵁ U.1)),
-      ∀ (b : Γ(Z, i ⁻¹ᵁ U.1)) (m : M),
-        e (b ⊗ₜ[Γ(Y, U.1)] m) = b • selfTorAffineSection i U M m := by
+    (U : Y.affineOpens) (M : ModuleCat.{u} (Γ(Y, U.val) : Type u)) :
+    letI : Algebra Γ(Y, U.val) Γ(Z, i ⁻¹ᵁ U.val) := (i.app U.val).hom.toAlgebra
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
+    ∃ e : (Γ(Z, i ⁻¹ᵁ U.val) ⊗[Γ(Y, U.val)] M) ≃ₗ[Γ(Z, i ⁻¹ᵁ U.val)]
+        (T.obj M).val.obj (op (i ⁻¹ᵁ U.val)),
+      ∀ (b : Γ(Z, i ⁻¹ᵁ U.val)) (m : M),
+        e (b ⊗ₜ[Γ(Y, U.val)] m) = b • selfTorAffineSection i U M m := by
   classical
   dsimp only
-  let : Algebra Γ(Y, U.1) Γ(Z, i ⁻¹ᵁ U.1) := (i.app U.1).hom.toAlgebra
-  let L := (tilde.functor Γ(Y, U.1)).obj M
-  let C := (Scheme.Modules.pushforward U.1.ι).obj
-    ((Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj L)
+  let : Algebra Γ(Y, U.val) Γ(Z, i ⁻¹ᵁ U.val) := (i.app U.val).hom.toAlgebra
+  let L := (tilde.functor Γ(Y, U.val)).obj M
+  let C := (Scheme.Modules.pushforward U.val.ι).obj
+    ((Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj L)
   obtain ⟨e₀, hC, he₀⟩ := exists_selfTor_affine_chart_sections U M
   obtain ⟨e₁, he₁⟩ := exists_locallyQuasicoherent_affine_pullback_sections i U C hC
   let e := TensorProduct.AlgebraTensorModule.congr
-    (LinearEquiv.refl Γ(Z, i ⁻¹ᵁ U.1) Γ(Z, i ⁻¹ᵁ U.1)) e₀
+    (LinearEquiv.refl Γ(Z, i ⁻¹ᵁ U.val) Γ(Z, i ⁻¹ᵁ U.val)) e₀
   refine ⟨e.trans e₁, ?_⟩
   intro b m
-  change e₁ (b ⊗ₜ[Γ(Y, U.1)] e₀ m) = _
+  change e₁ (b ⊗ₜ[Γ(Y, U.val)] e₀ m) = _
   rw [he₁, he₀]
   rfl
 

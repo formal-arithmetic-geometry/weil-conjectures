@@ -202,7 +202,7 @@ theorem exists_isFinite_sigmaDesc_genericCurveModel {k : Type u} [Field k] {X S 
     infer_instance
   have hpsurj : Surjective p := by
     refine ⟨fun x ↦ ?_⟩
-    obtain ⟨y, hy⟩ := x.2
+    obtain ⟨y, hy⟩ := x.property
     refine ⟨y, U.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hp]
     exact hy

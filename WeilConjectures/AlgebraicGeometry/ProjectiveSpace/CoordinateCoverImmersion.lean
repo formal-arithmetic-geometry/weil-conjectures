@@ -72,11 +72,11 @@ lemma exists_generators {S : Scheme.{u}} [IsAffine S] (g : X ⟶ S) [LocallyOfFi
   have hft : ((𝒟.U i).ι ≫ g).appTop.hom.FiniteType :=
     HasRingHomProperty.iff_of_isAffine.mp (inferInstance : LocallyOfFiniteType ((𝒟.U i).ι ≫ g))
   obtain ⟨s, hs⟩ := hft.out
-  refine ⟨s, inferInstance, fun μ ↦ (𝒟.U i).topIso.hom μ.1, ?_⟩
+  refine ⟨s, inferInstance, fun μ ↦ (𝒟.U i).topIso.hom μ.val, ?_⟩
   have h := congrArg Subalgebra.toSubring hs
   rw [Algebra.adjoin_eq_ring_closure] at h
-  have e : (Set.range fun μ : s ↦ (𝒟.U i).topIso.inv ((𝒟.U i).topIso.hom μ.1)) = ↑s := by
-    rw [show (fun μ : s ↦ (𝒟.U i).topIso.inv ((𝒟.U i).topIso.hom μ.1)) = fun μ ↦ μ.1 from
+  have e : (Set.range fun μ : s ↦ (𝒟.U i).topIso.inv ((𝒟.U i).topIso.hom μ.val)) = ↑s := by
+    rw [show (fun μ : s ↦ (𝒟.U i).topIso.inv ((𝒟.U i).topIso.hom μ.val)) = fun μ ↦ μ.val from
       funext fun μ ↦ Iso.hom_inv_id_apply _ _]
     ext x
     simp
@@ -198,7 +198,7 @@ theorem exists_isAffineOpen_preimage_of_isImmersion {X S : Scheme.{u}} [IsAffine
     rw [← Scheme.Hom.preimage_iSup, ProjectiveSpace.iSup_standardOpen, Scheme.Hom.preimage_top]
   let 𝒟 := Scheme.CoordinateCover.ofProj _ ρ one_pos _ hX hcov
   have hU (i : α) : IsCompact (𝒟.U i : Set X) :=
-    QuasiCompact.isCompact_preimage (f := j) _ (ProjectiveSpace.standardOpen α S i).2
+    QuasiCompact.isCompact_preimage (f := j) _ (ProjectiveSpace.standardOpen α S i).is_open'
       (ProjectiveSpace.isAffineOpen_standardOpen α S i).isCompact
   have hU' (i : α) : IsQuasiSeparated (𝒟.U i : Set X) := .of_quasiSeparatedSpace _
   -- around every point, a basic open of a chart inside the open in which `j(X)` is closed
@@ -219,7 +219,7 @@ theorem exists_isAffineOpen_preimage_of_isImmersion {X S : Scheme.{u}} [IsAffine
     (fun x ↦ (j ⁻¹ᵁ ℙ(α; S).basicOpen (r x) : Set X))
     fun x ↦ (j ⁻¹ᵁ ℙ(α; S).basicOpen (r x)).isOpen.mem_nhds (hxr x)
   set N := t.sup N₀
-  have hσ (x : t) := hN₀ x N (Finset.le_sup x.2)
+  have hσ (x : t) := hN₀ x N (Finset.le_sup x.property)
   choose σ hσs hσU using hσ
   have hnv (x : t) : (σ x).nonvanishing = j ⁻¹ᵁ ℙ(α; S).basicOpen (r x) := by
     rw [Scheme.CoordinateCover.nonvanishing_eq_basicOpen σ (fun x ↦ i x) hσU, hσs,

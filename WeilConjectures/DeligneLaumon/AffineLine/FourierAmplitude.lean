@@ -300,10 +300,10 @@ omit [Finite k₀] in
 theorem affineLine.exists_opens_dense_compl_finite (S : Set (affineLine k₀).finitePoints)
     (hS : S.Finite) :
     ∃ V : (affineLine k₀).Opens, Dense (V : Set (affineLine k₀)) ∧
-      ∀ x ∈ S, x.1 ∉ (V : Set (affineLine k₀)) := by
-  set T : Set (affineLine k₀) := ⋃ x ∈ S, {x.1} with hT
+      ∀ x ∈ S, x.val ∉ (V : Set (affineLine k₀)) := by
+  set T : Set (affineLine k₀) := ⋃ x ∈ S, {x.val} with hT
   have hTc : IsClosed T :=
-    hS.isClosed_biUnion fun x _ ↦ (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.2
+    hS.isClosed_biUnion fun x _ ↦ (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.property
   refine ⟨⟨Tᶜ, hTc.isOpen_compl⟩, ?_, fun x hx hxV ↦ hxV (Set.mem_biUnion hx rfl)⟩
   set prA := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiberProj
   have : IrreducibleSpace (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiber :=
@@ -316,10 +316,10 @@ theorem affineLine.exists_opens_dense_compl_finite (S : Set (affineLine k₀).fi
   have hξ : prA.base (genericPoint _) ∈ Tᶜ := by
     intro hS'
     obtain ⟨x, -, hxe⟩ := Set.mem_iUnion₂.1 hS'
-    have hcl := (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.2
+    have hcl := (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.property
     rw [Set.mem_singleton_iff] at hxe
     obtain ⟨a, b, hab⟩ := affineLine.nontrivial k₀
-    have key (z : affineLine k₀) : z = x.1 := by
+    have key (z : affineLine k₀) : z = x.val := by
       have h1 := hsp z
       rw [hxe] at h1
       exact h1.mem_closed hcl rfl
@@ -335,9 +335,9 @@ theorem isLE_fourierTransform_toComplex_of_support_finite (ψ : AddChar k₀ (Pa
   have hz : IsZero ((WeilSheaf.upperStar V.ι).obj P) := by
     refine WeilSheaf.isZero_upperStar_of_forall_notMem_support V.ι P fun y hy ↦ ?_
     refine hVS _ hy ?_
-    change V.ι.base y.1 ∈ (V : Set (affineLine k₀))
+    change V.ι.base y.val ∈ (V : Set (affineLine k₀))
     rw [Scheme.Opens.ι_apply]
-    exact y.1.2
+    exact y.val.property
   have : IsDominant V.ι := ⟨by rwa [DenseRange, Scheme.Opens.range_ι]⟩
   have : TopologicalSpace.NoetherianSpace (affineLine k₀) := by
     have := LocallyOfFiniteType.isLocallyNoetherian (affineLine k₀ ↘ Spec (CommRingCat.of k₀))

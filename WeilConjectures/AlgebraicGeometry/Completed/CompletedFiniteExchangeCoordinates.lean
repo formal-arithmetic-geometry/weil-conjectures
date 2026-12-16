@@ -424,7 +424,15 @@ private def finiteOpenAdjunction {W T : Scheme.{u}}
     exact congrArg (fun z ↦ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1}).map (z.app V)) H₂
   change SheafOfModules.pushforward.{u + 1} (F := G) φr ⊣
     SheafOfModules.pushforward.{u + 1} (F := F) ψr
-  exact SheafOfModules.pushforwardPushforwardAdj (F := G) (G := F) a φr ψr H₁r H₂r
+  refine SheafOfModules.pushforwardPushforwardAdj (F := G) (G := F) a φr ψr ?_ ?_
+  · apply Sheaf.hom_ext
+    apply NatTrans.ext
+    funext V
+    exact (Category.id_comp _).trans (NatTrans.congr_app H₁r V)
+  · apply Sheaf.hom_ext
+    apply NatTrans.ext
+    funext V
+    exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂r V)
 
 private theorem finiteOpenAdjunction_unit {W T : Scheme.{u}}
     (e : W ⟶ T) (he : IsOpenImmersion e) (n : ℕ)

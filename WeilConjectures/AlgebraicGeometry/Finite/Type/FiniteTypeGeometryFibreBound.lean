@@ -96,7 +96,7 @@ private theorem finiteType_source_dimension_bound
     obtain ⟨a, ha, hxa⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨a, ha⟩, hxa⟩
   · intro x
-    exact (hdim x).trans (by exact_mod_cast Finset.le_sup (f := n) x.2)
+    exact (hdim x).trans (by exact_mod_cast Finset.le_sup (f := n) x.property)
 
 /-- A finite-type morphism over a scheme with a finite Noetherian affine cover and finite
 Krull dimension has the same source finiteness properties, a uniform dimension bound on all
@@ -104,10 +104,10 @@ geometric fibres, and preserves invertibility of integers in local rings. -/
 theorem finiteType_noetherianCover_dimension_geometricFibres
     {T Y : Scheme.{u}} (p : T ⟶ Y) [LocallyOfFiniteType p] [QuasiCompact p]
     (hYCover : ∃ (n : ℕ) (U : Fin n → Y.affineOpens),
-      (⨆ i, (U i).1) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(Y, (U i).1))
+      (⨆ i, (U i).val) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(Y, (U i).val))
     (hYDim : ∃ d : ℕ, topologicalKrullDim Y ≤ (d : WithBot ℕ∞)) :
     (∃ (n : ℕ) (U : Fin n → T.affineOpens),
-      (⨆ i, (U i).1) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(T, (U i).1)) ∧
+      (⨆ i, (U i).val) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(T, (U i).val)) ∧
     (∃ d : ℕ, topologicalKrullDim T ≤ (d : WithBot ℕ∞)) ∧
     (∃ e : ℕ, ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (h : Spec (.of Ω) ⟶ Y),
       topologicalKrullDim (↑(pullback p h) : Type u) ≤ (e : WithBot ℕ∞)) ∧
@@ -119,14 +119,14 @@ theorem finiteType_noetherianCover_dimension_geometricFibres
   have : IsLocallyNoetherian T := LocallyOfFiniteType.isLocallyNoetherian p
   have : CompactSpace T := QuasiCompact.compactSpace_of_compactSpace p
   have hTCover : ∃ (n : ℕ) (U : Fin n → T.affineOpens),
-      (⨆ i, (U i).1) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(T, (U i).1) := by
+      (⨆ i, (U i).val) = ⊤ ∧ ∀ i, IsNoetherianRing Γ(T, (U i).val) := by
     obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-      (fun V : T.affineOpens ↦ (V : Set T)) (fun V ↦ V.1.isOpen) fun x _ ↦ by
+      (fun V : T.affineOpens ↦ (V : Set T)) (fun V ↦ V.val.isOpen) fun x _ ↦ by
         obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
           T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
         exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩
     let e := s.equivFin
-    refine ⟨s.card, fun i ↦ (e.symm i).1, ?_, ?_⟩
+    refine ⟨s.card, fun i ↦ (e.symm i).val, ?_, ?_⟩
     · refine eq_top_iff.mpr fun x _ ↦ ?_
       obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨e ⟨V, hV⟩, by simpa using hxV⟩

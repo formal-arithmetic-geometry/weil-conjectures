@@ -8,6 +8,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Limits
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.CohomologyMap
+import Mathlib.Algebra.FiveLemma
 import WeilConjectures.AlgebraicGeometry.EtaleSheafClopenProduct
 import WeilConjectures.AlgebraicGeometry.Sites.TorsionAcyclic
 

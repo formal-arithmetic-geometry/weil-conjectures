@@ -35,7 +35,7 @@ theorem exists_affineOpen_image_away_closed_cover
   have hsurj : Surjective (f ∣_ W) := by
     rw [surjective_iff]
     intro z
-    have hz : z.1 ∈ Set.range f ∪ (T : Set X) := by rw [hcover]; trivial
+    have hz : z.val ∈ Set.range f ∪ (T : Set X) := by rw [hcover]; trivial
     obtain hz | hz := hz
     · obtain ⟨y, hy⟩ := hz
       refine ⟨⟨y, ?_⟩, ?_⟩
@@ -62,7 +62,7 @@ theorem exists_affineOpen_image_away_closed_cover
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      exact ⟨y.1, y.2, rfl⟩
+      exact ⟨y.val, y.property, rfl⟩
     · rintro ⟨y, hy, rfl⟩
       exact ⟨⟨y, hy⟩, rfl⟩
 

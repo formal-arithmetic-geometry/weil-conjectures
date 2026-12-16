@@ -47,7 +47,7 @@ private theorem mapCone_ext {X Y : CochainComplex A ℤ} (f : X ⟶ Y) (n : ℤ)
   have hid := congrArg H.map (mappingCone.id_X f n (n + 1) rfl)
   simp only [H.map_add, H.map_comp, H.map_id] at hid
   calc
-    a = (H.map ((mappingCone.fst f).1.v n (n + 1) rfl) ≫
+    a = (H.map ((mappingCone.fst f).val.v n (n + 1) rfl) ≫
         H.map ((mappingCone.inl f).v (n + 1) n (by omega)) +
       H.map ((mappingCone.snd f).v n n (add_zero n)) ≫
         H.map ((mappingCone.inr f).f n)) ≫ a := by rw [hid, Category.id_comp]

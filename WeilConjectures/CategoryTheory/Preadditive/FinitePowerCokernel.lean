@@ -230,12 +230,12 @@ theorem exists_iso_biproduct_cokernel_of_source (hU : ∀ t : End U, t ≠ 0 →
       have ha' : g ≫ e.hom ≫ biprod.fst = 0 := by
         simpa only [End.zero_asHom] using congr($(ha).asHom)
       rw [ha'] at hg
-      exact ⟨k + 1, ⟨(cokernelCompIsIso g e.hom).symm ≪≫ cokernelIsoOfEq hg ≪≫
+      exact ⟨k + 1, ⟨(cokernelCompIsIso e.hom g).symm ≪≫ cokernelIsoOfEq hg ≪≫
         IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
           (isColimitCokernelCoforkBiprodLiftZero _) ≪≫
         biprod.mapIso (Iso.refl U) e' ≪≫ (biproductFinSuccIso fun _ : Fin (k + 1) ↦ U).symm⟩⟩
     · have : IsIso (g ≫ e.hom ≫ biprod.fst) := hU _ ha
-      exact ⟨n, ⟨(cokernelCompIsIso g e.hom).symm ≪≫ cokernelIsoOfEq hg ≪≫
+      exact ⟨n, ⟨(cokernelCompIsIso e.hom g).symm ≪≫ cokernelIsoOfEq hg ≪≫
         IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
           (isColimitCokernelCoforkBiprodLiftOfIsIso _ _)⟩⟩
 
@@ -257,7 +257,7 @@ theorem exists_iso_biproduct_cokernel (hU : ∀ t : End U, t ≠ 0 → IsIso (t)
     obtain ⟨k, ⟨e₁⟩⟩ := exists_iso_biproduct_cokernel_of_source hU eX (biprod.inl ≫ e.inv ≫ f)
     obtain ⟨j, ⟨e₂⟩⟩ := ih (Iso.refl _) e₁
       ((biprod.inr ≫ e.inv ≫ f) ≫ cokernel.π (biprod.inl ≫ e.inv ≫ f))
-    exact ⟨j, ⟨(cokernelEpiComp e.inv f).symm ≪≫ cokernelIsoOfEq hf ≪≫
+    exact ⟨j, ⟨(cokernelEpiComp f e.inv).symm ≪≫ cokernelIsoOfEq hf ≪≫
       IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
         (isColimitCokernelCoforkBiprodDesc _ _) ≪≫ e₂⟩⟩
 

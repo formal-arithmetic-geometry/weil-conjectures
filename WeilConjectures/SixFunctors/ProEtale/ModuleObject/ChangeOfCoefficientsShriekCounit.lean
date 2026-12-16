@@ -197,20 +197,20 @@ constructible complexes: `ε'_{T N} ∘ Rf_!(β_N) ∘ c_!(f^! N) = T(ε_N)`, wh
 (Shriek) comparison and `β` the exchange for `f^!`, the mate of `c_!⁻¹`
 (`boundedConstructibleUpperShriekExtendScalars_eq_mateEquiv`). -/
 theorem boundedConstructibleLowerShriekExtendScalarsIso_hom_app_comp_counit
-    (N : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (N : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).hom.app
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj N) ≫
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj N) ≫
         (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E f).map
-          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
             (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
             (TwoSquare.mk _ _ _ _
               (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).inv)).app N) ≫
         (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f).counit.app
           ((boundedConstructibleExtendScalars Y.left ℓ E).obj N) =
       (boundedConstructibleExtendScalars Y.left ℓ E).map
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app N) :=
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app N) :=
   hom_app_comp_map_mateEquiv_app_comp_counit
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f) N
 
@@ -218,7 +218,7 @@ theorem boundedConstructibleLowerShriekExtendScalarsIso_hom_app_comp_counit
 constructible complexes: `ε'_{T N} ∘ Rf_!(β_N) ∘ c_!(f^! N) = T(ε_N)`, where `β` is the mate of
 `c_!⁻¹` (`boundedConstructibleUpperShriekToPadicAlgCl_eq_mateEquiv`). -/
 theorem boundedConstructibleLowerShriekToPadicAlgClIso_hom_app_comp_counit
-    (N : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.1⟧) :
+    (N : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.val⟧) :
     (boundedConstructibleLowerShriekToPadicAlgClIso ℓ E f).hom.app
         ((ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f).obj N) ≫
         (boundedConstructibleLowerShriek ℓ f).map
@@ -240,7 +240,7 @@ theorem boundedConstructibleLowerShriekToPadicAlgClIso_hom_app_comp_counit
 `β` (`boundedConstructibleUpperShriekExtendScalarsSubfield`) is the mate of `c_!⁻¹`. -/
 theorem boundedConstructibleLowerShriekExtendScalarsSubfieldIso_hom_app_comp_counit
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
-    (N : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.1⟧) :
+    (N : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.val⟧) :
     (boundedConstructibleLowerShriekExtendScalarsSubfieldIso ℓ h f).hom.app
         ((ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f).obj N) ≫
         (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ F f).map
@@ -262,11 +262,11 @@ theorem boundedConstructibleLowerShriekExtendScalarsSubfieldIso_hom_app_comp_cou
 where `c_!` is the inverse of `boundedConstructibleLowerShriekIntegersToPadicAlgClIso` and `β`
 (`boundedConstructibleUpperShriekIntegersToPadicAlgCl`) is the mate of `c_!⁻¹`. -/
 theorem boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app_comp_counit
-    (N : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (N : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).inv.app
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj N) ≫
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj N) ≫
         (boundedConstructibleLowerShriek ℓ f).map
-          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
             (boundedConstructibleUpperShriekAdjunction ℓ f)
             (TwoSquare.mk _ _ _ _
               (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).hom)).app N) ≫
@@ -275,9 +275,9 @@ theorem boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app_comp_coun
             boundedConstructibleToPadicAlgCl Y.left ℓ E).obj N) =
       (boundedConstructibleExtendScalars Y.left ℓ E ⋙
           boundedConstructibleToPadicAlgCl Y.left ℓ E).map
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app N) :=
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app N) :=
   hom_app_comp_map_mateEquiv_app_comp_counit
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (boundedConstructibleUpperShriekAdjunction ℓ f)
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).symm N
 
@@ -285,7 +285,7 @@ theorem boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app_comp_coun
 inverses of the (Shriek) comparisons along `𝒪_E ⟶ E` and `E ⟶ ℚ̄_ℓ`. -/
 lemma boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv :
     boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E f =
-      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
         (boundedConstructibleUpperShriekAdjunction ℓ f)
         (Functor.isoHComp (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).symm
           (boundedConstructibleLowerShriekToPadicAlgClIso ℓ E f).symm).hom :=
@@ -299,10 +299,10 @@ complexes: the exchange `β` for the composite
 (`boundedConstructibleUpperShriekExtendScalars_eq_mateEquiv`,
 `boundedConstructibleUpperShriekToPadicAlgCl_eq_mateEquiv`). -/
 theorem boundedConstructibleUpperShriekIntegersToPadicAlgCl_app
-    (N : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (N : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E f).app N =
       (boundedConstructibleToPadicAlgCl X.left ℓ E).map
-          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
             (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
             (TwoSquare.mk _ _ _ _
               (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).inv)).app N) ≫
@@ -312,7 +312,7 @@ theorem boundedConstructibleUpperShriekIntegersToPadicAlgCl_app
           ((boundedConstructibleExtendScalars Y.left ℓ E).obj N) :=
   (congrArg (fun t ↦ NatTrans.app t N)
     (boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv ℓ E f)).trans
-    (mateEquiv_hComp_app (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (mateEquiv_hComp_app (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
       (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
       (boundedConstructibleUpperShriekAdjunction ℓ f)
       (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).symm.hom

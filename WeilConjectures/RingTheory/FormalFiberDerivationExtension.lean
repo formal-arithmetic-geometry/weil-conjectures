@@ -165,7 +165,7 @@ theorem exists_formalFiber_extension
       uniq := by
         intro t
         apply Subtype.ext
-        exact huniq t.1 ⟨inferInstance, (Ideal.LiesOver.over (P := t.1) (p := q)).symm⟩ }
+        exact huniq t.val ⟨inferInstance, (Ideal.LiesOver.over (P := t.val) (p := q)).symm⟩ }
   let H := AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime r))
     (Localization.AtPrime r)
   let : Algebra B H := inferInstance
@@ -173,9 +173,12 @@ theorem exists_formalFiber_extension
   let : DistribMulAction B H := (inferInstance : Module B H).toDistribMulAction
   let : Algebra B (C ⊗[A] B) := Algebra.TensorProduct.rightAlgebra
   obtain ⟨_, e, _, _, _, _⟩ := AdicCompletion.completion_finite_extension A B q
+  let : SMul B (∀ t : q.primesOver B, AdicCompletion (IsLocalRing.maximalIdeal
+      (Localization.AtPrime t.val)) (Localization.AtPrime t.val)) :=
+    @Pi.instSMul _ _ _ fun _ ↦ inferInstance
   let e0 : (B ⊗[A] C) ≃ₐ[B] H :=
     (Algebra.TensorProduct.commRight A B C).trans
-      (e.trans (AlgEquiv.ofRingEquiv (f := RingEquiv.piUnique _) (by intro x; rfl)))
+      (e.trans (AlgEquiv.ofCommutes (RingEquiv.piUnique _) fun _ ↦ rfl))
   let eR : R ≃ₐ[M] (M ⊗[B] H) :=
     (Algebra.TensorProduct.cancelBaseChange A K M M C).trans
       ((Algebra.TensorProduct.cancelBaseChange A B M M C).symm.trans

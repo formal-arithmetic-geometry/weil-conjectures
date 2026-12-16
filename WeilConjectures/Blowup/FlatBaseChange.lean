@@ -56,7 +56,7 @@ theorem range_powLiftBaseChange :
         Submodule.coe_subtype, Algebra.linearMap_apply, smul_eq_mul,
         Submodule.restrictScalars_mem]
       rw [← Ideal.map_pow]
-      exact Ideal.mul_mem_left _ b (Ideal.mem_map_of_mem _ x.2)
+      exact Ideal.mul_mem_left _ b (Ideal.mem_map_of_mem _ x.property)
     | add z z' hz hz' => rw [map_add]; exact add_mem hz hz'
   · intro y hy
     rw [Submodule.restrictScalars_mem, ← Ideal.map_pow] at hy
@@ -90,26 +90,26 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X Y : Scheme.{u}} (I : X.IdealSheafData) (g : Y ⟶ X)
 
-lemma map_ideal_appLE {U : X.affineOpens} {U' : Y.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
-    (I.ideal U).map (g.appLE U.1 U'.1 h).hom = (I.comap g).ideal U' :=
+lemma map_ideal_appLE {U : X.affineOpens} {U' : Y.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) :
+    (I.ideal U).map (g.appLE U.val U'.val h).hom = (I.comap g).ideal U' :=
   (ideal_comap_appLE I g U U' h).symm
 
 /-- The map of Rees algebras `ℛ(I(U)) → ℛ((I·𝒪_Y)(U'))` induced by `Γ(X, U) → Γ(Y, U')` for
 affine opens `U' ⊆ g⁻¹ U`. -/
 noncomputable def reesPullbackMap {U : X.affineOpens} {U' : Y.affineOpens}
-    (h : U'.1 ≤ g ⁻¹ᵁ U.1) : reesGrading (I.ideal U) →+*ᵍ reesGrading ((I.comap g).ideal U') :=
-  reesGrading.hom (g.appLE U.1 U'.1 h).hom (I.map_ideal_appLE g h)
+    (h : U'.val ≤ g ⁻¹ᵁ U.val) : reesGrading (I.ideal U) →+*ᵍ reesGrading ((I.comap g).ideal U') :=
+  reesGrading.hom (g.appLE U.val U'.val h).hom (I.map_ideal_appLE g h)
 
 lemma res_reesPullbackMap {U' V' : Y.affineOpens} {U : X.affineOpens} (h' : U' ≤ V')
-    (h : V'.1 ≤ g ⁻¹ᵁ U.1) (x : reesAlgebra (I.ideal U)) :
+    (h : V'.val ≤ g ⁻¹ᵁ U.val) (x : reesAlgebra (I.ideal U)) :
     reesGrading.hom (Y.presheaf.map (homOfLE (X := Y.Opens) h').op).hom
         ((I.comap g).map_ideal h') (I.reesPullbackMap g h x) =
-      I.reesPullbackMap g ((show U'.1 ≤ V'.1 from h').trans h) x := by
+      I.reesPullbackMap g ((show U'.val ≤ V'.val from h').trans h) x := by
   rw [reesPullbackMap, reesPullbackMap, ← GradedRingHom.comp_apply, reesGrading.hom_comp]
   exact DFunLike.congr_fun (reesGrading.hom_congr (by
     rw [← CommRingCat.hom_comp, Scheme.Hom.appLE_map]) _) x
 
-lemma reesPullbackMap_res {U' : Y.affineOpens} {U V : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1)
+lemma reesPullbackMap_res {U' : Y.affineOpens} {U V : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val)
     (hUV : U ≤ V) (x : reesAlgebra (I.ideal V)) :
     I.reesPullbackMap g h
         (reesGrading.hom (X.presheaf.map (homOfLE (X := X.Opens) hUV).op).hom (I.map_ideal hUV) x) =
@@ -127,7 +127,7 @@ noncomputable def reesPullbackData [Flat g] :
     GradedAlgebraData.PullbackData g I.reesData (I.comap g).reesData where
   map h := I.reesPullbackMap g h
   isGradedBaseChangeAlong {U' U} h :=
-    reesGrading.isGradedBaseChangeAlong_hom (g.appLE U.1 U'.1 h).hom
+    reesGrading.isGradedBaseChangeAlong_hom (g.appLE U.val U'.val h).hom
       (HasRingHomProperty.appLE (P := @Flat) g inferInstance U U' h) (I.map_ideal_appLE g h)
   res_map h' h x := I.res_reesPullbackMap g h' h x
   map_res h hUV x := I.reesPullbackMap_res g h hUV x

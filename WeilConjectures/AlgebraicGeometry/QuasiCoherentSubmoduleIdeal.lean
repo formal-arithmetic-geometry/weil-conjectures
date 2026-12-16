@@ -37,9 +37,9 @@ theorem quasiCoherent_submodule_ideal (X : Scheme.{u}) {M : X.Modules}
     ∃ J : X.IdealSheafData, J.toModules.IsQuasicoherent ∧
       Nonempty (M ≅ J.toModules) := by
   classical
-  let ideals (U : X.affineOpens) : Ideal Γ(X, U.1) :=
-    LinearMap.range (Scheme.Modules.Hom.appₗ i U.1)
-  have hlocal (U : X.affineOpens) (f : Γ(X, U.1)) :
+  let ideals (U : X.affineOpens) : Ideal Γ(X, U.val) :=
+    LinearMap.range (Scheme.Modules.Hom.appₗ i U.val)
+  have hlocal (U : X.affineOpens) (f : Γ(X, U.val)) :
       (ideals U).map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
         ideals (X.affineBasicOpen f) := by
     let ρ := X.presheaf.map (homOfLE (X.basicOpen_le f)).op
@@ -50,12 +50,12 @@ theorem quasiCoherent_submodule_ideal (X : Scheme.{u}) {M : X.Modules}
       exact Scheme.Modules.Hom.app_presheaf_map i (homOfLE (X.basicOpen_le f)) m
     · rintro y ⟨m, rfl⟩
       obtain ⟨n, a, ha⟩ :=
-        Scheme.Modules.exists_map_eq_pow_smul_of_isAffineOpen M U.2 f m
-      have hx : ρ (i.app U.1 a) ∈ (ideals U).map ρ.hom :=
+        Scheme.Modules.exists_map_eq_pow_smul_of_isAffineOpen M U.property f m
+      have hx : ρ (i.app U.val a) ∈ (ideals U).map ρ.hom :=
         Ideal.mem_map_of_mem _ ⟨a, rfl⟩
-      have he : ρ (i.app U.1 a) = ρ f ^ n • i.app (X.basicOpen f) m := by
+      have he : ρ (i.app U.val a) = ρ f ^ n • i.app (X.basicOpen f) m := by
         calc
-          ρ (i.app U.1 a) = i.app (X.basicOpen f)
+          ρ (i.app U.val a) = i.app (X.basicOpen f)
               (M.presheaf.map (homOfLE (X.basicOpen_le f)).op a) :=
             (Scheme.Modules.Hom.app_presheaf_map i
               (homOfLE (X.basicOpen_le f)) a).symm
@@ -66,8 +66,8 @@ theorem quasiCoherent_submodule_ideal (X : Scheme.{u}) {M : X.Modules}
       exact ((ideals U).map ρ.hom).unit_mul_mem_iff_mem
         ((X.toRingedSpace.isUnit_res_basicOpen f).pow n) |>.mp hx
   let J : X.IdealSheafData := { ideal := ideals, map_ideal_basicOpen := hlocal }
-  have hz_affine (U : X.affineOpens) (m : Γ(M, U.1)) :
-      J.subschemeι.app U.1 (i.app U.1 m) = 0 := by
+  have hz_affine (U : X.affineOpens) (m : Γ(M, U.val)) :
+      J.subschemeι.app U.val (i.app U.val m) = 0 := by
     apply (J.mem_idealOfOpens_iff).mp
     rw [J.idealOfOpens_eq_ideal]
     exact ⟨m, rfl⟩
@@ -79,15 +79,15 @@ theorem quasiCoherent_submodule_ideal (X : Scheme.{u}) {M : X.Modules}
       (SheafOfModules.unit J.subscheme.ringCatSheaf)
     change (i ≫ J.toPushforwardSubscheme).app U m = (0 : Γ(N, U))
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-      (fun V : {V : X.affineOpens // V.1 ≤ U} ↦ V.1.1) U
-      (fun V ↦ homOfLE V.2) ?_ _ _ ?_
+      (fun V : {V : X.affineOpens // V.val ≤ U} ↦ V.val.val) U
+      (fun V ↦ homOfLE V.property) ?_ _ _ ?_
     · intro x hx
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
       exact Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
     · intro V
       rw [← Scheme.Modules.Hom.app_presheaf_map, map_zero]
-      exact hz_affine V.1 (M.presheaf.map (homOfLE V.2).op m)
+      exact hz_affine V.val (M.presheaf.map (homOfLE V.property).op m)
   let l : M ⟶ J.toModules := kernel.lift J.toPushforwardSubscheme i hz
   have hl : l ≫ J.toModulesι = i := kernel.lift_ι _ _ _
   have hinj (U : X.Opens) : Function.Injective (i.app U) :=

@@ -49,7 +49,7 @@ lemma basicOpen_f_le_right (a b : G.ι) (r : G.κ a b) :
 /-- The numerators needed to express the restrictions of the basic-open elements of the charts
 `b` to the overlaps `D(f a b r)` in the localizations of `Γ(S, Uₐ)` at the `f a b r`. -/
 noncomputable def coeffNumerators (a : G.ι) : Set Γ(S, G.U a) :=
-  ⋃ (b : G.ι) (r : G.κ a b), (fun y ↦ numerator (G.U a).2 (G.f a b r)
+  ⋃ (b : G.ι) (r : G.κ a b), (fun y ↦ numerator (G.U a).property (G.f a b r)
     (S.resLE (G.basicOpen_f_le_right a b r) y)) '' G.basicOpenElems b
 
 lemma coeffNumerators_finite (a : G.ι) : (G.coeffNumerators a).Finite :=
@@ -94,7 +94,7 @@ theorem resLE_mem_localizationSubring_coeffSubring (a b : G.ι) (r : G.κ a b)
     {y : Γ(S, G.U b)} (hy : y ∈ G.basicOpenElems b) :
     S.resLE (G.basicOpen_f_le_right a b r) y ∈
       localizationSubring (G.coeffSubring a) (G.f a b r) (S.basicOpen (G.f a b r)) le_rfl :=
-  mem_localizationSubring_of_numerator_mem (G.U a).2 _ _ (Subring.subset_closure
+  mem_localizationSubring_of_numerator_mem (G.U a).property _ _ (Subring.subset_closure
     (Set.mem_union_right _ (Set.mem_iUnion₂.mpr ⟨b, r, y, hy, rfl⟩)))
 
 /-- A selected valid stage `λ_glue` whose coefficient subrings contain the coefficient subrings

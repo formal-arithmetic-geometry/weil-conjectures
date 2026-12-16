@@ -230,7 +230,7 @@ theorem bijective_liftKaehlerDifferential_traceDerivation_of_isIdempotentElem
     rw [LinearMap.map_smul, precompModule_smul_apply,
       liftKaehlerDifferential_traceDerivation_mul_idempotent D he, hω₁]
     change φ (σ _) = φ (e * c)
-    simp only [σ, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [σ, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearMap.inl_apply, idempotentProdEquiv_symm_inl]
 
 end KaehlerDifferential

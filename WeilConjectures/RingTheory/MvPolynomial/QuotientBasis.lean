@@ -242,11 +242,12 @@ theorem aeval_eq_zero_of_quotientBasisCoord
       ∑ l, v (m, l) * quotientBasisCoord v (map (algebraMap R A) (X i * w l)) k) :
     ∀ x ∈ quotientBasisRelations w, aeval v x = 0 := by
   intro x hx
-  refine (Ideal.span_le (I := RingHom.ker (aeval v))).2 ?_ hx
+  refine (Ideal.span_le (I := RingHom.ker (RingHomClass.toRingHom (aeval (R := R) v)))).2 ?_ hx
   rintro _ (⟨⟨l, k⟩, rfl⟩ | ⟨⟨i, m, k⟩, rfl⟩)
-  · rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, aeval_quotientBasisCoord, ha,
+  · rw [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_sub, aeval_quotientBasisCoord, ha,
       apply_ite (aeval v), map_one, map_zero, sub_self]
-  · rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, map_sum, sub_eq_zero, aeval_X, hb]
+  · rw [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_sub, map_sum, sub_eq_zero, aeval_X,
+      hb]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     rw [map_mul (aeval v), aeval_X, aeval_quotientBasisCoord]
 
@@ -345,7 +346,7 @@ theorem quotientBasisIdealOf_eq_of_isQuotientBasis {I : Ideal (MvPolynomial n A)
       (Ideal.Quotient.mk I (monomial x.1 1)) x.2) g = 0 := by
     funext k
     rw [← repr_mk_eq_quotientBasisCoord w _ hI (quotientBasisIdealOf_le_of_isQuotientBasis w hI),
-      Ideal.Quotient.eq_zero_iff_mem.2 hg, map_zero, Finsupp.zero_apply, Pi.zero_apply]
+      Ideal.Quotient.eq_zero_iff_mem.2 hg, map_zero, zero_apply, Pi.zero_apply]
   have h := sub_sum_mem_quotientBasisIdealOf w (fun x ↦ (Module.Basis.mk hI.1 hI.2.ge).repr
     (Ideal.Quotient.mk I (monomial x.1 1)) x.2) g
   simp only [h0, Pi.zero_apply, map_zero, zero_mul, Finset.sum_const_zero, sub_zero] at h
@@ -359,6 +360,7 @@ theorem aeval_eq_zero_of_isQuotientBasis {I : Ideal (MvPolynomial n A)} (hI : Is
   refine aeval_eq_zero_of_quotientBasisCoord w _ (fun l k ↦ ?_) (fun i m k ↦ ?_)
   · rw [← repr_mk_eq_quotientBasisCoord w _ hI hle, ← Module.Basis.mk_apply hI.1 hI.2.ge l,
       Module.Basis.repr_self, Finsupp.single_apply]
+    simp only [eq_comm]
   · have hX : monomial (m + Finsupp.single i 1) (1 : A) = X i * monomial m 1 := by
       rw [X, monomial_mul_monomial, one_mul, add_comm]
     have key : Ideal.Quotient.mk I (monomial (m + Finsupp.single i 1) 1) =
@@ -369,9 +371,9 @@ theorem aeval_eq_zero_of_isQuotientBasis {I : Ideal (MvPolynomial n A)} (hI : Is
       refine Finset.sum_congr rfl fun l _ ↦ ?_
       rw [mul_smul_comm, ← map_mul, map_mul (map (algebraMap R A)), map_X]
     dsimp only
-    rw [key, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
+    rw [key, map_sum, FunLike.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul,
+    rw [map_smul, smul_apply, smul_eq_mul,
       repr_mk_eq_quotientBasisCoord w _ hI hle (map (algebraMap R A) (X i * w l)) k,
       quotientBasisCoord_monomial, one_mul]
 
@@ -416,8 +418,9 @@ noncomputable def quotientBasisEquiv (A : Type*) [CommRing A] [Algebra R A] :
   toFun φ := ⟨(quotientBasisIdeal w).map (map φ.toRingHom),
     isQuotientBasis_map_quotientBasisIdeal w φ⟩
   invFun I := Ideal.Quotient.liftₐ _ (aeval fun x ↦
-    (Module.Basis.mk I.2.1 I.2.2.ge).repr (Ideal.Quotient.mk I.1 (monomial x.1 1)) x.2)
-    (aeval_eq_zero_of_isQuotientBasis w I.2)
+    (Module.Basis.mk I.property.1 I.property.2.ge).repr
+      (Ideal.Quotient.mk I.val (monomial x.1 1)) x.2)
+    (aeval_eq_zero_of_isQuotientBasis w I.property)
   left_inv φ := by
     refine Ideal.Quotient.algHom_ext _ (MvPolynomial.algHom_ext fun x ↦ ?_)
     simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.liftₐ_apply,
@@ -428,11 +431,11 @@ noncomputable def quotientBasisEquiv (A : Type*) [CommRing A] [Algebra R A] :
     dsimp only
     rw [quotientBasisIdeal, map_quotientBasisIdealOf]
     simp only [Ideal.Quotient.liftₐ_apply, Ideal.Quotient.lift_mk, AlgHom.coe_toRingHom, aeval_X]
-    exact quotientBasisIdealOf_eq_of_isQuotientBasis w I.2
+    exact quotientBasisIdealOf_eq_of_isQuotientBasis w I.property
 
 theorem coe_quotientBasisEquiv_apply {A : Type*} [CommRing A] [Algebra R A]
     (φ : QuotientBasisRing w →ₐ[R] A) :
-    (quotientBasisEquiv w A φ).1 = (quotientBasisIdeal w).map (map φ.toRingHom) :=
+    (quotientBasisEquiv w A φ).val = (quotientBasisIdeal w).map (map φ.toRingHom) :=
   rfl
 
 

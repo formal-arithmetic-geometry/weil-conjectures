@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Bounded.BoundedConstructibleTowerSupplement
 public import WeilConjectures.AlgebraicGeometry.CompletedConstantReduction.CompletedConstantSheafReductionSupplement
+public import Mathlib.RingTheory.AdicCompletion.Algebra
 import all WeilConjectures.AlgebraicGeometry.CompletedConstantReduction.CompletedConstantSheafReductionSupplement
 
 /-! # Finite reductions over the constant completion ring

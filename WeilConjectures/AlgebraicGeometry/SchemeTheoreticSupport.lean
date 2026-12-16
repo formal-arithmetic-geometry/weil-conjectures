@@ -41,8 +41,8 @@ private theorem kernel_restrict
 
 private theorem kernel_of_affine_restrictions
     {X Z : Scheme.{u}} (i : Z ⟶ X) (U : X.Opens) (a : Γ(X, U))
-    (ha : ∀ (V : X.affineOpens) (h : V.1 ≤ U),
-      X.presheaf.map (homOfLE h).op a ∈ RingHom.ker (i.app V.1).hom) :
+    (ha : ∀ (V : X.affineOpens) (h : V.val ≤ U),
+      X.presheaf.map (homOfLE h).op a ∈ RingHom.ker (i.app V.val).hom) :
     a ∈ RingHom.ker (i.app U).hom := by
   rw [RingHom.mem_ker]
   apply Z.IsSheaf.section_ext
@@ -62,7 +62,7 @@ private theorem kernel_of_affine_restrictions
 private theorem annihilator_kernel_iff
     (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent] (I : X.IdealSheafData)
     (hI : ∀ U : X.affineOpens,
-      I.ideal U = Module.annihilator Γ(X, U.1) Γ(F, U.1))
+      I.ideal U = Module.annihilator Γ(X, U.val) Γ(F, U.val))
     (U : X.Opens) (a : Γ(X, U)) :
     a ∈ RingHom.ker (I.subschemeι.app U).hom ↔
       ∀ (V : X.Opens) (h : V ≤ U) (s : Γ(F, V)),
@@ -92,7 +92,7 @@ private theorem annihilator_kernel_iff
     apply kernel_of_affine_restrictions I.subschemeι U a
     intro V h
     rw [I.ker_subschemeι_app V, hI]
-    exact Module.mem_annihilator.mpr (ha V.1 h)
+    exact Module.mem_annihilator.mpr (ha V.val h)
 
 /-- The annihilator ideal sheaf cuts out the scheme-theoretic support of a finite type
 quasi-coherent module. Its sections on an arbitrary open are the kernel of the closed
@@ -102,8 +102,8 @@ theorem schemeTheoreticSupport
     (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] :
     ∃ (I : X.IdealSheafData),
       (∀ (U : X.affineOpens),
-        I.ideal U = Module.annihilator (X.presheaf.obj (Opposite.op U.1))
-          (F.presheaf.obj (Opposite.op U.1))) ∧
+        I.ideal U = Module.annihilator (X.presheaf.obj (Opposite.op U.val))
+          (F.presheaf.obj (Opposite.op U.val))) ∧
       IsClosedImmersion I.subschemeι ∧
       I.subschemeι.ker = I ∧
       (∀ (U : X.Opens) (a : X.presheaf.obj (Opposite.op U)),
@@ -113,7 +113,7 @@ theorem schemeTheoreticSupport
       (∀ (U : X.affineOpens),
         IsPullback (I.subschemeCover.f U)
           (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U))))
-          I.subschemeι U.2.fromSpec) ∧
+          I.subschemeι U.property.fromSpec) ∧
       Set.range I.subschemeι = {x : X | ¬ Subsingleton (F.presheaf.stalk x)} ∧
       (∀ (V : X.Opens) (a : RingHom.ker (I.subschemeι.app V).hom)
         (s : F.presheaf.obj (Opposite.op V)), a • s = 0) ∧
@@ -123,10 +123,10 @@ theorem schemeTheoreticSupport
         ∀ (U : X.Opens),
           RingHom.ker (i'.app U).hom ≤ RingHom.ker (I.subschemeι.app U).hom) := by
   let I : X.IdealSheafData :=
-    { ideal := fun U ↦ Module.annihilator Γ(X, U.1) Γ(F, U.1)
+    { ideal := fun U ↦ Module.annihilator Γ(X, U.val) Γ(F, U.val)
       map_ideal_basicOpen := Modules.annihilator_affine_basicOpen X F }
   have hI (U : X.affineOpens) :
-      I.ideal U = Module.annihilator Γ(X, U.1) Γ(F, U.1) := rfl
+      I.ideal U = Module.annihilator Γ(X, U.val) Γ(F, U.val) := rfl
   have hker := annihilator_kernel_iff X F I hI
   refine ⟨I, hI, inferInstance, I.ker_subschemeι, hker, ?_, ?_, ?_, ?_⟩
   · intro U
@@ -146,8 +146,8 @@ theorem schemeTheoreticSupport
     have hx := congrArg (fun S : Set X ↦ x ∈ S) he
     simpa only [Set.mem_inter_iff, hxU, and_true, Set.mem_ofPred_eq] using hx.to_iff
   · intro V a s
-    have ha := (hker V a.1).mp a.2 V le_rfl s
-    change a.1 • s = 0
+    have ha := (hker V a.val).mp a.property V le_rfl s
+    change a.val • s = 0
     simpa using ha
   · intro Z' i' _ hkill U a ha
     apply (hker U a).mpr

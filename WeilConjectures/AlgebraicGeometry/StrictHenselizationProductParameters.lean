@@ -34,7 +34,7 @@ kernel of `f`. -/
 lemma Spec_map_closedPoint_asIdeal {R K F : Type u} [CommRing R] [Field K] [FunLike F R K]
     [RingHomClass F R K] (f : F) :
     (Spec.map (CommRingCat.ofHom (f : R →+* K)) (IsLocalRing.closedPoint K)).asIdeal =
-      RingHom.ker f := by
+      RingHom.ker (f : R →+* K) := by
   ext x
   exact Ideal.mem_comap.trans
     (by simp [IsLocalRing.closedPoint, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff])
@@ -76,7 +76,8 @@ theorem strictHenselization_maximalIdeal_eq_span_pair {k : Type u} [Field k] [Is
     (hi₁ : i₁ ≫ a₁ = Spec.map (CommRingCat.ofHom (algebraMap k A₁)))
     (hi₂ : i₂ ≫ a₂ = Spec.map (CommRingCat.ofHom (algebraMap k A₂)))
     (φ₁ : A₁ →ₐ[k] k) (φ₂ : A₂ →ₐ[k] k) {ξ : A₁} {η : A₂}
-    (hξ : RingHom.ker φ₁ = Ideal.span {ξ}) (hη : RingHom.ker φ₂ = Ideal.span {η})
+    (hξ : RingHom.ker (φ₁ : A₁ →+* k) = Ideal.span {ξ})
+    (hη : RingHom.ker (φ₂ : A₂ →+* k) = Ideal.span {η})
     (s : Spec (.of k) ⟶ pullback a₁ a₂)
     (hs₁ : s ≫ pullback.fst a₁ a₂ = Spec.map (CommRingCat.ofHom φ₁.toRingHom) ≫ i₁)
     (hs₂ : s ≫ pullback.snd a₁ a₂ = Spec.map (CommRingCat.ofHom φ₂.toRingHom) ≫ i₂) :

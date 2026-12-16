@@ -117,7 +117,17 @@ private theorem coprojection_bijective {X Y : Scheme.{u}} (h : X ⟶ Y) [WeaklyE
     change c.hom.hom.app V ≫ A.obj.map (𝟙 (G.op.obj V)) = c.hom.hom.app V
     rw [A.obj.map_id]
     exact Category.comp_id (c.hom.hom.app V)
-  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁ H₂
+  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+    (by
+      ext1
+      apply NatTrans.ext
+      funext V
+      exact (Category.id_comp _).trans (NatTrans.congr_app H₁ V))
+    (by
+      ext1
+      apply NatTrans.ext
+      funext V
+      exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂ V))
   let d' : SheafOfModules.pushforward.{u + 1} c.hom ⊣
       proEtaleRingModuleDirectImage h R S ch :=
     d.ofNatIsoRight (SheafOfModules.pushforwardCongr (by

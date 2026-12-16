@@ -594,6 +594,218 @@ def DerivedCompatible
               (pbcAdicProjection T (pbcIntegralDatum l E) n)
               (completedIntegralCommRingProjectionUnrestricted l E T n) (r n) (α n) K) hP hQ)
 
+/-- The quotient isomorphisms `q n`, unique under their normalization. -/
+private theorem comparison_existsUnique_quotientEquiv (n : ℕ) :
+    ∃! q : PbcIntegralRing l E ⧸ (pbcIntegralDatum l E).ideal ^ (n + 1) ≃+*
+        ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)),
+      ∀ x : PbcIntegralRing l E,
+        q (Ideal.Quotient.mk _ x) = ULift.up (Ideal.Quotient.mk _ x.down) := by
+  let e : PbcIntegralRing l E ≃+* Padic.coefficientExtensionIntegers l E :=
+    ULift.ringEquiv
+  have hI : Padic.coefficientExtensionIdeal l E (n + 1) =
+      Ideal.map e.toRingHom ((pbcIntegralDatum l E).ideal ^ (n + 1)) := by
+    simp [pbcIntegralDatum, Padic.coefficientExtensionIdeal, Ideal.map_pow,
+      Ideal.map_span, Set.image_singleton, e, pbcUniformizer]
+    rfl
+  let q := Ideal.quotientEquiv _ _ e hI
+  refine ⟨q.trans ULift.ringEquiv.symm, ?_, ?_⟩
+  · intro x
+    change ULift.up (q (Ideal.Quotient.mk _ x)) = _
+    rw [Ideal.quotientEquiv_mk]
+    rfl
+  · intro e' he'
+    apply RingEquiv.ext
+    intro x
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+    exact (he' x).trans (by
+      change ULift.up (Ideal.Quotient.mk _ x.down) =
+        ULift.up (q (Ideal.Quotient.mk _ x))
+      rw [Ideal.quotientEquiv_mk]
+      rfl)
+
+private theorem comparison_levelConstantComparison_hom (n : ℕ) :
+    (pbcLevelConstantComparison T (pbcIntegralDatum l E) n).hom =
+      AdicCoefficients.constantComparison T
+        (PbcIntegralRing l E ⧸ (pbcIntegralDatum l E).ideal ^ (n + 1)) := by
+  apply Sheaf.hom_ext
+  apply sheafify_hom_ext _ _ _ ((pbcAdicRings T (pbcIntegralDatum l E)).obj (op n)).property
+  change toSheafify _ _ ≫ (pbcLevelConstantComparison T _ n).hom.hom =
+    toSheafify _ _ ≫ sheafifyMap _ _
+  rw [← toSheafify_naturality]
+  ext U b
+  exact (pbcLevelConstantComparison_exists T (pbcIntegralDatum l E) n).exists.choose_spec U b
+
+private theorem completedIntegralCommRingProjectionUnrestricted_comp_map (b a : ℕ)
+    (hab : a ≤ b) :
+    completedIntegralCommRingProjectionUnrestricted l E T b ≫
+        (detailedSystem l E T).map (homOfLE hab).op =
+      completedIntegralCommRingProjectionUnrestricted l E T a := by
+  let ρ : (Functor.const ℕᵒᵖ).obj
+      (completedIntegralCommRingSheafUnrestricted l E T) ⟶ detailedSystem l E T :=
+    NatTrans.ofOpSequence (completedIntegralCommRingProjectionUnrestricted l E T) (by
+      intro n
+      simp only [Functor.const_obj_map, detailedSystem,
+        Functor.ofOpSequence_map_homOfLE_succ]
+      apply Sheaf.hom_ext
+      apply NatTrans.ext
+      funext U
+      apply (forget₂ CommRingCat.{u + 1} RingCat.{u + 1}).map_injective
+      apply RingCat.hom_ext
+      apply RingHom.ext
+      intro x
+      have hw := congrArg (fun v ↦ (v.hom.app U).hom x)
+        (limit.w (integralCoefficientSheafSystem l E T)
+          (homOfLE (Nat.le_succ n)).op)
+      simp only [integralCoefficientSheafSystem,
+        Functor.ofOpSequence_map_homOfLE_succ] at hw
+      convert hw.symm using 1 <;> rfl)
+  exact (ρ.naturality (homOfLE hab).op).symm.trans (Category.id_comp _)
+
+private theorem comparison_quotient_transition
+    (q : ∀ n : ℕ, PbcIntegralRing l E ⧸ (pbcIntegralDatum l E).ideal ^ (n + 1) ≃+*
+        ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))
+    (hq : ∀ (n : ℕ) (x : PbcIntegralRing l E),
+        q n (Ideal.Quotient.mk _ x) = ULift.up (Ideal.Quotient.mk _ x.down))
+    (b a : ℕ) (hab : a ≤ b) :
+    (q a).toRingHom.comp
+        (reductionQuotientMap (pbcIntegralDatum l E).ideal b a hab) =
+      ((ULift.ringEquiv : ULift.{u + 1}
+          (Padic.coefficientExtensionRing l E (a + 1)) ≃+* _).symm.toRingHom.comp
+        ((Ideal.Quotient.factor
+          (Ideal.pow_le_pow_right (Nat.add_le_add_right hab 1))).comp
+            (ULift.ringEquiv : ULift.{u + 1}
+              (Padic.coefficientExtensionRing l E (b + 1)) ≃+* _).toRingHom)).comp
+        (q b).toRingHom := by
+  apply RingHom.ext
+  intro x
+  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+  change q a (Ideal.Quotient.mk _ x) = _
+  rw [hq]
+  change ULift.up (Ideal.Quotient.mk _ x.down) =
+    ULift.up (Ideal.Quotient.factor
+      (Ideal.pow_le_pow_right (Nat.add_le_add_right hab 1))
+      ((q b (Ideal.Quotient.mk _ x)).down))
+  rw [hq]
+  rfl
+
+private theorem comparison_level_naturality
+    (q : ∀ n : ℕ, PbcIntegralRing l E ⧸ (pbcIntegralDatum l E).ideal ^ (n + 1) ≃+*
+        ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))
+    (ht : ∀ (b a : ℕ) (hab : a ≤ b),
+        (q a).toRingHom.comp
+            (reductionQuotientMap (pbcIntegralDatum l E).ideal b a hab) =
+          ((ULift.ringEquiv : ULift.{u + 1}
+              (Padic.coefficientExtensionRing l E (a + 1)) ≃+* _).symm.toRingHom.comp
+            ((Ideal.Quotient.factor
+              (Ideal.pow_le_pow_right (Nat.add_le_add_right hab 1))).comp
+                (ULift.ringEquiv : ULift.{u + 1}
+                  (Padic.coefficientExtensionRing l E (b + 1)) ≃+* _).toRingHom)).comp
+            (q b).toRingHom)
+    (i j : ℕᵒᵖ) (f : i ⟶ j) :
+    (pbcAdicRings T (pbcIntegralDatum l E)).map f ≫ (level l E T q j.unop).hom =
+      (level l E T q i.unop).hom ≫ (detailedSystem l E T).map f := by
+  let C := constantSheaf (ProEt.topology T) CommRingCat.{u + 1}
+  let c : adicLisseRingSystem T (pbcIntegralDatum l E).ideal ⟶ detailedSystem l E T :=
+    NatTrans.ofOpSequence (fun n ↦ C.map (q n).toCommRingCatIso.hom) (by
+      intro n
+      simp only [adicLisseRingSystem, detailedSystem,
+        Functor.ofOpSequence_map_homOfLE_succ]
+      change C.map _ ≫ C.map _ = C.map _ ≫ C.map _
+      rw [← C.map_comp, ← C.map_comp]
+      congr 1
+      apply CommRingCat.hom_ext
+      exact ht (n + 1) n (Nat.le_succ n))
+  let t := (pbcConstantSystemComparison T (pbcIntegralDatum l E)).inv ≫ c
+  exact t.naturality f
+
+private theorem comparison_existsUnique_completionIso
+    (q : ∀ n : ℕ, PbcIntegralRing l E ⧸ (pbcIntegralDatum l E).ideal ^ (n + 1) ≃+*
+        ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))
+    (hn : ∀ (i j : ℕᵒᵖ) (f : i ⟶ j),
+      (pbcAdicRings T (pbcIntegralDatum l E)).map f ≫ (level l E T q j.unop).hom =
+        (level l E T q i.unop).hom ≫ (detailedSystem l E T).map f) :
+    ∃! e : pbcAdicCompletion T (pbcIntegralDatum l E) ≅
+        completedIntegralCommRingSheafUnrestricted l E T,
+      ∀ n : ℕ, e.hom ≫ completedIntegralCommRingProjectionUnrestricted l E T n =
+        pbcAdicProjection T (pbcIntegralDatum l E) n ≫ (level l E T q n).hom := by
+  let F := adicLisseForget T
+  let c : pbcAdicRings T (pbcIntegralDatum l E) ⟶ detailedSystem l E T :=
+    { app n := (level l E T q n.unop).hom
+      naturality _ _ f := hn _ _ f }
+  have : IsIso c := NatIso.isIso_of_isIso_app c
+  let w := Functor.isoWhiskerRight (asIso c) F
+  have : PreservesLimit (pbcAdicRings T (pbcIntegralDatum l E)) F := by
+    have : PreservesLimit (pbcAdicRings T (pbcIntegralDatum l E))
+        (F ⋙ sheafToPresheaf (ProEt.topology T) RingCat.{u + 1}) :=
+      inferInstanceAs (PreservesLimit (pbcAdicRings T (pbcIntegralDatum l E))
+        (sheafToPresheaf (ProEt.topology T) CommRingCat.{u + 1} ⋙
+          (Functor.whiskeringRight T.ProEtᵒᵖ CommRingCat.{u + 1} RingCat.{u + 1}).obj
+            (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})))
+    exact preservesLimit_of_reflects_of_preserves F
+      (sheafToPresheaf (ProEt.topology T) RingCat.{u + 1})
+  let v : detailedSystem l E T ⋙ F ⟶ integralCoefficientSheafSystem l E T :=
+    NatTrans.ofOpSequence (fun _ ↦ 𝟙 _) (by
+      intro n
+      simp only [Functor.comp_map, detailedSystem, integralCoefficientSheafSystem,
+        Functor.ofOpSequence_map_homOfLE_succ, Category.comp_id, Category.id_comp]
+      rfl)
+  have (n : ℕᵒᵖ) : IsIso (v.app n) := by
+    change IsIso (𝟙 _)
+    infer_instance
+  have : IsIso v := NatIso.isIso_of_isIso_app v
+  let eR := preservesLimitIso F (pbcAdicRings T (pbcIntegralDatum l E)) ≪≫
+    HasLimit.isoOfNatIso (w ≪≫ asIso v)
+  let e : pbcAdicCompletion T (pbcIntegralDatum l E) ≅
+      completedIntegralCommRingSheafUnrestricted l E T := F.preimageIso eR
+  have he (n : ℕ) :
+      e.hom ≫ completedIntegralCommRingProjectionUnrestricted l E T n =
+        pbcAdicProjection T (pbcIntegralDatum l E) n ≫ (level l E T q n).hom := by
+    apply F.map_injective
+    rw [Functor.map_comp, Functor.map_comp]
+    have hef : F.map e.hom = eR.hom := F.map_preimage _
+    rw [hef]
+    change eR.hom ≫ limit.π _ (op n) = _
+    dsimp only [eR, Iso.trans_hom]
+    rw [Category.assoc, HasLimit.isoOfNatIso_hom_π, ← Category.assoc,
+      preservesLimitIso_hom_π]
+    simp [w, c, F, v, pbcAdicProjection]
+  refine ⟨e, he, ?_⟩
+  intro e' he'
+  apply Iso.ext
+  apply F.map_injective
+  apply limit.hom_ext
+  intro n
+  change F.map e'.hom ≫ F.map (completedIntegralCommRingProjectionUnrestricted l E T
+      n.unop) = F.map e.hom ≫ F.map (completedIntegralCommRingProjectionUnrestricted
+        l E T n.unop)
+  rw [← F.map_comp, ← F.map_comp, he', he]
+
+omit [Fact l.Prime] [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] in
+/-- A faithful exact functor preserves and reflects homological bounds. -/
+private theorem isLE_isGE_mapDerivedCategory_obj_iff {C D : Type*} [Category C] [Category D]
+    [Abelian C] [Abelian D] [HasDerivedCategory.{w} C] [HasDerivedCategory.{v} D] (F : C ⥤ D)
+    [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] [F.Faithful]
+    (K : DerivedCategory C) (m : ℤ) :
+    (DerivedCategory.IsLE (F.mapDerivedCategory.obj K) m ↔ DerivedCategory.IsLE K m) ∧
+      (DerivedCategory.IsGE (F.mapDerivedCategory.obj K) m ↔ DerivedCategory.IsGE K m) := by
+  constructor
+  · constructor
+    · intro h
+      exact (DerivedCategory.isLE_iff K m).2 fun n hn ↦
+        Functor.isZero_homologyFunctor_of_isZero_homologyFunctor_mapDerivedCategory_obj
+          F
+          ((DerivedCategory.isLE_iff _ m).1 h n hn)
+    · intro h
+      exact F.isLE_mapDerivedCategory_obj K m
+  · constructor
+    · intro h
+      exact (DerivedCategory.isGE_iff K m).2 fun n hn ↦
+        Functor.isZero_homologyFunctor_of_isZero_homologyFunctor_mapDerivedCategory_obj
+          F
+          ((DerivedCategory.isGE_iff _ m).1 h n hn)
+    · intro h
+      exact F.isGE_mapDerivedCategory_obj K m
+
 /-- Projection-normalized comparison of the two completed integral coefficient presentations.
 The quotient isomorphisms `q n` and the completed comparison `e` exist uniquely under their
 normalizations and are compatible with the transitions. For any such `q` and `e`, restriction
@@ -667,314 +879,135 @@ theorem comparison :
         DerivedCategory.IsGE K m)) ∧
     DerivedCompatible l E T q e hρ := by
   classical
-  constructor
-  · intro n
-    let e : PbcIntegralRing l E ≃+* Padic.coefficientExtensionIntegers l E :=
-      ULift.ringEquiv
-    have hI : Padic.coefficientExtensionIdeal l E (n + 1) =
-        Ideal.map e.toRingHom ((pbcIntegralDatum l E).ideal ^ (n + 1)) := by
-      simp [pbcIntegralDatum, Padic.coefficientExtensionIdeal, Ideal.map_pow,
-        Ideal.map_span, Set.image_singleton, e, pbcUniformizer]
-      rfl
-    let q := Ideal.quotientEquiv _ _ e hI
-    refine ⟨q.trans ULift.ringEquiv.symm, ?_, ?_⟩
-    · intro x
-      change ULift.up (q (Ideal.Quotient.mk _ x)) = _
-      rw [Ideal.quotientEquiv_mk]
-      rfl
-    · intro e' he'
-      apply RingEquiv.ext
-      intro x
-      obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-      exact (he' x).trans (by
-        change ULift.up (Ideal.Quotient.mk _ x.down) =
-          ULift.up (q (Ideal.Quotient.mk _ x))
-        rw [Ideal.quotientEquiv_mk]
-        rfl)
-  constructor
-  · intro n
-    apply Sheaf.hom_ext
-    apply sheafify_hom_ext _ _ _ ((pbcAdicRings T (pbcIntegralDatum l E)).obj (op n)).property
-    change toSheafify _ _ ≫ (pbcLevelConstantComparison T _ n).hom.hom =
-      toSheafify _ _ ≫ sheafifyMap _ _
-    rw [← toSheafify_naturality]
-    ext U b
-    exact (pbcLevelConstantComparison_exists T (pbcIntegralDatum l E) n).exists.choose_spec U b
-  refine ⟨fun _ _ f ↦ pbcConstantSystemComparison_naturality T _ f, ?_⟩
-  have hρ (b a : ℕ) (hab : a ≤ b) :
-      completedIntegralCommRingProjectionUnrestricted l E T b ≫
-          (detailedSystem l E T).map (homOfLE hab).op =
-        completedIntegralCommRingProjectionUnrestricted l E T a := by
-    let ρ : (Functor.const ℕᵒᵖ).obj
-        (completedIntegralCommRingSheafUnrestricted l E T) ⟶ detailedSystem l E T :=
-      NatTrans.ofOpSequence (completedIntegralCommRingProjectionUnrestricted l E T) (by
-        intro n
-        simp only [Functor.const_obj_map, detailedSystem,
-          Functor.ofOpSequence_map_homOfLE_succ]
-        apply Sheaf.hom_ext
-        apply NatTrans.ext
-        funext U
-        apply (forget₂ CommRingCat.{u + 1} RingCat.{u + 1}).map_injective
-        apply RingCat.hom_ext
-        apply RingHom.ext
-        intro x
-        have hw := congrArg (fun v ↦ (v.hom.app U).hom x)
-          (limit.w (integralCoefficientSheafSystem l E T)
-            (homOfLE (Nat.le_succ n)).op)
-        simp only [integralCoefficientSheafSystem,
-          Functor.ofOpSequence_map_homOfLE_succ] at hw
-        convert hw.symm using 1 <;> rfl)
-    exact (ρ.naturality (homOfLE hab).op).symm.trans (Category.id_comp _)
-  refine ⟨hρ, ?_⟩
-  intro q hq
-  have ht (b a : ℕ) (hab : a ≤ b) :
-      (q a).toRingHom.comp
-          (reductionQuotientMap (pbcIntegralDatum l E).ideal b a hab) =
-        ((ULift.ringEquiv : ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (a + 1)) ≃+* _).symm.toRingHom.comp
-          ((Ideal.Quotient.factor
-            (Ideal.pow_le_pow_right (Nat.add_le_add_right hab 1))).comp
-              (ULift.ringEquiv : ULift.{u + 1}
-                (Padic.coefficientExtensionRing l E (b + 1)) ≃+* _).toRingHom)).comp
-          (q b).toRingHom := by
-    apply RingHom.ext
-    intro x
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    change q a (Ideal.Quotient.mk _ x) = _
-    rw [hq]
-    change ULift.up (Ideal.Quotient.mk _ x.down) =
-      ULift.up (Ideal.Quotient.factor
-        (Ideal.pow_le_pow_right (Nat.add_le_add_right hab 1))
-        ((q b (Ideal.Quotient.mk _ x)).down))
-    rw [hq]
-    rfl
-  refine ⟨ht, ?_⟩
-  have hn (i j : ℕᵒᵖ) (f : i ⟶ j) :
-      (pbcAdicRings T (pbcIntegralDatum l E)).map f ≫ (level l E T q j.unop).hom =
-        (level l E T q i.unop).hom ≫ (detailedSystem l E T).map f := by
-    let C := constantSheaf (ProEt.topology T) CommRingCat.{u + 1}
-    let c : adicLisseRingSystem T (pbcIntegralDatum l E).ideal ⟶ detailedSystem l E T :=
-      NatTrans.ofOpSequence (fun n ↦ C.map (q n).toCommRingCatIso.hom) (by
-        intro n
-        simp only [adicLisseRingSystem, detailedSystem,
-          Functor.ofOpSequence_map_homOfLE_succ]
-        change C.map _ ≫ C.map _ = C.map _ ≫ C.map _
-        rw [← C.map_comp, ← C.map_comp]
-        congr 1
-        apply CommRingCat.hom_ext
-        exact ht (n + 1) n (Nat.le_succ n))
-    let t := (pbcConstantSystemComparison T (pbcIntegralDatum l E)).inv ≫ c
-    exact t.naturality f
-  refine ⟨hn, ?_, ?_⟩
-  · let F := adicLisseForget T
-    let c : pbcAdicRings T (pbcIntegralDatum l E) ⟶ detailedSystem l E T :=
-      { app n := (level l E T q n.unop).hom
-        naturality _ _ f := hn _ _ f }
-    have : IsIso c := NatIso.isIso_of_isIso_app c
-    let w := Functor.isoWhiskerRight (asIso c) F
-    have : PreservesLimit (pbcAdicRings T (pbcIntegralDatum l E)) F := by
-      have : PreservesLimit (pbcAdicRings T (pbcIntegralDatum l E))
-          (F ⋙ sheafToPresheaf (ProEt.topology T) RingCat.{u + 1}) :=
-        inferInstanceAs (PreservesLimit (pbcAdicRings T (pbcIntegralDatum l E))
-          (sheafToPresheaf (ProEt.topology T) CommRingCat.{u + 1} ⋙
-            (Functor.whiskeringRight T.ProEtᵒᵖ CommRingCat.{u + 1} RingCat.{u + 1}).obj
-              (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})))
-      exact preservesLimit_of_reflects_of_preserves F
-        (sheafToPresheaf (ProEt.topology T) RingCat.{u + 1})
-    let v : detailedSystem l E T ⋙ F ⟶ integralCoefficientSheafSystem l E T :=
-      NatTrans.ofOpSequence (fun _ ↦ 𝟙 _) (by
-        intro n
-        simp only [Functor.comp_map, detailedSystem, integralCoefficientSheafSystem,
-          Functor.ofOpSequence_map_homOfLE_succ, Category.comp_id, Category.id_comp]
-        rfl)
-    have (n : ℕᵒᵖ) : IsIso (v.app n) := by
-      change IsIso (𝟙 _)
-      infer_instance
-    have : IsIso v := NatIso.isIso_of_isIso_app v
-    let eR := preservesLimitIso F (pbcAdicRings T (pbcIntegralDatum l E)) ≪≫
-      HasLimit.isoOfNatIso (w ≪≫ asIso v)
-    let e : pbcAdicCompletion T (pbcIntegralDatum l E) ≅
-        completedIntegralCommRingSheafUnrestricted l E T := F.preimageIso eR
-    have he (n : ℕ) :
-        e.hom ≫ completedIntegralCommRingProjectionUnrestricted l E T n =
-          pbcAdicProjection T (pbcIntegralDatum l E) n ≫ (level l E T q n).hom := by
-      apply F.map_injective
-      rw [Functor.map_comp, Functor.map_comp]
-      have hef : F.map e.hom = eR.hom := F.map_preimage _
-      rw [hef]
-      change eR.hom ≫ limit.π _ (op n) = _
-      dsimp only [eR, Iso.trans_hom]
-      rw [Category.assoc, HasLimit.isoOfNatIso_hom_π, ← Category.assoc,
-        preservesLimitIso_hom_π]
-      simp [w, c, F, v, pbcAdicProjection]
-    refine ⟨e, he, ?_⟩
-    intro e' he'
-    apply Iso.ext
-    apply F.map_injective
-    apply limit.hom_ext
-    intro n
-    change F.map e'.hom ≫ F.map (completedIntegralCommRingProjectionUnrestricted l E T
-        n.unop) = F.map e.hom ≫ F.map (completedIntegralCommRingProjectionUnrestricted
-          l E T n.unop)
-    rw [← F.map_comp, ← F.map_comp, he', he]
-  · intro e he
-    let : HasSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
-      integralCoefficientAbSheafify.{u, 0} T
-    let : (ProEt.topology T).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
-      integralCoefficientAbLocallyBijective.{u, 0} T
-    obtain ⟨hf, hg, ⟨i⟩, ⟨j⟩⟩ := restrict_equivalence e
-    have := hf
-    have := hg
-    have dhf : (pbcDerivedRestrict e.hom).IsEquivalence := by
-      change (pbcRestrict e.hom).mapDerivedCategory.IsEquivalence
-      infer_instance
-    have dhg : (pbcDerivedRestrict e.inv).IsEquivalence := by
-      change (pbcRestrict e.inv).mapDerivedCategory.IsEquivalence
-      infer_instance
-    have dhadd : (pbcDerivedRestrict e.hom).Additive := by
-      change (pbcRestrict e.hom).mapDerivedCategory.Additive
-      infer_instance
-    have di : pbcDerivedRestrict e.hom ⋙ pbcDerivedRestrict e.inv ≅ 𝟭 _ :=
-      Functor.mapDerivedCategoryCompIso _ _ ≪≫
-        Functor.mapDerivedCategoryNatIso i ≪≫ Functor.mapDerivedCategoryIdIso _
-    have dj : pbcDerivedRestrict e.inv ⋙ pbcDerivedRestrict e.hom ≅ 𝟭 _ :=
-      Functor.mapDerivedCategoryCompIso _ _ ≪≫
-        Functor.mapDerivedCategoryNatIso j ≪≫ Functor.mapDerivedCategoryIdIso _
-    refine ⟨hf, hg, inferInstance, inferInstance, inferInstance, inferInstance,
-      ⟨i⟩, ⟨j⟩, inferInstance, inferInstance, ⟨di⟩, ⟨dj⟩, ?_, ?_, ?_⟩
-    · intro K m
-      constructor
-      · constructor
-        · intro h
-          exact (DerivedCategory.isLE_iff K m).2 fun n hn ↦
-            Functor.isZero_homologyFunctor_of_isZero_homologyFunctor_mapDerivedCategory_obj
-              (pbcRestrict e.hom)
-              ((DerivedCategory.isLE_iff _ m).1 h n hn)
-        · intro h
-          exact (pbcRestrict e.hom).isLE_mapDerivedCategory_obj K m
-      · constructor
-        · intro h
-          exact (DerivedCategory.isGE_iff K m).2 fun n hn ↦
-            Functor.isZero_homologyFunctor_of_isZero_homologyFunctor_mapDerivedCategory_obj
-              (pbcRestrict e.hom)
-              ((DerivedCategory.isGE_iff _ m).1 h n hn)
-        · intro h
-          exact (pbcRestrict e.hom).isGE_mapDerivedCategory_obj K m
-    · intro K m
-      constructor
-      · constructor
-        · intro h
-          exact (DerivedCategory.isLE_iff K m).2 fun n hn ↦
-            Functor.isZero_homologyFunctor_of_isZero_homologyFunctor_mapDerivedCategory_obj
-              (pbcRestrict e.inv)
-              ((DerivedCategory.isLE_iff _ m).1 h n hn)
-        · intro h
-          exact (pbcRestrict e.inv).isLE_mapDerivedCategory_obj K m
-      · constructor
-        · intro h
-          exact (DerivedCategory.isGE_iff K m).2 fun n hn ↦
-            Functor.isZero_homologyFunctor_of_isZero_homologyFunctor_mapDerivedCategory_obj
-              (pbcRestrict e.inv)
-              ((DerivedCategory.isGE_iff _ m).1 h n hn)
-        · intro h
-          exact (pbcRestrict e.inv).isGE_mapDerivedCategory_obj K m
-    · let r (n : ℕ) := restrictionSquare
-        (pbcAdicProjection T (pbcIntegralDatum l E) n) (level l E T q n).hom
-        e.hom (completedIntegralCommRingProjectionUnrestricted l E T n) (he n).symm
-      have hr (n : ℕ) (M : pbcModules T (integralCoefficientCommRingSheaf l E T n))
-          (U : T.ProEtᵒᵖ) (x : M.val.obj U) : ((r n).hom.app M).val.app U x = x :=
-        restrictionSquare_hom _ _ _ _ _ M U x
-      have ha (n : ℕ) : ∃ α : pbcDerivedRestrict e.hom ⋙
-            pbcDerivedExtend (pbcAdicProjection T (pbcIntegralDatum l E) n) ≅
-          pbcDerivedExtend (completedIntegralCommRingProjectionUnrestricted l E T n) ⋙
-            pbcDerivedRestrict (level l E T q n).hom,
-          ∀ K, (pbcDerivedScalarAdjunction
-              (pbcAdicProjection T (pbcIntegralDatum l E) n)).unit.app
-                ((pbcDerivedRestrict e.hom).obj K) ≫
-            (restrictedComparison e (level l E T q n)
-              (pbcAdicProjection T (pbcIntegralDatum l E) n)
-              (completedIntegralCommRingProjectionUnrestricted l E T n) (r n) α K).hom =
-            (pbcDerivedRestrict e.hom).map
-              ((pbcDerivedScalarAdjunction
-                (completedIntegralCommRingProjectionUnrestricted l E T n)).unit.app K) := by
-        have : (pbcRestrict (level l E T q n).hom).IsEquivalence :=
-          (restrict_equivalence (level l E T q n)).1
-        have : (pbcDerivedRestrict (level l E T q n).hom).IsEquivalence := by
-          change (pbcRestrict (level l E T q n).hom).mapDerivedCategory.IsEquivalence
-          infer_instance
-        obtain ⟨α, hα⟩ := square_iso
-          (pbcDerivedScalarAdjunction (pbcAdicProjection T (pbcIntegralDatum l E) n))
-          (pbcDerivedScalarAdjunction (completedIntegralCommRingProjectionUnrestricted l E T n))
-          (pbcDerivedRestrict e.hom) (pbcDerivedRestrict (level l E T q n).hom)
-          (derivedSquare e (level l E T q n)
-            (pbcAdicProjection T (pbcIntegralDatum l E) n)
-            (completedIntegralCommRingProjectionUnrestricted l E T n) (r n))
-        refine ⟨α, fun K ↦ ?_⟩
-        simpa only [restrictedComparison, Iso.trans_hom, Functor.mapIso_hom,
-          Iso.app_hom, Category.assoc] using hα K
-      choose α hα using ha
-      have htower (K : DerivedCategory
-          (pbcModules T (completedIntegralCommRingSheafUnrestricted l E T)))
-          (b a : ℕ) (hab : a ≤ b) :
-          transition (pbcAdicProjection T (pbcIntegralDatum l E) b)
-              (pbcAdicQuotient T (pbcIntegralDatum l E) b a hab)
-              (pbcAdicProjection T (pbcIntegralDatum l E) a)
-              (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab)
+  have hρ := completedIntegralCommRingProjectionUnrestricted_comp_map l E T
+  refine ⟨comparison_existsUnique_quotientEquiv l E, comparison_levelConstantComparison_hom l E T,
+    fun _ _ f ↦ pbcConstantSystemComparison_naturality T _ f, hρ, fun q hq ↦ ?_⟩
+  have ht := comparison_quotient_transition l E q hq
+  have hn := comparison_level_naturality l E T q ht
+  refine ⟨ht, hn, comparison_existsUnique_completionIso l E T q hn, fun e he ↦ ?_⟩
+  let : HasSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
+    integralCoefficientAbSheafify.{u, 0} T
+  let : (ProEt.topology T).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    integralCoefficientAbLocallyBijective.{u, 0} T
+  obtain ⟨hf, hg, ⟨i⟩, ⟨j⟩⟩ := restrict_equivalence e
+  have := hf
+  have := hg
+  have dhf : (pbcDerivedRestrict e.hom).IsEquivalence := by
+    change (pbcRestrict e.hom).mapDerivedCategory.IsEquivalence
+    infer_instance
+  have dhg : (pbcDerivedRestrict e.inv).IsEquivalence := by
+    change (pbcRestrict e.inv).mapDerivedCategory.IsEquivalence
+    infer_instance
+  have dhadd : (pbcDerivedRestrict e.hom).Additive := by
+    change (pbcRestrict e.hom).mapDerivedCategory.Additive
+    infer_instance
+  have di : pbcDerivedRestrict e.hom ⋙ pbcDerivedRestrict e.inv ≅ 𝟭 _ :=
+    Functor.mapDerivedCategoryCompIso _ _ ≪≫
+      Functor.mapDerivedCategoryNatIso i ≪≫ Functor.mapDerivedCategoryIdIso _
+  have dj : pbcDerivedRestrict e.inv ⋙ pbcDerivedRestrict e.hom ≅ 𝟭 _ :=
+    Functor.mapDerivedCategoryCompIso _ _ ≪≫
+      Functor.mapDerivedCategoryNatIso j ≪≫ Functor.mapDerivedCategoryIdIso _
+  refine ⟨hf, hg, inferInstance, inferInstance, inferInstance, inferInstance,
+    ⟨i⟩, ⟨j⟩, inferInstance, inferInstance, ⟨di⟩, ⟨dj⟩, ?_, ?_, ?_⟩
+  · exact fun K m ↦ isLE_isGE_mapDerivedCategory_obj_iff (pbcRestrict e.hom) K m
+  · exact fun K m ↦ isLE_isGE_mapDerivedCategory_obj_iff (pbcRestrict e.inv) K m
+  · let r (n : ℕ) := restrictionSquare
+      (pbcAdicProjection T (pbcIntegralDatum l E) n) (level l E T q n).hom
+      e.hom (completedIntegralCommRingProjectionUnrestricted l E T n) (he n).symm
+    have hr (n : ℕ) (M : pbcModules T (integralCoefficientCommRingSheaf l E T n))
+        (U : T.ProEtᵒᵖ) (x : M.val.obj U) : ((r n).hom.app M).val.app U x = x :=
+      restrictionSquare_hom _ _ _ _ _ M U x
+    have ha (n : ℕ) : ∃ α : pbcDerivedRestrict e.hom ⋙
+          pbcDerivedExtend (pbcAdicProjection T (pbcIntegralDatum l E) n) ≅
+        pbcDerivedExtend (completedIntegralCommRingProjectionUnrestricted l E T n) ⋙
+          pbcDerivedRestrict (level l E T q n).hom,
+        ∀ K, (pbcDerivedScalarAdjunction
+            (pbcAdicProjection T (pbcIntegralDatum l E) n)).unit.app
               ((pbcDerivedRestrict e.hom).obj K) ≫
-            (restrictedComparison e (level l E T q a)
-              (pbcAdicProjection T (pbcIntegralDatum l E) a)
-              (completedIntegralCommRingProjectionUnrestricted l E T a)
-              (r a) (α a) K).hom =
-          (restrictedComparison e (level l E T q b)
-              (pbcAdicProjection T (pbcIntegralDatum l E) b)
-              (completedIntegralCommRingProjectionUnrestricted l E T b)
-              (r b) (α b) K).hom ≫
-            (pbcDerivedRestrict e.hom).map
-              (transition (completedIntegralCommRingProjectionUnrestricted l E T b)
-                ((detailedSystem l E T).map (homOfLE hab).op)
-                (completedIntegralCommRingProjectionUnrestricted l E T a) (hρ b a hab) K) := by
-        let πa := pbcAdicProjection T (pbcIntegralDatum l E) a
-        let πb := pbcAdicProjection T (pbcIntegralDatum l E) b
-        let ρa := completedIntegralCommRingProjectionUnrestricted l E T a
-        let ρb := completedIntegralCommRingProjectionUnrestricted l E T b
-        let qp := pbcAdicQuotient T (pbcIntegralDatum l E) b a hab
-        let qs := (detailedSystem l E T).map (homOfLE hab).op
-        let c := pbcRestrictComp πb qp πa
-          (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab)
-        let c' := pbcRestrictComp ρb qs ρa (hρ b a hab)
-        let s := restrictionSquare qp (level l E T q a).hom
-          (level l E T q b).hom qs (hn (op b) (op a) (homOfLE hab).op)
-        have ho := ordinary_coherence e.hom πa πb ρa ρb
-          (level l E T q a).hom (level l E T q b).hom qp qs (he a).symm (he b).symm
-          (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab) (hρ b a hab)
-          (hn (op b) (op a) (homOfLE hab).op)
-        have hd := restriction_coherence
-          (pbcRestrict πa) (pbcRestrict πb) (pbcRestrict ρa) (pbcRestrict ρb)
-          (pbcRestrict e.hom) (pbcRestrict (level l E T q a).hom)
-          (pbcRestrict (level l E T q b).hom) (pbcRestrict qp) (pbcRestrict qs)
-          c c' (r a) (r b) s ho
-        have ht := transition_transport
-          (pbcDerivedScalarAdjunction πa) (pbcDerivedScalarAdjunction πb)
-          (pbcDerivedScalarAdjunction ρa) (pbcDerivedScalarAdjunction ρb)
-          (pbcDerivedRestrict e.hom) (pbcDerivedRestrict (level l E T q a).hom)
-          (pbcDerivedRestrict (level l E T q b).hom)
-          (pbcDerivedRestrict qp) (pbcDerivedRestrict qs)
-          (pbcDerivedRestrictComp πb qp πa
-            (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab))
-          (pbcDerivedRestrictComp ρb qs ρa (hρ b a hab))
-          (derivedSquare e (level l E T q a) πa ρa (r a))
-          (derivedSquare e (level l E T q b) πb ρb (r b))
-          (CategoryTheory.Functor.mapDerivedCategorySquareIso s) hd
-          (α a) (α b) (fun K ↦ hα a K) (fun K ↦ hα b K) K
-        simpa only [transition, pbcReductionTransition, restrictedComparison,
-          Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Functor.id_obj,
-          Functor.comp_obj, πa, πb, ρa, ρb, qp, qs] using ht
-      refine ⟨r, hr, α, (fun K n ↦ hα n K), htower, ?_⟩
-      intro K
-      have := derived_products T (pbcAdicCompletion T (pbcIntegralDatum l E))
-      have := derived_products T (completedIntegralCommRingSheafUnrestricted l E T)
-      refine ⟨inferInstance, inferInstance, ?_⟩
-      exact roos_transport (pbcDerivedRestrict e.hom) K _ _ _ _ _ _ _
-        (fun n ↦ hα n K) (fun n ↦ htower K (n + 1) n (Nat.le_succ n))
+          (restrictedComparison e (level l E T q n)
+            (pbcAdicProjection T (pbcIntegralDatum l E) n)
+            (completedIntegralCommRingProjectionUnrestricted l E T n) (r n) α K).hom =
+          (pbcDerivedRestrict e.hom).map
+            ((pbcDerivedScalarAdjunction
+              (completedIntegralCommRingProjectionUnrestricted l E T n)).unit.app K) := by
+      have : (pbcRestrict (level l E T q n).hom).IsEquivalence :=
+        (restrict_equivalence (level l E T q n)).1
+      have : (pbcDerivedRestrict (level l E T q n).hom).IsEquivalence := by
+        change (pbcRestrict (level l E T q n).hom).mapDerivedCategory.IsEquivalence
+        infer_instance
+      obtain ⟨α, hα⟩ := square_iso
+        (pbcDerivedScalarAdjunction (pbcAdicProjection T (pbcIntegralDatum l E) n))
+        (pbcDerivedScalarAdjunction (completedIntegralCommRingProjectionUnrestricted l E T n))
+        (pbcDerivedRestrict e.hom) (pbcDerivedRestrict (level l E T q n).hom)
+        (derivedSquare e (level l E T q n)
+          (pbcAdicProjection T (pbcIntegralDatum l E) n)
+          (completedIntegralCommRingProjectionUnrestricted l E T n) (r n))
+      refine ⟨α, fun K ↦ ?_⟩
+      simpa only [restrictedComparison, Iso.trans_hom, Functor.mapIso_hom,
+        Iso.app_hom, Category.assoc] using hα K
+    choose α hα using ha
+    have htower (K : DerivedCategory
+        (pbcModules T (completedIntegralCommRingSheafUnrestricted l E T)))
+        (b a : ℕ) (hab : a ≤ b) :
+        transition (pbcAdicProjection T (pbcIntegralDatum l E) b)
+            (pbcAdicQuotient T (pbcIntegralDatum l E) b a hab)
+            (pbcAdicProjection T (pbcIntegralDatum l E) a)
+            (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab)
+            ((pbcDerivedRestrict e.hom).obj K) ≫
+          (restrictedComparison e (level l E T q a)
+            (pbcAdicProjection T (pbcIntegralDatum l E) a)
+            (completedIntegralCommRingProjectionUnrestricted l E T a)
+            (r a) (α a) K).hom =
+        (restrictedComparison e (level l E T q b)
+            (pbcAdicProjection T (pbcIntegralDatum l E) b)
+            (completedIntegralCommRingProjectionUnrestricted l E T b)
+            (r b) (α b) K).hom ≫
+          (pbcDerivedRestrict e.hom).map
+            (transition (completedIntegralCommRingProjectionUnrestricted l E T b)
+              ((detailedSystem l E T).map (homOfLE hab).op)
+              (completedIntegralCommRingProjectionUnrestricted l E T a) (hρ b a hab) K) := by
+      let πa := pbcAdicProjection T (pbcIntegralDatum l E) a
+      let πb := pbcAdicProjection T (pbcIntegralDatum l E) b
+      let ρa := completedIntegralCommRingProjectionUnrestricted l E T a
+      let ρb := completedIntegralCommRingProjectionUnrestricted l E T b
+      let qp := pbcAdicQuotient T (pbcIntegralDatum l E) b a hab
+      let qs := (detailedSystem l E T).map (homOfLE hab).op
+      let c := pbcRestrictComp πb qp πa
+        (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab)
+      let c' := pbcRestrictComp ρb qs ρa (hρ b a hab)
+      let s := restrictionSquare qp (level l E T q a).hom
+        (level l E T q b).hom qs (hn (op b) (op a) (homOfLE hab).op)
+      have ho := ordinary_coherence e.hom πa πb ρa ρb
+        (level l E T q a).hom (level l E T q b).hom qp qs (he a).symm (he b).symm
+        (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab) (hρ b a hab)
+        (hn (op b) (op a) (homOfLE hab).op)
+      have hd := restriction_coherence
+        (pbcRestrict πa) (pbcRestrict πb) (pbcRestrict ρa) (pbcRestrict ρb)
+        (pbcRestrict e.hom) (pbcRestrict (level l E T q a).hom)
+        (pbcRestrict (level l E T q b).hom) (pbcRestrict qp) (pbcRestrict qs)
+        c c' (r a) (r b) s ho
+      have ht := transition_transport
+        (pbcDerivedScalarAdjunction πa) (pbcDerivedScalarAdjunction πb)
+        (pbcDerivedScalarAdjunction ρa) (pbcDerivedScalarAdjunction ρb)
+        (pbcDerivedRestrict e.hom) (pbcDerivedRestrict (level l E T q a).hom)
+        (pbcDerivedRestrict (level l E T q b).hom)
+        (pbcDerivedRestrict qp) (pbcDerivedRestrict qs)
+        (pbcDerivedRestrictComp πb qp πa
+          (pbcAdicProjection_comp T (pbcIntegralDatum l E) b a hab))
+        (pbcDerivedRestrictComp ρb qs ρa (hρ b a hab))
+        (derivedSquare e (level l E T q a) πa ρa (r a))
+        (derivedSquare e (level l E T q b) πb ρb (r b))
+        (CategoryTheory.Functor.mapDerivedCategorySquareIso s) hd
+        (α a) (α b) (fun K ↦ hα a K) (fun K ↦ hα b K) K
+      simpa only [transition, pbcReductionTransition, restrictedComparison,
+        Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Functor.id_obj,
+        Functor.comp_obj, πa, πb, ρa, ρb, qp, qs] using ht
+    refine ⟨r, hr, α, (fun K n ↦ hα n K), htower, ?_⟩
+    intro K
+    have := derived_products T (pbcAdicCompletion T (pbcIntegralDatum l E))
+    have := derived_products T (completedIntegralCommRingSheafUnrestricted l E T)
+    refine ⟨inferInstance, inferInstance, ?_⟩
+    exact roos_transport (pbcDerivedRestrict e.hom) K _ _ _ _ _ _ _
+      (fun n ↦ hα n K) (fun n ↦ htower K (n + 1) n (Nat.le_succ n))
 
 end WeilConjectures.IntegralCoefficientPresentation

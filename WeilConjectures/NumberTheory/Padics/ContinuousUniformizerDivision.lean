@@ -159,12 +159,12 @@ theorem continuous_uniformizer_division
   have hk : Continuous k := by
     apply continuous_induced_rng.2
     change Continuous (fun t : T ↦ (f t : E))
-    exact continuous_subtype_val.comp hf
+    exact continuous_subtypeVal.comp hf
   let q : T → A := fun t ↦ H.symm (k t)
   have hqcont : Continuous q := H.symm.continuous.comp hk
   have hq (t : T) : c * (q t : E) = (f t : E) := by
     exact congrArg Subtype.val (H.apply_symm_apply (k t))
-  have hqval : Continuous (fun t ↦ (q t : E)) := continuous_subtype_val.comp hqcont
+  have hqval : Continuous (fun t ↦ (q t : E)) := continuous_subtypeVal.comp hqcont
   refine ⟨q, hqcont, hq, ?_, ?_⟩
   · intro t₀ ht₀
     obtain ⟨z, hz⟩ := ht₀

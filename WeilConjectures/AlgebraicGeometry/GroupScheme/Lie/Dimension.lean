@@ -160,23 +160,24 @@ theorem topologicalKrullDim_le_finrank_lie (G : Over (Spec (.of k))) [GrpObj G]
   obtain ⟨j', _⟩ := exists_isOpenImmersion_tensorProduct G.hom j hj K
   set ε := AlgHom.liftEquiv k K A K ((Algebra.ofId k K).comp e)
   have hε : Function.Surjective ε := fun c ↦ ⟨algebraMap K _ c, ε.commutes c⟩
-  let x : Spec (.of (K ⊗[k] A)) := ⟨RingHom.ker ε, RingHom.ker_isPrime ε⟩
+  let x : Spec (.of (K ⊗[k] A)) := ⟨RingHom.ker (ε : K ⊗[k] A →+* K), RingHom.ker_isPrime _⟩
   have hx : IsClosed {j' x} := by
     refine isClosed_singleton_of_isLocallyClosed_singleton ?_
     rw [← Set.image_singleton]
     exact ((PrimeSpectrum.isClosed_singleton_iff_isMaximal x).2
-      (RingHom.ker_isMaximal_of_surjective ε hε)).isLocallyClosed.image
+      (RingHom.ker_isMaximal_of_surjective (ε : K ⊗[k] A →+* K) hε)).isLocallyClosed.image
       j'.isOpenEmbedding.isInducing j'.isOpenEmbedding.isOpen_range.isLocallyClosed
   have : LocallyOfFiniteType (Over.mk (pullback.snd G.hom g)).hom :=
     inferInstanceAs (LocallyOfFiniteType (pullback.snd G.hom g))
-  have h : coheight (j' x) = (RingHom.ker ε).height :=
+  have h : coheight (j' x) = (RingHom.ker (ε : K ⊗[k] A →+* K)).height :=
     (coheight_eq_of_isOpenImmersion j').trans (idealHeight_eq_coheight (.of (K ⊗[k] A)) x).symm
-  have h' : (RingHom.ker ε).height ≤ Module.finrank k (RingHom.ker e).Cotangent :=
+  have h' : (RingHom.ker (ε : K ⊗[k] A →+* K)).height ≤
+      Module.finrank k (RingHom.ker (e : A →+* k)).Cotangent :=
     AlgHom.height_ker_liftEquiv_le K
   calc topologicalKrullDim G.left ≤ topologicalKrullDim (pullback (C := Scheme.{u}) G.hom g) :=
         topologicalKrullDim_le_pullback G.hom K
     _ ≤ coheight (j' x) := topologicalKrullDim_le_coheight (Over.mk (pullback.snd G.hom g)) hx
-    _ = (RingHom.ker ε).height := by
+    _ = (RingHom.ker (ε : K ⊗[k] A →+* K)).height := by
         exact_mod_cast h
     _ ≤ _ := by
         exact_mod_cast h'

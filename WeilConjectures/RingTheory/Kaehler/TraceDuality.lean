@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.TrivSqZeroExt.Basic
 public import Mathlib.RingTheory.DedekindDomain.Different
+public import Mathlib.RingTheory.Finiteness.Nakayama
 public import Mathlib.RingTheory.Finiteness.Quotient
 public import Mathlib.RingTheory.Localization.NormTrace
 public import WeilConjectures.RingTheory.Kaehler.Trace
@@ -154,7 +155,7 @@ lemma trace_ne_zero [IsIntegrallyClosed B]
   obtain ⟨z, hz⟩ := Algebra.trace_surjective (FractionRing R) (FractionRing B) 1
   obtain ⟨⟨b, m⟩, hbz⟩ :=
     IsLocalization.mk'_surjective (Algebra.algebraMapSubmonoid B (nonZeroDivisors R)) z
-  obtain ⟨r, hr, hrm⟩ := m.2
+  obtain ⟨r, hr, hrm⟩ := m.property
   have e := congrArg (Algebra.trace (FractionRing R) (FractionRing B))
     (IsLocalization.mk'_spec (FractionRing B) b m)
   simp only at hbz
@@ -305,7 +306,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
   have hg0 (b : B) (hb : Ideal.Quotient.mk q b = α) : aeval b gR ∈ q := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, hmk, hb, hgR, minpoly.aeval]
   obtain ⟨α₀, hα₀⟩ := Ideal.Quotient.mk_surjective α
-  obtain ⟨π, hπq, hπq2⟩ := IsConcreteLE.exists_of_lt (Ideal.pow_succ_lt_pow hq 1)
+  obtain ⟨π, hπq, hπq2⟩ := exists_mem_notMem_of_lt (Ideal.pow_succ_lt_pow hq 1)
   rw [pow_one] at hπq
   rw [show 1 + 1 = 2 from rfl] at hπq2
   have hrad : (q ^ 2).radical = q := by
@@ -315,7 +316,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
   obtain ⟨a₁, ha₁α, ha₁q2⟩ : ∃ a₁ : B, Ideal.Quotient.mk q a₁ = α ∧ aeval a₁ gR ∉ q ^ 2 := by
     by_cases h : aeval α₀ gR ∈ q ^ 2
     · refine ⟨α₀ + π, by rw [map_add, hα₀, Ideal.Quotient.eq_zero_iff_mem.2 hπq, add_zero], ?_⟩
-      obtain ⟨c, hc⟩ := Polynomial.binomExpansion (gR.map (algebraMap R B)) α₀ π
+      obtain ⟨c, hc⟩ := Polynomial.binom_expansion (gR.map (algebraMap R B)) α₀ π
       rw [eval_map_algebraMap, eval_map_algebraMap, derivative_map, eval_map_algebraMap] at hc
       rw [hc]
       intro hmem
@@ -357,7 +358,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
     exact Ideal.comap_bot_of_injective _ (FaithfulSMul.algebraMap_injective R B)
   obtain ⟨a, ha⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal (s := S) id
     (fun Q ↦ if Q = q then 2 else 1) hprime (fun _ _ _ _ h ↦ h)
-    (fun Q ↦ if Q.1 = q then a₁ else algebraMap R B c)
+    (fun Q ↦ if Q.val = q then a₁ else algebraMap R B c)
   have haq2 : a - a₁ ∈ q ^ 2 := by simpa using ha q hqS
   have hsub (I : Ideal B) (x y : B) (hxy : x - y ∈ I) : aeval x gR - aeval y gR ∈ I := by
     obtain ⟨z, hz⟩ := Polynomial.sub_dvd_eval_sub x y (gR.map (algebraMap R B))
@@ -444,7 +445,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
       have := Submodule.mem_map_of_mem (f := N.mkQ) h1
       rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ] at this
       exact this)
-  refine ⟨a, r, r.2, fun hrq ↦ ?_, fun b ↦ ?_⟩
+  refine ⟨a, r, r.property, fun hrq ↦ ?_, fun b ↦ ?_⟩
   · have : (r : B) - 1 ∈ q := hr1
     exact (Ideal.IsPrime.ne_top inferInstance) ((Ideal.eq_top_iff_one q).2 (by
       simpa using q.sub_mem hrq this))
@@ -454,7 +455,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
     have e : (r : B) * b = algebraMap C B c' := by
       rw [← Algebra.linearMap_apply C B, hc', Algebra.smul_def]; rfl
     rw [e]
-    exact c'.2
+    exact c'.property
 
 section Jacobian
 

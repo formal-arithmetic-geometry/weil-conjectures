@@ -41,16 +41,16 @@ The equivalence is `R/I`-linear and sends `a mod I²` to `i* a`
 theorem affine_conormal_sections {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] :
     ((tensorPullback i).obj i.ker.toModules).IsQuasicoherent ∧
       ∀ (U : X.affineOpens) (R : Type v) [CommRing R]
-        (r : R ≃+* Γ(X, U.1)) (I : Ideal R),
-        I = RingHom.ker ((i.app U.1).hom.comp (r : R →+* Γ(X, U.1))) →
-        ∃ e : LinearEquiv (r : R →+* Γ(X, U.1))
-            (σ' := (r.symm : Γ(X, U.1) →+* R)) I.Cotangent
-            Γ((pushforward i).obj ((tensorPullback i).obj i.ker.toModules), U.1),
-          ∀ (a : I) (s : Γ(i.ker.toModules, U.1)),
-            i.ker.toModulesι.app U.1 s = r (a : R) →
+        (r : R ≃+* Γ(X, U.val)) (I : Ideal R),
+        I = RingHom.ker ((i.app U.val).hom.comp (r : R →+* Γ(X, U.val))) →
+        ∃ e : LinearEquiv (r : R →+* Γ(X, U.val))
+            (σ' := (r.symm : Γ(X, U.val) →+* R)) I.Cotangent
+            Γ((pushforward i).obj ((tensorPullback i).obj i.ker.toModules), U.val),
+          ∀ (a : I) (s : Γ(i.ker.toModules, U.val)),
+            i.ker.toModulesι.app U.val s = r (a : R) →
             e (I.toCotangent a) =
               ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
-                i.ker.toModules).app U.1 s := by
+                i.ker.toModules).app U.val s := by
   constructor
   · have := SheafOfModules.isQuasicoherent_unit (R := i.ker.subscheme.ringCatSheaf)
     have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)

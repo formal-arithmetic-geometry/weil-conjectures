@@ -155,7 +155,7 @@ private instance pointConstants_locallySurjective [Finite A] [DiscreteTopology A
     let U (i : Fin (Fintype.card A)) : Profinite.{u} :=
       Profinite.of {x : S // f x = e i}
     let incl (i : Fin (Fintype.card A)) : U i ⟶ S :=
-      CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtype_val⟩
+      CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtypeVal⟩
     have hι : EffectiveEpiFamily U incl :=
       Profinite.effectiveEpiFamily_of_jointly_surjective U incl
         (fun x ↦ ⟨e.symm (f x), ⟨x, (e.apply_symm_apply (f x)).symm⟩, rfl⟩)
@@ -435,10 +435,10 @@ private def scalarEquivalence (T : Scheme.{u})
   letI : eqv.inverse.IsContinuous (Scheme.ProEt.topology T) (Scheme.ProEt.topology T) :=
     inferInstanceAs (Functor.IsContinuous (𝟭 _) _ _)
   exact SheafOfModules.pushforwardPushforwardEquivalence eqv e.hom e.inv
-    (by ext V : 2
+    (by ext V : 3
         exact (R.obj.map_id V).trans
           (congr_app (congrArg (fun f : R ⟶ R ↦ f.hom) e.inv_hom_id) V).symm)
-    (by ext V : 2
+    (by ext V : 3
         exact (congrArg (fun f ↦ e.hom.hom.app V ≫ e.inv.hom.app V ≫ f)
           (S.obj.map_id V)).trans ((Category.comp_id _).trans
             (congr_app (congrArg (fun f : S ⟶ S ↦ f.hom) e.hom_inv_id) V)))

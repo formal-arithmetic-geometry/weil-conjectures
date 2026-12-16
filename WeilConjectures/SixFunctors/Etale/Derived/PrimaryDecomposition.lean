@@ -62,7 +62,7 @@ theorem eq_zero_of_forall_extendScalars_map_eq_zero {n : ℕ} (hn : n ≠ 0) (h�
   let e := unitIsoSingleFunctorConstantSheaf Λ X
   have hker (ℓ : n.primeFactors) : J ℓ ≤ LinearMap.ker ((c ℓ : Λ) • LinearMap.id) := by
     refine (Submodule.span_singleton_le_iff_mem _ _).2 ?_
-    obtain ⟨k, hk⟩ := hcn ℓ ℓ.2
+    obtain ⟨k, hk⟩ := hcn ℓ ℓ.property
     have := congrArg (Int.cast : ℤ → Λ) hk
     push_cast at this
     simp [this, hΛ]
@@ -81,7 +81,7 @@ theorem eq_zero_of_forall_extendScalars_map_eq_zero {n : ℕ} (hn : n ≠ 0) (h�
     simp_rw [Category.assoc, ← F.map_comp_assoc, ← Preadditive.comp_sum, ← Preadditive.sum_comp,
       ← F.map_sum, key, F.map_id, Category.id_comp, e.hom_inv_id]
   have hred (ℓ : n.primeFactors) : f ▷ F.obj (ModuleCat.of Λ (Λ ⧸ J ℓ)) = 0 := by
-    have h' : (L(sheafExtendScalars (Ideal.Quotient.mk (J ℓ)) X)).map f = 0 := h ℓ ℓ.2
+    have h' : (L(sheafExtendScalars (Ideal.Quotient.mk (J ℓ)) X)).map f = 0 := h ℓ ℓ.property
     have := (reductionModIdealIsoExtendScalarsRestrictScalars (J ℓ) X).hom.naturality f
     rw [Functor.comp_map, h', Functor.map_zero, comp_zero] at this
     rwa [Preadditive.IsIso.comp_right_eq_zero] at this

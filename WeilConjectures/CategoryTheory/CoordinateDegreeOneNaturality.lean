@@ -23,7 +23,7 @@ open CategoryTheory
 
 namespace CategoryTheory
 
-attribute [local implicit_reducible] Functor.shift Functor.ShiftSequence.induced
+attribute [local implicit_reducible] Functor.ShiftSequence.induced
   DerivedCategory.Plus.homologyFunctor
 
 /-- Evaluation of a degree-one morphism commutes with a transformation of shifted functors.

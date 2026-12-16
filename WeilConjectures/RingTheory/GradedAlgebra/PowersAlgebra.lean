@@ -104,7 +104,7 @@ lemma coe_powersMonomial {d : ℕ} (c : K) (hc : c ∈ V ^ d) :
 
 lemma powersMonomial_mem {d : ℕ} (c : K) (hc : c ∈ V ^ d) :
     powersMonomial c hc ∈ V.powersGrading d := fun e he => by
-  rw [coe_powersMonomial, coeff_monomial_apply, ite_eq_right he.symm]
+  rw [coe_powersMonomial, coeff_monomial_apply, ite_eq_right he]
 
 lemma powersMonomial_mul {d e : ℕ} (a b : K) (ha : a ∈ V ^ d) (hb : b ∈ V ^ e) :
     powersMonomial a ha * powersMonomial b hb =
@@ -112,7 +112,7 @@ lemma powersMonomial_mul {d e : ℕ} (a b : K) (ha : a ∈ V ^ d) (hb : b ∈ V 
   Subtype.ext <| by simp [monomial_mul_monomial]
 
 lemma coeff_mem_pow (F : V.powersAlgebra) (d : ℕ) : (F : K[X]).coeff d ∈ V ^ d :=
-  F.2 d
+  F.property d
 
 /-- Membership in the degree-`d` part: `F = c tᵈ` for some `c ∈ Vᵈ`. -/
 lemma mem_powersGrading_iff_exists {d : ℕ} {F : V.powersAlgebra} :
@@ -122,9 +122,9 @@ lemma mem_powersGrading_iff_exists {d : ℕ} {F : V.powersAlgebra} :
     refine ⟨(F : K[X]).coeff d, coeff_mem_pow F d,
       Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun e => ?_)⟩
     rw [coe_powersMonomial, coeff_monomial_apply]
-    by_cases h : d = e
+    by_cases h : e = d
     · rw [ite_eq_left h, h]
-    · rw [ite_eq_right h, hF e fun he => h he.symm]
+    · rw [ite_eq_right h, hF e h]
   · rintro ⟨c, hc, rfl⟩
     exact powersMonomial_mem c hc
 
@@ -147,7 +147,7 @@ lemma powersGrading_isInternal : DirectSum.IsInternal V.powersGrading := by
   · rw [injective_iff_map_eq_zero]
     intro v hv
     have hne : ∀ j e : ℕ, j ≠ e → ((v j : V.powersAlgebra) : K[X]).coeff e = 0 :=
-      fun j e hje => (v j).2 e hje.symm
+      fun j e hje => (v j).property e hje.symm
     have hsum : (∑ i ∈ DFinsupp.support v, ((v i : V.powersAlgebra) : K[X])) = 0 := by
       rw [← AddSubmonoidClass.coe_finsetSum]
       norm_cast

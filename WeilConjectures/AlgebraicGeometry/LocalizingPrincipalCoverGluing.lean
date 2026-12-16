@@ -35,17 +35,17 @@ open by its principal opens. (Stacks, Tag 01HV) -/
 theorem isSheafFor_principalCover_of_localizing
     (T : Scheme.{u}) (P : _root_.PresheafOfModules.{u} T.ringCatSheaf.obj)
     (W : T.affineOpens)
-    (hP : ∀ a : Γ(T, W.1),
+    (hP : ∀ a : Γ(T, W.val),
       IsLocalizedModule.Away a (P.map (homOfLE (T.basicOpen_le a)).op).hom)
-    (s : Set Γ(T, W.1)) (hs : (⨆ a : s, T.basicOpen a.val) = W.val) :
+    (s : Set Γ(T, W.val)) (hs : (⨆ a : s, T.basicOpen a.val) = W.val) :
     Presieve.IsSheafFor
-      ((((Subtype.mono_coe (· ∈ T.affineOpens)).functor).op ⋙ P.presheaf) ⋙
+      ((((Subtype.val_monotone (· ∈ T.affineOpens)).functor).op ⋙ P.presheaf) ⋙
         CategoryTheory.forget AddCommGrpCat.{u})
       (Presieve.ofArrows (fun a : s ↦ T.affineBasicOpen (U := W) a.val)
         (fun a ↦ homOfLE (T.affineBasicOpen_le a.val)))  := by
   classical
-  let R := Γ(T, W.1)
-  let N := P.obj (op W.1)
+  let R := Γ(T, W.val)
+  let N := P.obj (op W.val)
   let L (a : R) := (ModuleCat.restrictScalars
     (T.ringCatSheaf.obj.map (homOfLE (T.basicOpen_le a)).op).hom).obj
       (P.obj (op (T.basicOpen a)))

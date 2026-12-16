@@ -236,6 +236,23 @@ private theorem scalar_tensor_level_ext (W : AlgebraicGeometry.Scheme.{u})
   exact (congrArg ((a.f (p + q)).val.app U) hs).trans
     ((hab p q U x y).trans (congrArg ((b.f (p + q)).val.app U) hs.symm))
 
+private theorem evaluation_after_inverse (W : Scheme.{u})
+    (P : CochainComplex (integralTowerModules l E W) ℤ) (C : Complex l E W)
+    (κ : ∀ n : ℕ,
+      ((coefficientSequenceEvaluation l E W n).mapHomologicalComplex (.up ℤ)).obj C ≅
+        (unrestrictedIntegralFiniteComplex l E W n).obj P)
+    (n : ℕ) (i : ℤ) (U : W.ProEtᵒᵖ) (x : (P.X i).val.obj U) :
+    ((κ n).hom.f i).val.app U
+      (coefficientEvaluationSection l E W (C.X i) n U
+        (integralComparisonSequenceSection l E W (C.X i) n U
+          (((κ n).inv.f i).val.app U
+            (unrestrictedIntegralTensorSection l E W n (P.X i) U 1 x)))) =
+      unrestrictedIntegralTensorSection l E W n (P.X i) U 1 x := by
+  apply Eq.trans (congrArg (((κ n).hom.f i).val.app U)
+    (evaluation_sequence_section l E W (C.X i) n U _))
+  exact congrArg (fun g ↦ (g.f i).val.app U
+    (unrestrictedIntegralTensorSection l E W n (P.X i) U 1 x)) (κ n).inv_hom_id
+
 /-- The tensor quotient maps and the scalar comparison give the specified strict tower map. -/
 theorem scalarTensorStrictQuotientTower (W : Scheme.{u})
     (P Q : CochainComplex (integralTowerModules l E W) ℤ)
@@ -351,20 +368,12 @@ theorem scalarTensorStrictQuotientTower (W : Scheme.{u})
       (unrestrictedIntegralTensorSection l E W n.unop (Q.X r) U 1 y))
   have hzC : ((κC n.unop).hom.f p).val.app U
       (coefficientEvaluationSection l E W (C.X p) n.unop U zC) =
-      unrestrictedIntegralTensorSection l E W n.unop (P.X p) U 1 x := by
-    apply Eq.trans (congrArg (((κC n.unop).hom.f p).val.app U)
-      (evaluation_sequence_section l E W (C.X p) n.unop U _))
-    exact congrArg (fun g ↦ (g.f p).val.app U
-      (unrestrictedIntegralTensorSection l E W n.unop (P.X p) U 1 x))
-        (κC n.unop).inv_hom_id
+      unrestrictedIntegralTensorSection l E W n.unop (P.X p) U 1 x :=
+    evaluation_after_inverse l E W P C κC n.unop p U x
   have hzD : ((κD n.unop).hom.f r).val.app U
       (coefficientEvaluationSection l E W (D.X r) n.unop U zD) =
-      unrestrictedIntegralTensorSection l E W n.unop (Q.X r) U 1 y := by
-    apply Eq.trans (congrArg (((κD n.unop).hom.f r).val.app U)
-      (evaluation_sequence_section l E W (D.X r) n.unop U _))
-    exact congrArg (fun g ↦ (g.f r).val.app U
-      (unrestrictedIntegralTensorSection l E W n.unop (Q.X r) U 1 y))
-        (κD n.unop).inv_hom_id
+      unrestrictedIntegralTensorSection l E W n.unop (Q.X r) U 1 y :=
+    evaluation_after_inverse l E W Q D κD n.unop r U y
   let w := integralComparisonRestrictedSection l E W
     (((tensor l E W).obj (C, D)).X (p + r)) n.unop U
       (generator l E W C D p r (op (n.unop, U.unop)) zC zD)

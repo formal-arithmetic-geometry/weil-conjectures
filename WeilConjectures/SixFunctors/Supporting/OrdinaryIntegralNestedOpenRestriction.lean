@@ -180,10 +180,12 @@ private noncomputable def openModuleIso
     (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map ψ
   let d := SheafOfModules.pushforwardPushforwardAdj a φ χ
     (by
+      ext1
       apply NatTrans.ext
       funext V
       exact congrArg (fun q ↦ (forget₂ CommRingCat RingCat).map (q.hom.app V)) h₁.symm)
     (by
+      ext1
       apply NatTrans.ext
       funext V
       exact congrArg (fun q ↦ (forget₂ CommRingCat RingCat).map (q.hom.app V)) h₂)

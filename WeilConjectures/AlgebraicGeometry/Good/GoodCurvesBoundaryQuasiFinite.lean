@@ -141,7 +141,7 @@ theorem good_curves_boundary_quasiFinite
     have hne : U.Nonempty := by
       obtain ⟨o⟩ := hO i s
       have ho : (u i ≫ b i) ((u i ≫ b i).fiberι s o) = s :=
-        ((u i ≫ b i).fiberHomeo s o).2
+        ((u i ≫ b i).fiberHomeo s o).property
       let x := ((b i).fiberHomeo s).symm
         ⟨u i ((u i ≫ b i).fiberι s o), ho⟩
       refine ⟨x, ?_⟩

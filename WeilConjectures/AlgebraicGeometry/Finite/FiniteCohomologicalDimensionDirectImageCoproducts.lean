@@ -47,6 +47,10 @@ theorem rightDerivedLowerStar_preservesCoproducts_of_finite_dimension
       (rightDerivedLowerStar (ModuleCat.{u + 1} A) f) := by
   have hsmall (I : Type (u + 1)) : PreservesColimitsOfShape (Discrete I)
       (lowerStar (ModuleCat.{u + 1} A) f).rightDerivedFunctor := by
+    have : HasColimitsOfShape (Discrete I) (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)) :=
+      Sheaf.instHasColimitsOfShape
+    have : HasColimitsOfShape (Discrete I) (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} A)) :=
+      Sheaf.instHasColimitsOfShape
     apply Functor.preservesColimitsOfShape_rightDerivedFunctor_of_rightDerived
       (lowerStar (ModuleCat.{u + 1} A) f) I c hc
     intro n

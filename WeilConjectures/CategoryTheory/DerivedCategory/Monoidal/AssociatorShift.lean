@@ -205,7 +205,7 @@ lemma tensorLeftLift_app (P : CochainComplex.KFlat C) (Z : CochainComplex C ℤ)
 
 instance (Q : CochainComplex.KFlat C) :
     NatTrans.CommShift (tensorRightCounit ((HomotopyCategory.quotient C (.up ℤ)).obj Q.obj)) ℤ := by
-  have hQ := (HomotopyCategory.kFlat_quotient_obj_iff _).2 Q.2
+  have hQ := (HomotopyCategory.kFlat_quotient_obj_iff _).2 Q.property
   have e := commShiftTensorRight_eq C Q
   let := commShiftTensorRightQhObj ((HomotopyCategory.quotient C _).obj Q.obj) hQ
   have := isIso_tensorRightCounit ((HomotopyCategory.quotient C _).obj Q.obj) hQ
@@ -240,7 +240,7 @@ instance (Q : CochainComplex.KFlat C) : NatTrans.CommShift (tensorRightLift Q) �
 
 instance (Q : CochainComplex.KFlat C) : IsIso (tensorRightLift Q) := by
   have := isIso_tensorRightCounit ((HomotopyCategory.quotient C _).obj Q.obj)
-    ((HomotopyCategory.kFlat_quotient_obj_iff _).2 Q.2)
+    ((HomotopyCategory.kFlat_quotient_obj_iff _).2 Q.property)
   dsimp only [tensorRightLift]
   infer_instance
 
@@ -257,7 +257,7 @@ lemma tensorRightLift_app (Q : CochainComplex.KFlat C) (Z : CochainComplex C ℤ
 
 /-- The tensor product of two K-flat complexes, as a K-flat complex. -/
 noncomputable def kFlatTensor (P Q : CochainComplex.KFlat C) : CochainComplex.KFlat C :=
-  ⟨P.obj ⊗ Q.obj, ObjectProperty.prop_tensor P.2 Q.2⟩
+  ⟨P.obj ⊗ Q.obj, ObjectProperty.prop_tensor P.property Q.property⟩
 
 omit [HasDerivedCategory C] [Abelian.HasFunctorialFlatResolution C]
   [Qh.HasDerivedMonoidalCategory (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))] in

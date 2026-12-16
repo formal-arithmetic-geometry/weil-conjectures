@@ -74,7 +74,7 @@ lemma exists_finset_irredundant [NoetherianSpace X] [QuasiSober X] {Z : Set X}
   classical
   have hex : ∃ k, ∃ E : Finset X, E.card = k ∧ Z = ⋃ η ∈ E, closure {η} := by
     obtain ⟨S, hSf, hSc, hSi, rfl⟩ := NoetherianSpace.exists_finite_set_isClosed_irreducible hZ
-    choose η hη using fun t : S ↦ QuasiSober.sober (hSi t.1 t.2) (hSc t.1 t.2)
+    choose η hη using fun t : S ↦ QuasiSober.sober (hSi t.val t.property) (hSc t.val t.property)
     have := hSf.fintype
     refine ⟨_, Finset.univ.image η, rfl, ?_⟩
     ext x
@@ -84,7 +84,7 @@ lemma exists_finset_irredundant [NoetherianSpace X] [QuasiSober X] {Z : Set X}
     · rintro ⟨t, ht, hx⟩
       exact ⟨_, ⟨⟨t, ht⟩, rfl⟩, (hη ⟨t, ht⟩).def ▸ hx⟩
     · rintro ⟨_, ⟨t, rfl⟩, hx⟩
-      exact ⟨t.1, t.2, (hη t).def ▸ hx⟩
+      exact ⟨t.val, t.property, (hη t).def ▸ hx⟩
   obtain ⟨E, hE, hZE⟩ := Nat.find_spec hex
   refine ⟨E, hZE, fun η hη η' hη' h ↦ by_contra fun hne ↦ ?_⟩
   refine Nat.find_min hex (m := (E.erase η).card) ?_ ⟨E.erase η, rfl, ?_⟩
@@ -279,9 +279,9 @@ noncomputable def toGodementOn : F ⟶ godementOn E F :=
   ObjectProperty.homMk (Presheaf.toGodement F ≫
     Presheaf.godementMap fun _ ↦ AddMonoidHom.pi fun _ ↦ AddMonoidHom.id _)
 
-lemma toGodementOn_app_apply {V : Opens X} (s : F.obj.obj (op V)) (x : V) (hx : x.1 ∈ E) :
+lemma toGodementOn_app_apply {V : Opens X} (s : F.obj.obj (op V)) (x : V) (hx : x.val ∈ E) :
     (toGodementOn E F).hom.app (op V) s x ⟨hx⟩ =
-      TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) F.obj V x.1 x.2 s :=
+      TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) F.obj V x.val x.property s :=
   rfl
 
 variable {E F}
@@ -293,11 +293,11 @@ lemma toGodementOn_app_eq_zero_iff {V : Opens X} (s : F.obj.obj (op V)) :
     exact hx (congrFun (congrFun h ⟨x, hxV⟩) ⟨hxE⟩)
   · intro h
     funext x hx
-    exact (notMem_sectionSupport_iff s x.2).1 (h x.1 hx.down)
+    exact (notMem_sectionSupport_iff s x.property).1 (h x.val hx.down)
 
 lemma godementOn_eq_zero {V : Opens X} (t : (godementOn E F).obj.obj (op V))
     (h : Disjoint (V : Set X) E) : t = 0 :=
-  funext fun x ↦ funext fun hx ↦ absurd hx.down (Set.disjoint_left.1 h x.2)
+  funext fun x ↦ funext fun hx ↦ absurd hx.down (Set.disjoint_left.1 h x.property)
 
 end GodementOn
 

@@ -154,12 +154,12 @@ private lemma noetherian_exists_isConstant_over_of_shortExact
             rw [hsum]
             change e₃.hom.hom.app (op U) ((toSheafify J ((Functor.const _).obj N)).app (op U)
               (p k)) = 0
-            rw [LinearMap.mem_ker.1 k.2, map_zero]
+            rw [LinearMap.mem_ker.1 k.property, map_zero]
             exact map_zero (e₃.hom.hom.app (op U)).hom
     choose w hw using hw
     obtain ⟨t, ht⟩ := Module.Finite.fg_top (R := Λ) (M := LinearMap.ker p)
     obtain ⟨R₂, hR₂, hm⟩ := J.exists_mem_forall_exists_toSheafify_const_app_eq M
-      (fun k : (t : Set (LinearMap.ker p)) ↦ e₁.inv.hom.app (op U) (w k.1))
+      (fun k : (t : Set (LinearMap.ker p)) ↦ e₁.inv.hom.app (op U) (w k.val))
     refine ⟨R₂, hR₂, fun V f hf hV ↦ ?_⟩
     choose m hm using hm f hf
     let y' (i : Fin b) : ToType (S.X₂.obj.obj (op V)) := S.X₂.obj.map f.op (y i)
@@ -180,12 +180,12 @@ private lemma noetherian_exists_isConstant_over_of_shortExact
       ((sheafToPresheaf J A ⋙ (CategoryTheory.evaluation Y.Etaleᵒᵖ A).obj (op U)).mapIso
           e₁).toLinearEquiv.apply_symm_apply a
     have key₀ (k : (t : Set (LinearMap.ker p))) :
-        θ (m k) = ∑ i, (k.1 : Fin b → Λ) i • y' i := by
-      calc θ (m k) = S.f.hom.app (op V) (S.X₁.obj.map f.op (w k.1)) := by
+        θ (m k) = ∑ i, (k.val : Fin b → Λ) i • y' i := by
+      calc θ (m k) = S.f.hom.app (op V) (S.X₁.obj.map f.op (w k.val)) := by
               exact congrArg (S.f.hom.app (op V)) ((congrArg (e₁.hom.hom.app (op V)) (hm k)).trans
                 ((nat e₁.hom.hom f _).trans (congrArg _ (hinv _))))
         _ = ∑ i, (k : Fin b → Λ) i • y' i := by
-              rw [nat S.f.hom f, hw k.1, map_sum]
+              rw [nat S.f.hom f, hw k.val, map_sum]
               simp only [map_smul, y']
     let L : LinearMap.ker p →ₗ[Λ] ToType (S.X₂.obj.obj (op V)) :=
       (Fintype.linearCombination Λ y') ∘ₗ (LinearMap.ker p).subtype
@@ -227,9 +227,9 @@ private theorem noetherian_flc_of_shortExact
       set Y := 𝒰.X i
       set g := 𝒰.f i
       have hF : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj S.X₁).IsConstant
-          Y.smallEtaleTopology := (h𝒰₀ i.1).1
+          Y.smallEtaleTopology := (h𝒰₀ i.val).1
       have hG : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj S.X₃).IsConstant
-          Y.smallEtaleTopology := (h𝒰₀ i.1).2
+          Y.smallEtaleTopology := (h𝒰₀ i.val).2
       obtain ⟨M, ⟨eM⟩⟩ :=
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj S.X₁).mem_essImage_of_isConstant
       obtain ⟨N, ⟨eN⟩⟩ :=

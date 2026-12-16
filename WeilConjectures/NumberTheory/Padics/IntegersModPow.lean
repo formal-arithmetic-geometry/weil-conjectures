@@ -79,7 +79,7 @@ lemma integersModPowMk_eq_zero_iff (n : ℕ) (x : integers l E) :
   refine Ideal.Quotient.eq_zero_iff_mem.trans (Ideal.mem_span_singleton'.trans ?_)
   constructor
   · rintro ⟨a, rfl⟩
-    have ha : ‖algebraMap E (PadicAlgCl l) (a : E)‖ ≤ 1 := a.2
+    have ha : ‖algebraMap E (PadicAlgCl l) (a : E)‖ ≤ 1 := a.property
     have he : ((a * (l : integers l E) ^ n : integers l E) : E) = (a : E) * (l : E) ^ n := by
       simp
     rw [he]
@@ -131,7 +131,7 @@ lemma continuous_integersModPowMk (n : ℕ) :
     exact integersModPowMk_eq_iff l E n y x
   rw [this]
   exact (IsUltrametricDist.isOpen_closedBall _ (pow_ne_zero _ (inv_prime_pos l).ne')).preimage
-    continuous_subtype_val
+    continuous_subtypeVal
 
 /-- Multiplication by `ℓⁿ` on `𝒪_E` is an embedding, being the restriction of a homeomorphism
 of `E`. -/
@@ -181,6 +181,25 @@ lemma isInducing_integersModPowMk :
   rw [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm]
   exact ((integersModPowMk_eq_iff l E n y x).1 hy).trans_lt hn
 
+/-- A continuous ring homomorphism `φ : 𝒪_E → A` to a discrete ring factors through the reduction
+`𝒪_E → 𝒪_E ⧸ ℓⁿ` for some `n ≠ 0`: its kernel is a neighbourhood of `0`, hence contains the ball
+`ℓⁿ 𝒪_E` of radius `ℓ⁻ⁿ` for `n` large. -/
+lemma exists_ne_zero_ringHom_comp_integersModPowMk_eq {A : Type*} [Ring A] [TopologicalSpace A]
+    [DiscreteTopology A] (φ : integers l E →+* A)
+    (hφ : letI := normedFieldOfAlgebra l E; Continuous φ) :
+    ∃ n ≠ 0, ∃ ψ : integersModPow l E n →+* A, ψ.comp (integersModPowMk l E n) = φ := by
+  let := normedFieldOfAlgebra l E
+  obtain ⟨ε, hε, hεs⟩ := Metric.mem_nhds_iff.1 (hφ.continuousAt.preimage_mem_nhds
+    ((isOpen_discrete {φ 0}).mem_nhds rfl))
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (inv_prime_lt_one l)
+  refine ⟨n + 1, n.succ_ne_zero, Ideal.Quotient.lift _ φ fun x hx ↦ ?_, rfl⟩
+  have hx' := (integersModPowMk_eq_zero_iff l E (n + 1) x).1 (Ideal.Quotient.eq_zero_iff_mem.2 hx)
+  have h := @hεs x (by
+    rw [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm, ZeroMemClass.coe_zero, sub_zero]
+    exact hx'.trans_lt ((pow_le_pow_of_le_one (inv_prime_pos l).le (inv_prime_lt_one l).le
+      n.le_succ).trans_lt hn))
+  simpa using h
+
 variable [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)] [FiniteDimensional ℚ_[l] E]
 
 /-- `𝒪_E` is the limit of the `𝒪_E ⧸ ℓⁿ`: a compatible family of residues is the reduction of
@@ -221,7 +240,7 @@ lemma exists_integersModPowMk_eq (q : ∀ n, integersModPow l E n)
       exact hdist n (n + 1) n.le_succ
   obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete hcauchy
   have hzO : z ∈ integers l E :=
-    hcl.mem_of_tendsto hz (Filter.Eventually.of_forall fun n ↦ (x n).2)
+    hcl.mem_of_tendsto hz (Filter.Eventually.of_forall fun n ↦ (x n).property)
   refine ⟨⟨z, hzO⟩, fun n ↦ ?_⟩
   have hzn : dist z (x n : E) ≤ (l : ℝ)⁻¹ ^ n :=
     Metric.isClosed_closedBall.mem_of_tendsto hz (Filter.eventually_atTop.2 ⟨n, fun m hm ↦ by

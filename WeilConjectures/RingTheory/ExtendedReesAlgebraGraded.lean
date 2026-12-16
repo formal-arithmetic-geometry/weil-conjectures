@@ -37,7 +37,7 @@ lemma _root_.LaurentPolynomial.eq_sum_C_mul_T (x : R[T;T⁻¹]) :
   ext a
   simp_rw [← single_eq_C_mul_T]
   simp only [AddMonoidAlgebra.coeff_sum, AddMonoidAlgebra.coeff_single]
-  rw [Finset.sum_apply', Finset.sum_eq_single a, Finsupp.single_eq_same]
+  rw [sum_apply, Finset.sum_eq_single a, Finsupp.single_eq_same]
   · intro b _ hb
     rw [Finsupp.single_eq_of_ne' hb]
   · intro ha
@@ -136,7 +136,7 @@ theorem pow_extendedReesAlgebraMap_mem_span_extendedReesAlgebraT {S : Type*} [Co
   set y : S[T;T⁻¹] := LaurentPolynomial.mapRingHom φ (x : R[T;T⁻¹]) with hy_def
   have hy (j : ℤ) : y.coeff j ∈ L ^ (-j).toNat := by
     rw [hy_def, AddMonoidAlgebra.coeff_mapRingHom, ← Ideal.map_pow]
-    exact Ideal.mem_map_of_mem _ (coeff_mem_pow_of_mem_extendedReesAlgebra x.2 j)
+    exact Ideal.mem_map_of_mem _ (coeff_mem_pow_of_mem_extendedReesAlgebra x.property j)
   have hy0 : y.coeff 0 ∈ L := by
     rw [hy_def, AddMonoidAlgebra.coeff_mapRingHom]
     exact Ideal.mem_map_of_mem _ hx
@@ -165,7 +165,7 @@ theorem pow_extendedReesAlgebraMap_mem_span_extendedReesAlgebraT {S : Type*} [Co
       span {J.extendedReesAlgebraT} := by
     refine mem_span_extendedReesAlgebraT_of_coeff_mem fun j ↦ ?_
     change (y - y₀).coeff j ∈ _
-    rw [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, hy₀_coeff]
+    rw [AddMonoidAlgebra.coeff_sub, sub_apply, hy₀_coeff]
     split_ifs with hj
     · rw [sub_self]
       exact zero_mem _
@@ -221,7 +221,7 @@ theorem mem_of_coeff_zero_mem_of_map_eq {S : Type*} [CommRing S] (φ : R →+* S
     split_ifs with hj
     · rcases hj.lt_or_eq with hj | rfl
       · rw [max_eq_left (by omega)]
-        exact coeff_mem_pow_of_mem_extendedReesAlgebra y.2 j
+        exact coeff_mem_pow_of_mem_extendedReesAlgebra y.property j
       · simpa using hy
     · exact zero_mem _
   have hy₀_mem (j : ℤ) : C (y₀.coeff j) * T j ∈ J.extendedReesAlgebra := by
@@ -236,7 +236,7 @@ theorem mem_of_coeff_zero_mem_of_map_eq {S : Type*} [CommRing S] (φ : R →+* S
   have hdiff : y - z ∈ span {J.extendedReesAlgebraT} := by
     refine mem_span_extendedReesAlgebraT_of_coeff_mem fun j ↦ ?_
     change ((y : S[T;T⁻¹]) - (z : S[T;T⁻¹])).coeff j ∈ _
-    rw [show (z : S[T;T⁻¹]) = y₀ from hz, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
+    rw [show (z : S[T;T⁻¹]) = y₀ from hz, AddMonoidAlgebra.coeff_sub, sub_apply,
       LaurentPolynomial.coeff_nonposPart]
     split_ifs with hj
     · rw [sub_self]

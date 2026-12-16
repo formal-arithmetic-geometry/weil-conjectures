@@ -148,12 +148,12 @@ theorem endTensorUnitRingEquiv_weilStalkTraceAlternatingSum_weilObjectOfLisse_eq
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))) :
     endTensorUnitRingEquiv l (AlgebraicClosure k₀)
         (weilStalkTraceAlternatingSum l (n + 1) _
-          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2
+          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2
           (weilObjectOfLisse (k₀ := k₀) hH b)) =
       (b : PadicAlgCl l) ^ (n + 1) * LinearMap.trace (PadicAlgCl l) _
         ((WeilCoefficients.toModuleCat l).map (galoisGlobalSections
           ((geometricFrobeniusField k₀).pow (n + 1)).hom
-          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1
+          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val
           (frobeniusFixedPointsReflOfFieldPoint_fixed n y) H)).hom := by
   have hK0 : (weilObjectOfLisse (k₀ := k₀) hH b).str =
       (boundedConstructibleUpperStarId (Profinite.padicAlgClRingObj.{u} l) l _).app
@@ -170,7 +170,7 @@ theorem endTensorUnitRingEquiv_weilStalkTraceAlternatingSum_weilObjectOfLisse_eq
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).hom.naturality
       ((adicSheafEquivCondensedMod l X).functor.map (WeilCoefficients.smulIso b H).hom))]
   · obtain ⟨r, ⟨eH⟩⟩ := hH.exists_upperStar_iso_biproduct_unit
-      (Ω := AlgebraicClosure k₀) (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1
+      (Ω := AlgebraicClosure k₀) (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val
     have hτ := upperStarIsoIdOfIsSepClosed_inv_app_tensorUnit l
       ((geometricFrobeniusField k₀).pow (n + 1)).hom
     rw [weilSheafStalkTrace_eq_stalkFrobeniusTrace]
@@ -178,7 +178,7 @@ theorem endTensorUnitRingEquiv_weilStalkTraceAlternatingSum_weilObjectOfLisse_eq
       ((geometricFrobeniusField k₀).pow (n + 1)).hom = τ at hτ ⊢
     exact endTensorUnitRingEquiv_stalkFrobeniusTrace_pow_mk_smulIso (Y := overSpec X)
       (e := Iso.refl _) _ H b n ((geometricFrobeniusField k₀).pow (n + 1)).hom τ hτ
-      (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1 _
+      (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val _
       (frobeniusFixedPointsReflOfFieldPoint_fixed n y) eH
   · obtain hj | hj := lt_or_gt_of_ne hj
     · exact ((DerivedCategory.singleFunctor _ 0).obj

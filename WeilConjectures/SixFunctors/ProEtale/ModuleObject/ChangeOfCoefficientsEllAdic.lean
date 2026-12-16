@@ -104,34 +104,40 @@ variable {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}} [MonObj Λ
   {A B : CommMon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})} (b : A ⟶ B)
   (hA : A = CommMon.mk Λ) (hB : B = CommMon.mk Λ') (hb : HEq b (toCommMonHom a))
   (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
-  (n : ℤ) [K.IsGE n]
 
 include hA hB hb in
-/-- If (Push) for `a` is invertible on complexes in degrees `≥ n`, so is (Push) for a morphism
-`b` of `CommMon` equal to `toCommMonHom a`. -/
-private lemma isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
-    (h : ∀ (K' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj Λ X))) [K'.IsGE n],
-      IsIso ((derivedUpperStarExtendScalarsPushHom a f).app K')) :
+/-- Let `P` be a property of complexes over every coefficient ring. If (Push) for `a` is
+invertible on complexes satisfying `P`, so is (Push) for a morphism `b` of `CommMon` equal to
+`toCommMonHom a`, at every `K` satisfying `P`. -/
+lemma isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
+    (P : ∀ (Λ₀ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) [MonObj Λ₀]
+      [IsCommMonObj Λ₀], ObjectProperty (DerivedCategory (Mod (Sheaf (ProEt.topology X)
+        Ab.{u + 1}) (condensedRingObj Λ₀ X))))
+    (hK : P A.X K)
+    (h : ∀ K' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj Λ X)), P Λ K' →
+        IsIso ((derivedUpperStarExtendScalarsPushHom a f).app K')) :
     IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom b) f).app K) := by
   subst hA hB
   cases hb
   have e : derivedUpperStarExtendScalarsPushHom (ofCommMonHom (toCommMonHom a)) f =
       derivedUpperStarExtendScalarsPushHom a f := rfl
   rw [e]
-  exact h K
+  exact h K hK
 
 include hA hB hb in
 /-- For a flat `a`: if the derived (Push) of the flat theory is invertible on complexes in
 degrees `≥ n`, so is (Push) for a morphism `b` of `CommMon` equal to `toCommMonHom a`. -/
 private lemma isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq_of_derivedPushHom
+    (n : ℤ) [K.IsGE n]
     [∀ X : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a X))]
     (h : ∀ (K' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj Λ X))) [K'.IsGE n], IsIso ((derivedPushHom a f).app K')) :
     IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom b) f).app K) :=
-  isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq a f b hA hB hb K n fun K' _ ↦ by
-    rw [derivedUpperStarExtendScalarsPushHom_eq_derivedPushHom]
-    exact h K'
+  isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq a f b hA hB hb K
+    (fun _ _ _ K' ↦ K'.IsGE n) ‹_› fun K' _ ↦ by
+      rw [derivedUpperStarExtendScalarsPushHom_eq_derivedPushHom]
+      exact h K'
 
 end Transfer
 
@@ -152,9 +158,9 @@ inductive ellAdicCoefficientChange :
       ellAdicCoefficientChange (toCommMonHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E))
   | integersModPow (E : FiniteIntermediateField ℓ) (n : ℕ) :
       ellAdicCoefficientChange
-        (toCommMonHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n))
+        (toCommMonHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n))
   | residueField (E : FiniteIntermediateField ℓ) :
-      ellAdicCoefficientChange (toCommMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E.1))
+      ellAdicCoefficientChange (toCommMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E.val))
 
 /-- The finite (nonempty) composites of elementary `ℓ`-adic coefficient changes. -/
 inductive ellAdicCoefficientChangeComposite :
@@ -193,9 +199,9 @@ theorem boundedConstructible_extendScalars (ha : ellAdicCoefficientChange ℓ a)
     exact boundedConstructible_leftDerivedExtendScalars_obj
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) K hK
   | integersModPow E n =>
-    exact boundedConstructible_derivedExtendScalars_integersModPowReduction X ℓ E.1 n K hK
+    exact boundedConstructible_derivedExtendScalars_integersModPowReduction X ℓ E.val n K hK
   | residueField E =>
-    exact boundedConstructible_derivedExtendScalars_residueField X ℓ E.1 K hK
+    exact boundedConstructible_derivedExtendScalars_residueField X ℓ E.val K hK
 
 /-- **(Push) for an elementary `ℓ`-adic coefficient change**: for a quasi-compact
 quasi-separated `f : X ⟶ Y`, the comparison `(Rf_* K)_{Λ'} ⟶ Rf_*(K_{Λ'})` is an isomorphism for
@@ -227,12 +233,14 @@ theorem isIso_derivedUpperStarExtendScalarsPushHom_app (ha : ellAdicCoefficientC
       fun K' _ ↦ isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E f K' n
   | integersModPow E m =>
     exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
-      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 m) f _ rfl rfl HEq.rfl K n
-      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_integersModPow_app ℓ E.1 m f K' n
+      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val m) f _ rfl rfl HEq.rfl K
+      (fun _ _ _ K' ↦ K'.IsGE n) ‹_›
+      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_integersModPow_app ℓ E.val m f K' n
   | residueField E =>
     exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) f _ rfl rfl HEq.rfl K n
-      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E.1 f K' n
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) f _ rfl rfl HEq.rfl K
+      (fun _ _ _ K' ↦ K'.IsGE n) ‹_›
+      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E.val f K' n
 
 end ellAdicCoefficientChange
 

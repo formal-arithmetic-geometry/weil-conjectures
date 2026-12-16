@@ -43,7 +43,7 @@ open DiagonalCoefficients CondensedRing
 def coefficient (l : ℕ) [Fact l.Prime] (c : Option (PadicAlgCl.FiniteIntermediateField l)) :
     Profinite.CondensedRing.{u} :=
   match c with
-  | some E => Mon.mk (Profinite.continuousMapRingObj E.1)
+  | some E => Mon.mk (Profinite.continuousMapRingObj E.val)
   | none => Mon.mk (Profinite.padicAlgClRingObj l)
 
 -- Keep fixed site and derived comparisons folded during elaboration.
@@ -175,7 +175,9 @@ def shiftedLineComparison (l : ℕ) [Fact l.Prime]
     (shiftFunctor _ (2 : ℤ)).mapIso
       (((CondensedRing.upperStar (coefficient l c).X f).singleFunctorCompLeftDerivedFunctorIso.app
         _) ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c f))
+        (by
+          simpa only [Functor.comp_obj] using
+            (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c f)))
 
 end AlgebraicGeometry.ProEtale.RationalP1
 

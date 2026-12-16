@@ -8,7 +8,7 @@ module
 public import WeilConjectures.SixFunctors.Coefficient.Derived.CoefficientDerivedSystemEvaluationData
 import all WeilConjectures.SixFunctors.Coefficient.Derived.CoefficientDerivedSystemEvaluationData
 import all WeilConjectures.Algebra.Homology.Coefficient.CoefficientSequenceGlobalSections
-import all WeilConjectures.Algebra.Homology.Coefficient.CoefficientSequenceSectionsLimit
+import WeilConjectures.Algebra.Homology.Coefficient.CoefficientSequenceSectionsLimit
 import all WeilConjectures.Algebra.Homology.Coefficient.CoefficientRestrictionSectionsAcyclic
 import all Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 import all Mathlib.CategoryTheory.Limits.HasLimits
@@ -196,6 +196,72 @@ private theorem restrictedSectionsUnit_isIso (n : ℕ)
     infer_instance
   exact IsIso.of_isIso_comp_right _ (Γ.rightDerivedFunctor.map (DerivedCategory.Q.map j))
 
+/-- On K-injective complexes, an additive functor applied termwise and followed by the
+localization functor inverts quasi-isomorphisms. -/
+private theorem kInjectives_derives_mapHomologicalComplex_comp_Q
+    {A B : Type*} [Category A] [Category B] [Abelian A] [Abelian B] [HasDerivedCategory B]
+    (T : A ⥤ B) [T.Additive] :
+    (CochainComplex.KInjectives.localizerMorphism A).Derives
+      (T.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q) := by
+  intro X Y f hf
+  have : X.obj.IsKInjective := X.property
+  have : Y.obj.IsKInjective := Y.property
+  have : QuasiIso f.hom := hf
+  obtain ⟨e, he⟩ := (CochainComplex.IsKInjective.quasiIso_iff f.hom).mp
+    (inferInstance : QuasiIso f.hom)
+  have : QuasiIso ((T.mapHomologicalComplex (.up ℤ)).map f.hom) := by
+    rw [← he]
+    exact (T.mapHomotopyEquiv e).quasiIso_hom
+  change IsIso (DerivedCategory.Q.map ((T.mapHomologicalComplex (.up ℤ)).map f.hom))
+  infer_instance
+
+/-- The unit of the derived pair of `T ⋙ S` for an exact functor `T`, built from the unit of
+the derived pair of `S` and the comparison `T.mapDerivedCategoryFactors`. -/
+private noncomputable def sequenceSectionsDerivedPairExactCompUnit
+    {A B C : Type*} [Category A] [Category B] [Category C] [Abelian A] [Abelian B] [Abelian C]
+    [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory C]
+    (T : A ⥤ B) (S : B ⥤ C)
+    [T.Additive] [S.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T]
+    (P : SheafOfModules.SequenceSectionsDerivedPair S) :
+    (T ⋙ S).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
+      DerivedCategory.Q ⋙ (T.mapDerivedCategory ⋙ P.functor) where
+  app X := P.unit.app ((T.mapHomologicalComplex (.up ℤ)).obj X) ≫
+    P.functor.map (T.mapDerivedCategoryFactors.inv.app X)
+  naturality X Y f := by
+    have hn := P.unit.naturality ((T.mapHomologicalComplex (.up ℤ)).map f)
+    have hm := T.mapDerivedCategoryFactors.inv.naturality f
+    dsimp only [Functor.comp_map] at hn hm
+    change DerivedCategory.Q.map ((S.mapHomologicalComplex (.up ℤ)).map
+        ((T.mapHomologicalComplex (.up ℤ)).map f)) ≫ _ = _
+    rw [← Category.assoc, hn]
+    simp only [Category.assoc]
+    rw [← P.functor.map_comp, hm, P.functor.map_comp]
+    rfl
+
+/-- The derived pair of `T ⋙ S` for an exact functor `T`, when the unit of the derived pair of
+`S` is an isomorphism on the images of K-injective complexes. -/
+private noncomputable def sequenceSectionsDerivedPairExactComp
+    {A B C : Type*} [Category A] [Category B] [Category C] [Abelian A] [Abelian B] [Abelian C]
+    [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory C]
+    [Abelian.HasKInjectiveResolutions A] (T : A ⥤ B) (S : B ⥤ C)
+    [T.Additive] [S.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T]
+    (P : SheafOfModules.SequenceSectionsDerivedPair S)
+    (h : ∀ I : CochainComplex A ℤ, I.IsKInjective →
+      IsIso (P.unit.app ((T.mapHomologicalComplex (.up ℤ)).obj I))) :
+    SheafOfModules.SequenceSectionsDerivedPair (T ⋙ S) := by
+  have hi (I : CochainComplex A ℤ) (hI : I.IsKInjective) :
+      IsIso ((sequenceSectionsDerivedPairExactCompUnit T S P).app I) := by
+    have := h I hI
+    change IsIso (P.unit.app _ ≫ P.functor.map (T.mapDerivedCategoryFactors.inv.app I))
+    infer_instance
+  have hd : (T.mapDerivedCategory ⋙ P.functor).IsRightDerivedFunctor
+      (sequenceSectionsDerivedPairExactCompUnit T S P)
+        (HomologicalComplex.quasiIso A (.up ℤ)) := by
+    apply (kInjectives_derives_mapHomologicalComplex_comp_Q (T ⋙ S)).isRightDerivedFunctor_of_isIso
+    intro I
+    exact hi I.obj I.property
+  exact ⟨_, _, hd, hi⟩
+
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 /-- Derived global sections commute with restriction of scalars to a quotient level,
@@ -240,7 +306,7 @@ private theorem scalarSectionsDerived (n : ℕ) :
   have : Γn.Additive := CategoryTheory.additive_coyonedaObj' _
   let T := scalarReductionRestriction l E W n
   let P := CoefficientSectionsCoreComparison.standardPair Γc
-  let A := SheafOfModules.sectionsExactComposite T Γc P
+  let A := sequenceSectionsDerivedPairExactComp T Γc P
     (fun I hI ↦ restrictedSectionsUnit_isIso l E W n I hI)
   let B := CoefficientSectionsCoreComparison.standardPair Γn
   have := A.universal

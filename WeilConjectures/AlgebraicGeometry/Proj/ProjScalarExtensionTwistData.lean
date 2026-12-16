@@ -77,11 +77,11 @@ def IsScalarExtensionTwistComparison
     (i : ℤ) = (k : ℤ) + j →
     ∀ (U : (Proj 𝒜).Opens), U ≤ basicOpen 𝒜 b →
     ∀ (s : Γ(twist 𝒜 j, U)),
-      (∀ y : U, (s.1 y : Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) *
+      (∀ y : U, (s.val y : Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) *
         Localization.mk b 1 = Localization.mk a 1) →
     ∀ (c : Γ(Proj ℬ, r ⁻¹ᵁ U)) (x : r ⁻¹ᵁ U),
-      ((c • scalarExtensionTwistSection r θ j U s).1 x :
-        Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * Localization.mk (ψ b) 1 =
-        (c.1 x).val * Localization.mk (ψ a) 1
+      ((c • scalarExtensionTwistSection r θ j U s).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk (ψ b) 1 =
+        (c.val x).val * Localization.mk (ψ a) 1
 
 end AlgebraicGeometry.Proj

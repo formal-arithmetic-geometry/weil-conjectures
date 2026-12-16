@@ -107,8 +107,7 @@ private theorem etaleModuleAdjunction_unit_counit
 
 /-- Transport the module inverse image and its adjunction along a ring comparison
 (Stacks, Tags 03D2, 03D3, 03D7 and 03D6). -/
-theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
-    (R : CommRingCat.{u + 1})
+theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V) (R : CommRingCat.{u + 1})
     (RV : Sheaf V.smallEtaleTopology CommRingCat.{u + 1})
     (RU : Sheaf U.smallEtaleTopology CommRingCat.{u + 1})
     (etaV : ((Functor.const V.Etaleᵒᵖ).obj R) ⟶ RV.obj)
@@ -126,14 +125,11 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
       (gamma : RV ⟶ ((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
         CommRingCat.{u + 1} (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology
         @Etale)).obj RU) (c : Lr.obj RV ≅ RU)
-    (hc :
-      ar.homEquiv RV RU c.hom = gamma)
-    (hconst :
-      (∀ (W : V.Etaleᵒᵖ) (r : R),
+    (hc : ar.homEquiv RV RU c.hom = gamma)
+    (hconst : (∀ (W : V.Etaleᵒᵖ) (r : R),
       gamma.hom.app W ((etaV).app W r) =
         (etaU).app ((MorphismProperty.Over.pullback @Etale ⊤ f).op.obj W) r))
-    (hr :
-      (∀ (G : Sheaf V.smallEtaleTopology CommRingCat.{u + 1})
+    (hr : (∀ (G : Sheaf V.smallEtaleTopology CommRingCat.{u + 1})
       (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) (h : Lr.obj G ⟶ F),
       (sheafForget (D := CommRingCat.{u + 1}) V.smallEtaleTopology).map (ar.homEquiv G F h) =
         (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
@@ -142,8 +138,7 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
           CommRingCat.{u + 1}) V.smallEtaleTopology).obj G) ((sheafForget (D := CommRingCat.{u +
           1}) U.smallEtaleTopology).obj F)
           (er.inv.app G ≫ (sheafForget (D := CommRingCat.{u + 1}) U.smallEtaleTopology).map h)))
-    (ha :
-      (∀ (G : Sheaf V.smallEtaleTopology AddCommGrpCat.{u + 1})
+    (ha : (∀ (G : Sheaf V.smallEtaleTopology AddCommGrpCat.{u + 1})
       (F : Sheaf U.smallEtaleTopology AddCommGrpCat.{u + 1}) (h : (Etale.upperStar
         AddCommGrpCat.{u + 1} f).obj G ⟶ F),
       (sheafForget (D := AddCommGrpCat.{u + 1}) V.smallEtaleTopology).map
@@ -187,13 +182,11 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
         RingCat.{u + 1})).obj RV)).obj G)) ⟶
           (sheafForget (D := AddCommGrpCat.{u + 1}) V.smallEtaleTopology).obj
             ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
-            1} RingCat.{u + 1})).obj RV)).obj G)),
-      (∀ (W : V.Etaleᵒᵖ)
+            1} RingCat.{u + 1})).obj RV)).obj G)), (∀ (W : V.Etaleᵒᵖ)
         (x : ((((sheafForget (D := CommRingCat.{u + 1}) V.smallEtaleTopology).obj RV) ⨯
           ((sheafForget (D := AddCommGrpCat.{u + 1}) V.smallEtaleTopology).obj
           ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
-          1} RingCat.{u + 1})).obj RV)).obj G))).obj.obj W)),
-        HEq (muV.hom.app W x)
+          1} RingCat.{u + 1})).obj RV)).obj G))).obj.obj W)), HEq (muV.hom.app W x)
           (@SMul.smul (((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u + 1} RingCat.{u
             + 1})).obj RV).obj.obj W) (G.val.obj W) (G.val.obj W).isModule.toSMul
           ((prod.fst : ((sheafForget (D := CommRingCat.{u + 1}) V.smallEtaleTopology).obj RV) ⨯
@@ -215,8 +208,7 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
             1} RingCat.{u + 1})).obj (Lr.obj RV))).obj (L0.obj G))) ⟶
           (sheafForget (D := AddCommGrpCat.{u + 1}) U.smallEtaleTopology).obj
             ((SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology (forget₂ CommRingCat.{u +
-            1} RingCat.{u + 1})).obj (Lr.obj RV))).obj (L0.obj G))),
-      (∀ (W : U.Etaleᵒᵖ)
+            1} RingCat.{u + 1})).obj (Lr.obj RV))).obj (L0.obj G))), (∀ (W : U.Etaleᵒᵖ)
         (x : ((((sheafForget (D := CommRingCat.{u + 1}) U.smallEtaleTopology).obj (Lr.obj RV)) ⨯
           ((sheafForget (D := AddCommGrpCat.{u + 1}) U.smallEtaleTopology).obj
             ((SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology (forget₂ CommRingCat.{u +
@@ -244,8 +236,7 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
           V.smallEtaleTopology).obj RV)
           ((sheafForget (D := AddCommGrpCat.{u + 1}) V.smallEtaleTopology).obj
             ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
-            1} RingCat.{u + 1})).obj RV)).obj G)) ≫
-        prod.map (er.inv.app RV)
+            1} RingCat.{u + 1})).obj RV)).obj G)) ≫ prod.map (er.inv.app RV)
           (((sheafForget (D := AddCommGrpCat.{u + 1}) U.smallEtaleTopology).mapIso (e0.app G) ≪≫
             ea.app ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology (forget₂
             CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)).obj G)).inv) ≫
@@ -259,12 +250,10 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
       (∀ (G H : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u
         + 1} RingCat.{u + 1})).obj RV)) (h : G ⟶ H),
         SheafOfModules.changeOfRingsHom.{u, u + 1, u + 1} (J := U.smallEtaleTopology) c.hom
-          (L0.obj G) (L0.map h) ≫ (d H).hom =
-          (d G).hom ≫ LM.map h) ∧
+          (L0.obj G) (L0.map h) ≫ (d H).hom = (d G).hom ≫ LM.map h) ∧
       (∀ (G : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
         1} RingCat.{u + 1})).obj RV)) (W : U.Etaleᵒᵖ)
-        (a : RU.obj.obj W) (m : (L0.obj G).val.obj W),
-        (d G).hom.val.app W
+        (a : RU.obj.obj W) (m : (L0.obj G).val.obj W), (d G).hom.val.app W
           ((toSheafify U.smallEtaleTopology
             (SheafOfModules.changeOfRingsPresheaf.{u, u + 1, u + 1} (J := U.smallEtaleTopology)
               c.hom (L0.obj G)).presheaf).app W
@@ -311,18 +300,9 @@ theorem etaleModuleInverseImageTransport (U V : Scheme.{u}) (f : U ⟶ V)
     RV RU Lr ar gamma c hc L0 e0 hlin
   have huc := etaleModuleAdjunction_unit_counit U V f RV RU gamma LM am e hm
   have hd := etaleModuleRingIsoTensor U V f RV RU Lr c L0 LM t
-  refine ⟨L0, LM, e0, e, t, am, ht, ?_, hd, hm, ?_, ?_⟩
-  · intro G
-    obtain ⟨muV, muU, hv, hu, hmu⟩ := hact G
-    refine ⟨muV, ?_, muU, ⟨?_, hmu⟩, ?_⟩
-    · intro W x
-      exact heq_of_eq (hv W x)
-    · intro W x
-      exact heq_of_eq (hu W x)
-    · intro nu hnu
-      ext W x
-      exact (eq_of_heq (hnu.1 W x)).trans (hu W x).symm
-  · exact huc.1
-  · exact huc.2
+  refine ⟨L0, LM, e0, e, t, am, ht, fun G ↦ ?_, hd, hm, huc.1, huc.2⟩
+  obtain ⟨muV, muU, hv, hu, hmu⟩ := hact G
+  exact ⟨muV, fun W x ↦ heq_of_eq (hv W x), muU, ⟨fun W x ↦ heq_of_eq (hu W x), hmu⟩,
+    fun nu hnu ↦ by ext W x; exact (eq_of_heq (hnu.1 W x)).trans (hu W x).symm⟩
 
 end AlgebraicGeometry

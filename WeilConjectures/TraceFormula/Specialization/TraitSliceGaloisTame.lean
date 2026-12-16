@@ -168,7 +168,7 @@ theorem IntermediateField.exists_finrank_eq_prime_pow_of_forall_mem_sup {F Ω : 
     sup_le (fun x hx ↦ hE₀ hx) fun x hx ↦ ⟨algebraMap L E ⟨x, hx⟩, hL _⟩
   obtain ⟨e, he⟩ := hT hmem
   have : (e : M) = β := (algebraMap M Ω).injective he
-  exact this ▸ e.2
+  exact this ▸ e.property
 
 /-- **Units of `K⟦t⟧` are `n`-th powers for `n` prime to the characteristic** (Hensel), provided
 `n`-th roots exist in `K` (e.g. `K` algebraically closed). This is the input of Kummer theory in

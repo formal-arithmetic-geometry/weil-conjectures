@@ -65,11 +65,11 @@ an integer. -/
 theorem Hom.coeff_zetaSeries_mem_range (n : ℕ) :
     PowerSeries.coeff n f.zetaSeries ∈ (Int.castRingHom ℚ).range := by
   classical
-  have hd : ∀ x : X.finitePoints, f.degreeOver x.1 ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.2
-  have hfin : ∀ n, {x : X.finitePoints | f.degreeOver x.1 ≤ n}.Finite :=
+  have hd : ∀ x : X.finitePoints, f.degreeOver x.val ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.property
+  have hfin : ∀ n, {x : X.finitePoints | f.degreeOver x.val ≤ n}.Finite :=
     f.finite_setOf_degreeOver_le
   set T : Finset X.finitePoints := (hfin n).toFinset with hT_def
-  have hT : ∀ x : X.finitePoints, f.degreeOver x.1 ≤ n → x ∈ T := fun x hx ↦ by
+  have hT : ∀ x : X.finitePoints, f.degreeOver x.val ≤ n → x ∈ T := fun x hx ↦ by
     simpa [hT_def] using hx
   rw [f.zetaSeries_eq_tprod, PowerSeries.coeff_tprod_inv_one_sub_X_pow hd hfin n hT]
   obtain ⟨Z, hZ⟩ := Subring.prod_mem _ fun x (_ : x ∈ T) ↦

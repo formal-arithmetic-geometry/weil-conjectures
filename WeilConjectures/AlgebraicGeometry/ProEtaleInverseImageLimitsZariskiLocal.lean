@@ -60,28 +60,28 @@ theorem proEtale_inverseImage_limits_zariski_local
     {X Y : Scheme.{u}} (f : Y ⟶ X)
     (h : ∀ U : X.affineOpens,
       PreservesLimitsOfSize.{u + 1, u + 1}
-        (proEtaleSheafInverseImage (f ∣_ U.1) (Type (u + 1)))) :
+        (proEtaleSheafInverseImage (f ∣_ U.val) (Type (u + 1)))) :
     PreservesLimitsOfSize.{u + 1, u + 1}
       (proEtaleSheafInverseImage f (Type (u + 1))) := by
   let K := fun U : X.affineOpens ↦
-    proEtaleSheafInverseImage (f ⁻¹ᵁ U.1).ι (Type (u + 1))
+    proEtaleSheafInverseImage (f ⁻¹ᵁ U.val).ι (Type (u + 1))
   have hK : ∀ U, PreservesLimitsOfSize.{u + 1, u + 1} (K U) :=
-    fun U ↦ restriction_preservesLimits (f ⁻¹ᵁ U.1).ι
+    fun U ↦ restriction_preservesLimits (f ⁻¹ᵁ U.val).ι
   have hcomp : ∀ U, PreservesLimitsOfSize.{u + 1, u + 1}
       (proEtaleSheafInverseImage f (Type (u + 1)) ⋙ K U) := by
     intro U
     let := h U
-    let := restriction_preservesLimits U.1.ι
+    let := restriction_preservesLimits U.val.ι
     have : PreservesLimitsOfSize.{u + 1, u + 1}
-        (proEtaleSheafInverseImage (f ∣_ U.1 ≫ U.1.ι) (Type (u + 1))) :=
-      preservesLimits_of_natIso (inverseImageCompIso (f ∣_ U.1) U.1.ι).symm
+        (proEtaleSheafInverseImage (f ∣_ U.val ≫ U.val.ι) (Type (u + 1))) :=
+      preservesLimits_of_natIso (inverseImageCompIso (f ∣_ U.val) U.val.ι).symm
     rw [morphismRestrict_ι] at this
-    exact preservesLimits_of_natIso (inverseImageCompIso (f ⁻¹ᵁ U.1).ι f)
-  have hc : Presieve.ofArrows (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.1).toScheme)
-      (fun U ↦ (f ⁻¹ᵁ U.1).ι) ∈ proetalePrecoverage Y := by
+    exact preservesLimits_of_natIso (inverseImageCompIso (f ⁻¹ᵁ U.val).ι f)
+  have hc : Presieve.ofArrows (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.val).toScheme)
+      (fun U ↦ (f ⁻¹ᵁ U.val).ι) ∈ proetalePrecoverage Y := by
     apply zariskiPrecoverage_le_proetalePrecoverage
     apply (ofArrows_mem_precoverage_iff _).mpr
-    refine ⟨?_, fun U ↦ inferInstanceAs (IsOpenImmersion (f ⁻¹ᵁ U.1).ι)⟩
+    refine ⟨?_, fun U ↦ inferInstanceAs (IsOpenImmersion (f ⁻¹ᵁ U.val).ι)⟩
     intro y
     have hy : f.base y ∈ (⊤ : X.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X, TopologicalSpace.Opens.mem_iSup] at hy
@@ -92,14 +92,14 @@ theorem proEtale_inverseImage_limits_zariski_local
     intro F G a ha
     have hr (U : X.affineOpens) : IsIso
         (((MorphismProperty.Over.map (⊤ : MorphismProperty Scheme.{u})
-          (inferInstance : WeaklyEtale (f ⁻¹ᵁ U.1).ι)).sheafPushforwardContinuous
-            (Type (u + 1)) (ProEt.topology (f ⁻¹ᵁ U.1)) (ProEt.topology Y)).map a) := by
-      exact (NatIso.isIso_map_iff (inverseImageRestrictionIso (f ⁻¹ᵁ U.1).ι) a).mp (ha U)
+          (inferInstance : WeaklyEtale (f ⁻¹ᵁ U.val).ι)).sheafPushforwardContinuous
+            (Type (u + 1)) (ProEt.topology (f ⁻¹ᵁ U.val)) (ProEt.topology Y)).map a) := by
+      exact (NatIso.isIso_map_iff (inverseImageRestrictionIso (f ⁻¹ᵁ U.val).ι) a).mp (ha U)
     refine Sheaf.isIso_of_isIso_app_of_mem _ a fun V ↦
       ⟨_, ProEt.ofArrows_baseChange_mem_topology V
-        (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.1).ι) hc, ?_⟩
+        (fun U : X.affineOpens ↦ (f ⁻¹ᵁ U.val).ι) hc, ?_⟩
     rintro T k ⟨W, b, Z, ⟨U⟩, rfl⟩
-    let g := (f ⁻¹ᵁ U.1).ι
+    let g := (f ⁻¹ᵁ U.val).ι
     let p := b.left ≫ pullback.snd V.hom g
     have hp : p ≫ g = T.hom := by
       dsimp [p]
@@ -111,7 +111,7 @@ theorem proEtale_inverseImage_limits_zariski_local
     have h1 : IsIso
         ((((MorphismProperty.Over.map (⊤ : MorphismProperty Scheme.{u})
           (inferInstance : WeaklyEtale g)).sheafPushforwardContinuous
-            (Type (u + 1)) (ProEt.topology (f ⁻¹ᵁ U.1)) (ProEt.topology _)).map a).hom.app
+            (Type (u + 1)) (ProEt.topology (f ⁻¹ᵁ U.val)) (ProEt.topology _)).map a).hom.app
               (op (MorphismProperty.Over.mk ⊤ p hpwe))) := by
       let := hr U
       infer_instance

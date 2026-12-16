@@ -84,6 +84,7 @@ private theorem bijective_extMap_counit_precomp
   have hb := adj.mapExtCounit_bijective A F p
   have hc := (CategoryTheory.Abelian.Ext.precompAddEquiv e F p).bijective.comp hb
   convert hc using 1
+  · rfl
   funext x
   exact CategoryTheory.Abelian.Ext.comp_assoc_of_third_deg_zero
     (CategoryTheory.Abelian.Ext.mk₀ e.hom) (x.mapExactFunctor L)

@@ -56,7 +56,7 @@ def GeneratesAt (σ : Γ(M, ⊤)) (x : X) : Prop :=
 def generatingLocus (σ : Γ(M, ⊤)) : X.Opens where
   carrier := {x | GeneratesAt σ x}
   is_open' := isOpen_iff_forall_mem_open.mpr fun _ ⟨W, hxW, hW⟩ ↦
-    ⟨W, fun _ hy ↦ ⟨W, hy, hW⟩, W.2, hxW⟩
+    ⟨W, fun _ hy ↦ ⟨W, hy, hW⟩, W.is_open', hxW⟩
 
 lemma mem_generatingLocus {σ : Γ(M, ⊤)} {x : X} : x ∈ generatingLocus σ ↔ GeneratesAt σ x :=
   .rfl
@@ -86,7 +86,7 @@ lemma generatesAt_of_mem_basicOpen (he : IsFreeGenerator e)
   refine ⟨X.basicOpen c, hx, ?_⟩
   have hu : IsUnit (X.presheaf.map (homOfLE hle).op c) := X.toRingedSpace.isUnit_res_basicOpen c
   have h : M.presheaf.map (homOfLE (le_top : X.basicOpen c ≤ ⊤)).op σ =
-      hu.unit.1 • M.presheaf.map (homOfLE hle).op e := by
+      hu.unit.val • M.presheaf.map (homOfLE hle).op e := by
     rw [← presheaf_map_homOfLE_map_homOfLE (le_top : W ≤ ⊤) hle, hσ, map_smul]
     rfl
   rw [h]
@@ -103,7 +103,7 @@ lemma mem_basicOpen_of_generatesAt (he : IsFreeGenerator e)
     (hW'.map (inf_le_right : W ⊓ W' ≤ W'))
   rw [presheaf_map_homOfLE_map_homOfLE, ← presheaf_map_homOfLE_map_homOfLE (le_top : W ≤ ⊤) hV,
     hσ, map_smul] at hu
-  have hc : X.presheaf.map (homOfLE hV).op c = u.1 := (he.map hV).smul_left_injective hu
+  have hc : X.presheaf.map (homOfLE hV).op c = u.val := (he.map hV).smul_left_injective hu
   have : x ∈ X.basicOpen (X.presheaf.map (homOfLE hV).op c) := by
     rw [hc, X.basicOpen_of_isUnit u.isUnit]
     exact ⟨hxW, hxW'⟩
@@ -128,16 +128,16 @@ is an affine open `W ∋ x` inside `O`, a free generator `e` of `N` on `W` and a
 `x` if `u` generates `J ⊗ N` at `x`. -/
 lemma exists_app_leftUnitor_whiskerRight_toModulesι (hJ : J.IsInvertible) [N.IsInvertible]
     (u : Γ(J.toModules ⊗ N, ⊤)) {x : X} {O : X.Opens} (hxO : x ∈ O) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧ W.1 ≤ O ∧ ∃ (e : Γ(N, W.1)) (v π : Γ(X, W.1)),
+    ∃ W : X.affineOpens, x ∈ W.val ∧ W.val ≤ O ∧ ∃ (e : Γ(N, W.val)) (v π : Γ(X, W.val)),
       IsFreeGenerator e ∧ Ideal.span {π} = J.ideal W ∧
-      N.presheaf.map (homOfLE (le_top : W.1 ≤ ⊤)).op
+      N.presheaf.map (homOfLE (le_top : W.val ≤ ⊤)).op
         ((J.toModulesι ▷ N ≫ (λ_ N).hom).app ⊤ u) = (v * π) • e ∧
       (GeneratesAt u x → x ∈ X.basicOpen v) := by
   have := hJ.isInvertible_toModules
   have := IsInvertible.sheafOfModules_isInvertible J.toModules
   have := IsInvertible.sheafOfModules_isInvertible N
   obtain ⟨W, hxW, hWO, ⟨π', hπ'⟩, e, he⟩ := exists_isFreeGenerator₂ J.toModules N hxO
-  let π : Γ(X, W.1) := J.toModulesι.app W.1 π'
+  let π : Γ(X, W.val) := J.toModulesι.app W.val π'
   have hspan : Ideal.span {π} = J.ideal W := by
     refine le_antisymm (Ideal.span_le.mpr ?_) fun a ha ↦ ?_
     · rintro _ rfl
@@ -148,7 +148,7 @@ lemma exists_app_leftUnitor_whiskerRight_toModulesι (hJ : J.IsInvertible) [N.Is
       exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self _)
   have hg := hπ'.tmulSection he
   obtain ⟨v, hv⟩ := hg.exists_smul_eq
-    ((J.toModules ⊗ N).presheaf.map (homOfLE (le_top : W.1 ≤ ⊤)).op u)
+    ((J.toModules ⊗ N).presheaf.map (homOfLE (le_top : W.val ≤ ⊤)).op u)
   refine ⟨W, hxW, hWO, e, v, π, he, hspan, ?_, fun h ↦ ?_⟩
   · rw [← Hom.app_presheaf_map, ← hv, Hom.app_smul, Hom.comp_app, ConcreteCategory.comp_apply,
       whiskerRight_app_tmulSection]
@@ -161,25 +161,25 @@ lemma exists_app_leftUnitor_whiskerRight_toModulesι (hJ : J.IsInvertible) [N.Is
 section `σ` of `N` is `c • e` for a free generator `e` and a coefficient `c` in `J`, then its
 image in the cokernel of `J ⊗ N ⟶ 𝒪_X ⊗ N ≅ N` is zero. -/
 lemma app_cokernel_π_eq_zero (σ : Γ(N, ⊤))
-    (h : ∀ x : X, ∃ W : X.affineOpens, x ∈ W.1 ∧ ∃ (e : Γ(N, W.1)) (c : Γ(X, W.1)),
-      c ∈ J.ideal W ∧ N.presheaf.map (homOfLE (le_top : W.1 ≤ ⊤)).op σ = c • e) :
+    (h : ∀ x : X, ∃ W : X.affineOpens, x ∈ W.val ∧ ∃ (e : Γ(N, W.val)) (c : Γ(X, W.val)),
+      c ∈ J.ideal W ∧ N.presheaf.map (homOfLE (le_top : W.val ≤ ⊤)).op σ = c • e) :
     ((λ_ N).inv ≫ cokernel.π (J.toModulesι ▷ N)).app ⊤ σ = 0 := by
   choose W hxW e c hc hσ using h
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨(cokernel (J.toModulesι ▷ N)).presheaf,
-    (cokernel (J.toModulesι ▷ N)).isSheaf⟩ (fun x ↦ (W x).1) ⊤ (fun x ↦ homOfLE le_top)
+    (cokernel (J.toModulesι ▷ N)).isSheaf⟩ (fun x ↦ (W x).val) ⊤ (fun x ↦ homOfLE le_top)
     (fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxW x⟩) _ _ fun x ↦ ?_
   obtain ⟨a, ha⟩ := (J.range_toModulesι_app (W x)).superset (hc x)
   change (cokernel (J.toModulesι ▷ N)).presheaf.map (homOfLE le_top).op _ =
     (cokernel (J.toModulesι ▷ N)).presheaf.map (homOfLE le_top).op 0
   rw [map_zero, ← Hom.app_presheaf_map, hσ x, Hom.comp_app, ConcreteCategory.comp_apply,
     leftUnitor_inv_app, tmulSection_smul, ← smul_tmulSection]
-  have h1 : c x • unitSectionsEquiv (W x).1 1 = J.toModulesι.app (W x).1 a := by
+  have h1 : c x • unitSectionsEquiv (W x).val 1 = J.toModulesι.app (W x).val a := by
     rw [← unitSectionsEquiv_eq_smul_one]
     exact ha.symm
   have h2 := whiskerRight_app_tmulSection J.toModulesι (N := N) a (e x)
   rw [h1]
   erw [← h2]
-  have h3 : ((J.toModulesι ▷ N) ≫ cokernel.π (J.toModulesι ▷ N)).app (W x).1
+  have h3 : ((J.toModulesι ▷ N) ≫ cokernel.π (J.toModulesι ▷ N)).app (W x).val
       (tmulSection a (e x)) = 0 := by
     rw [cokernel.condition]
     rfl

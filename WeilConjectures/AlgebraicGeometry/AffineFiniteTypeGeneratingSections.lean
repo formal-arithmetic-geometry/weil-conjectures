@@ -35,7 +35,7 @@ private theorem finiteType_of_data
     {M : SheafOfModules.{u} R}
     (q : M.LocalGeneratorsData) [hq : q.IsFiniteType] : M.IsFiniteType := by
   have : q.shrink.IsFiniteType :=
-    ⟨fun i ↦ hq.isFiniteType i.2.choose⟩
+    ⟨fun i ↦ hq.isFiniteType i.property.choose⟩
   exact ⟨q.shrink, this⟩
 
 set_option backward.isDefEq.respectTransparency false in
@@ -126,7 +126,7 @@ theorem affine_finiteType_generatingSections (U : Scheme.{u}) [IsAffine U]
       (∃ σ : SheafOfModules.GeneratingSections G, Finite σ.I) ∧
       (∀ (k : ℕ) (s : ULift.{u} (Fin k) → G.sections),
         Submodule.span (M := Γ(G, ⊤)) Γ(U, ⊤)
-          (Set.range (fun i => (s i).1 (.op ⊤))) = ⊤ →
+          (Set.range (fun i => (s i).val (.op ⊤))) = ⊤ →
           Epi (G.freeHomEquiv.symm s)) := by
   classical
   have : (G.over ⊤).IsFiniteType := by
@@ -136,7 +136,7 @@ theorem affine_finiteType_generatingSections (U : Scheme.{u}) [IsAffine U]
     exact (((quasicoherent_finite_type_affine.{u, u} U).2 G inferInstance).1
       ⊤ (isAffineOpen_top U)).1.mp inferInstance
   have hepi {I : Type u} (s : I → G.sections)
-      (hs : Submodule.span (M := Γ(G, ⊤)) Γ(U, ⊤) (Set.range (fun i ↦ (s i).1 (.op ⊤))) = ⊤) :
+      (hs : Submodule.span (M := Γ(G, ⊤)) Γ(U, ⊤) (Set.range (fun i ↦ (s i).val (.op ⊤))) = ⊤) :
       Epi (G.freeHomEquiv.symm s) := by
     let φ : (SheafOfModules.free (R := U.ringCatSheaf) I : U.Modules) ⟶ G :=
       G.freeHomEquiv.symm s
@@ -153,8 +153,8 @@ theorem affine_finiteType_generatingSections (U : Scheme.{u}) [IsAffine U]
     rw [← hs]
     apply Submodule.span_le.mpr
     rintro _ ⟨i, rfl⟩
-    refine ⟨(SheafOfModules.freeSection (R := U.ringCatSheaf) i).1 (.op ⊤), ?_⟩
-    exact congrArg (fun t : G.sections ↦ t.1 (.op ⊤))
+    refine ⟨(SheafOfModules.freeSection (R := U.ringCatSheaf) i).val (.op ⊤), ?_⟩
+    exact congrArg (fun t : G.sections ↦ t.val (.op ⊤))
       (SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection s i)
   let := hfinite
   obtain ⟨k, t, ht⟩ := Module.Finite.exists_fin (R := Γ(U, ⊤)) (M := Γ(G, ⊤))
@@ -166,7 +166,7 @@ theorem affine_finiteType_generatingSections (U : Scheme.{u}) [IsAffine U]
         rw [← Functor.map_comp_apply]
         rfl)
   have hs : Submodule.span (M := Γ(G, ⊤)) Γ(U, ⊤)
-      (Set.range (fun i ↦ (s i).1 (.op ⊤))) = ⊤ := by
+      (Set.range (fun i ↦ (s i).val (.op ⊤))) = ⊤ := by
     convert ht using 1
     congr 1
     ext x

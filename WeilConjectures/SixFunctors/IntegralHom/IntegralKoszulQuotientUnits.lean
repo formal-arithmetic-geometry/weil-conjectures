@@ -52,11 +52,10 @@ attribute [local instance 20000] abSheafify abLocallyBijective
 attribute [local instance] countableColimits
   ordinaryTensorZero ordinaryTensorObjZero
 
-attribute [local implicit_reducible] homComplex totalTensor coefficientTotalTensor
-  evaluate projection homComplexπ SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.Functor.map₂HomologicalComplex
-  SheafOfModules.monoidalCategory principalAugmentation principalReduction
-  principalQuotient principalKoszul principalKoszulScalarComplex principalKoszulTower
+attribute [local implicit_reducible] homComplex totalTensor coefficientTotalTensor evaluate
+  projection homComplexπ SheafOfModules.unit PresheafOfModules.unit SheafOfModules.monoidalCategory
+  principalAugmentation principalReduction principalQuotient principalKoszul
+  principalKoszulScalarComplex principalKoszulTower
 attribute [local irreducible] homComplexFunctor completedIntegralCoefficientSheafUnrestricted
   HasDerivedCategory.standard derivedInternalHomOfUniverses
 

@@ -120,8 +120,8 @@ private noncomputable def ttMap (τ : G) {M N : DiscreteContinuousRep.{u, 0, w} 
       | zero =>
         simp only [ttComplex, CochainComplex.of_d]
         ext x
-        change N.obj.ρ τ (f.hom.hom x) - f.hom.hom x =
-          f.hom.hom (M.obj.ρ τ x - x)
+        change f.hom.hom (M.obj.ρ τ x - x) =
+          N.obj.ρ τ (f.hom.hom x) - f.hom.hom x
         rw [map_sub, Rep.hom_comm_apply]
       | succ n => cases n <;> simp only [ttComplex, CochainComplex.of_d, ttD,
           comp_zero])

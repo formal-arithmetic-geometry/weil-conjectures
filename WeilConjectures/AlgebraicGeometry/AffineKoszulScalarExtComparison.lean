@@ -36,7 +36,7 @@ of the cohomology of the integer-indexed dual Koszul complex (Stacks, Tags 0BQZ,
 theorem affine_koszul_scalar_ext_comparison
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
-    (U : Y.affineOpens) (n : ℕ) (f : Fin n → Γ(Y, U.1))
+    (U : Y.affineOpens) (n : ℕ) (f : Fin n → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
     (hreg : RingTheory.Sequence.IsKoszulRegular f) (q : ℤ) :
     let F : Y.Modules := (DerivedCategory.homologyFunctor
@@ -48,21 +48,21 @@ theorem affine_koszul_scalar_ext_comparison
             (DerivedCategory.singleFunctor
               (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) 0).obj
                 (SheafOfModules.unit Y.ringCatSheaf)))
-    Nonempty (F.over U.1 ≅
-      (Scheme.Modules.overEquiv U.1).inverse.obj
-        ((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj
-          ((ExteriorAlgebra.koszulDualCochainComplex (Γ(Y, U.1) : Type u) n f).homology q)))
+    Nonempty (F.over U.val ≅
+      (Scheme.Modules.overEquiv U.val).inverse.obj
+        ((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj
+          ((ExteriorAlgebra.koszulDualCochainComplex (Γ(Y, U.val) : Type u) n f).homology q)))
     := by
   obtain ⟨ε, hε, _⟩ := ExteriorAlgebra.exists_koszul_quotient_augmentation
-    (Γ(Y, U.1) : Type u) (i.ker.ideal U) n f hreg hf
+    (Γ(Y, U.val) : Type u) (i.ker.ideal U) n f hreg hf
   let := hε
   obtain ⟨hbounded, hfree, a, ha⟩ :=
     affine_koszul_finite_free_resolution i U n f ε
   let := ha
-  obtain ⟨e⟩ := local_finite_free_scalar_homology U.1
+  obtain ⟨e⟩ := local_finite_free_scalar_homology U.val
     ((Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf))
     _ hbounded hfree a q
   obtain ⟨c⟩ := affine_koszul_hom_coordinates U n f q
-  exact ⟨e ≪≫ (Scheme.Modules.overEquiv U.1).inverse.mapIso c⟩
+  exact ⟨e ≪≫ (Scheme.Modules.overEquiv U.val).inverse.mapIso c⟩
 
 end AlgebraicGeometry

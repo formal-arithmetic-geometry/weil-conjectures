@@ -157,18 +157,18 @@ def CoefficientTensorUncurryModel
         (J := J) (R := A)))
     (M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
-    (φ : P.1 ⟶ homComplex.{c, v, max c v u, max c v u} (R := A) L.1
+    (φ : P.obj ⟶ homComplex.{c, v, max c v u, max c v u} (R := A) L.obj
         ((coefficientHomResolution.{u, c, v} J A).obj M)),
-    ∃ ψ : (coefficientTotalTensor.{u, c, v} J A).obj (P.1, L.1) ⟶
+    ∃ ψ : (coefficientTotalTensor.{u, c, v} J A).obj (P.obj, L.obj) ⟶
         (coefficientHomResolution.{u, c, v} J A).obj M,
       ((∀ (p q k : ℤ) (h : p + q = k) (h' : q + p = k) (U : Cᵒᵖ)
-        (x : (P.1.X p).val.obj U) (y : (L.1.X q).val.obj U),
-        (ψ.f k).val.app U (coefficientTensorGenerator.{u, c, v} J A P.1 L.1 p q k h U x y) =
-          coefficientHomSectionEvaluation.{u, c, v} J A P.1 L.1 M φ p q k h' U x y) ∧
+        (x : (P.obj.X p).val.obj U) (y : (L.obj.X q).val.obj U),
+        (ψ.f k).val.app U (coefficientTensorGenerator.{u, c, v} J A P.obj L.obj p q k h U x y) =
+          coefficientHomSectionEvaluation.{u, c, v} J A P.obj L.obj M φ p q k h' U x y) ∧
       comparison.hom.app (P, L) ≫
-        (S.transpose (DerivedCategory.Q.obj P.1) (DerivedCategory.Q.obj L.1)
+        (S.transpose (DerivedCategory.Q.obj P.obj) (DerivedCategory.Q.obj L.obj)
           (DerivedCategory.Q.obj M)).symm
-            (DerivedCategory.Q.map φ ≫ (coefficientHomResolutionIso.{u, c, v, w} J A L.1 M).inv) =
+            (DerivedCategory.Q.map φ ≫ (coefficientHomResolutionIso.{u, c, v, w} J A L.obj M).inv) =
         DerivedCategory.Q.map ψ ≫ coefficientHomResolutionInverse.{u, c, v, w} J A M)
 
 -- Elaborate the representative tensor-Hom square with independent site universes.

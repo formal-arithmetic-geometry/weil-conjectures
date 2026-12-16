@@ -77,10 +77,11 @@ noncomputable def ofLinearEquiv : MatrixComplex r S where
   d i := LinearMap.toMatrix'
     ((e (i + 1)).toLinearMap ∘ₗ (N.d i (i + 1)).hom ∘ₗ (e i).symm.toLinearMap)
   d_mul_d i := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix', map_zero]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix',
+      Matrix.mulVecLin_zero]
     refine LinearMap.ext fun v ↦ ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.zero_apply]
     rw [← LinearMap.comp_apply (N.d (i + 1) (i + 1 + 1)).hom, ← ModuleCat.hom_comp,
       N.d_comp_d, ModuleCat.hom_zero, LinearMap.zero_apply, map_zero]
@@ -88,7 +89,7 @@ noncomputable def ofLinearEquiv : MatrixComplex r S where
 /-- The matrices of `MatrixComplex.ofLinearEquiv` represent the differentials. -/
 lemma ofLinearEquiv_d_mulVec (i : ℤ) (x : N.X i) :
     ((ofLinearEquiv N e).d i).mulVec (e i x) = e (i + 1) ((N.d i (i + 1)).hom x) := by
-  rw [← Matrix.toLin'_apply, ofLinearEquiv, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, ofLinearEquiv, LinearMap.mulVecLin_toMatrix']
   simp
 
 /-- A complex `N` is isomorphic to the matrix complex obtained from identifications of its

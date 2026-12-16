@@ -181,7 +181,7 @@ theorem exists_minimal_graded_presentation (k : Type u) [Field k]
     have hi : iSupIndep A := by
       intro j
       have hd : Disjoint (Finsupp.supported k k {z | δ z = j})
-          (⨆ l : {l : ℤ // l ≠ j}, Finsupp.supported k k {z | δ z = l.1}) := by
+          (⨆ l : {l : ℤ // l ≠ j}, Finsupp.supported k k {z | δ z = l.val}) := by
         rw [← Finsupp.supported_iUnion]
         apply Finsupp.disjoint_supported_supported
         apply Set.disjoint_left.mpr
@@ -228,7 +228,7 @@ theorem exists_minimal_graded_presentation (k : Type u) [Field k]
       s • x ∈ shiftedGrade e ((n : ℤ) + j) := by
     apply (mem_shiftedGrade _ _ _).mpr
     intro a t ht
-    rw [Finsupp.smul_apply, smul_eq_mul] at ht
+    rw [smul_apply, smul_eq_mul] at ht
     rcases shiftedGrade_coefficient hx a with hz | ⟨m, hm, he⟩
     · simp [hz] at ht
     · have hmul := (hs : s.IsHomogeneous n).mul hm

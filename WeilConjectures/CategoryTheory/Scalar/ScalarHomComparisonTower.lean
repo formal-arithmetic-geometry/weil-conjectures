@@ -315,7 +315,7 @@ private theorem scalarBaseChangeHom_identity
     conv_lhs => rw [← Category.assoc, hid]
     simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_app]
     rw [← S.tensor.map_comp]
-    simp
+    simp [← prod_id]
   apply (S.transpose _ P Q).symm.injective
   rw [scalarUncurry_post, scalarBaseChangeHom_beta, scalarUncurry]
   have hn := u.hom.naturality (S.evaluation P Q)

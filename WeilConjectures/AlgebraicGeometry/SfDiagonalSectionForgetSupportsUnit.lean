@@ -28,8 +28,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Etale.SfP1Transport
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local irreducible] DerivedCategory HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions Functor.rightDerivedFunctor
@@ -314,12 +314,12 @@ private theorem diagonalUnit_eq (A : Type (u + 1)) [CommRing A] [Finite A]
         properRouteCompIso A (TraceDiagonalDatum.diagonal f) (projection f a) (𝟙 X) h).hom.app
           (derivedTensorUnit (ModuleCat.{u + 1} A) X) := by
   cases a
-  · unfold diagonalUnit projection
+  · unfold diagonalUnit
     dsimp only
     unfold SfDiagonalKernel.diagonalFirst properRouteCompIso
     erw [← shriek_congr_symm]
     rfl
-  · unfold diagonalUnit projection
+  · unfold diagonalUnit
     dsimp only
     unfold TraceDiagonalDatum.idIsoDiagonalSnd properRouteCompIso
     erw [← shriek_congr_symm]

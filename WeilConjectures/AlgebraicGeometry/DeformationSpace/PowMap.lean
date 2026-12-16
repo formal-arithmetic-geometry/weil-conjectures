@@ -268,16 +268,16 @@ instance isIso_quotientPolynomialSpecToDeformationSpace_bot :
 variable (I) in
 /-- `I` maps to the zero ideal of `V(I)`, chart by chart. -/
 lemma siteIdeal_map_appLE_subschemeι_le_bot ⦃U' : I.subscheme.AffineZariskiSite⦄
-    ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ I.subschemeι ⁻¹ᵁ U.1) :
-    (I.siteIdeal U).map (I.subschemeι.appLE U.1 U'.1 hU).hom ≤
+    ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ I.subschemeι ⁻¹ᵁ U.val) :
+    (I.siteIdeal U).map (I.subschemeι.appLE U.val U'.val hU).hom ≤
       (⊥ : I.subscheme.IdealSheafData).siteIdeal U' :=
   siteIdeal_map_appLE_le_of_le_map I.le_map_bot_subschemeι hU
 
 /-- The relative affine line of `V(I) ⊆ X`, as the relative spectrum of `(𝒪_X / I)[t]` over `X`,
 is the base change of the one over `V(I)`, chart by chart. -/
 lemma isPushout_quotientPolynomialPullbackData_subschemeι {U' : I.subscheme.AffineZariskiSite}
-    {U : X.AffineZariskiSite} (hU : U'.1 ≤ I.subschemeι ⁻¹ᵁ U.1) :
-    IsPushout (I.subschemeι.appLE U.1 U'.1 hU) (I.toQuotientPolynomialAlgebra.app (op U))
+    {U : X.AffineZariskiSite} (hU : U'.val ≤ I.subschemeι ⁻¹ᵁ U.val) :
+    IsPushout (I.subschemeι.appLE U.val U'.val hU) (I.toQuotientPolynomialAlgebra.app (op U))
       ((⊥ : I.subscheme.IdealSheafData).toQuotientPolynomialAlgebra.app (op U'))
       ((quotientPolynomialPullbackData I.subschemeι I ⊥
         I.siteIdeal_map_appLE_subschemeι_le_bot).map hU) :=

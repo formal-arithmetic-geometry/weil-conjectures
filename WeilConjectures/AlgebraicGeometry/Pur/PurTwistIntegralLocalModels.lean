@@ -53,11 +53,10 @@ private noncomputable def pushoutModuleEquiv
     change x • a y • z = a y • x • z
     rw [← mul_smul, mul_comm, mul_smul]⟩
   let e : R ⊗[A] B ≃ₐ[R] T :=
-    { __ := (Algebra.TensorProduct.comm A R B).toRingEquiv.trans q
-      commutes' := by
-        intro r
-        change q (1 ⊗ₜ[A] r) = c r
-        rw [hq, map_one, one_mul] }
+    .ofCommutes ((Algebra.TensorProduct.comm A R B).toRingEquiv.trans q) <| by
+      intro r
+      change q (1 ⊗ₜ[A] r) = c r
+      rw [hq, map_one, one_mul]
   exact (((TensorProduct.AlgebraTensorModule.cancelBaseChange A R R M B).symm.trans
     (TensorProduct.comm R M (R ⊗[A] B))).restrictScalars A).toAddEquiv.symm.trans
     (TensorProduct.comm A B M).toAddEquiv.symm |>.symm.trans

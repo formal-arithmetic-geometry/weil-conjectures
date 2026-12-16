@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Abelian.Exact
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Comparing two cohomology theories by dimension shifting

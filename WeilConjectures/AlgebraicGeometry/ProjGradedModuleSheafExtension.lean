@@ -75,18 +75,18 @@ private theorem ringRestriction
   apply HomogeneousLocalization.val_injective
   change
     (((ProjectiveSpectrum.Proj.awayToSection 𝒜 f.val.1).hom r).val
-      ⟨x.1, i x.2⟩).val =
+      ⟨x.val, i x.property⟩).val =
     (((ProjectiveSpectrum.Proj.awayToSection 𝒜 g.val.1).hom (rhoS f g i r)).val x).val
   erw [ProjectiveSpectrum.Proj.awayToSection_apply,
     ProjectiveSpectrum.Proj.awayToSection_apply, hr]
-  let pf : Localization.Away f.val.1 →+* Localization T[x.1] :=
+  let pf : Localization.Away f.val.1 →+* Localization T[x.val] :=
     IsLocalization.map (M := Submonoid.powers f.val.1)
-    (T := T[x.1]) (Localization T[x.1]) (RingHom.id S)
-    (Submonoid.powers_le.mpr (i x.2))
-  let pg : Localization.Away g.val.1 →+* Localization T[x.1] :=
+    (T := T[x.val]) (Localization T[x.val]) (RingHom.id S)
+    (Submonoid.powers_le.mpr (i x.property))
+  let pg : Localization.Away g.val.1 →+* Localization T[x.val] :=
     IsLocalization.map (M := Submonoid.powers g.val.1)
-    (T := T[x.1]) (Localization T[x.1]) (RingHom.id S)
-    (Submonoid.powers_le.mpr x.2)
+    (T := T[x.val]) (Localization T[x.val]) (RingHom.id S)
+    (Submonoid.powers_le.mpr x.property)
   have he : pf = pg.comp l := by
     apply IsLocalization.ringHom_ext (Submonoid.powers f.val.1)
     ext a

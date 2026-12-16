@@ -31,7 +31,7 @@ theorem integralLatticePair_localMatrix (X : Scheme.{u})
     (L : SheafOfModules.{u + 1} (latticeModuleRing X K))
     (U : X.ProEt) (n : ℕ) (e : L.over U ≅ latticeFreeSheaf X K U n)
     (V : X.ProEt) (f : V ⟶ U)
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       L V) :
     ∃ S : Sieve V, S ∈ Scheme.ProEt.topology X V ∧
       ∀ (W : X.ProEt) (a : W ⟶ V), S a →

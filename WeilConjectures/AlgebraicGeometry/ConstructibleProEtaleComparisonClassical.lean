@@ -57,7 +57,7 @@ theorem constructibleComparison_classical (X : Scheme.{u})
     (fun x : X ↦ (U x : Set X)) (fun x ↦ (U x).isOpen) (fun x _ ↦
       Set.mem_iUnion.mpr ⟨x, hxU x⟩)
   let e : Fin s.card ≃ s := (Fintype.equivFinOfCardEq (by simp)).symm
-  let w (a : Fin s.card) : X := (e a).1
+  let w (a : Fin s.card) : X := (e a).val
   have coverU : (⋃ a : Fin s.card, (U (w a) : Set X)) = Set.univ := by
     apply Set.eq_univ_of_forall
     intro x

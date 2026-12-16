@@ -74,7 +74,7 @@ private lemma powerSeries_variables_pow_germs
     have hzero' : (z ∣_ V).app ⊤ (r (MvPowerSeries.X i)) = 0 := by
       exact hzero
     rw [hzero', map_zero]
-  exact (le_trans (pow_le_pow_left' hI n) (Ideal.le_comap_pow g n)) hb
+  exact (le_trans (pow_le_pow_left hI n) (Ideal.le_comap_pow g n)) hb
 
 /-- Every section has a unique power series with the same restrictions to all
 infinitesimal neighbourhoods of the punctured zero section. -/

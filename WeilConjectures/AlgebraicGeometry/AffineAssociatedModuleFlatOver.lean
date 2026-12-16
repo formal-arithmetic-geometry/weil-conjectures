@@ -34,29 +34,29 @@ theorem flatOver_affineAssociatedModule (T : Scheme.{u}) [IsAffine T]
   let := hM
   let F := (Modules.pullback T.toSpecΓ).obj ((tilde.functor Γ(T, ⊤)).obj M)
   -- Compute sections through the affine chart of U, preserving the Γ(T, U)-action.
-  have hsections (U : T.affineOpens) : Module.Flat Γ(T, U.1) Γ(F, U.1) := by
-    let φ := T.presheaf.map U.1.leTop.op
-    let : Algebra Γ(T, ⊤) Γ(T, U.1) := φ.hom.toAlgebra
-    let e : F.restrict U.2.fromSpec ≅
+  have hsections (U : T.affineOpens) : Module.Flat Γ(T, U.val) Γ(F, U.val) := by
+    let φ := T.presheaf.map U.val.leTop.op
+    let : Algebra Γ(T, ⊤) Γ(T, U.val) := φ.hom.toAlgebra
+    let e : F.restrict U.property.fromSpec ≅
         (pullback (Spec.map φ)).obj (tilde M) :=
-      (restrictFunctorIsoPullback U.2.fromSpec).app F ≪≫
-        (pullbackComp U.2.fromSpec T.toSpecΓ).app (tilde M) ≪≫
-        (pullbackCongr U.2.fromSpec_toSpecΓ).app (tilde M)
+      (restrictFunctorIsoPullback U.property.fromSpec).app F ≪≫
+        (pullbackComp U.property.fromSpec T.toSpecΓ).app (tilde M) ≪≫
+        (pullbackCongr U.property.fromSpec_toSpecΓ).app (tilde M)
     let eΓ := (moduleSpecΓFunctor.mapIso e).toLinearEquiv
-    let e₀ := ModuleCat.tensorEquivExtendScalars Γ(T, ⊤) Γ(T, U.1) M
+    let e₀ := ModuleCat.tensorEquivExtendScalars Γ(T, ⊤) Γ(T, U.val) M
     let e₁ := tildePullbackΓEquiv φ M
-    let e₂ := sectionsRestrictFromSpecLinearEquiv F U.2
+    let e₂ := sectionsRestrictFromSpecLinearEquiv F U.property
     exact Module.Flat.of_linearEquiv (e₀ ≪≫ₗ e₁ ≪≫ₗ eΓ.symm ≪≫ₗ e₂).symm
   -- Restriction between affine opens is flat; compose the two flat module structures.
   intro V U e
-  let := ((𝟙 T : T ⟶ T).appLE V.1 U.1 e).hom.toAlgebra
-  have : Module.Flat Γ(T, V.1) Γ(T, U.1) :=
+  let := ((𝟙 T : T ⟶ T).appLE V.val U.val e).hom.toAlgebra
+  have : Module.Flat Γ(T, V.val) Γ(T, U.val) :=
     HasRingHomProperty.appLE @Flat (𝟙 T) inferInstance V U e
   have := hsections U
-  let : Module Γ(T, V.1) Γ(F, U.1) :=
-    Module.compHom _ ((𝟙 T : T ⟶ T).appLE V.1 U.1 e).hom
-  have : IsScalarTower Γ(T, V.1) Γ(T, U.1) Γ(F, U.1) :=
+  let : Module Γ(T, V.val) Γ(F, U.val) :=
+    Module.compHom _ ((𝟙 T : T ⟶ T).appLE V.val U.val e).hom
+  have : IsScalarTower Γ(T, V.val) Γ(T, U.val) Γ(F, U.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  exact Module.Flat.trans Γ(T, V.1) Γ(T, U.1) Γ(F, U.1)
+  exact Module.Flat.trans Γ(T, V.val) Γ(T, U.val) Γ(F, U.val)
 
 end AlgebraicGeometry.Scheme.Modules

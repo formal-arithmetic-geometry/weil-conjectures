@@ -65,7 +65,7 @@ lemma polyToChartBasicOpen_C (i : ULift.{u} (Fin 2)) (g : k[X]) (c : k) :
     polyToChartBasicOpen k i g (C c) =
       (ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).specStructureMap _ c := by
   rw [polyToChartBasicOpen, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
+    RingHom.coe_coe, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
     Polynomial.eval₂_C, presheaf_map_chartConst]
   rfl
 
@@ -84,7 +84,7 @@ theorem isLocalization_chartBasicOpen (i : ULift.{u} (Fin 2)) (g : k[X]) :
 /-- **The opens `Dᵢ(g)`, `g ≠ 0`, form a basis of the topology of `ℙ¹_k`.** -/
 theorem isBasis_chartBasicOpen :
     Opens.IsBasis (Set.range fun a : (Σ _ : ULift.{u} (Fin 2), {g : k[X] // g ≠ 0}) ↦
-      chartBasicOpen k a.1 a.2.1) := by
+      chartBasicOpen k a.1 a.2.val) := by
   refine Opens.isBasis_iff_nbhd.2 fun {U x} hx ↦ ?_
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp ((iSup_chart k).ge (Set.mem_univ x))
   obtain ⟨f, hfU, hxf⟩ := (isAffineOpen_chart k (Set.singleton_nonempty i)).exists_basicOpen_le
@@ -108,7 +108,7 @@ lemma isFreeGenerator_sectionsD_coord (i : ULift.{u} (Fin 2)) :
       (coord k (i := i) (j := other i))) := by
   have hs : ((sign i : Γ(ProjectiveLine (Spec (.of k)), chart k {i}))) * (sign i : _) = 1 := by
     rw [← Int.cast_mul, sign_mul_self, Int.cast_one]
-  have h : (⟨_, _, hs, hs⟩ : Γ(ProjectiveLine (Spec (.of k)), chart k {i})ˣ).1 • omegaGen k i =
+  have h : (⟨_, _, hs, hs⟩ : Γ(ProjectiveLine (Spec (.of k)), chart k {i})ˣ).val • omegaGen k i =
       (ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).sectionsD _
         (coord k (i := i) (j := other i)) := by
     rw [omegaGen, Int.cast_smul_eq_zsmul, smul_smul, sign_mul_self, one_smul]
@@ -121,7 +121,7 @@ theorem isFreeGenerator_sectionsD_polyToChartBasicOpen_X (i : ULift.{u} (Fin 2))
     IsFreeGenerator ((ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).sectionsD _
       (polyToChartBasicOpen k i g X)) := by
   rw [polyToChartBasicOpen, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
+    RingHom.coe_coe, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
     Polynomial.eval₂_X, Scheme.Hom.sectionsD_map]
   exact (isFreeGenerator_sectionsD_coord k i).map _
 

@@ -202,14 +202,14 @@ supported restriction `ρ_{a,b}`, read in `D(𝒪_E)`. -/
 def HasIntegralReductionModel [IsAlgClosed k] (M : Etale.CurveLocalModel k)
     (E : FiniteIntermediateField ℓ) {A B : Dᵇc((point k).left)⟦Profinite.padicAlgClRingObj ℓ⟧}
     (ρ : A ⟶ B) : Prop :=
-  ∃ (A₀ B₀ : DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (PadicAlgCl.integers ℓ E.1))))
+  ∃ (A₀ B₀ : DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (PadicAlgCl.integers ℓ E.val))))
     (f₀ : A₀ ⟶ B₀),
     A₀.IsPerfect ∧ B₀.IsPerfect ∧
     Nonempty (Arrow.mk ((pointFiberFunctor ℓ k).map ρ) ≅
-      Arrow.mk ((ModuleCat.derivedExtendScalars (PadicAlgCl.integersToULift.{u} ℓ E.1)
-        (PadicAlgCl.flat_integersToULift ℓ E.1)).map f₀)) ∧
+      Arrow.mk ((ModuleCat.derivedExtendScalars (PadicAlgCl.integersToULift.{u} ℓ E.val)
+        (PadicAlgCl.flat_integersToULift ℓ E.val)).map f₀)) ∧
     ∀ n : ℕ, ∃ (D : M.CoefficientDatum ℓ)
-      (φ : Shrink.{u + 1} (PadicAlgCl.integers ℓ E.1) →+* D.Λ)
+      (φ : Shrink.{u + 1} (PadicAlgCl.integers ℓ E.val) →+* D.Λ)
       (πA : A₀ ⟶ (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.source)
       (πB : B₀ ⟶ (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.target)
       (δ : (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.target ⟶ B₀⟦(1 : ℤ)⟧),
@@ -229,7 +229,7 @@ lemma eq_zero_of_hasIntegralReductionModel [IsAlgClosed k] {M : Etale.CurveLocal
   obtain ⟨A₀, B₀, f₀, hA, hB, ⟨eArr⟩, hred⟩ := H
   have hf₀ : f₀ = 0 := by
     refine DerivedCategory.IsPerfect.eq_zero_of_forall_eq_pow_smul hA hB
-      (PadicAlgCl.natCast_mem_maximalIdeal_shrink ℓ E.1) fun n ↦ ?_
+      (PadicAlgCl.natCast_mem_maximalIdeal_shrink ℓ E.val) fun n ↦ ?_
     have hn := hred n
     obtain ⟨D, hn⟩ := hn
     obtain ⟨φ, hn⟩ := hn

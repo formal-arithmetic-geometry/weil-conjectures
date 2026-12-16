@@ -419,7 +419,7 @@ private theorem comparisonCocone_isColimit {X : Scheme.{u}}
     (ModuleCat.{u + 1} Λ) F D c hc
   let η := (ProEtale.comparisonAdjunction (ModuleCat.{u + 1} Λ) X).unit.app F
   let e := asIso (Functor.whiskerLeft D.op η.hom)
-  exact ⟨(IsColimit.precomposeHomEquiv e _).2 h⟩
+  exact ⟨(IsColimit.precomposeHomEquiv e _).invFun h⟩
 
 /-- The section formula for module sheaves over any fixed coefficient ring.
 The first equality is a natural isomorphism in the sheaf. The second equality says
@@ -669,7 +669,7 @@ private theorem setComparisonCocone_isColimit {X : Scheme.{u}}
     fun i ↦ setComparisonUnit_isIso X F (D.obj i.unop)
   have : IsIso (Functor.whiskerLeft D.op η.hom) := NatIso.isIso_of_isIso_app _
   let e := asIso (Functor.whiskerLeft D.op η.hom)
-  exact ⟨(IsColimit.precomposeHomEquiv e _).2 h⟩
+  exact ⟨(IsColimit.precomposeHomEquiv e _).invFun h⟩
 
 /-- The section formula for sheaves of sets.
 The first equality is a natural isomorphism in the sheaf. The second equality says
@@ -752,7 +752,7 @@ private theorem isIso_app_of_colimits {C J : Type*} [Category* C] [Category* J]
   let e : K.op ⋙ P ≅ K.op ⋙ Q := NatIso.ofComponents
     (fun i ↦ asIso (a.app (op (K.obj i.unop))))
     (fun f ↦ a.naturality (K.map f.unop).op)
-  let h := (IsColimit.precomposeHomEquiv e (Q.mapCocone c.op)).2 hQ
+  let h := (IsColimit.precomposeHomEquiv e (Q.mapCocone c.op)).invFun hQ
   have heq : a.app (op c.pt) = (hP.coconePointUniqueUpToIso h).hom := by
     apply hP.hom_ext
     intro i

@@ -37,41 +37,41 @@ lemma exists_geometricFrobenius_inv_pow_eq (L : FiniteSubfield K)
     (v w : (fiber s).obj (constantCover p L.toFiniteEtaleAlgebra)) :
     ∃ n : ℕ, ((geometricFrobenius p s L.toFiniteEtaleAlgebra)⁻¹ ^ n) v = w := by
   let A := L.toFiniteEtaleAlgebra
-  have : FiniteDimensional K L.1 := L.2
-  have : Finite L.1 := Module.finite_of_finite K
+  have : FiniteDimensional K L.val := L.property
+  have : Finite L.val := Module.finite_of_finite K
   have : Fintype K := Fintype.ofFinite K
   let _ : Algebra K Ω := (baseRingHom p s).toAlgebra
   let e := fiberConstantCoverEquiv p s A
-  let toAlg (y : (fiber s).obj (constantCover p A)) : L.1 →ₐ[K] Ω :=
-    { (e y).1 with commutes' := fun k ↦ RingHom.congr_fun (e y).2 k }
+  let toAlg (y : (fiber s).obj (constantCover p A)) : L.val →ₐ[K] Ω :=
+    { (e y).val with commutes' := fun k ↦ RingHom.congr_fun (e y).property k }
   have htoAlg : Function.Injective toAlg := fun y y' h ↦
     e.injective (Subtype.ext (RingHom.ext fun a ↦ DFunLike.congr_fun h a))
-  let d := Module.finrank K L.1
+  let d := Module.finrank K L.val
   let f : Fin d → (fiber s).obj (constantCover p A) :=
-    fun n ↦ ((geometricFrobenius p s A)⁻¹ ^ n.1) v
-  have hpow (n : ℕ) (a : L.1) :
+    fun n ↦ ((geometricFrobenius p s A)⁻¹ ^ n.val) v
+  have hpow (n : ℕ) (a : L.val) :
       toAlg (((geometricFrobenius p s A)⁻¹ ^ n) v) a = toAlg v a ^ (Nat.card K ^ n) :=
     fiberConstantCoverEquiv_geometricFrobenius_inv_pow p s A n v a
   have hf : Function.Injective f := by
     intro n m h
-    apply (FiniteField.bijective_frobeniusAlgHom_pow K L.1).1
+    apply (FiniteField.bijective_frobeniusAlgHom_pow K L.val).1
     refine DFunLike.ext _ _ fun a ↦ (toAlg v).toRingHom.injective ?_
-    have h1 := hpow n.1 a
-    have h2 := hpow m.1 a
+    have h1 := hpow n.val a
+    have h2 := hpow m.val a
     change toAlg (f n) a = _ at h1
     change toAlg (f m) a = _ at h2
     rw [h] at h1
-    change (toAlg v) ((FiniteField.frobeniusAlgHom K L.1 ^ n.1) a) =
-      (toAlg v) ((FiniteField.frobeniusAlgHom K L.1 ^ m.1) a)
+    change (toAlg v) ((FiniteField.frobeniusAlgHom K L.val ^ n.val) a) =
+      (toAlg v) ((FiniteField.frobeniusAlgHom K L.val ^ m.val) a)
     simp only [AlgHom.coe_pow, FiniteField.coe_frobeniusAlgHom, pow_iterate, map_pow]
     rw [← Nat.card_eq_fintype_card, ← h1.symm.trans h2]
   have hcard : Nat.card ((fiber s).obj (constantCover p A)) ≤ Nat.card (Fin d) := by
     rw [Nat.card_fin]
-    calc Nat.card ((fiber s).obj (constantCover p A)) ≤ Nat.card (L.1 →ₐ[K] Ω) :=
+    calc Nat.card ((fiber s).obj (constantCover p A)) ≤ Nat.card (L.val →ₐ[K] Ω) :=
           Nat.card_le_card_of_injective _ htoAlg
-      _ ≤ d := card_algHom_le_finrank K L.1 Ω
+      _ ≤ d := card_algHom_le_finrank K L.val Ω
   obtain ⟨n, hn⟩ := (hf.bijective_of_nat_card_le hcard).2 w
-  exact ⟨n.1, hn⟩
+  exact ⟨n.val, hn⟩
 
 section Dense
 

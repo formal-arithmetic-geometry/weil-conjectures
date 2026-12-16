@@ -79,7 +79,7 @@ structure UniversalCovers where
   points of the fibre at `y`, through `ỹ`. -/
   bijective_fiber (y : Spec (.of (AlgebraicClosure Ω)) ⟶ Y) (P : Y.FiniteEtale) :
     Function.Bijective fun f : {f : cover y ⟶ P.obj.left // f ≫ P.obj.hom = proj y} ↦
-      fiberMk y P (pt y ≫ f.1) (by rw [Category.assoc, f.2, pt_proj])
+      fiberMk y P (pt y ≫ f.val) (by rw [Category.assoc, f.property, pt_proj])
   /-- The transport `Ỹ_y ≅ Ỹ_z` along a path `τ : F_y ≅ F_z`. -/
   transport {y z : Spec (.of (AlgebraicClosure Ω)) ⟶ Y} (τ : fiber y ≅ fiber z) :
     cover y ≅ cover z

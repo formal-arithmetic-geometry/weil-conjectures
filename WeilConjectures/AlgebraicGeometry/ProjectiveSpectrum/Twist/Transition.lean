@@ -39,7 +39,7 @@ lemma map_awayToSection_smul_twistPowSection_one (hf : f ∈ 𝒜 1) (hg : g ∈
       (twist 𝒜 1).presheaf.map (homOfLE hWf).op (twistPowSection 1 hf) := by
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   have h3 := ProjectiveSpectrum.Proj.awayToSection_apply 𝒜 g (Away.mk 𝒜 hg 1 f hf')
-    ⟨x.1, hWg x.2⟩
+    ⟨x.val, hWg x.property⟩
   rw [coe_twist_smul_apply, twist_presheaf_map_apply, twist_presheaf_map_apply,
     val_twistPowSection_apply, val_twistPowSection_apply]
   refine (congrArg (· * _) h3).trans ?_
@@ -62,20 +62,20 @@ lemma map_twistPowSection_zero (hf : f ∈ 𝒜 1) (hg : g ∈ 𝒜 1) {W : (Pro
 `fᵐ = uᵐ • gᵐ` as sections of `𝒪(m)` on `W`, for every `m : ℤ`. -/
 lemma zpow_smul_map_twistPowSection (hf : f ∈ 𝒜 1) (hg : g ∈ 𝒜 1) {W : (Proj 𝒜).Opens}
     (hWf : W ≤ Proj.basicOpen 𝒜 f) (hWg : W ≤ Proj.basicOpen 𝒜 g) (u : Γ(Proj 𝒜, W)ˣ)
-    (hu : u.1 • (twist 𝒜 1).presheaf.map (homOfLE hWg).op (twistPowSection 1 hg) =
+    (hu : u.val • (twist 𝒜 1).presheaf.map (homOfLE hWg).op (twistPowSection 1 hg) =
       (twist 𝒜 1).presheaf.map (homOfLE hWf).op (twistPowSection 1 hf)) (m : ℤ) :
-    (u ^ m).1 • (twist 𝒜 m).presheaf.map (homOfLE hWg).op (twistPowSection m hg) =
+    (u ^ m).val • (twist 𝒜 m).presheaf.map (homOfLE hWg).op (twistPowSection m hg) =
       (twist 𝒜 m).presheaf.map (homOfLE hWf).op (twistPowSection m hf) := by
   have h0 := map_twistPowSection_zero hf hg hWf hWg
-  have hneg : (u⁻¹).1 • (twist 𝒜 (-1)).presheaf.map (homOfLE hWg).op
+  have hneg : (u⁻¹).val • (twist 𝒜 (-1)).presheaf.map (homOfLE hWg).op
       (twistPowSection (-1) hg) =
       (twist 𝒜 (-1)).presheaf.map (homOfLE hWf).op (twistPowSection (-1) hf) := by
     obtain ⟨d, hd⟩ := ((isFreeGenerator_twistPowSection (-1) hg).map hWg).exists_smul_eq
       ((twist 𝒜 (-1)).presheaf.map (homOfLE hWf).op (twistPowSection (-1) hf))
     have h := twistPowSection_map_eq_mul_smul hf hg hWf hWg hu hd
-    have hud : u.1 * d = 1 := ((isFreeGenerator_twistPowSection (1 + -1) hg).map
+    have hud : u.val * d = 1 := ((isFreeGenerator_twistPowSection (1 + -1) hg).map
       hWg).smul_left_injective (h.trans (h0.symm.trans (one_smul _ _).symm))
-    obtain rfl : d = (u⁻¹).1 := (Units.inv_eq_of_mul_eq_one_right hud).symm
+    obtain rfl : d = (u⁻¹).val := (Units.inv_eq_of_mul_eq_one_right hud).symm
     exact hd
   induction m using Int.induction_on with
   | zero => rw [zpow_zero, Units.val_one, one_smul, h0]

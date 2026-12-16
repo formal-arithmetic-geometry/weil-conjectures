@@ -34,11 +34,11 @@ open PadicAlgCl
 namespace PadicAlgCl
 
 variable {l : ℕ} [Fact l.Prime] (E : FiniteIntermediateField l) {M : Type*} [AddCommGroup M]
-  [Module (integers l E.1) M]
+  [Module (integers l E.val) M]
 
 variable (M) in
 /-- The `ℓ`-power torsion submodule `{y | ∃ n, ℓⁿ • y = 0}` of an `𝒪_E`-module. -/
-def powTorsion : Submodule (integers l E.1) M where
+def powTorsion : Submodule (integers l E.val) M where
   carrier := {y | ∃ n : ℕ, l ^ n • y = 0}
   add_mem' := by
     rintro y z ⟨a, ha⟩ ⟨b, hb⟩
@@ -53,7 +53,7 @@ def powTorsion : Submodule (integers l E.1) M where
 lemma mem_powTorsion {y : M} : y ∈ powTorsion E M ↔ ∃ n : ℕ, l ^ n • y = 0 :=
   Iff.rfl
 
-variable [Module.Finite (integers l E.1) M]
+variable [Module.Finite (integers l E.val) M]
 
 include E in
 /-- An element of a finite `𝒪_E`-module which is, modulo `ℓ`-power torsion, divisible by every
@@ -74,9 +74,9 @@ include E in
 /-- The `ℓ`-power torsion of a finite `𝒪_E`-module is killed by a single power of `ℓ`. -/
 lemma exists_pow_smul_eq_zero_of_mem_powTorsion :
     ∃ N : ℕ, ∀ y : M, (∃ n : ℕ, l ^ n • y = 0) → l ^ N • y = 0 := by
-  have : IsNoetherian (integers l E.1) M := isNoetherian_of_isNoetherianRing_of_finite _ _
-  let K : ℕ →o Submodule (integers l E.1) M :=
-    ⟨fun n ↦ LinearMap.ker (((l ^ n : ℕ) : integers l E.1) • LinearMap.id), fun a b hab y hy ↦ by
+  have : IsNoetherian (integers l E.val) M := isNoetherian_of_isNoetherianRing_of_finite _ _
+  let K : ℕ →o Submodule (integers l E.val) M :=
+    ⟨fun n ↦ LinearMap.ker (((l ^ n : ℕ) : integers l E.val) • LinearMap.id), fun a b hab y hy ↦ by
       obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hab
       simp only [LinearMap.mem_ker, LinearMap.smul_apply, LinearMap.id_apply] at hy ⊢
       rw [pow_add, Nat.cast_mul, mul_comm, mul_smul, hy, smul_zero]⟩
@@ -84,16 +84,16 @@ lemma exists_pow_smul_eq_zero_of_mem_powTorsion :
   refine ⟨N, fun y ⟨n, hn⟩ ↦ ?_⟩
   have hy : y ∈ K (max n N) := by
     obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_le (le_max_left n N)
-    change (((l ^ max n N : ℕ) : integers l E.1)) • y = 0
+    change (((l ^ max n N : ℕ) : integers l E.val)) • y = 0
     rw [Nat.cast_smul_eq_nsmul, hc, pow_add, mul_comm, mul_smul, hn, smul_zero]
   rw [← hN _ (le_max_right n N)] at hy
-  change (((l ^ N : ℕ) : integers l E.1)) • y = 0 at hy
+  change (((l ^ N : ℕ) : integers l E.val)) • y = 0 at hy
   rwa [Nat.cast_smul_eq_nsmul] at hy
 
 variable {W : Type*} [TopologicalSpace W] [TopologicalSpace M] [IsTopologicalAddGroup M]
-  [TopologicalSpace (integers l E.1)] [IsTopologicalRing (integers l E.1)]
-  [ContinuousSMul (integers l E.1) M] {V : Type*}
-  [AddCommGroup V] (ψ : C(W, M) →+ V) (act : C(W, integers l E.1) → V →+ V)
+  [TopologicalSpace (integers l E.val)] [IsTopologicalRing (integers l E.val)]
+  [ContinuousSMul (integers l E.val) M] {V : Type*}
+  [AddCommGroup V] (ψ : C(W, M) →+ V) (act : C(W, integers l E.val) → V →+ V)
 
 /-- **Semilinearity by `ℓ`-adic approximation.** Let `ψ : C(W, M) → V` be additive, `V` without
 `ℓ`-torsion, with an action of `C(W, 𝒪_E)` additive in the function, preserving the image of
@@ -101,14 +101,14 @@ variable {W : Type*} [TopologicalSpace W] [TopologicalSpace M] [IsTopologicalAdd
 `f ∈ C(W, 𝒪_E)` is congruent modulo every power of `ℓ` to a function `g` with
 `ψ(g • m) = g • ψ(m)` for all `m`, then `ψ(f • m) = f • ψ(m)` for all `f` and `m`. -/
 theorem map_smul_of_forall_exists_approx
-    (hact : ∀ (f g : C(W, integers l E.1)) (v : V), act (f + g) v = act f v + act g v)
-    (hact_nsmul : ∀ (n : ℕ) (f : C(W, integers l E.1)) (v : V), act (n • f) v = n • act f v)
+    (hact : ∀ (f g : C(W, integers l E.val)) (v : V), act (f + g) v = act f v + act g v)
+    (hact_nsmul : ∀ (n : ℕ) (f : C(W, integers l E.val)) (v : V), act (n • f) v = n • act f v)
     (hV : ∀ v : V, l • v = 0 → v = 0)
-    (hint : ∀ (f : C(W, integers l E.1)) (m : C(W, M)), ∃ e : C(W, M), act f (ψ m) = ψ e)
+    (hint : ∀ (f : C(W, integers l E.val)) (m : C(W, M)), ∃ e : C(W, M), act f (ψ m) = ψ e)
     (hker : ∀ t : C(W, M), ψ t = 0 → ∃ n : ℕ, l ^ n • t = 0)
-    (happrox : ∀ (f : C(W, integers l E.1)) (k : ℕ), ∃ g s : C(W, integers l E.1),
+    (happrox : ∀ (f : C(W, integers l E.val)) (k : ℕ), ∃ g s : C(W, integers l E.val),
       f = g + l ^ k • s ∧ ∀ m : C(W, M), ψ (g • m) = act g (ψ m))
-    (f : C(W, integers l E.1)) (m : C(W, M)) :
+    (f : C(W, integers l E.val)) (m : C(W, M)) :
     ψ (f • m) = act f (ψ m) := by
   obtain ⟨e₀, he₀⟩ := hint f m
   -- the defect is `ψ (f • m - e₀)`

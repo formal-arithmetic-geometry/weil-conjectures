@@ -102,7 +102,7 @@ theorem principal_thickening_obstruction
     exact (congrArg (e n) ha).trans ((e n).apply_symm_apply t)
   · intro n m κ h hk hh t
     change κ ≫ i n = i m at hk
-    let q := cokernel.map (i m) (i n) κ (𝟙 _) (by simpa using hk.symm)
+    let q := cokernel.map (i m) (i n) κ (𝟙 _) (by simpa using hk)
     let φ : S m ⟶ S n :=
       { τ₁ := κ
         τ₂ := 𝟙 _

@@ -125,7 +125,7 @@ theorem exists_hasDirectImageBaseChangeOnPlus_of_coordinates {n : ℕ}
     rintro _ ⟨x, rfl⟩
     rw [Opens.range_ι]
     apply le_iSup (fun p : Σ α, σ α ↦ (Uα p.1).ι ''ᵁ (t p.1 p.2 ⁻¹ᵁ V p.1 p.2)) p
-    exact ⟨(t p.1 p.2 ⁻¹ᵁ V p.1 p.2).ι x, x.2, rfl⟩
+    exact ⟨(t p.1 p.2 ⁻¹ᵁ V p.1 p.2).ι x, x.property, rfl⟩
   let a (p : Σ α, σ α) : (t p.1 p.2 ⁻¹ᵁ V p.1 p.2).toScheme ⟶ G :=
     IsOpenImmersion.lift G.ι _ (hle p)
   have ha (p : Σ α, σ α) : a p ≫ G.ι = (t p.1 p.2 ⁻¹ᵁ V p.1 p.2).ι ≫ (Uα p.1).ι :=
@@ -168,7 +168,7 @@ theorem exists_hasDirectImageBaseChangeOnPlus_of_coordinates {n : ℕ}
       ).mapDerivedCategoryPlus.obj ((_root_.DerivedCategory.Plus.singleFunctor _ 0).obj
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) (j ⁻¹ᵁ Uα p.1).ι).obj F)))) (fun p ↦ ?_)
     (fun p ↦ ?_)
-  · obtain ⟨q, hq⟩ := (TopologicalSpace.Opens.mem_iSup).1 g.2
+  · obtain ⟨q, hq⟩ := (TopologicalSpace.Opens.mem_iSup).1 g.property
     obtain ⟨y, hy, hyg⟩ := hq
     refine ⟨q, ⟨y, hy⟩, G.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, ha]

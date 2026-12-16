@@ -65,10 +65,8 @@ private theorem spec_first_order {R B : Type u} [CommRing R] [CommRing B]
   rw [he]
   simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom]
   rw [← RingHom.comap_ker]
-  change (RingHom.ker
-    (((Scheme.ΓSpecIso (.of B)).symm.commRingCatIsoToRingEquiv.toRingHom).comp φ)).comap
-      (Scheme.ΓSpecIso (.of R)).hom.hom ^ 2 = ⊥
-  rw [RingHom.ker_equiv_comp]
+  rw [RingHom.ker_comp_of_injective _ (show Function.Injective (Scheme.ΓSpecIso (.of B)).inv.hom
+    from (Scheme.ΓSpecIso (.of B)).commRingCatIsoToRingEquiv.symm.injective)]
   apply le_antisymm _ bot_le
   refine (Ideal.le_comap_pow _ 2).trans ?_
   rw [kernel_sq_zero φ h, Ideal.comap_bot_of_injective]

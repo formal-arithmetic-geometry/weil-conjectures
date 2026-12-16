@@ -119,9 +119,9 @@ theorem eq_zero_of_forall_liftQuotient_eq_zero {I : Ideal A} {J : Ideal B} {S T 
     (fun s ↦ Ideal.Quotient.liftₐ I (χ s) fun a ha ↦ (hI a).1 ha s)
     (fun t ↦ Ideal.Quotient.liftₐ J (χ' t) fun b hb ↦ (hJ b).1 hb t) (fun v hv ↦ ?_)
     (fun v hv ↦ ?_) hc
-  · induction v using Quotient.inductionOn' with | h a => ?_
+  · induction v using Quotient.inductionOn with | h a => ?_
     exact Ideal.Quotient.eq_zero_iff_mem.2 ((hI a).2 hv)
-  · induction v using Quotient.inductionOn' with | h b => ?_
+  · induction v using Quotient.inductionOn with | h b => ?_
     exact Ideal.Quotient.eq_zero_iff_mem.2 ((hJ b).2 hv)
 
 end Field
@@ -173,10 +173,12 @@ variable {K R S : Type*} [Field K] [CommRing R] [CommRing S] [Algebra K R] [Alge
 /-- If `f : R → K` and `g : S → K` are `K`-points with nilpotent ideals, then every element of
 `R ⊗[K] S` killed by the tensor product point `f ⊗ g` is nilpotent. -/
 theorem isNilpotent_of_productMap_eq_zero {f : R →ₐ[K] K} {g : S →ₐ[K] K}
-    (hf : IsNilpotent (RingHom.ker f)) (hg : IsNilpotent (RingHom.ker g)) {t : R ⊗[K] S}
+    (hf : IsNilpotent (RingHom.ker (f : R →+* K)))
+    (hg : IsNilpotent (RingHom.ker (g : S →+* K))) {t : R ⊗[K] S}
     (ht : productMap f g t = 0) : IsNilpotent t := by
-  set I₁ := (RingHom.ker f).map (includeLeft : R →ₐ[K] R ⊗[K] S)
-  set I₂ := (RingHom.ker g).map (includeRight : S →ₐ[K] R ⊗[K] S)
+  set I₁ := (RingHom.ker (f : R →+* K)).map (includeLeftRingHom : R →+* R ⊗[K] S)
+  set I₂ := (RingHom.ker (g : S →+* K)).map
+    ((includeRight : S →ₐ[K] R ⊗[K] S) : S →+* R ⊗[K] S)
   have key (t : R ⊗[K] S) : t - algebraMap K _ (productMap f g t) ∈ I₁ ⊔ I₂ := by
     induction t using TensorProduct.inductionOn with
     | add x y hx hy =>

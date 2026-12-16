@@ -43,8 +43,8 @@ noncomputable def integersSubalgebra (F : IntermediateField ℚ_[l] (PadicAlgCl 
     exact (mul_le_of_le_one_left (norm_nonneg _) ha.2).trans hb.2⟩
   add_mem' {a b} ha hb := ⟨add_mem ha.1 hb.1,
     (PadicAlgCl.isNonarchimedean l a b).trans (max_le ha.2 hb.2)⟩
-  algebraMap_mem' r := ⟨h (r : E).2, by
-    have hr : ‖algebraMap E (PadicAlgCl l) (r : E)‖₊ ≤ 1 := r.2
+  algebraMap_mem' r := ⟨h (r : E).property, by
+    have hr : ‖algebraMap E (PadicAlgCl l) (r : E)‖₊ ≤ 1 := r.property
     exact hr⟩
 
 variable {l E} in
@@ -55,12 +55,12 @@ lemma mem_integersSubalgebra {F : IntermediateField ℚ_[l] (PadicAlgCl l)} (h :
 /-- `𝒪_F` as a subalgebra of `ℚ̄_ℓ` is `PadicAlgCl.integers ℓ F`. -/
 noncomputable def integersEquivIntegersSubalgebra (F : IntermediateField ℚ_[l] (PadicAlgCl l))
     (h : E ≤ F) : integers l F ≃+* integersSubalgebra l E F h where
-  toFun x := ⟨((x : F) : PadicAlgCl l), (x : F).2, by
-    have hx : ‖algebraMap F (PadicAlgCl l) (x : F)‖₊ ≤ 1 := x.2
+  toFun x := ⟨((x : F) : PadicAlgCl l), (x : F).property, by
+    have hx : ‖algebraMap F (PadicAlgCl l) (x : F)‖₊ ≤ 1 := x.property
     exact hx⟩
-  invFun z := ⟨⟨z, z.2.1⟩, by
+  invFun z := ⟨⟨z, z.property.1⟩, by
     change ‖(z : PadicAlgCl l)‖₊ ≤ 1
-    exact z.2.2⟩
+    exact z.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -75,13 +75,13 @@ lemma integersSubalgebra_mono {F F' : IntermediateField ℚ_[l] (PadicAlgCl l)} 
 variable (l E) in
 /-- The finite extensions of `ℚ_ℓ` in `ℚ̄_ℓ` containing `E`. -/
 abbrev FiniteIntermediateFieldOver : Type :=
-  {F : FiniteIntermediateField l // E ≤ F.1}
+  {F : FiniteIntermediateField l // E ≤ F.val}
 
 variable (l E) in
 /-- The family `F ↦ 𝒪_F` over the finite extensions `F ⊇ E`. -/
 noncomputable abbrev integersSubalgebraFamily (F : FiniteIntermediateFieldOver l E) :
     Subalgebra (integers l E) (PadicAlgCl l) :=
-  integersSubalgebra l E F.1.1 F.2
+  integersSubalgebra l E F.val.val F.property
 
 lemma algebraMap_natCast_ne_zero :
     algebraMap (integers l E) (PadicAlgCl l) (l : integers l E) ≠ 0 := by
@@ -91,8 +91,9 @@ lemma algebraMap_natCast_ne_zero :
 lemma integersSubalgebraFamily_directed (F F' : FiniteIntermediateFieldOver l E) :
     ∃ F'', integersSubalgebraFamily l E F ≤ integersSubalgebraFamily l E F'' ∧
       integersSubalgebraFamily l E F' ≤ integersSubalgebraFamily l E F'' :=
-  ⟨⟨⟨F.1.1 ⊔ F'.1.1, inferInstance⟩, F.2.trans le_sup_left⟩,
-    integersSubalgebra_mono F.2 le_sup_left, integersSubalgebra_mono F'.2 le_sup_right⟩
+  ⟨⟨⟨F.val.val ⊔ F'.val.val, inferInstance⟩, F.property.trans le_sup_left⟩,
+    integersSubalgebra_mono F.property le_sup_left, integersSubalgebra_mono F'.property
+        le_sup_right⟩
 
 /-- Every element of `ℚ̄_ℓ` is `ℓ⁻ⁿ o` with `o ∈ 𝒪_F` for a finite extension `F ⊇ E`. -/
 lemma integersSubalgebraFamily_exhaustive [FiniteDimensional ℚ_[l] E] (c : PadicAlgCl l) :
@@ -102,7 +103,7 @@ lemma integersSubalgebraFamily_exhaustive [FiniteDimensional ℚ_[l] E] (c : Pad
   have : FiniteDimensional ℚ_[l] ℚ_[l]⟮c⟯ :=
     IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral c)
   let F : FiniteIntermediateFieldOver l E := ⟨⟨E ⊔ ℚ_[l]⟮c⟯, inferInstance⟩, le_sup_left⟩
-  have hcF : c ∈ F.1.1 :=
+  have hcF : c ∈ F.val.val :=
     (le_sup_right : ℚ_[l]⟮c⟯ ≤ E ⊔ ℚ_[l]⟮c⟯) (IntermediateField.mem_adjoin_simple_self _ c)
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (‖c‖ + 1) by positivity)
     (inv_prime_lt_one l)

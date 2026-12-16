@@ -217,7 +217,7 @@ theorem isRegular_genericFormalFiber_fieldModel
     have : IsDomain (MvPowerSeries (Fin d) k) := NoZeroDivisors.to_isDomain _
     let E : A ≃+* B := e.trans (MvPolynomial.isEmptyRingEquiv _ (Fin 0)).symm
     let Q : Ideal B := P.comap E.symm.toRingHom
-    have : Q.IsPrime := Ideal.comap_isPrime _ P
+    have : Q.IsPrime := Ideal.comap_isPrime P _
     have hPQ : P = Q.comap E.toRingHom := by
       ext a
       change (a ∈ P) ↔ E.symm (E a) ∈ P

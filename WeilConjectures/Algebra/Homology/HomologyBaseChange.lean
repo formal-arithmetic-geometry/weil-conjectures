@@ -47,7 +47,7 @@ noncomputable abbrev boundariesBaseChange : Submodule B (S.cyclesBaseChange B) :
 noncomputable def baseChangeCycles :
     LinearMap.ker S.g.hom →ₗ[A] S.cyclesBaseChange B where
   toFun z := ⟨(1 : B) ⊗ₜ (z : S.X₂), by
-    rw [LinearMap.mem_ker, LinearMap.baseChange_tmul, LinearMap.mem_ker.1 z.2, tmul_zero]⟩
+    rw [LinearMap.mem_ker, LinearMap.baseChange_tmul, LinearMap.mem_ker.1 z.property, tmul_zero]⟩
   map_add' x y := Subtype.ext (tmul_add _ _ _)
   map_smul' a x := Subtype.ext (tmul_smul a (1 : B) (x : S.X₂))
 
@@ -92,8 +92,8 @@ lemma bijective_homologyBaseChange_iff :
   let e₂ := (S.baseChange B).moduleCatHomologyIso.toLinearEquiv
   have h : S.homologyBaseChange B = e₂.symm.toLinearMap ∘ₗ S.homologyBaseChangeAux B ∘ₗ
       e₁.toLinearMap := rfl
-  rw [h, LinearMap.coe_comp, LinearMap.coe_comp, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
-    e₂.symm.bijective.of_comp_iff', e₁.bijective.of_comp_iff]
+  rw [h, LinearMap.coe_comp, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, e₂.symm.bijective.of_comp_iff', e₁.bijective.of_comp_iff]
   exact Iff.rfl
 
 /-- The comparison map `B ⊗[A] ker g ⟶ ker (1 ⊗ g)`. -/
@@ -142,7 +142,7 @@ theorem bijective_homologyBaseChangeAux_of_exact
   have hj' (y : S.cyclesBaseChange B) : ∃ x, S.cyclesBaseChangeMap B x = y := by
     have hy : S.g.hom.lTensor B (y : B ⊗[A] S.X₂) = 0 := by
       rw [← LinearMap.baseChange_eq_lTensor]
-      exact y.2
+      exact y.property
     obtain ⟨x, hx⟩ := (hex _).1 hy
     exact ⟨x, Subtype.ext ((coe_cyclesBaseChangeMap _ _ _).trans hx)⟩
   refine ⟨?_, ?_⟩
@@ -176,13 +176,13 @@ lemma moduleCatHomologyIso_inv_mk (T : ShortComplex (ModuleCat.{u} R))
   (T.moduleCatCyclesIso_inv_π_apply z).symm
 
 lemma iCycles_moduleCatCyclesIso_inv (T : ShortComplex (ModuleCat.{u} R))
-    (z : LinearMap.ker T.g.hom) : T.iCycles.hom (T.moduleCatCyclesIso.inv.hom z) = z.1 :=
+    (z : LinearMap.ker T.g.hom) : T.iCycles.hom (T.moduleCatCyclesIso.inv.hom z) = z.val :=
   T.moduleCatCyclesIso_inv_iCycles_apply z
 
 lemma mem_ker_τ₂ {T₁ T₂ : ShortComplex (ModuleCat.{u} R)} (ψ : T₁ ⟶ T₂)
-    (z : LinearMap.ker T₁.g.hom) : ψ.τ₂.hom z.1 ∈ LinearMap.ker T₂.g.hom := by
-  have h := congr($(ψ.comm₂₃).hom z.1)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.mem_ker.1 z.2,
+    (z : LinearMap.ker T₁.g.hom) : ψ.τ₂.hom z.val ∈ LinearMap.ker T₂.g.hom := by
+  have h := congr($(ψ.comm₂₃).hom z.val)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.mem_ker.1 z.property,
     map_zero] at h
   exact LinearMap.mem_ker.2 h
 

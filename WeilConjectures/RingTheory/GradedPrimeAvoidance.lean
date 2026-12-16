@@ -40,7 +40,7 @@ private theorem exists_homogeneous_mem_notMem
     (𝒜 : ℕ → σ) [GradedRing 𝒜] (I J : HomogeneousIdeal 𝒜) (hIJ : ¬ I ≤ J) :
     ∃ n : ℕ, ∃ x : A, x ∈ 𝒜 n ∧ x ∈ I ∧ x ∉ J := by
   classical
-  obtain ⟨a, ha, haj⟩ := IsConcreteLE.not_le_iff_exists.mp hIJ
+  obtain ⟨a, ha, haj⟩ := not_le_iff_exists_mem_notMem.mp hIJ
   have h : ∃ n, (DirectSum.decompose 𝒜 a n : A) ∉ J := by
     by_contra! h
     exact haj (J.isHomogeneous.mem_iff.mpr h)
@@ -84,11 +84,11 @@ private theorem exists_positive_homogeneous_mem_notMem_finset
       · exact h ▸ hgp
       · exact hgs q (Finset.mem_erase.mpr ⟨h, hq⟩)
     rw [not_not] at hgp
-    have hx (q : s.erase p) : ∃ e, ∃ a ∈ 𝒜 e, a ∈ q.1 ∧ a ∉ p := by
-      have hle : ¬ q.1 ≤ p := fun hle ↦
-        (Finset.mem_erase.mp q.2).1
-          (le_antisymm hle (hpmin.2 (Finset.mem_erase.mp q.2).2 hle))
-      exact exists_homogeneous_mem_notMem 𝒜 q.1 p hle
+    have hx (q : s.erase p) : ∃ e, ∃ a ∈ 𝒜 e, a ∈ q.val ∧ a ∉ p := by
+      have hle : ¬ q.val ≤ p := fun hle ↦
+        (Finset.mem_erase.mp q.property).1
+          (le_antisymm hle (hpmin.2 (Finset.mem_erase.mp q.property).2 hle))
+      exact exists_homogeneous_mem_notMem 𝒜 q.val p hle
     choose e a ha haq hap using hx
     obtain ⟨e₀, he₀, a₀, ha₀, ha₀i, ha₀p⟩ :=
       exists_positive_homogeneous_mem_notMem 𝒜 I p hI (hIp p hps)
@@ -102,7 +102,7 @@ private theorem exists_positive_homogeneous_mem_notMem_finset
       push Not
       exact fun q _ ↦ hap q
     have hyi : y ∈ I := I.toIdeal.mul_mem_right _ ha₀i
-    have hyq (q : s.erase p) : y ∈ q.1 :=
+    have hyq (q : s.erase p) : y ∈ q.val :=
       Ideal.mul_mem_left _ _ (Ideal.mem_of_dvd _
         (Finset.dvd_prod_of_mem _ (Finset.mem_attach _ q)) (haq q))
     have hE : 0 < E := lt_of_lt_of_le he₀ (Nat.le_add_right _ _)

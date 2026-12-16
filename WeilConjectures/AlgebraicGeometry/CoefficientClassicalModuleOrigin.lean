@@ -227,7 +227,7 @@ private theorem isoAtColimit {C J D : Type*} [Category* C] [Category* J]
   let e : K.op ⋙ F ≅ K.op ⋙ G := NatIso.ofComponents
     (fun i ↦ asIso (a.app (op (K.obj i.unop))))
     (fun f ↦ a.naturality (K.map f.unop).op)
-  let h := (IsColimit.precomposeHomEquiv e (G.mapCocone c.op)).2 hG
+  let h := (IsColimit.precomposeHomEquiv e (G.mapCocone c.op)).invFun hG
   have heq : a.app (op c.pt) = (hF.coconePointUniqueUpToIso h).hom := by
     apply hF.hom_ext
     intro i

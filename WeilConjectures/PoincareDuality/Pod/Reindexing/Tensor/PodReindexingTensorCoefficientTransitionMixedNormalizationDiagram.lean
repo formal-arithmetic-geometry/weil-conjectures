@@ -293,8 +293,7 @@ theorem podTensorMixedRepresentativeNormalizationDiagram
     ObjectProperty.isoMk_hom,
     ObjectProperty.lift,
     ObjectProperty.homMk_hom,
-    CategoryTheory.prod_comp_fst,
-    CategoryTheory.prod_comp_snd,
+    CategoryTheory.prod_comp,
     Iso.app_hom,
     Functor.mapIso_hom]
   simpa only [prod_comp, Functor.comp_map, Category.assoc] using hh

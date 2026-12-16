@@ -304,7 +304,7 @@ theorem integralScalarQuotientMap_transition (n : ℕ) :
         (Padic.coefficientExtensionTransition l E (n + 1)) := by
   apply RingHom.ext
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h x => rfl
 
 variable (Y : AlgebraicGeometry.Scheme.{t})
@@ -549,7 +549,7 @@ private theorem integralScalarQuotientSheafMap_transition (n : ℕ) :
   intro x
   cases x with
   | up x =>
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
 
 private theorem integralScalarRho_transition (n : ℕ) :

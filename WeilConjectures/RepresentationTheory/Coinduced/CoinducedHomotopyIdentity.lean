@@ -115,11 +115,12 @@ private theorem coinducedDifferential_apply
   simp only [coinducedDifferential, coinducedLeadingLinearMap, Int.reduceNeg,
     LinearMap.add_apply, LinearMap.coe_mk, AddHom.coe_mk, coinducedLeading,
     curryLocallyConstant, LocallyConstant.coe_mk, LinearMap.coe_sum, LinearMap.coe_smul,
-    Finset.sum_apply, Pi.smul_apply, LocallyConstant.coe_add, Pi.add_apply, add_right_inj]
+    Finset.sum_apply, Pi.smul_apply, FunLike.coe_add, Pi.add_apply, add_right_inj]
   have sum_eval (s : Finset (Fin (n + 1)))
       (f : Fin (n + 1) → LocallyConstant (Fin (n + 1) → G) (LocallyConstant G V)) :
       (∑ i ∈ s, f i) g x = ∑ i ∈ s, f i g x :=
-    map_sum ((LocallyConstant.evalₗ A x).comp (LocallyConstant.evalₗ A g)) f s
+    map_sum ((FunLike.evalLinearMap A (LocallyConstant G V) x).comp
+      (FunLike.evalLinearMap A (LocallyConstant (Fin (n + 1) → G) (LocallyConstant G V)) g)) f s
   rw [sum_eval]
   rfl
 

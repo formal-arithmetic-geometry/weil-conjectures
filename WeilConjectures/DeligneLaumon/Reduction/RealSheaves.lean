@@ -157,7 +157,7 @@ theorem isMixedOfWeightsAtMost_of_isEmpty {X : Scheme.{u}} [X.Over (Spec (CommRi
   ⟨1, ![0, F], fun i ↦ Fin.cases (0 : (0 : WeilSheaf k₀ l X) ⟶ F) (fun j ↦ j.elim0) i,
     Limits.isZero_zero _, ⟨Iso.refl _⟩,
     fun i ↦ Fin.cases ⟨fun _ _ _ ↦ (Limits.isZero_zero _).eq_of_tgt _ _⟩ (fun j ↦ j.elim0) i,
-    fun _ ↦ ⟨w, le_rfl, fun x ↦ isEmptyElim x.1⟩⟩
+    fun _ ↦ ⟨w, le_rfl, fun x ↦ isEmptyElim x.val⟩⟩
 
 /-- **Noetherian induction for mixedness.** Let `P` be a property of Weil sheaves on
 `k₀`-schemes locally of finite type, stable under pullback along closed immersions over `k₀`.
@@ -237,7 +237,7 @@ theorem isMixed_of_forall_exists_isMixed_upperStar_opensι_of_stable
   have : i.IsOver (Spec (CommRingCat.of k₀)) := ⟨rfl⟩
   have : LocallyOfFiniteType ((Scheme.IdealSheafData.vanishingIdeal (⊤ : Closeds X)).subscheme ↘
       Spec (CommRingCat.of k₀)) := inferInstanceAs (LocallyOfFiniteType (i ≫ _))
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   have : QuasiCompact (⊥ : X.Opens).ι := inferInstance
   obtain ⟨w, hw⟩ := key ⊤ _ i (Set.subset_univ _) _ (hP _ _ i F hF)
   exact ⟨w, IsMixedOfWeightsAtMost.of_openClosed (j := (⊥ : X.Opens).ι) (i := i)

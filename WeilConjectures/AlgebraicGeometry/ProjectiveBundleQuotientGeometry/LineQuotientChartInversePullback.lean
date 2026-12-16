@@ -102,27 +102,27 @@ private theorem tensorPullbackSection_comp {X Y Z : Scheme.{u}}
 
 private theorem tautologicalGenerator_eq {S : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] (D : TautologicalQuotient E) (U : S.affineOpens)
-    (m : Γ(E, U.1)) :
+    (m : Γ(E, U.val)) :
     tautologicalGenerator D U m =
-      D.quotient.app ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+      D.quotient.app ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
         (tensorPullbackSection (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
-          E U.1 m) := by
+          E U.val m) := by
   unfold tautologicalGenerator
   rw [Adjunction.homEquiv_apply]
   exact congrArg (D.quotient.app _)
-    (sectionAdjunction_unit _ E U.1 m)
+    (sectionAdjunction_unit _ E U.val m)
 
 private theorem pulledQuotient_section {S T : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] (D : TautologicalQuotient E) (h : T ⟶ S)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj)
     (ha : a ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom = h)
-    (U : S.affineOpens) (V : T.Opens) (hVU : V ≤ h ⁻¹ᵁ U.1)
+    (U : S.affineOpens) (V : T.Opens) (hVU : V ≤ h ⁻¹ᵁ U.val)
     (hVa : V ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
-    (m : Γ(E, U.1)) :
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
+    (m : Γ(E, U.val)) :
     (pulledQuotient D h a ha).app V
       (((tensorPullback h).obj E).presheaf.map (homOfLE hVU).op
-        (tensorPullbackSection h E U.1 m)) =
+        (tensorPullbackSection h E U.val m)) =
       pulledTautologicalGenerator D a U V hVa m := by
   subst h
   rw [Hom.app_presheaf_map]
@@ -132,19 +132,19 @@ private theorem pulledQuotient_section {S T : Scheme.{u}} {E : S.Modules}
   rw [tensorPullbackSection_comp]
   change ((tensorPullback a).obj D.line).presheaf.map (homOfLE hVa).op
     (((tensorPullback a).map D.quotient).app
-      (a ⁻¹ᵁ ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
-      (tensorPullbackSection a _ _ (tensorPullbackSection _ E U.1 m))) = _
+      (a ⁻¹ᵁ ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
+      (tensorPullbackSection a _ _ (tensorPullbackSection _ E U.val m))) = _
   rw [tensorPullbackSection_naturality]
   rw [← tautologicalGenerator_eq]
   rfl
 
 private theorem quotientGeneratorCoefficient_smul {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) (L : T.Modules) (q : (tensorPullback h).obj E ⟶ L)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (l : Γ(L, W.1)) (hl : IsFreeGenerator l) (m : Γ(E, U.1)) :
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (l : Γ(L, W.val)) (hl : IsFreeGenerator l) (m : Γ(E, U.val)) :
     quotientGeneratorCoefficient h E L q U W hWU l m • l =
-      q.app W.1 (((tensorPullback h).obj E).presheaf.map (homOfLE hWU).op
-        (tensorPullbackSection h E U.1 m)) := by
+      q.app W.val (((tensorPullback h).obj E).presheaf.map (homOfLE hWU).op
+        (tensorPullbackSection h E U.val m)) := by
   exact Function.invFun_eq (hl.bijective.2 _)
 
 private theorem compatibleIso_generator {S T : Scheme.{u}} {E : S.Modules}
@@ -154,11 +154,11 @@ private theorem compatibleIso_generator {S T : Scheme.{u}} {E : S.Modules}
     (hF : F ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom = h)
     (θ : (tensorPullback F).obj D.line ≅ L)
     (hθ : pulledQuotient D h F hF ≫ θ.hom = q)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (l : Γ(L, W.1)) (hl : IsFreeGenerator l) (m : Γ(E, U.1))
-    (V : T.Opens) (hVW : V ≤ W.1)
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (l : Γ(L, W.val)) (hl : IsFreeGenerator l) (m : Γ(E, U.val))
+    (V : T.Opens) (hVW : V ≤ W.val)
     (hVF : V ≤ F ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)) :
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)) :
     θ.hom.app V (pulledTautologicalGenerator D F U V hVF m) =
       T.presheaf.map (homOfLE hVW).op
         (quotientGeneratorCoefficient h E L q U W hWU l m) •
@@ -223,7 +223,7 @@ private theorem recoveredQuotientFrame {S T : Scheme.{u}} {E : S.Modules}
     1 • l
   rw [quotientGeneratorCoefficient_smul h E _ (pulledQuotient D h a ha)
     U W hWU l hgen m, one_smul]
-  rw [pulledQuotient_section D h a ha U W.1 hWU hWa m]
+  rw [pulledQuotient_section D h a ha U W.val hWU hWa m]
   exact hl.symm
 
 private theorem commonKernelIso_exists {C : Type*} [Category C]
@@ -384,27 +384,27 @@ private theorem fractionNaturality_of_coefficients {S T T' : Scheme.{u}}
     (ψ : RelativeGradedLineMap h (SymmetricAlgebraSheaf.gradedAlgebraData E) L)
     (ψ' : RelativeGradedLineMap (u ≫ h) (SymmetricAlgebraSheaf.gradedAlgebraData E)
       ((tensorPullback u).obj L))
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-        (l : Γ(L, W.1)), IsFreeGenerator l →
-        ∀ (W' : T'.affineOpens) (hWW' : W'.1 ≤ u ⁻¹ᵁ W.1)
-          (hW'U : W'.1 ≤ (u ≫ h) ⁻¹ᵁ U.1),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+        (l : Γ(L, W.val)), IsFreeGenerator l →
+        ∀ (W' : T'.affineOpens) (hWW' : W'.val ≤ u ⁻¹ᵁ W.val)
+          (hW'U : W'.val ≤ (u ≫ h) ⁻¹ᵁ U.val),
           (∀ (d : ℕ) (z : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d),
             ψ'.quotientCoefficient U W' hW'U
               (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-                (tensorPullbackSection u L W.1 l)) d z =
-              u.appLE W.1 W'.1 hWW' (ψ.quotientCoefficient U W hWU l d z)) ∧
-          ∀ m : Γ(E, U.1),
+                (tensorPullbackSection u L W.val l)) d z =
+              u.appLE W.val W'.val hWW' (ψ.quotientCoefficient U W hWU l d z)) ∧
+          ∀ m : Γ(E, U.val),
             quotientGeneratorCoefficient (u ≫ h) E ((tensorPullback u).obj L)
               (lineQuotientPullback h u E L q) U W' hW'U
               (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-                (tensorPullbackSection u L W.1 l)) m =
-              u.appLE W.1 W'.1 hWW' (quotientGeneratorCoefficient h E L q U W hWU l m)) :
+                (tensorPullbackSection u L W.val l)) m =
+              u.appLE W.val W'.val hWW' (quotientGeneratorCoefficient h E L q U W hWU l m)) :
     QuotientFractionNaturality h u E L q ψ ψ' := by
   intro U W hWU l hl W' hWW' hW'U
   obtain ⟨hcoeff, hgen⟩ := hc U W hWU l hl W' hWW' hW'U
   refine ⟨hcoeff, ?_⟩
   intro m
-  refine ⟨hgen m, Localization.awayMap (u.appLE W.1 W'.1 hWW').hom
+  refine ⟨hgen m, Localization.awayMap (u.appLE W.val W'.val hWW').hom
     (quotientGeneratorCoefficient h E L q U W hWU l m), ?_, ?_⟩
   · intro b
     exact IsLocalization.map_eq _ _
@@ -444,10 +444,10 @@ theorem line_quotient_chart_inverse_pullback {S : Scheme.{u}} (E : S.Modules)
               ψ'.ExtendsLineQuotient h E L' q' →
               ψ'.HasQuotientFractionCharts h E L' q' F' →
               F' = F ∧
-              ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-                (l : Γ(L, W.1)), IsFreeGenerator l →
+              ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+                (l : Γ(L, W.val)), IsFreeGenerator l →
                 ∀ (d : ℕ) (c : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d),
-                  ψ'.quotientCoefficient U W hWU (v.hom.app W.1 l) d c =
+                  ψ'.quotientCoefficient U W hWU (v.hom.app W.val l) d c =
                     ψ.quotientCoefficient U W hWU l d c) ∧
           ∀ (T' : Scheme.{u}) (u : T' ⟶ T),
             ((tensorPullback u).obj L).IsInvertible ∧ Epi (lineQuotientPullback h u E L q) ∧

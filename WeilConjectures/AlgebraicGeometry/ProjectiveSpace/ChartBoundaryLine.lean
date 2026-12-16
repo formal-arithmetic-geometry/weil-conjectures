@@ -190,7 +190,7 @@ lemma _root_.AlgebraicGeometry.Scheme.Hom.appTop_topIso_inv {X Y : Scheme.{u}} {
     (f : Y ⟶ U.toScheme) (x : Γ(X, U)) :
     f.appTop (U.topIso.inv x) = (f ≫ U.ι).appLE U ⊤ (by
       rw [Scheme.Hom.comp_preimage]
-      exact fun y _ ↦ (f y).2) x := by
+      exact fun y _ ↦ (f y).property) x := by
   have key (W : U.toScheme.Opens) (hW : W = ⊤) (e' : ⊤ ≤ f ⁻¹ᵁ W) :
       f.appLE W ⊤ e' = U.toScheme.presheaf.map (eqToHom hW.symm).op ≫ f.appTop := by
     subst hW

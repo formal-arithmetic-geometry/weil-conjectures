@@ -296,13 +296,13 @@ theorem Scheme.Modules.exists_isFinitePresentation_pullback_iso_of_isLimit [IsCo
   -- A finite affine open cover `U` of `D.obj i₀`.
   obtain ⟨s, hs⟩ := (isCompact_univ (X := D.obj i₀)).elim_finite_subcover
     (fun V : (D.obj i₀).affineOpens ↦ ((V : (D.obj i₀).Opens) : Set (D.obj i₀)))
-    (fun V ↦ V.1.2) (fun x _ ↦ by
+    (fun V ↦ V.val.is_open') (fun x _ ↦ by
       obtain ⟨V, hx⟩ := TopologicalSpace.Opens.mem_iSup.1
         ((iSup_affineOpens_eq_top (D.obj i₀)).ge (Set.mem_univ x) :
           x ∈ ⨆ V : (D.obj i₀).affineOpens, (V : (D.obj i₀).Opens))
       exact Set.mem_iUnion.2 ⟨V, hx⟩)
-  let U (a : s) : (D.obj i₀).Opens := a.1.1
-  have hU (a : s) : IsAffineOpen (U a) := a.1.2
+  let U (a : s) : (D.obj i₀).Opens := a.val.val
+  have hU (a : s) : IsAffineOpen (U a) := a.val.property
   have hUtop : ⨆ a, U a = ⊤ := eq_top_iff.2 fun x _ ↦ by
     obtain ⟨V, hVs, hx⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨V, hVs⟩, hx⟩

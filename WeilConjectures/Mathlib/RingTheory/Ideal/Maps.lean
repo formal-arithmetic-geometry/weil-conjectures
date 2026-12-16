@@ -48,9 +48,9 @@ theorem exists_finset_subset_span_image_eq {S : Type*} [CommSemiring S] (N : Ide
     intro y hy
     rw [hspan, ← hG]
     exact Ideal.subset_span hy
-  choose T hTsub hTmem using fun y : G ↦ Submodule.mem_span_finite_of_mem_span (hmem y y.2)
+  choose T hTsub hTmem using fun y : G ↦ Submodule.mem_span_finite_of_mem_span (hmem y y.property)
   choose pre hpreN hpre using
-    fun (y : G) (z : {z // z ∈ T y}) ↦ hTsub y (Finset.mem_coe.mpr z.2)
+    fun (y : G) (z : {z // z ∈ T y}) ↦ hTsub y (Finset.mem_coe.mpr z.property)
   refine ⟨G.attach.biUnion fun y ↦ (T y).attach.image (pre y), fun x hx ↦ ?_,
     le_antisymm ?_ ?_⟩
   · obtain ⟨y, -, hy⟩ := Finset.mem_biUnion.mp (Finset.mem_coe.mp hx)
@@ -80,7 +80,7 @@ theorem exists_fg_le_map_eq {ι : Type*} (N : Ideal R) (s : Finset ι) (S : ι �
     ∃ N' : Ideal R, N' ≤ N ∧ N'.FG ∧ ∀ i ∈ s, N'.map (φ i) = N.map (φ i) := by
   classical
   choose T hTsub hTspan using
-    fun i : s ↦ N.exists_finset_subset_span_image_eq (φ i) (H i i.2)
+    fun i : s ↦ N.exists_finset_subset_span_image_eq (φ i) (H i i.property)
   have hle : ((s.attach.biUnion T : Finset R) : Set R) ⊆ (N : Set R) := by
     intro x hx
     obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp (Finset.mem_coe.mp hx)

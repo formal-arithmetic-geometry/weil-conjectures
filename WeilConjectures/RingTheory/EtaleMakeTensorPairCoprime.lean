@@ -84,8 +84,10 @@ theorem exists_etale_isCoprime_tensor_of_isCoprime_quotient
     [CommRing A] [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
     [Algebra.IsIntegral A B] (I : Ideal C) (x z : TensorProduct A B C)
     (h : IsCoprime
-      (Ideal.Quotient.mk (I.map (Algebra.TensorProduct.includeRight (R := A) (A := B))) x)
-      (Ideal.Quotient.mk (I.map (Algebra.TensorProduct.includeRight (R := A) (A := B))) z)) :
+      (Ideal.Quotient.mk (I.map (Algebra.TensorProduct.includeRight (R := A) (A := B) :
+        C →ₐ[A] TensorProduct A B C).toRingHom) x)
+      (Ideal.Quotient.mk (I.map (Algebra.TensorProduct.includeRight (R := A) (A := B) :
+        C →ₐ[A] TensorProduct A B C).toRingHom) z)) :
     ∃ (D : Type u) (_ : CommRing D) (ψ : C →+* D),
       letI : Algebra A D := (ψ.comp (algebraMap A C)).toAlgebra;
       let ψA : C →ₐ[A] D := { ψ with commutes' := fun _ => rfl };
@@ -109,7 +111,7 @@ theorem exists_etale_isCoprime_tensor_of_isCoprime_quotient
           rw [Algebra.TensorProduct.comm_tmul] }
     have : Algebra.IsIntegral C S := Algebra.IsIntegral.of_surjective comm
       (Algebra.TensorProduct.comm A C B).surjective
-    exact this.1
+    exact this.isIntegral
   change IsCoprime (q x) (q z) at h
   obtain ⟨ub, vb, huv⟩ := h
   obtain ⟨u, hu⟩ := Ideal.Quotient.mk_surjective ub

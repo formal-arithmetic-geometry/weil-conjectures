@@ -66,14 +66,14 @@ theorem IsFiniteLocallyConstantSheaf.of_forget
       (F.over (Etale.mk (𝒱.f j ≫ 𝒰.f i))).IsConstant
         (Y.smallEtaleTopology.over (Etale.mk (𝒱.f j ≫ 𝒰.f i))) := by
     intro i
-    let V := 𝒰₀.etalePrecoverageToEtale i.1
-    have : Nonempty V.left := i.2
+    let V := 𝒰₀.etalePrecoverageToEtale i.val
+    have : Nonempty V.left := i.property
     let G := (Etale.overSheafEquiv V (ModuleCat.{u + 1} Λ)).functor.obj (F.over V)
     have eG : G ≅ (Etale.upperStar (ModuleCat.{u + 1} Λ) V.hom).obj F :=
       overSheafEquivFunctorObjOverIso (ModuleCat.{u + 1} Λ) V F
     have : ((sheafCompose _ (CategoryTheory.forget (ModuleCat.{u + 1} Λ))).obj G).IsConstant
         V.left.smallEtaleTopology :=
-      have := h𝒰₀ i.1
+      have := h𝒰₀ i.val
       (Sheaf.isConstant_sheafCongr_functor_iff (Etale.overEquiv V) (A := Type (u + 1))
         Over.mkIdTerminal (((sheafCompose _ (CategoryTheory.forget _)).obj F).over V)).mpr this
     obtain ⟨X, ⟨eX⟩⟩ :=
@@ -90,7 +90,7 @@ theorem IsFiniteLocallyConstantSheaf.of_forget
         (CA := fun M : ModuleCat.{u + 1} Λ ↦ M) eG.symm
       let y : V.left := Classical.arbitrary _
       let s : Spec (.of (SeparableClosure (V.left.residueField y))) ⟶ V.left :=
-        (SpecToEquivOfField (SeparableClosure (V.left.residueField y)) _).2
+        (SpecToEquivOfField (SeparableClosure (V.left.residueField y)) _).invFun
           ⟨y, CommRingCat.ofHom (algebraMap (V.left.residueField y) _)⟩
       have hs := IsFiniteSheaf.isFinitelyGenerated_sheafFiber
         (FA := fun M N : ModuleCat.{u + 1} Λ ↦ M →ₗ[Λ] N) (CA := fun M : ModuleCat.{u + 1} Λ ↦ M)

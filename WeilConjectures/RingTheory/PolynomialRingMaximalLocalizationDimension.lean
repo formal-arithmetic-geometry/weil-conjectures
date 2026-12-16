@@ -45,7 +45,7 @@ private theorem height_maximal_eq_numVariables {k : Type u} [Field k] (n : ℕ)
     simpa using h
   | succ n ih =>
     let e := (finSuccEquiv k n).toRingEquiv
-    let P := M.map e
+    let P := M.map (e : MvPolynomial (Fin (n + 1)) k →+* Polynomial (MvPolynomial (Fin n) k))
     have : P.IsMaximal := Ideal.map_isMaximal_of_equiv e
     let p := P.comap Polynomial.C
     have : p.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing P

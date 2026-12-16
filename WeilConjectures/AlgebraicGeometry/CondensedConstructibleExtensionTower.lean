@@ -38,7 +38,7 @@ private theorem pushforward_piece
         (Profinite.continuousMapRingObj E.val) i).mapDerivedCategory.mapIso e) ≪≫
     ((CondensedRing.lowerStar
         (Profinite.continuousMapRingObj E.val) i).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (DerivedCategory.singleFunctor.{u + 1, u + 1, u + 2} _ 0).mapIso
       ((CondensedRing.lowerStarComp (Profinite.continuousMapRingObj E.val) k i).app _)
 
 private theorem pushforward_tower

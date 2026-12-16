@@ -33,6 +33,36 @@ universe u v
 
 namespace LocalizedModule
 
+private theorem pow_mul_eq_of_pow_eq {S : Type u} [CommMonoid S] {f g h a a' : S} {e e' : ℕ}
+    (hfg : g ^ e = a * f) (hgh : h ^ e' = a' * g) : h ^ (e * e') = (a' ^ e * a) * f := by
+  rw [mul_comm e e', pow_mul, hgh, mul_pow, hfg, mul_assoc]
+
+private theorem exists_pow_eq_mul_trans {S : Type u} [CommRing S] (𝒜 : ℕ → AddSubgroup S)
+    [GradedRing 𝒜] {f g h : S}
+    (p : ∃ (e k : ℕ) (a : S), 0 < e ∧ a ∈ 𝒜 k ∧ g ^ e = a * f)
+    (q : ∃ (e k : ℕ) (a : S), 0 < e ∧ a ∈ 𝒜 k ∧ h ^ e = a * g) :
+    ∃ (e k : ℕ) (a : S), 0 < e ∧ a ∈ 𝒜 k ∧ h ^ e = a * f := by
+  obtain ⟨e, k, a, he, ha, hfg⟩ := p
+  obtain ⟨e', k', a', he', ha', hgh⟩ := q
+  refine ⟨e * e', e * k' + k, a' ^ e * a, Nat.mul_pos he he', ?_, pow_mul_eq_of_pow_eq hfg hgh⟩
+  simpa [Nat.mul_comm] using SetLike.mul_mem_graded (SetLike.pow_mem_graded e ha') ha
+
+/-- If `u` becomes a unit after inverting `v`, its powers act invertibly on `M` localized at
+`v`. -/
+private theorem isUnit_algebraMap_end_away_of_isUnit {R : Type u} [CommRing R] {M : Type v}
+    [AddCommGroup M] [Module R M] {u v : R} (hu : IsUnit (algebraMap R (Localization.Away v) u))
+    (s : Submonoid.powers u) :
+    IsUnit (algebraMap R (Module.End R (LocalizedModule.Away v M)) s) := by
+  obtain ⟨n, hn⟩ := s.property
+  have hs : IsUnit (algebraMap R (Localization.Away v) (s : R)) := by
+    rw [← hn, map_pow]
+    exact hu.pow n
+  rw [Module.End.isUnit_iff]
+  change Function.Bijective (fun x : LocalizedModule.Away v M ↦ (s : R) • x)
+  simpa only [Module.algebraMap_end_apply, algebraMap_smul] using
+    (hs.smul_bijective : Function.Bijective
+      (fun x : LocalizedModule.Away v M ↦ algebraMap R (Localization.Away v) (s : R) • x))
+
 /-- Restriction maps, their principal localization comparisons, and compatibility. -/
 theorem gradedModuleAwayRestriction
     {S : Type u} [CommRing S] {M : Type v} [AddCommGroup M] [Module S M]
@@ -118,13 +148,7 @@ theorem gradedModuleAwayRestriction
   let F := {p : S × ℕ // 0 < p.2 ∧ p.1 ∈ 𝒜 p.2}
   let Rel := fun f g : F ↦ ∃ (e k : ℕ) (a : S),
     0 < e ∧ a ∈ 𝒜 k ∧ g.val.1 ^ e = a * f.val.1
-  have hrel (f g h : F) (p : Rel f g) (q : Rel g h) : Rel f h := by
-    obtain ⟨e, k, a, he, ha, hfg⟩ := p
-    obtain ⟨e', k', a', he', ha', hgh⟩ := q
-    refine ⟨e * e', e * k' + k, a' ^ e * a, Nat.mul_pos he he', ?_, ?_⟩
-    · simpa [Nat.mul_comm] using
-        SetLike.mul_mem_graded (SetLike.pow_mem_graded e ha') ha
-    · rw [mul_comm e e', pow_mul, hgh, mul_pow, hfg, mul_assoc]
+  have hrel (f g h : F) (p : Rel f g) (q : Rel g h) : Rel f h := exists_pow_eq_mul_trans 𝒜 p q
   have hcomp (f g h : F) (p : Rel f g) (q : Rel g h) (t : Rel f h) :
       (∀ x : Z f, rho g h q (rho f g p x) = rho f h t x) ∧
       (∀ r : HomogeneousLocalization.Away 𝒜 f.val.1,
@@ -228,26 +252,12 @@ theorem gradedModuleAwayRestriction
     intro K hK
     refine IsLocalizedModule.ext (Submonoid.powers (U f g))
       (mkLinearMap (Submonoid.powers (U f g)) (Z f)) ?_ ?_
-    · intro s
-      obtain ⟨n, hn⟩ := s.property
-      have hs : IsUnit (algebraMap _ (Localization.Away (U f h)) 
-          (s : HomogeneousLocalization.Away 𝒜 f.val.1)) := by
-        rw [← hn, map_pow]
-        exact hu.pow n
-      rw [Module.End.isUnit_iff]
-      change Function.Bijective (fun x : LocalizedModule.Away (U f h) (Z f) ↦
-        (s : HomogeneousLocalization.Away 𝒜 f.val.1) • x)
-      simpa only [Module.algebraMap_end_apply, algebraMap_smul] using
-        (hs.smul_bijective : Function.Bijective
-          (fun x : LocalizedModule.Away (U f h) (Z f) ↦
-            algebraMap _ (Localization.Away (U f h))
-              (s : HomogeneousLocalization.Away 𝒜 f.val.1) • x))
+    · exact isUnit_algebraMap_end_away_of_isUnit hu
     · ext x
       exact (hK x).trans (hkone x).symm
   refine ⟨Z, hZ, lambda, lambdaS, rho, rhoS, U, hU, hpair, hid, ?_, ?_,
     theta, thetaS, htheta, hkappa⟩
-  · intro f g h e e' a a' hfg hgh
-    rw [mul_comm e e', pow_mul, hgh, mul_pow, hfg, mul_assoc]
+  · exact fun f g h e e' a a' ↦ pow_mul_eq_of_pow_eq
   · intro f g h p q
     exact ⟨hrel f g h p q, hcomp f g h p q⟩
 

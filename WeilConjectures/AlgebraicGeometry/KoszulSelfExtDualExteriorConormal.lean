@@ -58,7 +58,7 @@ private theorem stalk_surjective_of_local_app
 set_option backward.isDefEq.respectTransparency false in
 private theorem restrict_stalk_surjective
     {X : Scheme.{u}} {M N : X.Modules} (f : M ⟶ N) (V : X.Opens)
-    (z : V.toScheme) (h : Function.Surjective (f.stalkLinearMap z.1)) :
+    (z : V.toScheme) (h : Function.Surjective (f.stalkLinearMap z.val)) :
     Function.Surjective (((Scheme.Modules.restrictFunctor V.ι).map f).stalkLinearMap z) := by
   let e := Scheme.Modules.restrictStalkNatIso V.ι z
   intro t
@@ -69,7 +69,7 @@ private theorem restrict_stalk_surjective
   have hn := ConcreteCategory.congr_hom (e.hom.naturality f) s'
   change (e.hom.app N)
     (((Scheme.Modules.restrictFunctor V.ι).map f).stalkLinearMap z s') =
-      f.stalkLinearMap z.1 ((e.hom.app M) s') at hn
+      f.stalkLinearMap z.val ((e.hom.app M) s') at hn
   rw [hn, hs', hs]
 
 -- Comparing the restricted exterior sheaves and their internal duals needs extra elaboration.
@@ -81,8 +81,8 @@ theorem koszulRegularImmersion_self_ext_dual_exterior_conormal
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n : ℕ)
-    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -107,7 +107,7 @@ theorem koszulRegularImmersion_self_ext_dual_exterior_conormal
   have : IsIso φ := by
     apply Scheme.Modules.isIso_of_bijective_stalkLinearMap
     intro z
-    obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.1 z.2
+    obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.val z.property
     have hbases :=
       koszulRegularImmersion_self_ext_stalk_bases i V n z U hzU m f hf hreg
     let bT := hbases.1.some
@@ -119,13 +119,13 @@ theorem koszulRegularImmersion_self_ext_dual_exterior_conormal
     let a := (Scheme.Modules.exteriorSheaf_restrict_iso (Scheme.Modules.dual C) n V).some
     let q := a.inv ≫ (Scheme.Modules.restrictFunctor V.ι).map p
     have hbasis := ExteriorAlgebra.exists_koszul_conormal_basis
-      Γ(Y, U.1) (i.ker.ideal U) m f hreg hf
+      Γ(Y, U.val) (i.ker.ideal U) m f hreg hf
     let c := hbasis.choose
     have hframe := affine_conormal_frame i U m c
     let e := hframe.1.some
-    have hps : Function.Surjective (p.stalkLinearMap z.1) :=
-      stalk_surjective_of_local_app p z.1 (i ⁻¹ᵁ U.1) hzU fun W hW ↦
-        (exterior_dual_pairing_app_bijective Z C n p hp (i ⁻¹ᵁ U.1) m e W
+    have hps : Function.Surjective (p.stalkLinearMap z.val) :=
+      stalk_surjective_of_local_app p z.val (i ⁻¹ᵁ U.val) hzU fun W hW ↦
+        (exterior_dual_pairing_app_bijective Z C n p hp (i ⁻¹ᵁ U.val) m e W
           (homOfLE hW)).2
     have hqs : Function.Surjective (q.stalkLinearMap z) := by
       let L := Scheme.Modules.toPresheaf V.toScheme ⋙

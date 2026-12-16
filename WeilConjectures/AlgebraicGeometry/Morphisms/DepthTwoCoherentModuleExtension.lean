@@ -65,7 +65,7 @@ private theorem depth_le_of_semilinear_equiv
     · intro r hr
       obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hr
       rw [← IsLocalRing.map_ringEquiv_maximalIdeal e]
-      exact Ideal.mem_map_of_mem e (hmem t ht)
+      exact Ideal.apply_mem_of_equiv_iff.mpr (hmem t ht)
 
 private theorem stalkMap_appIso_inv_germ
     {Y Z : Scheme.{u}} (j : Y ⟶ Z) [IsOpenImmersion j]
@@ -145,9 +145,9 @@ theorem exists_depth_two_coherent_module_extension
     affine_depth_two_pushforward_hull U hboundary f V hV
   refine ⟨B.toModule, ?_, ?_, ?_, ⟨Iso.refl _⟩⟩
   · apply Modules.isQuasicoherent_of_iSup_opensRange_eq_top B.toModule
-      (fun V : L.affineOpens ↦ V.2.fromSpec) Modules.iSup_opensRange_fromSpec_eq_top
+      (fun V : L.affineOpens ↦ V.property.fromSpec) Modules.iSup_opensRange_fromSpec_eq_top
     intro V
-    have := (hlocal V.1 V.2).1
+    have := (hlocal V.val V.property).1
     exact Modules.presentationOfIsIsoFromTildeΓ _
   · intro V hV
     have := (hlocal V hV).2.1

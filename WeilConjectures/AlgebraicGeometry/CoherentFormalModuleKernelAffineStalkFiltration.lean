@@ -48,11 +48,11 @@ theorem coherentFormalModule_kernel_affine_stalk_filtration
       e.hom ≫ Abelian.image.ι (kernel.ι (α.hom.app (op (m + c))) ≫
         F.obj.map (homOfLE (Nat.le_add_right m c)).op) = j.app (op m))
     (U : X.affineOpens) :
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let R := AdicCompletion (I.ideal U) A
     let K := (I.ideal U).map (algebraMap A R)
     ∃ N : ModuleCat.{u} R, Module.Finite R N ∧
-      ∃ L : Submodule R N, ∀ (x : X), x ∈ U.1 →
+      ∃ L : Submodule R N, ∀ (x : X), x ∈ U.val →
         ∀ e : (RingedSpace.moduleStalkFunctor X.toRingedSpace x).obj
             (SheafOfModules.unit X.ringCatSheaf) ≅
             ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x),
@@ -93,9 +93,9 @@ theorem coherentFormalModule_kernel_affine_stalk_filtration
   refine ⟨N, hN, L, ?_⟩
   intro x hx e he
   exact affine_intersection_quotients_stalk I S U
-    (AdicCompletion (I.ideal U) Γ(X, U.1)) (ModuleCat.of _ L)
-    (fun m ↦ (((I.ideal U).map (algebraMap Γ(X, U.1)
-      (AdicCompletion (I.ideal U) Γ(X, U.1)))) ^ (m + 1) •
+    (AdicCompletion (I.ideal U) Γ(X, U.val)) (ModuleCat.of _ L)
+    (fun m ↦ (((I.ideal U).map (algebraMap Γ(X, U.val)
+      (AdicCompletion (I.ideal U) Γ(X, U.val)))) ^ (m + 1) •
         (⊤ : Submodule _ N)).comap L.subtype) q hqc hq ht hk x hx e he
 
 end AlgebraicGeometry

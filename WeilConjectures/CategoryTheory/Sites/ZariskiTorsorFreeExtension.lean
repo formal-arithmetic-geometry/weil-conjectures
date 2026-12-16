@@ -66,20 +66,23 @@ abbrev integers : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u} :=
 
 /-- Augmentation of the free abelian presheaf. -/
 def augmentation : T.sheaf.obj ⋙ AddCommGrpCat.free ⟶ integers X where
-  app U := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+  app U := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
   naturality U V f := by
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun t ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of t)) = _
-    simp only [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of]
+    refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
+    change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj V ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+      (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
+    simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     rfl
 
 private lemma difference_augmentation : T.pairsDiff ≫ augmentation X T = 0 := by
   ext U : 2
   ext : 1
-  refine FreeAbelianGroup.lift_ext _ _ fun p ↦ ?_
-  change FreeAbelianGroup.lift _ (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p)) = 0
-  simp only [FreeAbelianGroup.lift_apply_of, map_sub, _root_.sub_self]
+  refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
+  change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj U ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+    (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦
+      (.of p.snd - .of p.fst : FreeAddCommGroup (T.sheaf.obj.obj U))) (FreeAddCommGroup.of p)) = 0
+  simp only [FreeAddCommGroup.lift_apply_of, map_sub, _root_.sub_self]
 
 /-- Augmentation of the free abelian sheaf. -/
 noncomputable abbrev degree : freeSheaf X T ⟶
@@ -107,7 +110,7 @@ noncomputable def generator (U : (Opens X)ᵒᵖ) (t : T.sheaf.obj.obj U) :
     (extension X T).obj.obj U :=
   (generators X T).hom.app U
     ((toSheafify (Opens.grothendieckTopology X)
-      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAbelianGroup.of t))
+      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAddCommGroup.of t))
 
 private lemma augmentation_locallySurjective :
     Presheaf.IsLocallySurjective (Opens.grothendieckTopology X) (augmentation X T) := by
@@ -116,9 +119,10 @@ private lemma augmentation_locallySurjective :
   refine (Opens.grothendieckTopology X).superset_covering
     (fun V f hf ↦ ?_) (T.nonemptySieve_mem U)
   obtain ⟨t⟩ := hf
-  refine ⟨n.down • FreeAbelianGroup.of t, ?_⟩
-  change FreeAbelianGroup.lift _ (n.down • FreeAbelianGroup.of t) = n
-  rw [map_zsmul, FreeAbelianGroup.lift_apply_of]
+  refine ⟨n.down • FreeAddCommGroup.of t, ?_⟩
+  change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj (op V) ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+    (n.down • FreeAddCommGroup.of t) = n
+  rw [map_zsmul, FreeAddCommGroup.lift_apply_of]
   apply ULift.ext
   change n.down • (1 : ℤ) = n.down
   simp
@@ -164,10 +168,10 @@ private lemma degree_desc
   let J := Opens.grothendieckTopology X
   let β : T.sheaf.obj ⋙ AddCommGrpCat.free ⟶ H.obj := toSheafify J _ ≫ k.hom
   let b (U : (Opens X)ᵒᵖ) (t : T.sheaf.obj.obj U) : H.obj.obj U :=
-    β.app U (FreeAbelianGroup.of t)
+    β.app U (FreeAddCommGroup.of t)
   have hb_nat {U V : (Opens X)ᵒᵖ} (f : U ⟶ V) (t : T.sheaf.obj.obj U) :
       H.obj.map f (b U t) = b V (T.sheaf.obj.map f t) := by
-    exact (congr_arg (fun η ↦ η (FreeAbelianGroup.of t)) (β.naturality f)).symm
+    exact (congr_arg (fun η ↦ η (FreeAddCommGroup.of t)) (β.naturality f)).symm
   have hβ : T.pairsDiff ≫ β = 0 := by
     dsimp [β]
     rw [← Category.assoc, toSheafify_naturality, Category.assoc]
@@ -177,9 +181,9 @@ private lemma degree_desc
   have hb_inv (U : (Opens X)ᵒᵖ) (g : G.obj.obj U) (t : T.sheaf.obj.obj U) :
       b U (T.vadd U g t) = b U t := by
     have h := congr_arg (fun η ↦ η.app U
-      (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U))) hβ
-    change β.app U (FreeAbelianGroup.lift _ (FreeAbelianGroup.of _)) = 0 at h
-    rw [FreeAbelianGroup.lift_apply_of, map_sub] at h
+      (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U))) hβ
+    change β.app U (FreeAddCommGroup.lift _ (FreeAddCommGroup.of _)) = 0 at h
+    rw [FreeAddCommGroup.lift_apply_of, map_sub] at h
     exact sub_eq_zero.mp h
   let htop := IsTerminal.ofUnique (⊤ : Opens X)
   obtain ⟨σ, hσ⟩ := T.exists_section_of_invariant
@@ -208,11 +212,11 @@ private lemma degree_desc
   rw [← toSheafify_naturality_assoc, toSheafify_sheafifyLift]
   ext U : 2
   ext : 1
-  refine FreeAbelianGroup.lift_ext _ _ fun t ↦ ?_
-  change (FreeAbelianGroup.lift (fun _ ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
-    (FreeAbelianGroup.of t)).down •
+  refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
+  change (FreeAddCommGroup.lift (fun _ ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+    (FreeAddCommGroup.of t)).down •
     H.obj.map (htop.from U.unop).op σ = b U t
-  rw [FreeAbelianGroup.lift_apply_of]
+  rw [FreeAddCommGroup.lift_apply_of]
   have hs : b U t = H.obj.map (htop.from U.unop).op σ := hσ U t
   simpa using hs.symm
 

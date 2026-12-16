@@ -112,6 +112,7 @@ private theorem finiteModel_unit
       𝟙 _ ≫ DerivedCategory.Qh.map (𝟙 _) = _
     erw [(scalarReductionRestriction l E W n).mapDerivedCategory.map_id,
       DerivedCategory.Qh.map_id, Category.id_comp, Category.comp_id]
+    exact Category.comp_id _
   have hunit : DerivedCategory.Qh.map
       ((((scalarReductionExtension_adjunction l E W n).choose).mapHomotopyCategory
         (.up ℤ)).unit.app ((HomotopyCategory.quotient _ (.up ℤ)).obj Q)) =

@@ -64,11 +64,11 @@ theorem exists_subfield_model
       · exact hil (hi x hx)
   obtain ⟨i, hi⟩ := hfinite (s.biUnion MvPolynomial.coeffs)
   have hlift : ∀ p : s, ∃ q : MvPolynomial (Fin n) (K i),
-      MvPolynomial.map (algebraMap (K i) k) q = p.1 := by
+      MvPolynomial.map (algebraMap (K i) k) q = p.val := by
     intro p
     apply MvPolynomial.mem_range_map_iff_coeffs_subset.mpr
     intro c hc
-    exact ⟨⟨c, hi c (Finset.mem_biUnion.mpr ⟨p.1, p.2, hc⟩)⟩, rfl⟩
+    exact ⟨⟨c, hi c (Finset.mem_biUnion.mpr ⟨p.val, p.property, hc⟩)⟩, rfl⟩
   choose f hf using hlift
   let J₀ : Ideal (MvPolynomial (Fin n) (K i)) := Ideal.span (Set.range f)
   let Q := MvPolynomial (Fin n) (K i) ⧸ J₀
@@ -76,9 +76,7 @@ theorem exists_subfield_model
   refine ⟨i, B, inferInstance, inferInstance, ?_⟩
   let ep := MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) (K i) k
   have hmap : J = (J₀.map (Algebra.TensorProduct.includeRight
-      (A := k) (R := K i))).map ep.toRingHom := by
-    change J = (J₀.map (Algebra.TensorProduct.includeRight
-      (A := k) (R := K i)).toRingHom).map ep.toRingHom
+      (A := k) (R := K i)).toRingHom).map ep.toRingHom := by
     rw [Ideal.map_map]
     simp only [J₀, Ideal.map_span]
     have himage : (ep.toRingHom.comp (Algebra.TensorProduct.includeRight

@@ -27,7 +27,7 @@ private theorem negative_basis_isColimit
     (O : Sheaf T CommRingCat.{w}) (r : ℕ)
     (s : Fin r → (O.obj ⋙ forget CommRingCat).sections) (n : ℕ) (q : ℤ) :
     Nonempty (IsColimit (Cofan.mk ((ringedNegativeKoszul O r s n).X q)
-      (fun I : exteriorKoszulIndex r q ↦ ringedNegativeKoszulBasis O r s n I.1 q))) := by
+      (fun I : exteriorKoszulIndex r q ↦ ringedNegativeKoszulBasis O r s n I.val q))) := by
   classical
   cases r with
   | succ r => exact isColimit_ringedNegativeKoszulBasis_succ O r s n q
@@ -37,11 +37,11 @@ private theorem negative_basis_isColimit
       let e := HomologicalComplex.singleObjXSelf (.up ℤ) 0
         (SheafOfModules.unit ((sheafCompose T (forget₂ CommRingCat RingCat)).obj O))
       have hb (I : exteriorKoszulIndex 0 0) :
-          ringedNegativeKoszulBasis O 0 s n I.1 0 = e.inv := by
+          ringedNegativeKoszulBasis O 0 s n I.val 0 = e.inv := by
         simp [ringedNegativeKoszulBasis, e]
       refine ⟨Cofan.IsColimit.mk _ (fun c ↦ e.hom ≫ c.inj ⟨∅, rfl⟩) ?_ ?_⟩
       · intro c I
-        change ringedNegativeKoszulBasis O 0 s n I.1 0 ≫ _ = _
+        change ringedNegativeKoszulBasis O 0 s n I.val 0 ≫ _ = _
         rw [hb, e.inv_hom_id_assoc]
         congr 1
         exact Subtype.ext (Subsingleton.elim _ _)
@@ -55,8 +55,8 @@ private theorem negative_basis_isColimit
         HomologicalComplex.isZero_single_obj_X (.up ℤ) 0 _ q hq
       refine ⟨Cofan.IsColimit.mk _ (fun _ ↦ 0) ?_ ?_⟩
       · intro c I
-        have hi := I.2
-        have he : I.1 = ∅ := Subsingleton.elim _ _
+        have hi := I.property
+        have he : I.val = ∅ := Subsingleton.elim _ _
         simp only [he, Finset.card_empty, Int.natCast_zero, neg_zero] at hi
         exact (hq hi).elim
       · intro c f hf
@@ -247,7 +247,7 @@ theorem exists_ringedKoszulDualBasis
           (ρ (exteriorKoszulCoefficient r (fun i ↦ a i ^ (n + 1)) q I L)).asHom ≫
             b n (q + 1) L) ∧
       (∀ n m (h : n ≤ m) q I, b m q I ≫ (D.map (homOfLE h).op).f q =
-        (ρ (∏ i ∈ I.1, a i ^ (m - n))).asHom ≫ b n q I) ∧
+        (ρ (∏ i ∈ I.val, a i ^ (m - n))).asHom ≫ b n q I) ∧
       ∀ n, b n 0 ⟨∅, rfl⟩ =
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 _).inv ≫
           (ringedKoszulDualUnit O r s n).f 0 := by
@@ -267,10 +267,10 @@ theorem exists_ringedKoszulDualBasis
     | succ r => exact ringedNegativeKoszulSuccDuality O r s
   let D := ringedKoszulDualTower O r s
   let b (n : ℕ) (q : ℤ) (I : exteriorKoszulIndex r q) :=
-    ringedNegativeKoszulBasis O r s n I.1 q ≫ (e n).hom.f q
+    ringedNegativeKoszulBasis O r s n I.val q ≫ (e n).hom.f q
   have hstep (n : ℕ) (q : ℤ) (I : exteriorKoszulIndex r q) :
       b (n + 1) q I ≫ (D.map (homOfLE (Nat.le_succ n)).op).f q =
-        (ρ (∏ i ∈ I.1, a i)).asHom ≫ b n q I := by
+        (ρ (∏ i ∈ I.val, a i)).asHom ≫ b n q I := by
     dsimp only [b]
     have ht := congrArg (fun f ↦ f.f q) (he n)
     simp only [HomologicalComplex.comp_f] at ht
@@ -282,7 +282,7 @@ theorem exists_ringedKoszulDualBasis
     let z := (HomologicalComplex.eval _ (.up ℤ) q).mapIso (e n)
     refine ⟨Cofan.IsColimit.mk _ (fun c ↦ z.inv ≫ hc.desc c) ?_ ?_⟩
     · intro c I
-      change (ringedNegativeKoszulBasis O r s n I.1 q ≫ z.hom) ≫
+      change (ringedNegativeKoszulBasis O r s n I.val q ≫ z.hom) ≫
         z.inv ≫ hc.desc c = _
       rw [Category.assoc, z.hom_inv_id_assoc]
       exact hc.fac c ⟨I⟩
@@ -292,7 +292,7 @@ theorem exists_ringedKoszulDualBasis
       apply hc.hom_ext
       intro ⟨I⟩
       have h := hf I
-      change (ringedNegativeKoszulBasis O r s n I.1 q ≫ z.hom) ≫ f = c.inj I at h
+      change (ringedNegativeKoszulBasis O r s n I.val q ≫ z.hom) ≫ f = c.inj I at h
       calc
         _ = c.inj I := by simpa only [Cofan.mk_ι_app, Category.assoc] using h
         _ = _ := (hc.fac c ⟨I⟩).symm

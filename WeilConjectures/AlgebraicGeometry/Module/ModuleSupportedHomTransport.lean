@@ -459,11 +459,11 @@ private theorem supportHom_transport_injective
   let S' := Sheaf.supportedSectionsFunctor J' (ModuleCat.{u + 1} A) j'
   let H := DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} A) a
   let M := L.mapCochainComplexPlus.obj I
-  obtain ⟨m, hm⟩ := M.2
+  obtain ⟨m, hm⟩ := M.property
   have : M.obj.IsStrictlyGE m := hm
   obtain ⟨J₀, hj, e, he⟩ := CochainComplex.Plus.exists_quasiIso_injective M m
   let R := (InjectiveObject.ι (Sheaf J' (ModuleCat.{u + 1} A))).mapCochainComplexPlus.obj J₀
-  have hi (n : ℤ) : Injective (R.obj.X n) := (J₀.obj.X n).2
+  have hi (n : ℤ) : Injective (R.obj.X n) := (J₀.obj.X n).property
   have : QuasiIso e.hom := he
   have : IsIso (DerivedCategory.Plus.Q.map e) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso _) _ he
@@ -613,11 +613,11 @@ theorem moduleSupportedHom_transport
   let S' := Sheaf.supportedSectionsFunctor J' (ModuleCat.{u + 1} A) j'
   let H := DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} A) a
   let b := Functor.normalizedSupportTransport L S S' tau
-  obtain ⟨m, hm⟩ := K.2
+  obtain ⟨m, hm⟩ := K.property
   have : K.IsGE m := (K.isGE_ι_obj_iff m).mp hm
   obtain ⟨J₀, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K m
   let I := (InjectiveObject.ι (Sheaf J (ModuleCat.{u + 1} A))).mapCochainComplexPlus.obj J₀
-  have hi (n : ℤ) : Injective (I.obj.X n) := (J₀.obj.X n).2
+  have hi (n : ℤ) : Injective (I.obj.X n) := (J₀.obj.X n).property
   have hh := supportHom_transport_injective J J' hT j hT' j' B B' rho rho'
     N N' L d tau heval I a ((S.rightDerivedFunctorPlus ⋙ H).map e.inv x)
   have hb := congrArg H.map (b.naturality e.inv)

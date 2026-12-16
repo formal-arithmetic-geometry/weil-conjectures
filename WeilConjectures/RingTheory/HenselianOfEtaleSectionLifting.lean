@@ -111,7 +111,7 @@ theorem etale_section_lifting_idempotents (A : Type u) [CommRing A] (I : Ideal A
     ((AlgebraicGeometry.HasRingHomProperty.Spec_iff
       (P := @AlgebraicGeometry.Etale)).mp hEt)
   let αA : (A ⧸ I) ≃ₐ[A] (C ⧸ I.map (algebraMap A C)) :=
-    { α with commutes' := hα }
+    .ofCommutes α hα
   let σ := αA.symm.toAlgHom.comp (Ideal.Quotient.mkₐ A (I.map (algebraMap A C)))
   obtain ⟨τ, -⟩ := lift_small_etale_section A I h C σ
   let φ : TensorProduct A B C →ₐ[A] B :=

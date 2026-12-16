@@ -59,28 +59,28 @@ private theorem exists_finite_free_stalk_sections
   let j (i : Fin n) : Φ.fiber.Elements := Φ.fiber.elementsMk (V i) (a i)
   obtain ⟨k, hk⟩ := IsCofiltered.inf_objs_exists (Finset.univ.image j)
   let g (i : Fin n) : k ⟶ j i := (hk (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)).some
-  let t : P ⟶ F.obj.obj (Opposite.op k.1) := ConcreteCategory.ofHom
-    (B.constr Λ (fun i ↦ F.obj.map (g i).1.op (s i)))
-  refine ⟨k.1, k.2, t, ?_⟩
-  have ht : t ≫ Φ.toPresheafFiber k.1 k.2 F.obj = m := by
+  let t : P ⟶ F.obj.obj (Opposite.op k.obj) := ConcreteCategory.ofHom
+    (B.constr Λ (fun i ↦ F.obj.map (g i).hom.op (s i)))
+  refine ⟨k.obj, k.val, t, ?_⟩
+  have ht : t ≫ Φ.toPresheafFiber k.obj k.val F.obj = m := by
     apply ModuleCat.hom_ext
     apply B.ext
     intro i
     have hw := ConcreteCategory.congr_hom
-      (Φ.toPresheafFiber_w (g i).1 k.2 F.obj) (s i)
-    have hg : Φ.fiber.map (g i).1 k.2 = a i := (g i).2
-    change Φ.toPresheafFiber k.1 k.2 F.obj (t (B i)) = m (B i)
-    have hti : t (B i) = F.obj.map (g i).1.op (s i) :=
+      (Φ.toPresheafFiber_w (g i).hom k.val F.obj) (s i)
+    have hg : Φ.fiber.map (g i).hom k.val = a i := (g i).map_val
+    change Φ.toPresheafFiber k.obj k.val F.obj (t (B i)) = m (B i)
+    have hti : t (B i) = F.obj.map (g i).hom.op (s i) :=
       B.constr_basis Λ _ i
     rw [hti]
     exact
-        (show Φ.toPresheafFiber k.1 k.2 F.obj (F.obj.map (g i).1.op (s i)) =
+        (show Φ.toPresheafFiber k.obj k.val F.obj (F.obj.map (g i).hom.op (s i)) =
           Φ.toPresheafFiber (V i) (a i) F.obj (s i) by
           simpa only [ConcreteCategory.comp_apply, hg, j] using hw).trans (hs i)
   rw [ht]
   have hc : (CategoryTheory.toSheafify X.smallEtaleTopology
-        ((Functor.const X.Etaleᵒᵖ).obj P)).app (Opposite.op k.1) ≫
-      Φ.toPresheafFiber k.1 k.2
+        ((Functor.const X.Etaleᵒᵖ).obj P)).app (Opposite.op k.obj) ≫
+      Φ.toPresheafFiber k.obj k.val
         ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj P).obj =
       (Φ.sheafFiberConstantSheafIso P).inv := by
     apply (cancel_mono (Φ.sheafFiberConstantSheafIso P).hom).mp
@@ -126,12 +126,12 @@ private theorem exists_finite_free_section_germ_equality
   let j (i : Fin n) : Φ.fiber.Elements := Φ.fiber.elementsMk (W i) (b i)
   let f (i : Fin n) : j i ⟶ v := Functor.Elements.homMk (r i) (hb i)
   obtain ⟨k, q, g, hg⟩ := IsCofiltered.wideCospan f
-  refine ⟨k.1, k.2, q.1, q.2, ?_⟩
+  refine ⟨k.obj, k.val, q.hom, q.map_val, ?_⟩
   apply ModuleCat.hom_ext
   apply B.ext
   intro i
-  have hq : (g i).1 ≫ r i = q.1 := congrArg (fun m ↦ m.1) (hg i)
-  have hei := congrArg (H.obj.map (g i).1.op) (he i)
+  have hq : (g i).hom ≫ r i = q.hom := congrArg (fun m ↦ m.hom) (hg i)
+  have hei := congrArg (H.obj.map (g i).hom.op) (he i)
   rw [← hq]
   simpa only [op_comp, H.obj.map_comp, ConcreteCategory.comp_apply,
     ModuleCat.hom_comp, LinearMap.comp_apply] using hei
@@ -278,6 +278,6 @@ theorem exists_etale_factorization_of_finite_free_constant_map
   refine ⟨W, ?_, β, hβ⟩
   let w := pointSmallEtaleFiberObjToPreimage (X.algClosurePoint x)
     (X.algClosurePoint_base x default) b
-  exact ⟨w.1, w.2⟩
+  exact ⟨w.val, w.property⟩
 
 end AlgebraicGeometry.Scheme

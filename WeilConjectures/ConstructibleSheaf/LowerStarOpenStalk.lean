@@ -137,8 +137,8 @@ theorem finite_sheafFiber_lowerStar
   let Φ := pointSmallEtale s
   let J := (j)_*[ModuleCat.{u + 1} Λ].obj F
   -- every element of the fibre category is refined by one with irreducible underlying space
-  have key (E : Φ.fiber.Elements) : ∃ (W : X.Etale) (w : Φ.fiber.obj W) (k : W ⟶ E.1),
-      Φ.fiber.map k w = E.2 ∧ IrreducibleSpace W.left := by
+  have key (E : Φ.fiber.Elements) : ∃ (W : X.Etale) (w : Φ.fiber.obj W) (k : W ⟶ E.obj),
+      Φ.fiber.map k w = E.val ∧ IrreducibleSpace W.left := by
     obtain @⟨V, v⟩ := E
     have : IsLocallyNoetherian V.left := LocallyOfFiniteType.isLocallyNoetherian (Y := X) V.hom
     obtain ⟨O, hO, hOirr⟩ := exists_isOpen_irreducibleSpace_of_isDomain_stalk (hX V)
@@ -153,20 +153,20 @@ theorem finite_sheafFiber_lowerStar
   obtain ⟨T, hT⟩ := Infinite.exists_subset_card_eq (ToType (Φ.sheafFiber.obj J)) (max B 1 + 1)
   -- representatives of the elements of `T`
   have hrep (p : ToType (Φ.sheafFiber.obj J)) :
-      ∃ (E : Φ.fiber.Elements) (σ : ToType (J.obj.obj (op E.1))),
-      Φ.toPresheafFiber E.1 E.2 J.obj σ = p := by
+      ∃ (E : Φ.fiber.Elements) (σ : ToType (J.obj.obj (op E.obj))),
+      Φ.toPresheafFiber E.obj E.val J.obj σ = p := by
     obtain ⟨V, v, σ, hσ⟩ := Φ.toPresheafFiber_jointly_surjective p
     exact ⟨Φ.fiber.elementsMk V v, σ, hσ⟩
   choose E σ hσ using hrep
   classical
   obtain ⟨E₀, hE₀⟩ := IsCofiltered.inf_objs_exists (T.image E)
   obtain ⟨W, w, k, hk, hW⟩ := key E₀
-  let f (p : T) : E₀ ⟶ E p := (hE₀ (Finset.mem_image_of_mem E p.2)).some
+  let f (p : T) : E₀ ⟶ E p := (hE₀ (Finset.mem_image_of_mem E p.property)).some
   -- the restrictions of the representatives to `W` determine the elements of `T`
-  let r (p : T) : ToType (J.obj.obj (op W)) := J.obj.map (k ≫ (f p).1).op (σ p)
-  have hr (p : T) : Φ.toPresheafFiber W w J.obj (r p) = p.1 := by
-    have := Φ.toPresheafFiber_w_apply (k ≫ (f p).1) w J.obj (σ p)
-    rw [CategoryTheory.Functor.map_comp_apply, hk, (f p).2] at this
+  let r (p : T) : ToType (J.obj.obj (op W)) := J.obj.map (k ≫ (f p).hom).op (σ p)
+  have hr (p : T) : Φ.toPresheafFiber W w J.obj (r p) = p.val := by
+    have := Φ.toPresheafFiber_w_apply (k ≫ (f p).hom) w J.obj (σ p)
+    rw [CategoryTheory.Functor.map_comp_apply, hk, (f p).map_val] at this
     exact this.trans (hσ p)
   have hrinj : Function.Injective r := fun p q h ↦ Subtype.ext ((hr p).symm.trans
     ((congrArg _ h).trans (hr q)))

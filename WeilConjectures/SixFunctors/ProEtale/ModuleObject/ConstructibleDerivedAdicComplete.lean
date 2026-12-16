@@ -97,18 +97,18 @@ further restricted along `f`, is finitely presented. Then for every open `W ⊆ 
 of `M` along `W ⟶ U ⟶ Y ⟶ X` is finitely presented. -/
 lemma isFinitelyPresented_upperStar_opens_ι_comp {X Y U : Scheme.{u}} (i : Y ⟶ X) (f : U ⟶ Y)
     (W : U.Opens) (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
     (h : Mod.IsFinitelyPresented ((ProEtale.upperStar Ab.{u + 1} f).obj
       ((ProEtale.upperStar Ab.{u + 1} i).obj
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
       (((ProEtale.upperStar Ab.{u + 1} f).mapMod _).obj
         (((ProEtale.upperStar Ab.{u + 1} i).mapMod _).obj M))) :
     Mod.IsFinitelyPresented _
-      ((W.ι ≫ f ≫ i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.obj M) := by
-  have h₁ := isFinitelyPresented_upperStar_of_comap_iso (Profinite.padicIntegersRingObj ℓ E.1)
+      ((W.ι ≫ f ≫ i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.obj M) := by
+  have h₁ := isFinitelyPresented_upperStar_of_comap_iso (Profinite.padicIntegersRingObj ℓ E.val)
     f (condensedPullbackHom _ i) (comapUpperStarObjIso _ i M) h
   exact (CondensedRing.IsFinitelyPresented.upperStar _ W.ι h₁).of_iso
-    ((W.ι)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.mapIso
+    ((W.ι)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.mapIso
       ((CondensedRing.upperStarComp _ f i).app M).symm ≪≫
       ((CondensedRing.upperStarComp _ W.ι (f ≫ i)).app M).symm)
 
@@ -131,11 +131,11 @@ inclusion of an open, a weakly étale morphism and an immersion preserves counta
 lemma preservesLimitsOfShape_upperStar_opens_ι_comp {X Y U : Scheme.{u}} [IsNoetherian X]
     (i : Y ⟶ X) [IsImmersion i] (f : U ⟶ Y) (hf : WeaklyEtale f) (W : U.Opens) :
     PreservesLimitsOfShape (Discrete ℕ)
-      (W.ι ≫ f ≫ i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧ := by
+      (W.ι ≫ f ≫ i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧ := by
   have := CondensedRing.preservesLimitsOfShape_upperStar_of_isImmersion
-    (Profinite.padicIntegersRingObj ℓ E.1) i
+    (Profinite.padicIntegersRingObj ℓ E.val) i
   have := CondensedRing.preservesLimitsOfShape_upperStar_comp
-    (Profinite.padicIntegersRingObj ℓ E.1) f i (Discrete ℕ)
+    (Profinite.padicIntegersRingObj ℓ E.val) f i (Discrete ℕ)
   exact CondensedRing.preservesLimitsOfShape_upperStar_comp _ _ _ _
 
 /-- **Constructible `𝒪_E`-module objects are derived complete**: on a noetherian scheme `X`, a
@@ -146,7 +146,7 @@ are finitely presented, hence derived complete
 products and jointly reflect isomorphisms. -/
 theorem isDerivedAdicComplete_of_isConstructibleModuleObject {X : Scheme.{u}} [IsNoetherian X]
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
     (hM : IsConstructibleModuleObject _ M) : IsDerivedAdicComplete (ℓ : ℤ) M := by
   obtain ⟨S, hS⟩ := hM
   choose 𝒰 h𝒰 using hS
@@ -175,12 +175,12 @@ theorem isDerivedAdicComplete_of_isConstructibleModuleObject {X : Scheme.{u}} [I
     obtain ⟨i, z, hz, rfl⟩ := Set.mem_iUnion.1 hy
     exact ⟨⟨a, i⟩, mem_range_opens_ι_comp _ _ (W a i) hz⟩
   have hfp (a : Fin S.n) (i : Fin (N a)) : Mod.IsFinitelyPresented _ ((((W a i).ι ≫
-      (𝒰 a).f (j a i) ≫ S.immersion a))^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.obj M) := by
-    have h₁ := isFinitelyPresented_upperStar_of_comap_iso (Profinite.padicIntegersRingObj ℓ E.1)
+      (𝒰 a).f (j a i) ≫ S.immersion a))^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.obj M) := by
+    have h₁ := isFinitelyPresented_upperStar_of_comap_iso (Profinite.padicIntegersRingObj ℓ E.val)
       ((𝒰 a).f (j a i)) (condensedPullbackHom _ (S.immersion a))
       (comapUpperStarObjIso _ (S.immersion a) M) (h𝒰 a (j a i))
     exact (CondensedRing.IsFinitelyPresented.upperStar _ (W a i).ι h₁).of_iso
-      (((W a i).ι)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.mapIso
+      (((W a i).ι)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.mapIso
         ((CondensedRing.upperStarComp _ ((𝒰 a).f (j a i)) (S.immersion a)).app M).symm ≪≫
         ((CondensedRing.upperStarComp _ (W a i).ι ((𝒰 a).f (j a i) ≫ S.immersion a)).app M).symm)
   have := fun p : Σ a : Fin S.n, Fin (N a) ↦
@@ -188,7 +188,7 @@ theorem isDerivedAdicComplete_of_isConstructibleModuleObject {X : Scheme.{u}} [I
       (hwe p.1 (j p.1 p.2)) (W p.1 p.2)
   refine IsDerivedAdicComplete.of_map
     (fun p : Σ a : Fin S.n, Fin (N a) ↦ CondensedRing.upperStar
-      (Profinite.padicIntegersRingObj ℓ E.1)
+      (Profinite.padicIntegersRingObj ℓ E.val)
       ((W p.1 p.2).ι ≫ (𝒰 p.1).f (j p.1 p.2) ≫ S.immersion p.1))
     (fun φ hφ ↦ ?_) fun p ↦ isDerivedAdicComplete_of_isFinitelyPresented ℓ E _ (hfp p.1 p.2)
   have := hφ

@@ -166,7 +166,7 @@ theorem exists_eq_prod_of_hasEigenvalue_map (b : Basis n K V) {f : V →ₗ[K] V
   have h := congrArg (fun y ↦ (b.exteriorPower s).repr y I) (hx.apply_eq_smul)
   rw [hdiag, Basis.constr_apply, map_finsuppSum, Finsupp.sum_apply] at h
   rw [Finsupp.sum_eq_single I] at h
-  · simp only [map_smul, Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same,
+  · simp only [map_smul, Basis.repr_self, smul_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one] at h
     rw [← h, mul_comm]
   · intro J _ hJ

@@ -49,7 +49,7 @@ lemma isClosed_singleton_apply_of_comp_eq_id {K : Type u} [Field K] [IsAlgClosed
     {X : Scheme.{u}} (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f] (y : Spec (.of K) ⟶ X)
     (hy : y ≫ f = 𝟙 _) (a : Spec (.of K)) : IsClosed {y a} := by
   rw [Subsingleton.elim a (closedPoint K)]
-  exact (pointEquivClosedPoint f ⟨y, hy⟩).2
+  exact (pointEquivClosedPoint f ⟨y, hy⟩).property
 
 /-- The dimension of a scheme covered by an affine open `U` is the Krull dimension of
 `Γ(X, U)`. -/

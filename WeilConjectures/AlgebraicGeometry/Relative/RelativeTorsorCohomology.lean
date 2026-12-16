@@ -304,8 +304,8 @@ private lemma coneMap_fst
   apply CochainComplex.HomComplex.Cochain.ext
   intro i j hij
   change ((CochainComplex.HomComplex.Cochain.ofHom _).comp
-      (CochainComplex.mappingCone.fst r').1 (zero_add 1)).v i j hij =
-    ((CochainComplex.mappingCone.fst r).1.comp
+      (CochainComplex.mappingCone.fst r').val (zero_add 1)).v i j hij =
+    ((CochainComplex.mappingCone.fst r).val.comp
       (CochainComplex.HomComplex.Cochain.ofHom a) (add_zero 1)).v i j hij
   simp only [CochainComplex.HomComplex.Cochain.zero_cochain_comp_v,
     CochainComplex.HomComplex.Cochain.comp_zero_cochain_v,

@@ -39,7 +39,7 @@ private theorem injective_augmented_polynomial_truncations_low_degree
       (RingHom.ker ε.toRingHom).comap f.toRingHom) :
     ∀ k : ℕ, k < 2 → Function.Injective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ k) f
-        ((pow_le_pow_left' hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
+        ((pow_le_pow_left hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
   have he : ε.toRingHom.comp f.toRingHom = MvPolynomial.constantCoeff := by
     apply MvPolynomial.ringHom_ext
     · intro b
@@ -54,9 +54,9 @@ private theorem injective_augmented_polynomial_truncations_low_degree
   have hk' : k = 0 ∨ k = 1 := by omega
   rcases hk' with rfl | rfl
   · exact Ideal.quotientMap_injective'
-      (H := (pow_le_pow_left' hf 0).trans (Ideal.le_comap_pow f.toRingHom 0)) (by simp)
+      (H := (pow_le_pow_left hf 0).trans (Ideal.le_comap_pow f.toRingHom 0)) (by simp)
   · apply Ideal.quotientMap_injective'
-      (H := (pow_le_pow_left' hf 1).trans (Ideal.le_comap_pow f.toRingHom 1))
+      (H := (pow_le_pow_left hf 1).trans (Ideal.le_comap_pow f.toRingHom 1))
     intro p hp
     simp only [pow_one] at hp ⊢
     have hp' : MvPolynomial.constantCoeff p = 0 := by
@@ -156,12 +156,12 @@ private theorem exists_augmented_truncation_inverse_lift
       (RingHom.ker ε.toRingHom).comap f.toRingHom)
     (hbij : Function.Bijective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ r) f
-        ((pow_le_pow_left' hf r).trans (Ideal.le_comap_pow f.toRingHom r)))) :
+        ((pow_le_pow_left hf r).trans (Ideal.le_comap_pow f.toRingHom r)))) :
     ∃ g : (C ⧸ (RingHom.ker ε.toRingHom) ^ (r + 1)) →ₐ[B]
         (MvPolynomial (Fin n) B ⧸ MvPolynomial.idealOfVars (Fin n) B ^ (r + 1)),
       (Ideal.Quotient.factorₐ B (Ideal.pow_le_pow_right r.le_succ)).comp
         (g.comp (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ (r + 1)) f
-          ((pow_le_pow_left' hf (r + 1)).trans
+          ((pow_le_pow_left hf (r + 1)).trans
             (Ideal.le_comap_pow f.toRingHom (r + 1))))) =
       Ideal.Quotient.factorₐ B (Ideal.pow_le_pow_right r.le_succ)  := by
   classical
@@ -171,7 +171,7 @@ private theorem exists_augmented_truncation_inverse_lift
   let π : (P ⧸ J ^ (r + 1)) →ₐ[B] (P ⧸ J ^ r) :=
     Ideal.Quotient.factorₐ B (Ideal.pow_le_pow_right r.le_succ)
   let f₀ := Ideal.quotientMapₐ (I ^ r) f
-    ((pow_le_pow_left' hf r).trans (Ideal.le_comap_pow f.toRingHom r))
+    ((pow_le_pow_left hf r).trans (Ideal.le_comap_pow f.toRingHom r))
   let e := AlgEquiv.ofBijective f₀ hbij
   let q := e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ B (I ^ r))
   have hπsurj : Function.Surjective π :=
@@ -218,7 +218,7 @@ private theorem exists_augmented_truncation_inverse_lift
     rw [← hp]
     exact Ideal.mem_map_of_mem _ hpJ
   have htNil : I ^ (r + 1) ≤ RingHom.ker t.toRingHom := by
-    have hh := (pow_le_pow_left' htJ (r + 1)).trans
+    have hh := (pow_le_pow_left htJ (r + 1)).trans
       (Ideal.le_comap_pow t.toRingHom (r + 1))
     rw [← Ideal.map_pow, Ideal.map_quotient_self] at hh
     exact hh
@@ -244,14 +244,14 @@ theorem bijective_augmented_polynomial_truncations_injective
       (RingHom.ker ε.toRingHom).comap f.toRingHom)
     (h₂ : Function.Bijective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ 2) f
-        ((pow_le_pow_left' hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)))) :
+        ((pow_le_pow_left hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)))) :
     ∀ k : ℕ, Function.Injective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ k) f
-        ((pow_le_pow_left' hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
+        ((pow_le_pow_left hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
   have hsurj := bijective_augmented_polynomial_truncations_surjective B C ε n f hf h₂.2
   have hhigh : ∀ r : ℕ, 2 ≤ r → Function.Injective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ r) f
-        ((pow_le_pow_left' hf r).trans (Ideal.le_comap_pow f.toRingHom r))) := by
+        ((pow_le_pow_left hf r).trans (Ideal.le_comap_pow f.toRingHom r))) := by
     intro r hr
     induction r, hr using Nat.le_induction with
     | base => exact h₂.1
@@ -260,7 +260,7 @@ theorem bijective_augmented_polynomial_truncations_injective
         ⟨ih, hsurj r⟩
       have hinj := injective_polynomial_truncation_near_identity B n r hr
         (g.comp (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ (r + 1)) f
-          ((pow_le_pow_left' hf (r + 1)).trans
+          ((pow_le_pow_left hf (r + 1)).trans
             (Ideal.le_comap_pow f.toRingHom (r + 1))))) hg
       exact Function.Injective.of_comp hinj
   intro k

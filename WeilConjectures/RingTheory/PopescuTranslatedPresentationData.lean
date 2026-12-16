@@ -69,7 +69,7 @@ theorem exists_popescu_translated_presentation_data
   have heval_apply (f : MvPolynomial (Fin n) R) :
       aeval val (τ f) = aeval P.val f := DFunLike.congr_fun heval f
   have hspan : Ideal.span (Set.range (fun j => τ (P.relation j))) =
-      RingHom.ker (aeval val) := by
+      RingHom.ker (aeval (R := R) val : MvPolynomial (Fin n) R →+* A) := by
     rw [show Set.range (fun j => τ (P.relation j)) =
       τ.toRingHom '' Set.range P.relation by
         exact Set.range_comp τ.toRingHom P.relation]
@@ -83,7 +83,7 @@ theorem exists_popescu_translated_presentation_data
       exact hg
     · intro hf
       refine ⟨τ.symm f, ?_, τ.apply_symm_apply f⟩
-      rw [RingHom.mem_ker, ← heval_apply, τ.apply_symm_apply]
+      rw [RingHom.mem_ker, RingHom.coe_coe, ← heval_apply, τ.apply_symm_apply]
       exact hf
   let Q : Presentation R A (Fin n) (Fin m) :=
     { val := val

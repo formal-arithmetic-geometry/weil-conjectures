@@ -61,7 +61,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- **Every pointed étale neighbourhood of `t` receives a morphism from a piece of a split
 neighbourhood of `y`.** -/
 theorem exists_pieceFunctor_obj_hom (t : GeometricFiber f y)
-    (d : (pointSmallEtale t.1).fiber.Elements) :
+    (d : (pointSmallEtale t.val).fiber.Elements) :
     ∃ s : SplitNbhd f y, Nonempty ((pieceFunctor t).obj s ⟶ d) := by
   classical
   obtain ⟨Y₀, hY₀, hy, -⟩ := exists_isAffineOpen_mem_and_subset (x := y default) (U := ⊤) trivial
@@ -73,14 +73,14 @@ theorem exists_pieceFunctor_obj_hom (t : GeometricFiber f y)
     Algebra.exists_etale_completeOrthogonalIdempotents_forall_tensor_eq (A := ch.Ring)
       (B := ch.Fiber f) ch.point
   -- the étale neighbourhood `V` of `t`, pulled back to the piece `Spec B`, and its point
-  set V : X.Etale := d.1 with hV
+  set V : X.Etale := d.obj with hV
   set ζ := ch.pieceSpecToX f hY₀ hy A' φ' hφ' e t with hζ
   obtain ⟨pt, hpt₁, hpt₂⟩ : ∃ pt : Spec (.of Ω) ⟶ pullback V.hom ζ,
-      pt ≫ pullback.fst _ _ = d.2.left ∧
+      pt ≫ pullback.fst _ _ = d.val.left ∧
         pt ≫ pullback.snd _ _ = ch.pieceSpecPt f hY₀ hy A' φ' hφ' e hval t :=
-    ⟨pullback.lift d.2.left (ch.pieceSpecPt f hY₀ hy A' φ' hφ' e hval t) (by
+    ⟨pullback.lift d.val.left (ch.pieceSpecPt f hY₀ hy A' φ' hφ' e hval t) (by
       rw [hζ, Chart.pieceSpecPt_comp_pieceSpecToX]
-      exact CategoryTheory.Over.w d.2), pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
+      exact CategoryTheory.Over.w d.val), pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
   clear_value ζ
   obtain ⟨W₁, hW₁, hpt, -⟩ :=
     exists_isAffineOpen_mem_and_subset (x := pt default) (U := ⊤) trivial
@@ -95,12 +95,12 @@ theorem exists_pieceFunctor_obj_hom (t : GeometricFiber f y)
   have := ch.subsingleton_pointsOver_pieceRing f hY₀ hy A' φ' hφ' e hval t
   -- the point of `C` given by `(v, (u, t))` lies over the point of `B`
   have hψ : (affinePoint pt hW₁ hpt).comp (algebraMap B C) =
-      (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).1 :=
+      (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).val :=
     affinePoint_comp_ringHomOfSpec_of_comp_eq pt hW₁ hpt (pullback.snd V.hom ζ) _ hpt₂
-  obtain ⟨ψ, hψ₁⟩ : ∃ ψ : PointsOver φ' C, ψ.1 = affinePoint pt hW₁ hpt :=
+  obtain ⟨ψ, hψ₁⟩ : ∃ ψ : PointsOver φ' C, ψ.val = affinePoint pt hW₁ hpt :=
     ⟨⟨affinePoint pt hW₁ hpt, by
       rw [RingHom.algebraMap_toAlgebra, ← RingHom.comp_assoc, hψ]
-      exact (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).2⟩, rfl⟩
+      exact (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).property⟩, rfl⟩
   obtain ⟨A'', _, _, _, φ'', hφ'', h, hh₁, hh₂⟩ :=
     Algebra.exists_etale_algHom_tensor_comp_eq (A := A') (B := B) (C := C) φ' ψ
   -- the split neighbourhood `Spec A''` and its `t`-th piece `Spec (A'' ⊗ B)`
@@ -137,19 +137,19 @@ theorem exists_pieceFunctor_obj_hom (t : GeometricFiber f y)
     rfl
   -- the point `(u, t)` of the piece goes to `v`
   have hpiecePt : (s.piecePt t).left =
-      Spec.map (CommRingCat.ofHom (ch.piecePoint₂ f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').1) ≫
+      Spec.map (CommRingCat.ofHom (ch.piecePoint₂ f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').val) ≫
         iso.hom := by
     apply (cancel_mono (s.piece t).ι).mp
     rw [piecePt_left_ι, Category.assoc, hiso₂]
     exact (ch.SpecMap_piecePoint₂_comp_pieceEmb f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').symm
-  have hq : (ch.piecePoint₂ f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').1.comp h.toRingHom =
-      ψ.1 := by
-    exact (congrArg (fun p : PointsOver φ' B ↦ (p.tensor hφ'').1.comp h.toRingHom)
+  have hq : (ch.piecePoint₂ f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').val.comp h.toRingHom =
+      ψ.val := by
+    exact (congrArg (fun p : PointsOver φ' B ↦ (p.tensor hφ'').val.comp h.toRingHom)
       (Subsingleton.elim (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t)
         (ψ.restrictScalars φ'))).trans hh₂
   refine ⟨s, ⟨Functor.Elements.homMk (MorphismProperty.Over.homMk ρ hρ) ?_⟩⟩
   apply CategoryTheory.Over.OverMorphism.ext
-  change (s.piecePt t).left ≫ ρ = d.2.left
+  change (s.piecePt t).left ≫ ρ = d.val.left
   rw [hpiecePt]
   dsimp only [ρ]
   rw [Category.assoc]

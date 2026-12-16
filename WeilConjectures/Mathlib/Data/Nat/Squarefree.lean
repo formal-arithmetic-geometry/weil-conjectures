@@ -26,8 +26,8 @@ theorem Nat.exists_sum_primeFactors_eq_one {n : ℕ} (hn : 1 < n) :
   classical
   obtain ⟨μ, hμ⟩ := (exists_sum_eq_one_iff_pairwise_coprime (Nat.nonempty_primeFactors.2 hn)
     (s := fun p : ℕ ↦ (p : ℤ) ^ n.factorization p)).2 fun p q hpq ↦
-      Nat.isCoprime_iff_coprime.2 (((Nat.coprime_primes (Nat.prime_of_mem_primeFactors p.2)
-        (Nat.prime_of_mem_primeFactors q.2)).2 fun h ↦ hpq (Subtype.ext h)).pow _ _)
+      Nat.isCoprime_iff_coprime.2 (((Nat.coprime_primes (Nat.prime_of_mem_primeFactors p.property)
+        (Nat.prime_of_mem_primeFactors q.property)).2 fun h ↦ hpq (Subtype.ext h)).pow _ _)
   have hprod : ∏ q ∈ n.primeFactors, (q : ℤ) ^ n.factorization q = n := by
     exact_mod_cast (Nat.prod_primeFactors_pow_factorization (by omega)).symm
   refine ⟨fun p ↦ μ p * ∏ q ∈ n.primeFactors \ {p}, (q : ℤ) ^ n.factorization q, hμ,

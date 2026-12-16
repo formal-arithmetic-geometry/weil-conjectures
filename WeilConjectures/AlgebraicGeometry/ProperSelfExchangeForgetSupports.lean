@@ -35,8 +35,8 @@ set_option backward.isDefEq.respectTransparency.types true
 
 attribute [local instance 20000] Etale.sheafBraidedCategory
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local irreducible] Functor.rightDerivedFunctor Functor.mapDerivedCategory
   rightDerivedLowerShriekBaseChangeMap rightDerivedLowerShriekIsoRightDerivedLowerStar

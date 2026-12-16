@@ -126,9 +126,9 @@ theorem artinian_lifting_truncated_section
     exact haq
   have hu (y : q.primeCompl) : IsUnit (a' y) := by
     apply IsLocalRing.notMem_maximalIdeal.mp
-    change y.1 ∉ Ideal.comap a' (IsLocalRing.maximalIdeal (C ⧸ I))
+    change y.val ∉ Ideal.comap a' (IsLocalRing.maximalIdeal (C ⧸ I))
     rw [ha'q]
-    exact y.2
+    exact y.property
   let b : S →+* (C ⧸ I) := IsLocalization.lift hu
   have hb : b.comp (algebraMap A S) = a' := IsLocalization.lift_comp hu
   have hbt : φ.toRingHom.comp b = t.toRingHom := by
@@ -155,7 +155,7 @@ theorem artinian_lifting_truncated_section
     apply (Ideal.map_eq_bot_iff_le_ker _).mp
     apply le_bot_iff.mp
     rw [Ideal.map_pow]
-    exact (pow_le_pow_left' hm N).trans hnil.le
+    exact (pow_le_pow_left hm N).trans hnil.le
   have hker : L ≤ RingHom.ker g.toRingHom := by
     apply sup_le _ hpow
     intro x hx

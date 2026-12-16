@@ -61,7 +61,7 @@ effective divisor on a smooth proper curve `X` over `k`. The degree
 `𝒪_X(-E) = ∏_P 𝓘_P^{n_P}`, is `∑_P n_P [κ(P) : k]`. -/
 theorem Divisor.degree_dual_toModules_idealSheaf (E : closedPoints X →₀ ℕ) :
     (Divisor.idealSheaf E).toModulesᵛ.degree k =
-      E.sum fun P n ↦ (n : ℤ) * (X ↘ Spec (.of k)).degreeOver P.1 := by
+      E.sum fun P n ↦ (n : ℤ) * (X ↘ Spec (.of k)).degreeOver P.val := by
   rw [(Divisor.isInvertible_idealSheaf (X ↘ Spec (.of k)) E).degree_dual_toModules,
     Divisor.finrankΓ_subschemeι_idealSheaf, Finsupp.sum, Finsupp.sum]
   push_cast
@@ -80,6 +80,6 @@ theorem Divisor.degree_dual_toModules_idealSheaf_eq_degree [IsAlgClosed k]
   rw [degree_dual_toModules_idealSheaf, Divisor.degree_apply,
     Finsupp.sum_mapRange_index fun _ ↦ rfl]
   refine Finsupp.sum_congr fun P _ ↦ ?_
-  rw [degreeOver_eq_one_of_isAlgClosed P.2, Nat.cast_one, mul_one]
+  rw [degreeOver_eq_one_of_isAlgClosed P.property, Nat.cast_one, mul_one]
 
 end AlgebraicGeometry.Scheme

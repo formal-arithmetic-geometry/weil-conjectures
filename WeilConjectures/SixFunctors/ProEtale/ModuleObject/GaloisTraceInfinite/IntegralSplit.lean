@@ -173,54 +173,55 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 `(𝒪_E ⧸ ℓⁿ)̲` written as `Profinite.integersModPowRingObj`. -/
 theorem exists_invariant_retraction_derivedUnit_galois_integersModPow (n : ℕ)
     (hp : ∀ L' : FiniteGaloisIntermediateField L Ω,
-      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.1 n))
+      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.val n))
     (X : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology G) Ab.{u + 1})
-      (condensedRingObj (Profinite.integersModPowRingObj ℓ E.1 n) G)))
+      (condensedRingObj (Profinite.integersModPowRingObj ℓ E.val n) G)))
     (hX : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) G
-      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.1 n)).functor.obj X)) :
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) G
+      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.val n)).functor.obj X)) :
     ∃ R : R((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))_*⟦
-        Profinite.integersModPowRingObj ℓ E.1 n⟧).obj
+        Profinite.integersModPowRingObj ℓ E.val n⟧).obj
           (L((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))^*⟦
-            Profinite.integersModPowRingObj ℓ E.1 n⟧).obj X) ⟶ X,
-      (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.1 n)
+            Profinite.integersModPowRingObj ℓ E.val n⟧).obj X) ⟶ X,
+      (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app X ≫ R =
         𝟙 _ ∧
-      ∀ σ : Ω ≃ₐ[L] Ω, derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.1 n)
+      ∀ σ : Ω ≃ₐ[L] Ω, derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.val n)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) X ≫ R = R := by
-  exact_mod_proofs exists_invariant_retraction_derivedUnit_galois h (integersModPow ℓ E.1 n) hp X hX
+  exact_mod_proofs exists_invariant_retraction_derivedUnit_galois h (integersModPow ℓ E.val n) hp X
+      hX
 
 /-- `ProEtale.eq_of_invariant_retraction_derivedUnit_galois` for the coefficient ring
 `(𝒪_E ⧸ ℓⁿ)̲` written as `Profinite.integersModPowRingObj`. -/
 theorem eq_of_invariant_retraction_derivedUnit_galois_integersModPow (n : ℕ)
     (hp : ∀ L' : FiniteGaloisIntermediateField L Ω,
-      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.1 n))
+      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.val n))
     (X : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology G) Ab.{u + 1})
-      (condensedRingObj (Profinite.integersModPowRingObj ℓ E.1 n) G)))
+      (condensedRingObj (Profinite.integersModPowRingObj ℓ E.val n) G)))
     (hX : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) G
-      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.1 n)).functor.obj X))
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) G
+      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.val n)).functor.obj X))
     (R R' : R((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))_*⟦
-        Profinite.integersModPowRingObj ℓ E.1 n⟧).obj
+        Profinite.integersModPowRingObj ℓ E.val n⟧).obj
           (L((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))^*⟦
-            Profinite.integersModPowRingObj ℓ E.1 n⟧).obj X) ⟶ X)
-    (hR : (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.1 n)
+            Profinite.integersModPowRingObj ℓ E.val n⟧).obj X) ⟶ X)
+    (hR : (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.val n)
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app X ≫ R = 𝟙 _)
-    (hR' : (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.1 n)
+    (hR' : (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.val n)
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app X ≫ R' = 𝟙 _)
-    (hinv : ∀ σ : Ω ≃ₐ[L] Ω, derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.1 n)
+    (hinv : ∀ σ : Ω ≃ₐ[L] Ω, derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.val n)
       (pullbackAction h _ specGaloisAction_comp σ)
       (pullbackAction_fst h _ specGaloisAction_comp σ)
       (pullbackAction_fst h _ specGaloisAction_comp σ) X ≫ R = R)
-    (hinv' : ∀ σ : Ω ≃ₐ[L] Ω, derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.1 n)
+    (hinv' : ∀ σ : Ω ≃ₐ[L] Ω, derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.val n)
       (pullbackAction h _ specGaloisAction_comp σ)
       (pullbackAction_fst h _ specGaloisAction_comp σ)
       (pullbackAction_fst h _ specGaloisAction_comp σ) X ≫ R' = R') :
     R = R' := by
   have key := @eq_of_invariant_retraction_derivedUnit_galois L Ω _ _ _ _ G h
-    (integersModPow ℓ E.1 n) _ _ _ _ _ hp X hX
+    (integersModPow ℓ E.val n) _ _ _ _ _ hp X hX
   exact_mod_proofs key hR hR' hinv hinv'
 
 
@@ -229,17 +230,17 @@ omit [IsGalois L Ω] in
 isomorphism, for `K` bounded below. -/
 lemma isIso_derivedPushPullExtendScalarsHom_integersModPow (n : ℕ)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology G) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) G))) (m : ℤ) [K.IsGE m] :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) G))) (m : ℤ) [K.IsGE m] :
     IsIso (derivedPushPullExtendScalarsHom
-      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K) := by
-  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1)
+  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val)
     (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K m
-  have := isIso_derivedUpperStarExtendScalarsPushHom_integersModPow_app ℓ E.1 n
+  have := isIso_derivedUpperStarExtendScalarsPushHom_integersModPow_app ℓ E.val n
     (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
     ((L((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))^*⟦
-      Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K) m
+      Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K) m
   infer_instance
 
 -- the retraction is matched against the large types of the reductions
@@ -247,61 +248,61 @@ lemma isIso_derivedPushPullExtendScalarsHom_integersModPow (n : ℕ)
 `K ⟶ Rg_* Lg^* K` has a retraction invariant under the reductions of the Galois action. -/
 lemma exists_retraction_map_unit_integersModPow (n : ℕ)
     (hunit : ∀ L' : FiniteGaloisIntermediateField L Ω,
-      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.1 n))
+      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.val n))
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology G) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) G)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) G)))
     (hred : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) G
-      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.1 n)).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K))) :
-    ∃ r, (∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.1)
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) G
+      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.val n)).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K))) :
+    ∃ r, (∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.val)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) K) ≫ r = r) ∧
-      L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+      L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) ≫ r =
         𝟙 _ := by
   have hR := exists_invariant_retraction_derivedUnit_galois_integersModPow E h n hunit _ hred
-  refine ⟨derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+  refine ⟨derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
     (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
     (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K ≫ hR.choose,
     fun σ ↦ ?_, ?_⟩
-  · have e : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.1)
+  · have e : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.val)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) K) ≫
-        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K =
-      derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+      derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K ≫
-        derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.1 n)
+        derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.val n)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
-          (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K) := by
+          (L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K) := by
       exact_mod_proofs (map_derivedUnitTransport_comp_derivedPushPullExtendScalarsHom
-        (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+        (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
         (pullbackAction h _ specGaloisAction_comp σ)
         (pullbackAction_fst h _ specGaloisAction_comp σ)
         (pullbackAction_fst h _ specGaloisAction_comp σ) K)
     exact_mod_proofs (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ hR.choose) e).trans
       ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (hR.choose_spec.2 σ))))
-  · have e : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+  · have e : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) ≫
-        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K =
-      (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.1 n)
+      (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app
-        (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K) := by
+        (L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K) := by
       exact_mod_proofs (map_unit_comp_derivedPushPullExtendScalarsHom
-        (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+        (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
         (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K)
     exact comp_comp_eq_id_of_comp_eq e hR.choose_spec.1
 
@@ -310,69 +311,69 @@ lemma exists_retraction_map_unit_integersModPow (n : ℕ)
 of the unit `K ⟶ Rg_* Lg^* K`, invariant under the reductions of the Galois action, are equal. -/
 lemma eq_of_retraction_map_unit_integersModPow (n : ℕ)
     (hunit : ∀ L' : FiniteGaloisIntermediateField L Ω,
-      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.1 n))
+      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.val n))
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology G) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) G))) (m : ℤ) [K.IsGE m]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) G))) (m : ℤ) [K.IsGE m]
     (hred : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) G
-      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.1 n)).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K)))
-    (r r' : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) G
+      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.val n)).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K)))
+    (r r' : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj
         (R((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))_*⟦
-          Profinite.padicIntegersRingObj ℓ E.1⟧).obj
+          Profinite.padicIntegersRingObj ℓ E.val⟧).obj
           (L((pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))^*⟦
-            Profinite.padicIntegersRingObj ℓ E.1⟧).obj K)) ⟶
-      L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K)
-    (hr : ∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.1)
+            Profinite.padicIntegersRingObj ℓ E.val⟧).obj K)) ⟶
+      L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K)
+    (hr : ∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.val)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) K) ≫ r = r)
-    (hr' : ∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.1)
+    (hr' : ∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.val)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) K) ≫ r' = r')
-    (h₁ : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+    (h₁ : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) ≫ r =
         𝟙 _)
-    (h₁' : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+    (h₁' : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) ≫ r' =
         𝟙 _) :
     r = r' := by
   have := isIso_derivedPushPullExtendScalarsHom_integersModPow (Ω := Ω) E h n K m
-  have e : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+  have e : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) ≫
-        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K =
-      (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.1 n)
+      (derivedUpperStarLowerStarAdjunction (Profinite.integersModPowRingObj ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app
-        (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K) := by
+        (L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K) := by
     exact_mod_proofs (map_unit_comp_derivedPushPullExtendScalarsHom
-      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K)
-  have ea (σ : Ω ≃ₐ[L] Ω) : L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).map
-        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.1)
+  have ea (σ : Ω ≃ₐ[L] Ω) : L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).map
+        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.val)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) K) ≫
-        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+        derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K =
-      derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+      derivedPushPullExtendScalarsHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))
           (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))) K ≫
-        derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.1 n)
+        derivedUnitTransport (Profinite.integersModPowRingObj ℓ E.val n)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
-          (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 n)).obj K) := by
+          (L(Mod.extendScalars (integersModPowReduction G ℓ E.val n)).obj K) := by
     exact_mod_proofs (map_derivedUnitTransport_comp_derivedPushPullExtendScalarsHom
-      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n)
+      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n)
       (pullbackAction h _ specGaloisAction_comp σ)
       (pullbackAction_fst h _ specGaloisAction_comp σ)
       (pullbackAction_fst h _ specGaloisAction_comp σ) K)
@@ -386,22 +387,22 @@ below of étale origin. -/
 theorem isSplitMono_derivedUnit_galois_padicIntegers
     (hp : ∀ L' : FiniteGaloisIntermediateField L Ω, ¬ ℓ ∣ Module.finrank L L')
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology G) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) G)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) G)))
     (hK : derivedCompleteIntegers ℓ E G K) (m : ℤ) [K.IsGE m]
     (hred : ∀ n : ℕ, DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 (n + 1)))) G
-      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.1 (n + 1))).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction G ℓ E.1 (n + 1))).obj K))) :
-    IsSplitMono ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val (n + 1)))) G
+      ((finiteCoefficientDerivedEquivalence G (integersModPow ℓ E.val (n + 1))).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction G ℓ E.val (n + 1))).obj K))) :
+    IsSplitMono ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) := by
   have hunit (n : ℕ) : ∀ L' : FiniteGaloisIntermediateField L Ω,
-      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.1 n) := fun L' ↦
-    isUnit_natCast_integersModPow E.1 n (hp L')
+      IsUnit ((Module.finrank L L' : ℕ) : integersModPow ℓ E.val n) := fun L' ↦
+    isUnit_natCast_integersModPow E.val n (hp L')
   refine ProEtale.isSplitMono_of_derivedCompleteIntegers_of_unique_retractions
-    ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+    ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
       (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap L Ω))))).unit.app K) hK
-    (fun n r ↦ ∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.1 (n + 1))).map
-        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.1)
+    (fun n r ↦ ∀ σ : Ω ≃ₐ[L] Ω, L(Mod.extendScalars (integersModPowReduction G ℓ E.val (n + 1))).map
+        (derivedUnitTransport (Profinite.padicIntegersRingObj ℓ E.val)
           (pullbackAction h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ)
           (pullbackAction_fst h _ specGaloisAction_comp σ) K) ≫ r = r)

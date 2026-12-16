@@ -85,12 +85,12 @@ theorem isDiscreteValuationRing_stalk_of_mem_irreducibleComponents
     (ζ : X.zeroLocus (U := ⊤) {h})
     (hζ : closure {ζ} ∈ irreducibleComponents (X.zeroLocus (U := ⊤) {h})) :
     haveI := hX.1
-    IsDiscreteValuationRing (X.presheaf.stalk ζ.1) := by
+    IsDiscreteValuationRing (X.presheaf.stalk ζ.val) := by
   have := hX.1
-  have := (hX.2 ζ.1).2
+  have := (hX.2 ζ.val).2
   refine IsDiscreteValuationRing.of_maximalIdeal_mem_minimalPrimes_span_singleton
-    ((map_ne_zero_iff _ (germ_injective_of_isIntegral X (U := ⊤) ζ.1 trivial)).2 hh)
-    (maximalIdeal_stalk_mem_minimalPrimes ζ.2 fun y hy hyζ ↦ ?_)
+    ((map_ne_zero_iff _ (germ_injective_of_isIntegral X (U := ⊤) ζ.val trivial)).2 hh)
+    (maximalIdeal_stalk_mem_minimalPrimes ζ.property fun y hy hyζ ↦ ?_)
   have hspec : (⟨y, hy⟩ : X.zeroLocus (U := ⊤) {h}) ⤳ ζ :=
     IsInducing.subtypeVal.specializes_iff.1 hyζ
   have hle := hζ.2 isIrreducible_singleton.closure (specializes_iff_closure_subset.1 hspec)

@@ -212,7 +212,7 @@ theorem ProjectiveLine.exists_isOpenImmersion_affineLine_baseChangeField {W : Sc
   -- the open immersion `u : W_A ⟶ 𝔸¹_{k₀}` and its base change `ρ : O ⟶ 𝔸¹_K`
   have hWAι : Set.range (WA.ι ≫ c).base ⊆ Set.range ι₀.base := by
     rintro _ ⟨t, rfl⟩
-    exact t.2
+    exact t.property
   let u : WA.toScheme ⟶ 𝔸(PUnit.{u + 1}; Spec (CommRingCat.of k₀)) :=
     IsOpenImmersion.lift ι₀ (WA.ι ≫ c) hWAι
   have hu : u ≫ 𝔸(PUnit.{u + 1}; Spec (CommRingCat.of k₀)) ↘ Spec (CommRingCat.of k₀) =
@@ -272,7 +272,7 @@ theorem ProjectiveLine.exists_isOpenImmersion_affineLine_baseChangeField {W : Sc
   let Ω : O.toScheme.Opens := e ⁻¹ᵁ ιK.opensRange
   have hΩ : Set.range (Ω.ι ≫ e).base ⊆ Set.range ιK.base := by
     rintro _ ⟨t, rfl⟩
-    exact t.2
+    exact t.property
   let jV : Ω.toScheme ⟶ 𝔸(PUnit.{u + 1}; Spec (CommRingCat.of K)) :=
     IsOpenImmersion.lift ιK (Ω.ι ≫ e) hΩ
   have hjV : jV ≫ ιK = Ω.ι ≫ e := IsOpenImmersion.lift_fac _ _ _

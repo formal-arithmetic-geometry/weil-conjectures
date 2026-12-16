@@ -163,7 +163,7 @@ theorem localizingClosure_exists
     Abelian.hasKInjectiveResolutions_of_isGrothendieckAbelian.{u + 1}
   let : HasColimitsOfSize.{u + 1, u + 1} A := IsGrothendieckAbelian.hasColimits A
   let : HasCoproducts.{u + 1} A :=
-    fun I ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete I)
+    .mk fun I ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete I)
   let : HasCoproducts.{u + 1} (DerivedCategory A) := derived_hasCoproducts
   have hiso : (localizingClosure S).IsClosedUnderIsomorphisms := by
     constructor
@@ -215,7 +215,7 @@ theorem localizingClosure_exists
       apply ObjectProperty.IsClosedUnderColimitsOfShape.mk'
       rintro _ ⟨F, hF⟩
       exact hloc.prop_colimit F inferInstance (fun i ↦ hF ⟨i⟩)
-    let : HasCoproducts.{u + 1} P.FullSubcategory := fun I ↦
+    let : HasCoproducts.{u + 1} P.FullSubcategory := .mk fun I ↦
       hasColimitsOfShape_of_closedUnderColimits (Discrete I) P
     let : IsIdempotentComplete P.FullSubcategory :=
       isIdempotentComplete_of_countableCoproducts P.FullSubcategory

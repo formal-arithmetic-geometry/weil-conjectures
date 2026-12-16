@@ -77,9 +77,8 @@ private theorem firstOrder_remainder {R : Type u} [CommRing R] {n : ℕ}
       rw [Finsupp.range_single_one]
       exact h1
     obtain ⟨i, rfl⟩ := hdmem
-    have hi : Finsupp.single i 1 ≠ (0 : Fin n →₀ ℕ) := by simp
     simp [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_C,
-      MvPolynomial.coeff_X, Ne.symm hi, Finsupp.single_eq_single_iff]
+      MvPolynomial.coeff_X, Finsupp.single_eq_single_iff]
 
 /-- Polynomial coordinates on the square-zero augmentation quotient: for a smooth algebra `C`
 over a local ring `B` with augmentation `ε`, there is a `B`-algebra map
@@ -92,7 +91,7 @@ theorem exists_augmented_firstOrder_polynomial_coordinates
       (hf : MvPolynomial.idealOfVars (Fin n) B ≤
         (RingHom.ker ε.toRingHom).comap f.toRingHom),
       Function.Bijective (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ 2) f
-        ((pow_le_pow_left' hf 2).trans (Ideal.le_comap_pow f.toRingHom 2))) := by
+        ((pow_le_pow_left hf 2).trans (Ideal.le_comap_pow f.toRingHom 2))) := by
   classical
   let I := RingHom.ker ε.toRingHom
   obtain ⟨hfinite, hfree⟩ := augmented_cotangent_finite_free B C ε
@@ -108,7 +107,7 @@ theorem exists_augmented_firstOrder_polynomial_coordinates
     change f (MvPolynomial.X i) ∈ I
     simp only [f, MvPolynomial.aeval_X]
     exact (x i).property
-  have hpow := (pow_le_pow_left' hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)
+  have hpow := (pow_le_pow_left hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)
   have hmap (p : MvPolynomial (Fin n) B) (hp : p ∈ MvPolynomial.idealOfVars (Fin n) B ^ 2) :
       f p ∈ I ^ 2 := hpow hp
   have hεx (i : Fin n) : ε (x i) = 0 := (x i).property
@@ -143,7 +142,7 @@ theorem exists_augmented_firstOrder_polynomial_coordinates
     have hv (i : Fin n) : v i = 0 := by
       have hh := congrArg (fun t ↦ b.repr t i) hvsum
       simpa [Module.Basis.repr_sum_self, Finsupp.single_apply,
-        Finsupp.finsetSum_apply] using hh
+        sum_apply] using hh
     apply Ideal.Quotient.eq_zero_iff_mem.mpr
     have hv' (i : Fin n) : p.coeff (Finsupp.single i 1) = 0 := hv i
     simpa [hv', h0] using hr

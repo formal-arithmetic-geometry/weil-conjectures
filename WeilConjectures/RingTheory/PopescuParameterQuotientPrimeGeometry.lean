@@ -66,7 +66,7 @@ theorem parameter_quotient_prime_geometry
     intro P hP hle
     let := hP
     let p := Ideal.comap (Ideal.Quotient.mk J_Λ) P
-    have : p.IsPrime := Ideal.comap_isPrime _ P
+    have : p.IsPrime := Ideal.comap_isPrime P _
     have hpq : p ≤ q.asIdeal := by
       have h := Ideal.comap_mono (f := Ideal.Quotient.mk J_Λ) hle
       change p ≤ (PrimeSpectrum.comap (Ideal.Quotient.mk J_Λ) q₀).asIdeal at h

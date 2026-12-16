@@ -320,7 +320,9 @@ private theorem sectionwiseModuleAdjunction {X Y : Scheme.{u}} (g : X ⟶ Y) [Is
         _ = φ ≫ 𝟙 _ ≫ c := congrArg (fun h ↦ φ ≫ h ≫ c) ht
         _ = _ := by simp [φ]
     exact congrArg (fun f ↦ f.hom) hh
-  exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ H₁ H₂⟩
+  exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; exact NatTrans.congr_app H₂ U)⟩
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

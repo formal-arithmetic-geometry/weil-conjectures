@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
+public import Mathlib.CategoryTheory.Limits.Shapes.SplitEqualizer
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import WeilConjectures.CategoryTheory.Monoidal.Mod.Tensor
 

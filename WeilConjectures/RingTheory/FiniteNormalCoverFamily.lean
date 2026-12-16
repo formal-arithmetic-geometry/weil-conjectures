@@ -90,24 +90,24 @@ theorem exists_finite_normal_cover_family (A : Type u) (K : Type v)
   have : IsIntegrallyClosed (Localization.Away f) :=
     IsIntegrallyClosed.of_localization_maximal (fun p _ _ ↦ (hn p).2)
   let I := {C : Subalgebra A K // C ≤ integralClosure A K ∧ Module.Finite A C}
-  let N (C : I) : Set (PrimeSpectrum C.1) :=
+  let N (C : I) : Set (PrimeSpectrum C.val) :=
     {q | IsDomain (Localization.AtPrime q.asIdeal) ∧
       IsIntegrallyClosed (Localization.AtPrime q.asIdeal)}
   let Z (C : I) : Set (PrimeSpectrum A) :=
-    PrimeSpectrum.comap (algebraMap A C.1) '' (N C)ᶜ
+    PrimeSpectrum.comap (algebraMap A C.val) '' (N C)ᶜ
   have hZ (C : I) : IsClosed (Z C) := by
-    have : Module.Finite A C.1 := C.2.2
-    have : IsNoetherianRing C.1 := IsNoetherianRing.of_finite A C.1
-    have hg : algebraMap A C.1 f ≠ 0 := by
+    have : Module.Finite A C.val := C.property.2
+    have : IsNoetherianRing C.val := IsNoetherianRing.of_finite A C.val
+    have hg : algebraMap A C.val f ≠ 0 := by
       intro h
       apply hf
       apply IsFractionRing.injective A K
-      have := congrArg (fun z : C.1 ↦ (z : K)) h
+      have := congrArg (fun z : C.val ↦ (z : K)) h
       simpa only [Subalgebra.coe_algebraMap, ZeroMemClass.coe_zero, map_zero] using this
-    have hnC := normal_away_intermediate A K f hf C.1 C.2.1
-    have hopen := AlgebraicGeometry.normal_locus_isOpen (algebraMap A C.1 f) hg
+    have hnC := normal_away_intermediate A K f hf C.val C.property.1
+    have hopen := AlgebraicGeometry.normal_locus_isOpen (algebraMap A C.val f) hg
       ⟨IsLocalization.Away.isDomain _ hg, hnC⟩
-    exact PrimeSpectrum.isClosedMap_comap_of_isIntegral (algebraMap A C.1)
+    exact PrimeSpectrum.isClosedMap_comap_of_isIntegral (algebraMap A C.val)
       (Algebra.IsIntegral.isIntegral (R := A)) _ hopen.isClosed_compl
   have hcover : Set.univ ⊆ ⋃ C : I, (Z C)ᶜ := by
     intro p _
@@ -127,14 +127,14 @@ theorem exists_finite_normal_cover_family (A : Type u) (K : Type v)
       ((PrimeSpectrum.le_iff_specializes p ⟨m, hm.isPrime⟩).mp hpm) hpZ
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
     (fun C : I ↦ (Z C)ᶜ) (fun C ↦ (hZ C).isOpen_compl) hcover
-  refine ⟨s.image (fun C ↦ C.1), ?_, ?_⟩
+  refine ⟨s.image (fun C ↦ C.val), ?_, ?_⟩
   · intro C hC
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hC
-    exact i.2
+    exact i.property
   · intro p hp
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hs (Set.mem_univ (⟨p, hp⟩ : PrimeSpectrum A)))
     obtain ⟨his, hip⟩ := Set.mem_iUnion.mp hi
-    refine ⟨i.1, Finset.mem_image.mpr ⟨i, his, rfl⟩, ?_⟩
+    refine ⟨i.val, Finset.mem_image.mpr ⟨i, his, rfl⟩, ?_⟩
     intro q hq hqp
     by_contra hnormal
     apply hip

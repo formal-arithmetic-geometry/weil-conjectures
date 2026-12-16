@@ -56,7 +56,7 @@ theorem embedding_pushforward_transport
     {X Z : TopCat.{u}} (i : Z ⟶ X) (hi : Topology.IsEmbedding i)
     (Y : TopCat.{u + 1}) (e : Y ≃ₜ X) :
     let D : Set Y := e ⁻¹' Set.range i
-    let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     ∃ (T : X.Sheaf (Type (u + 1)) ≌ Y.Sheaf (Type (u + 1)))
       (S : Z.Sheaf (Type (u + 1)) ≌ (TopCat.of D).Sheaf (Type (u + 1))),
       Nonempty
@@ -71,7 +71,7 @@ theorem embedding_pushforward_transport
   classical
   dsimp only
   let D : Set Y := e ⁻¹' Set.range i
-  let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let h : D ≃ₜ Z :=
     (e.subtype (fun _ ↦ Iff.rfl)).trans hi.toHomeomorph.symm
   let E := e.symm.opensCongr.equivalence

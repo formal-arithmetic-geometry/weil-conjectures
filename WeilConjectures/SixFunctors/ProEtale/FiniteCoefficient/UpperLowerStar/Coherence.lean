@@ -207,6 +207,7 @@ lemma ProEtale.associator_isoWhiskerLeft_upperStarComp_hom_app {W X Y : Scheme.{
         ((upperStarComp A f kY).symm ≪≫ eqToIso (congrArg (upperStar A) h))).hom.app c =
       (upperStarComp A f kY).inv.app (G.obj c) ≫
         (eqToHom (congrArg (upperStar A) h)).app (G.obj c) := by
+  subst h
   simp
 
 /-- The composition isomorphism of the pullbacks is conjugate to that of the pushforwards. -/

@@ -84,16 +84,16 @@ private def tupleMap (G H : ModuleGlueData.{u, u, u, u, u} R U)
       H.transition i j W a b ((α i).val.app (op (Over.mk a)) x) =
         (α j).val.app (op (Over.mk b)) (G.transition i j W a b x))
     (V : C) : G.tuples V →ₗ[R.obj.obj (op V)] H.tuples V where
-  toFun x := ⟨fun q ↦ (α q.1).val.app (op (Over.mk q.2.2.2)) (x.1 q), by
+  toFun x := ⟨fun q ↦ (α q.1).val.app (op (Over.mk q.2.2.2)) (x.val q), by
     constructor
     · intro i W T k f a
       change (H.localSheaf i).val.map
           (Over.homMk (U := Over.mk (k ≫ a)) (V := Over.mk a) k rfl).op
-          ((α i).val.app (op (Over.mk a)) (x.1 ⟨i, W, f, a⟩)) = _
+          ((α i).val.app (op (Over.mk a)) (x.val ⟨i, W, f, a⟩)) = _
       rw [← PresheafOfModules.naturality_apply]
-      exact congrArg ((α i).val.app (op (Over.mk (k ≫ a)))) (x.2.1 i W T k f a)
+      exact congrArg ((α i).val.app (op (Over.mk (k ≫ a)))) (x.property.1 i W T k f a)
     · intro i j W f a b
-      rw [hα, x.2.2]⟩
+      rw [hα, x.property.2]⟩
   map_add' x y := by
     apply Subtype.ext
     funext q
@@ -281,7 +281,7 @@ private def gluedComplex (D : AugmentedComplexGlueData R U B L a) :
     ext V x
     apply Subtype.ext
     funext q
-    change ((L q.1).d n k).val.app (op (Over.mk q.2.2.2)) (x.1 q) = 0
+    change ((L q.1).d n k).val.app (op (Over.mk q.2.2.2)) (x.val q) = 0
     rw [HomologicalComplex.shape _ n k h]
     rfl
   d_comp_d' n k l _ _ := by
@@ -290,7 +290,7 @@ private def gluedComplex (D : AugmentedComplexGlueData R U B L a) :
     funext q
     have h := congrArg (fun z ↦ z.val.app (op (Over.mk q.2.2.2)))
       ((L q.1).d_comp_d n k l)
-    exact ConcreteCategory.congr_hom h (x.1 q)
+    exact ConcreteCategory.congr_hom h (x.val q)
 
 private theorem gluedDifferential_over (D : AugmentedComplexGlueData R U B L a)
     (n k : ℤ) (i : A) :

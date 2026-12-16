@@ -51,7 +51,7 @@ lemma pow_smul_eq_zero_of_exists_eval_eq (A : AdicTowerStructure G ℓ) {q j : �
     [∀ n, Finite ((homologyRightDerived F Φ q).obj (G.obj n))] (c : ℕ)
     (hc : ∀ (m : ℕ) (z : (homologyRightDerived F Φ q).obj (G.obj (op (m + c)))),
       ∃ x : ModuleCat.sectionsSubmodule (G ⋙ homologyRightDerived F Φ q),
-        x.1 (op m) = ModuleCat.towerMap (G ⋙ homologyRightDerived F Φ q) (Nat.le_add_right m c) z)
+        x.val (op m) = ModuleCat.towerMap (G ⋙ homologyRightDerived F Φ q) (Nat.le_add_right m c) z)
     (y : ModuleCat.sectionsSubmodule (G ⋙ homologyRightDerived F Φ j)) (k : ℕ)
     (hk : ℓ ^ k • y = 0) : ℓ ^ c • y = 0 := by
   subst hqj

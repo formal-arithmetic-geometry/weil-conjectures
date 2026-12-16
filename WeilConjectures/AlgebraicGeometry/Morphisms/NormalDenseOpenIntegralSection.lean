@@ -37,7 +37,7 @@ private theorem integral_section_extends {X : Scheme.{u}} [IsIntegral X]
     ∃ t : Γ(X, U), X.presheaf.map (homOfLE hWU).op t = s := by
   have : Nonempty U := by
     obtain ⟨x⟩ := ‹Nonempty W›
-    exact ⟨⟨x.1, hWU x.2⟩⟩
+    exact ⟨⟨x.val, hWU x.property⟩⟩
   let := (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
   let φ : Γ(X, W) →ₐ[Γ(X, U)] X.functionField :=
     { (X.germToFunctionField W).hom with
@@ -83,23 +83,23 @@ private theorem integral_section_extends_locally {X : Scheme.{u}} [IsLocallyNoet
     (s : Γ(X, W))
     (hs : letI := (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra;
       _root_.IsIntegral Γ(X, U) s) (x : U) :
-    ∃ (T : X.Opens) (_hTU : T ≤ U), x.1 ∈ T ∧ ∃ t : Γ(X, T),
+    ∃ (T : X.Opens) (_hTU : T ≤ U), x.val ∈ T ∧ ∃ t : Γ(X, T),
       X.presheaf.map (homOfLE (inf_le_left : T ⊓ W ≤ T)).op t =
         X.presheaf.map (homOfLE (inf_le_right : T ⊓ W ≤ W)).op s := by
-  let C : X.Opens := ⟨connectedComponent x.1, isOpen_connectedComponent⟩
-  obtain ⟨hC, hnC⟩ := component_isIntegral hnormal x.1
+  let C : X.Opens := ⟨connectedComponent x.val, isOpen_connectedComponent⟩
+  obtain ⟨hC, hnC⟩ := component_isIntegral hnormal x.val
   have : IsIntegral C.toScheme := hC
   let UC := C.ι ⁻¹ᵁ U
   let WC := C.ι ⁻¹ᵁ W
   let T := C.ι ''ᵁ UC
   have hTU : T ≤ U := Set.image_preimage_subset _ _
-  have hxT : x.1 ∈ T := ⟨⟨x.1, mem_connectedComponent⟩, x.2, rfl⟩
+  have hxT : x.val ∈ T := ⟨⟨x.val, mem_connectedComponent⟩, x.property, rfl⟩
   have hTW : T ⊓ W = C.ι ''ᵁ WC := by
     simp only [T, UC, WC, Hom.image_preimage_eq_opensRange_inf, Opens.opensRange_ι]
     rw [inf_assoc, inf_eq_right.mpr hWU]
   have : Nonempty WC := by
-    obtain ⟨y⟩ := hW T hTU ⟨⟨x.1, hxT⟩⟩
-    have hy : y.1 ∈ C.ι ''ᵁ WC := hTW ▸ y.2
+    obtain ⟨y⟩ := hW T hTU ⟨⟨x.val, hxT⟩⟩
+    have hy : y.val ∈ C.ι ''ᵁ WC := hTW ▸ y.property
     obtain ⟨z, hz, -⟩ := hy
     exact ⟨⟨z, hz⟩⟩
   let := (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
@@ -138,7 +138,8 @@ theorem exists_integral_section_denseOpen
   let := (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
   have hW (T : X.Opens) (hTU : T ≤ U) (hne : Nonempty T) :
       Nonempty (T ⊓ W : X.Opens) := by
-    obtain ⟨y, hyV, hyT⟩ := hV.exists_mem_open T.isOpen (by obtain ⟨z⟩ := hne; exact ⟨z.1, z.2⟩)
+    obtain ⟨y, hyV, hyT⟩ := hV.exists_mem_open T.isOpen (by obtain ⟨z⟩ := hne; exact ⟨z.val,
+        z.property⟩)
     exact ⟨⟨y, hyT, ⟨⟨y, hyV⟩, hTU hyT, rfl⟩⟩⟩
   have hinj (T : X.Opens) (hTU : T ≤ U) : Function.Injective
       (X.presheaf.map (homOfLE (inf_le_left : T ⊓ W ≤ T)).op) := by

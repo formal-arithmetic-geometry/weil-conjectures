@@ -206,7 +206,7 @@ lemma generatesAt_iff_mem_compl_support {N : X.Modules} [SheafOfModules.IsInvert
       x ∈ (Hom.zeroLocus s).support.compl := by
   obtain ⟨V, hxV, -, e, he⟩ := exists_isFreeGenerator N (x := x) (W := ⊤) trivial
   have h₁ := basicOpen_coeff_eq s V he
-  rw [generatesAt_iff_mem_basicOpen he (c := he.coeff (s.app V.1 (unitSectionsEquiv _ 1)))
+  rw [generatesAt_iff_mem_basicOpen he (c := he.coeff (s.app V.val (unitSectionsEquiv _ 1)))
     (by rw [presheaf_map_app_unitSectionsEquiv_one, he.coeff_smul]) hxV, h₁]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨hxV, h⟩⟩
 
@@ -240,7 +240,7 @@ lemma exists_generatesAt_of_epi {N : X.Modules} [SheafOfModules.IsInvertible.{u,
     erw [app_cokernel_π_eq_zero J N ((t i).app ⊤ (unitSectionsEquiv ⊤ 1)) fun y ↦ ?_]
     · simp
     obtain ⟨W, hyW, -, e, he⟩ := exists_isFreeGenerator N (x := y) (W := ⊤) trivial
-    refine ⟨W, hyW, e, he.coeff ((t i).app W.1 (unitSectionsEquiv _ 1)), ?_, ?_⟩
+    refine ⟨W, hyW, e, he.coeff ((t i).app W.val (unitSectionsEquiv _ 1)), ?_, ?_⟩
     · have hle : Hom.zeroLocus (t i) ≤ J := by
         rw [le_support_iff_le_vanishingIdeal.symm]
         refine (Hom.zeroLocus (t i)).support.isClosed.closure_subset_iff.mpr

@@ -154,20 +154,20 @@ theorem quasiCoherent_iff_restrictScalars (S : Scheme.{u})
   · intro hG
     have := hG
     classical
-    let U : S.affineOpens → S.Opens := fun V ↦ V.1
+    let U : S.affineOpens → S.Opens := fun V ↦ V.val
     have hcover : (Opens.grothendieckTopology S).CoversTop U := by
       apply (Opens.coversTop_iff _ U).mpr
-      change (⨆ V : S.affineOpens, V.1) = ⊤
+      change (⨆ V : S.affineOpens, V.val) = ⊤
       refine eq_top_iff.mpr fun x _ ↦ ?_
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
         S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Opens.mem_iSup.mpr ⟨⟨V, hV⟩, hxV⟩
     have hlocal (V : S.affineOpens) : (G.over (U V)).IsQuasicoherent := by
-      obtain ⟨p⟩ := nonempty_algebraModule_presentation_over S A hA G V.1 V.2
+      obtain ⟨p⟩ := nonempty_algebraModule_presentation_over S A hA G V.val V.property
         (SheafOfModules.isQuasicoherent_over
           ((SheafOfModules.restrictScalars
             ((sheafCompose (Opens.grothendieckTopology S) (forget₂ CommRingCat RingCat)).map
-              A.hom)).obj G) V.1)
+              A.hom)).obj G) V.val)
       exact p.isQuasicoherent
     exact SheafOfModules.IsQuasicoherent.of_coversTop G U hcover
 

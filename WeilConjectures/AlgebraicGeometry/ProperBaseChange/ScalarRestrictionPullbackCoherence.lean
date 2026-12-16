@@ -94,8 +94,8 @@ theorem pbcDerivedRestrictComp_inv_app_Q
     Iso.hom_inv_id_app_assoc, pbcDerivedRestrictComp_hom_app_Q_assoc, ← Functor.map_comp,
     ← NatTrans.comp_app, ← NatTrans.mapHomologicalComplex_comp, Iso.hom_inv_id,
     NatTrans.mapHomologicalComplex_id]
-  simp only [Functor.comp_obj, NatTrans.id_app, CategoryTheory.Functor.map_id]
-  erw [Category.comp_id]
+  simp only [Functor.comp_obj, NatTrans.id_app]
+  erw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- On a K-flat complex, the derived reduction transition is the localized strict adjunct
 of the lower scalar-extension unit. -/

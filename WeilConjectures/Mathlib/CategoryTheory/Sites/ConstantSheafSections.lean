@@ -119,13 +119,13 @@ theorem exists_mem_forall_exists_linearMap (M N : ModuleCat.{v'} Λ) [Module.Fin
   obtain ⟨t, ht⟩ := Module.Finite.fg_top (R := Λ) (M := M)
   obtain ⟨S, hS, h⟩ := J.exists_mem_forall_exists_toSheafify_const_app_eq N (U := T)
     (fun m : (t : Set M) ↦ φ.hom.app (op T)
-      ((CategoryTheory.toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op T) m.1))
+      ((CategoryTheory.toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op T) m.val))
   refine ⟨S, hS, fun U g hg hU ↦ ?_⟩
   choose n hn using h g hg
   have hn' (m : (t : Set M)) :
       (CategoryTheory.toSheafify J ((Functor.const Cᵒᵖ).obj N)).app (op U) (n m) =
         φ.hom.app (op U)
-          ((CategoryTheory.toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op U) m.1) := by
+          ((CategoryTheory.toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op U) m.val) := by
     rw [hn]
     erw [← NatTrans.naturality_apply φ.hom,
       ← NatTrans.naturality_apply (CategoryTheory.toSheafify J _)]

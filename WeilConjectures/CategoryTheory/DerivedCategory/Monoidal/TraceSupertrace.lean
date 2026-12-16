@@ -13,6 +13,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.TraceShift
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceShiftDecomposition
 public import WeilConjectures.Mathlib.CategoryTheory.Conj
 public import WeilConjectures.TraceFormula.CategoricalTrace
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-!
 # The trace on a finite sum of shifted units is the supertrace on homology
@@ -166,7 +167,7 @@ lemma trace_eq_singleFunctor_map_superTrace_of_shift (n : ℤ)
       erw [Functor.map_preimage, Functor.map_preimage]⟩
   refine (@trace_shiftFunctor_map_singleFunctor_map _ _ _ _ _ _ _ _ _ _ n r ‹_›).trans ?_
   erw [superTrace_homologyFunctor_map_shiftFunctor_map_singleFunctor_map, map_zsmul,
-    End.zsmul_asHom, Category.id_comp, Category.comp_id]
+    End.smul_asHom, Category.id_comp, Category.comp_id]
   rfl
 
 /-- **The trace as a supertrace**: for an

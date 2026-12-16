@@ -79,7 +79,7 @@ section Deformation
 variable {k : Type u} [Field k] {X Y : Over (Spec (.of k))} (f : X ⟶ Y)
   {I : Y.left.IdealSheafData} {J : X.left.IdealSheafData}
   (hJ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
       J.siteIdeal U')
   (k' : Type u) [Field k'] [Algebra k k']
 

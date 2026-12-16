@@ -26,8 +26,8 @@ open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 
 -- Use the derived-category instance witnesses captured by the library abbreviation.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -46,7 +46,8 @@ private theorem rename_irrelevant {σ τ : Type u} (e : σ ≃ τ) :
     MvPolynomial.toIdeal_irrelevant_homogeneousSubmodule]
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
-  have h := Ideal.mem_map_of_mem (renameGraded e)
+  have h := Ideal.mem_map_of_mem
+    (renameGraded e : MvPolynomial σ (ULift.{u} ℤ) →+* MvPolynomial τ (ULift.{u} ℤ))
     (Ideal.subset_span (Set.mem_range_self (f := MvPolynomial.X) (e.symm i)))
   simpa [renameGraded] using h
 

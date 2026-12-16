@@ -36,36 +36,36 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 namespace AlgebraicGeometry.Scheme.Modules
 
 private theorem hom_zero_of_affine {X : Scheme.{w}} {M N : X.Modules}
-    (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.1), φ.app V.1 s = 0) :
+    (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.val), φ.app V.val s = 0) :
     φ = 0 := by
   apply hom_ext
   intro W
   ext s
   change φ.app W s = 0
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : {V : X.affineOpens // V.1 ≤ W} ↦ i.1.1) W
-    (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : {V : X.affineOpens // V.val ≤ W} ↦ i.val.val) W
+    (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   · intro i
     rw [← Hom.app_presheaf_map, map_zero]
-    exact h i.1 _
+    exact h i.val _
 
 /-- Factor an inclusion through a monomorphism by vanishing of its cokernel projection.
 This is the affine-range comparison used in the ideal-power calculation below. -/
 private theorem subobject_le_of_affine_range {X : Scheme.{w}} {M N P : X.Modules}
     (i : M ⟶ P) (j : N ⟶ P) [Mono i] [Mono j]
-    (h : ∀ V : X.affineOpens, Set.range (i.app V.1) ⊆ Set.range (j.app V.1)) :
+    (h : ∀ V : X.affineOpens, Set.range (i.app V.val) ⊆ Set.range (j.app V.val)) :
     Subobject.mk i ≤ Subobject.mk j := by
   have hz : i ≫ cokernel.π j = 0 := by
     apply hom_zero_of_affine
     intro V s
     obtain ⟨t, ht⟩ := h V ⟨s, rfl⟩
-    change (cokernel.π j).app V.1 (i.app V.1 s) = 0
+    change (cokernel.π j).app V.val (i.app V.val s) = 0
     rw [← ht]
-    exact congrArg (fun q ↦ q.app V.1 t) (cokernel.condition j)
+    exact congrArg (fun q ↦ q.app V.val t) (cokernel.condition j)
   let k : M ⟶ Abelian.image j := kernel.lift (cokernel.π j) i hz
   let l : M ⟶ N := k ≫ inv (Abelian.factorThruImage j)
   apply Subobject.mk_le_mk_of_comm l
@@ -103,8 +103,8 @@ private theorem power_inclusion_iso {X : Scheme.{w}} (J : X.IdealSheafData)
   have := power_inclusion_mono J n
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have hr (U : X.affineOpens) :
-      Set.range ((Scheme.idealSheafPower J.toModulesι n).2.app U.1) =
-        Set.range ((J ^ n).toModulesι.app U.1) := by
+      Set.range ((Scheme.idealSheafPower J.toModulesι n).2.app U.val) =
+        Set.range ((J ^ n).toModulesι.app U.val) := by
     rw [(J ^ n).range_toModulesι_app]
     simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
     cases n with

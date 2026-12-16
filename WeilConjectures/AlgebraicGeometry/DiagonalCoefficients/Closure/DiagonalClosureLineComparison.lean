@@ -97,19 +97,19 @@ private theorem closureSquare_mate
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     {X S : Scheme.{u}} (f : X ⟶ S)
     (R : DiagonalRightDerived
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f))
+      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f))
     (hR : R.R =
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f).rightDerivedFunctor)
+      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f).rightDerivedFunctor)
     (hunit : IsCanonicalRightDerived
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f) R hR)
-    (K : DerivedCategory (Modules (Profinite.continuousMapRingObj.{u} E.1) X))
+      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f) R hR)
+    (K : DerivedCategory (Modules (Profinite.continuousMapRingObj.{u} E.val) X))
     (hpush : IsIso ((CondensedRing.derivedPushHom
       (Profinite.padicSubfieldRingObjToPadicAlgCl.{u} l E) f).app K)) :
     ∃ square : RestrictionSquare (Profinite.padicSubfieldRingObjToPadicAlgCl l E) f R
         (scalarRightDerived (Profinite.padicAlgClRingObj.{u} l) f),
       IsIso ((square.mate (Profinite.padicSubfieldRingObjToPadicAlgCl l E)).app K) := by
   let a := Profinite.padicSubfieldRingObjToPadicAlgCl.{u} l E
-  let Λ := Profinite.continuousMapRingObj.{u} E.1
+  let Λ := Profinite.continuousMapRingObj.{u} E.val
   let Λ' := Profinite.padicAlgClRingObj.{u} l
   let F := CondensedRing.lowerStar Λ' f
   let G := CondensedRing.lowerStar Λ f
@@ -150,11 +150,11 @@ theorem diagonalClosure_lineComparison
     (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
     (hX : IsUnit (l : Γ(X, ⊤)))
     (R : DiagonalRightDerived
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f))
+      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f))
     (hR : R.R =
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f).rightDerivedFunctor)
+      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f).rightDerivedFunctor)
     (hunit : IsCanonicalRightDerived
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f) R hR) :
+      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f) R hR) :
     ∃ _line : Endpoint (Profinite.padicSubfieldRingObjToPadicAlgCl l E)
         (spRationalTwist X l E) (spQbarTwist X l) (closureLineMap l E X),
       ∃ square : RestrictionSquare (Profinite.padicSubfieldRingObjToPadicAlgCl l E) f R
@@ -162,7 +162,7 @@ theorem diagonalClosure_lineComparison
         IsIso ((square.mate (Profinite.padicSubfieldRingObjToPadicAlgCl l E)).app
           (((DerivedCategory.singleFunctor _ 0).obj (spRationalTwist X l E))⟦(2 : ℤ)⟧)) := by
   obtain ⟨line⟩ := diagonalClosure_lineEndpoint l E X hX
-  let Λ := Profinite.continuousMapRingObj.{u} E.1
+  let Λ := Profinite.continuousMapRingObj.{u} E.val
   let K : DerivedCategory (Modules Λ X) :=
     ((DerivedCategory.singleFunctor (Modules Λ X) 0).obj
       (spRationalTwist X l E))⟦(2 : ℤ)⟧

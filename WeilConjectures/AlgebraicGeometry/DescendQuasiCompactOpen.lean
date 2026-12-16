@@ -53,20 +53,20 @@ private theorem exists_descended_qc_neighborhood_core (k : Type u) [Field k] (X 
     (hx : x ∈ V) :
     ∃ (B : Subalgebra k A), B.FG ∧
       ∃ (W : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k B)))).Opens),
-        IsCompact W.1 ∧ x ∈ (canonicalProjection k X f A B) ⁻¹ᵁ W ∧
+        IsCompact W.carrier ∧ x ∈ (canonicalProjection k X f A B) ⁻¹ᵁ W ∧
           (canonicalProjection k X f A B) ⁻¹ᵁ W ≤ V := by
   classical
   let I := {B : Subalgebra k A // B.FG}
   have : Nonempty I := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
-  let : IsDirectedOrder I := ⟨fun B C ↦ ⟨⟨B.1 ⊔ C.1, B.2.sup C.2⟩,
-    show B.1 ≤ B.1 ⊔ C.1 from le_sup_left,
-    show C.1 ≤ B.1 ⊔ C.1 from le_sup_right⟩⟩
+  let : IsDirectedOrder I := ⟨fun B C ↦ ⟨⟨B.val ⊔ C.val, B.property.sup C.property⟩,
+    show B.val ≤ B.val ⊔ C.val from le_sup_left,
+    show C.val ≤ B.val ⊔ C.val from le_sup_right⟩⟩
   let D : Iᵒᵖ ⥤ Scheme.{u} := (CommRingCat.fgSubalgebraDiagramOf k A).op ⋙ Scheme.Spec
   let c : Cone D := Scheme.Spec.mapCone (CommRingCat.fgSubalgebraCoconeOf k A).op
   have hc : IsLimit c := isLimitOfPreserves Scheme.Spec
     (CommRingCat.isColimitFGSubalgebraCocone k A).op
   let T : Iᵒᵖ ⥤ Over (Spec (CommRingCat.of k)) :=
-    { obj := fun i ↦ Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)))
+    { obj := fun i ↦ Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)))
       map := fun {i j} g ↦ Over.homMk (D.map g) (by
         change Spec.map _ ≫ Spec.map _ = Spec.map _
         rw [← Spec.map_comp]
@@ -84,7 +84,7 @@ private theorem exists_descended_qc_neighborhood_core (k : Type u) [Field k] (X 
   let e : Cone E :=
     { pt := pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A)))
       π :=
-        { app := fun i ↦ canonicalProjection k X f A i.unop.1
+        { app := fun i ↦ canonicalProjection k X f A i.unop.val
           naturality := fun i j g ↦ by
             apply pullback.hom_ext
             · simp [canonicalProjection, E, baseChangeMap, T]
@@ -107,7 +107,7 @@ private theorem exists_descended_qc_neighborhood_core (k : Type u) [Field k] (X 
     infer_instance
   obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset hx
   obtain ⟨i, W, hW, hWU⟩ := exists_preimage_eq E e he U hU.isCompact
-  refine ⟨i.unop.1, i.unop.2, W, hW, ?_, ?_⟩
+  refine ⟨i.unop.val, i.unop.property, W, hW, ?_, ?_⟩
   · change x ∈ e.π.app i ⁻¹ᵁ W
     rw [hWU]
     exact hxU
@@ -122,7 +122,7 @@ private theorem exists_descended_qc_neighborhood (k : Type u) [Field k] (X : Sch
     (hx : x ∈ V) :
     ∃ (B : Subalgebra k A), B.FG ∧
       ∃ (W : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k B)))).Opens),
-        IsCompact W.1 ∧
+        IsCompact W.carrier ∧
         let π := baseChangeMap f
           (Over.homMk (Spec.map (CommRingCat.ofHom (Subalgebra.val B)))
             (by
@@ -204,10 +204,10 @@ subalgebra (Stacks, Tag 0388). -/
 theorem exists_fg_subalgebra_preimage_eq_of_isCompact (k : Type u) [Field k] (X : Scheme.{u})
     (f : X ⟶ Spec (CommRingCat.of k)) (A : Type u) [CommRing A] [Algebra k A] :
     ∀ (V : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A)))).Opens),
-      IsCompact V.1 →
+      IsCompact V.carrier →
       ∃ (A' : Subalgebra k A), A'.FG ∧
         ∃ (V' : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A')))).Opens),
-          IsCompact V'.1 ∧
+          IsCompact V'.carrier ∧
           ∃ (π : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A)))) ⟶
               (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A')))) ),
             π = baseChangeMap f
@@ -228,7 +228,7 @@ theorem exists_fg_subalgebra_preimage_eq_of_isCompact (k : Type u) [Field k] (X 
   let P : Y.Opens → Prop := fun U ↦
     ∃ (B : Subalgebra k A), B.FG ∧
       ∃ (W : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k B)))).Opens),
-        IsCompact W.1 ∧ U = subalgebraProjection f B ⁻¹ᵁ W
+        IsCompact W.carrier ∧ U = subalgebraProjection f B ⁻¹ᵁ W
   have hbot : P ⊥ := by
     exact ⟨⊥, Subalgebra.fg_bot, ⊥, isCompact_empty, rfl⟩
   have hsup : ∀ U T, P U → P T → P (U ⊔ T) := by
@@ -245,13 +245,13 @@ theorem exists_fg_subalgebra_preimage_eq_of_isCompact (k : Type u) [Field k] (X 
     rw [Scheme.Hom.preimage_sup, ← Scheme.Hom.comp_preimage,
       ← Scheme.Hom.comp_preimage, subalgebraProjection_transition,
       subalgebraProjection_transition]
-  have hlocal : ∀ x : V, ∃ U : Y.Opens, P U ∧ x.1 ∈ U ∧ U ≤ V := by
+  have hlocal : ∀ x : V, ∃ U : Y.Opens, P U ∧ x.val ∈ U ∧ U ≤ V := by
     intro x
     obtain ⟨B, hB, W, hW, hx, hle⟩ :=
-      exists_descended_qc_neighborhood k X f A V x.1 x.2
+      exists_descended_qc_neighborhood k X f A V x.val x.property
     exact ⟨_, ⟨B, hB, W, hW, rfl⟩, hx, hle⟩
   choose U hU hxU hUV using hlocal
-  obtain ⟨s, hs⟩ := hV.elim_finite_subcover (fun x : V ↦ (U x).1)
+  obtain ⟨s, hs⟩ := hV.elim_finite_subcover (fun x : V ↦ (U x).carrier)
     (fun x ↦ (U x).isOpen) (by
       intro x hx
       exact Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU ⟨x, hx⟩⟩)

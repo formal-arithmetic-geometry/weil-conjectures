@@ -225,8 +225,8 @@ kernels, with the actual constant-to-continuous scalar map in the comparison squ
 -/
 theorem integralModelsEmbeddedResidueSections
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X] :
     let φ := IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.scalarMap ℓ E X)
     let q := IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.residueMap ℓ E π X)
@@ -241,11 +241,11 @@ theorem integralModelsEmbeddedResidueSections
       (∀ U : Scheme.coefficientProEtaleSiteModel.{u, u} X,
         RingHom.ker (qB.hom.app (op U)).hom =
           Ideal.span {φ.hom.app (op U) (r.val (op U))}) := by
-  let : IsNoetherianRing (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) :=
-    isNoetherianRing_of_ringEquiv (PadicAlgCl.integers ℓ E.1) ULift.ringEquiv.symm
+  let : IsNoetherianRing (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) :=
+    isNoetherianRing_of_ringEquiv (PadicAlgCl.integers ℓ E.val) ULift.ringEquiv.symm
   exact residue_sections_of_completion_exists
     (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-    (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (ULift.up π)
+    (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (ULift.up π)
     _ _ _ ⟨integralModelsEmbeddedConstantIso ℓ E X,
       integralModelsEmbeddedCompletedIso ℓ E π hπ X,
       integralModelsEmbeddedResidueIso ℓ E π X,

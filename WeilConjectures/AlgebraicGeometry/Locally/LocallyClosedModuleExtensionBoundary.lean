@@ -97,7 +97,17 @@ private theorem clopen_reverse {U X : Scheme.{u}} (j : U ⟶ X)
     funext V
     exact congrArg (fun z ↦ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1}).map
       (z.app V)) H₂
-  let ar := SheafOfModules.pushforwardPushforwardAdj a φr ψr H₁r H₂r
+  let ar := SheafOfModules.pushforwardPushforwardAdj a φr ψr
+    (by
+      ext1
+      apply NatTrans.ext
+      funext V
+      exact (Category.id_comp _).trans (NatTrans.congr_app H₁r V))
+    (by
+      ext1
+      apply NatTrans.ext
+      funext V
+      exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂r V))
   let p := (proEtaleRingModuleAdjunction j R S c).leftAdjointUniq ar
   let ao := adj.ofNatIsoRight p
   obtain ⟨rev⟩ := clopenScalarRestrictionReverseAdjunction j R S d

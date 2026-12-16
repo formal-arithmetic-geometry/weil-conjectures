@@ -65,14 +65,13 @@ private theorem ringRestriction_equivalence : (ringRestriction J A).IsEquivalenc
     (J := J) (K := J) eC c.hom c.inv
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [Functor.map_id]
+      refine (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _) x).trans ?_
       exact congrArg (fun f ↦ f.hom.app U x) c.inv_hom_id.symm)
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [Functor.map_id]
-      exact congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id)
+      exact (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id
+        ((constantSheaf J RingCat.{u}).obj (RingCat.of A)).obj U) _).trans
+        (congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id))
   exact e.isEquivalence_functor
 
 private theorem coefficientRingIso_unit :
@@ -191,13 +190,15 @@ instance finiteComparisonProEtaleModelRealization_isEquivalence :
 
 /-- The etale model realization preserves addition. -/
 instance finiteComparisonEtaleModelRealization_additive :
-    (finiteComparisonEtaleModelRealization X A).Additive :=
-  Functor.additive_of_preserves_binary_products _
+    (finiteComparisonEtaleModelRealization X A).Additive := by
+  have := (finiteComparisonEtaleModelRealization X A).preservesZeroMorphisms_of_full
+  exact Functor.additive_of_preserves_binary_products _
 
 /-- The pro-etale model realization preserves addition. -/
 instance finiteComparisonProEtaleModelRealization_additive :
-    (finiteComparisonProEtaleModelRealization X A).Additive :=
-  Functor.additive_of_preserves_binary_products _
+    (finiteComparisonProEtaleModelRealization X A).Additive := by
+  have := (finiteComparisonProEtaleModelRealization X A).preservesZeroMorphisms_of_full
+  exact Functor.additive_of_preserves_binary_products _
 
 private theorem modelComparisonRingMap_unit :
     SheafOfModules.constantCoefficientUnit

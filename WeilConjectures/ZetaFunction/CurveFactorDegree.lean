@@ -50,9 +50,9 @@ variable {q : ℕ} {Z : PowerSeries ℚ} {P : Fin (2 * 1 + 1) → Polynomial ℤ
 theorem mul_one_sub_mul_one_sub (h : IsWeilFactorization q 1 Z P) :
     Z * ((1 - PowerSeries.X) * (1 - PowerSeries.C (q : ℚ) * PowerSeries.X)) =
       ((P 1).map (Int.castRingHom ℚ) : PowerSeries ℚ) := by
-  have he : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Even i.1) = {0, Fin.last (2 * 1)} := by
+  have he : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Even i.val) = {0, Fin.last (2 * 1)} := by
     decide
-  have ho : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Odd i.1) = {1} := by
+  have ho : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Odd i.val) = {1} := by
     decide
   have e := h.factorization
   rw [he, ho, Finset.prod_singleton, Finset.prod_pair (by decide), h.apply_zero,

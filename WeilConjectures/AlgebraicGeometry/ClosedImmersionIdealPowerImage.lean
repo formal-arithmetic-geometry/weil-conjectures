@@ -35,14 +35,14 @@ namespace AlgebraicGeometry.Scheme
 (Stacks, Tag 01YP) -/
 private theorem image_range_affine {X : Scheme.{u}} {M N : X.Modules}
     (φ : M ⟶ N) [M.IsQuasicoherent] [N.IsQuasicoherent] (U : X.affineOpens) :
-    Set.range ((image.ι φ).app U.1) = Set.range (φ.app U.1) := by
+    Set.range ((image.ι φ).app U.val) = Set.range (φ.app U.val) := by
   let e := Abelian.imageIsoImage φ
-  have he : Function.Surjective (e.hom.app U.1) :=
-    (Modules.appLinearEquivOfIso e U.1).surjective
+  have he : Function.Surjective (e.hom.app U.val) :=
+    (Modules.appLinearEquivOfIso e U.val).surjective
   have hf : e.hom ≫ image.ι φ = Abelian.image.ι φ :=
     Abelian.imageIsoImage_hom_comp_image_ι φ
-  have hr : Set.range ((image.ι φ).app U.1) =
-      Set.range ((Abelian.image.ι φ).app U.1) := by
+  have hr : Set.range ((image.ι φ).app U.val) =
+      Set.range ((Abelian.image.ι φ).app U.val) := by
     rw [← hf, Modules.Hom.comp_app]
     ext s
     constructor
@@ -50,7 +50,7 @@ private theorem image_range_affine {X : Scheme.{u}} {M N : X.Modules}
       obtain ⟨a, rfl⟩ := he t
       exact ⟨a, rfl⟩
     · rintro ⟨a, rfl⟩
-      exact ⟨e.hom.app U.1 a, rfl⟩
+      exact ⟨e.hom.app U.val a, rfl⟩
   exact hr.trans ((Modules.quasiCoherent_cokernel_image φ).2.2.2.2.2.2.2.2 U).1
 
 open MonoidalCategory Opposite in
@@ -60,26 +60,26 @@ open scoped TensorProduct in
 private theorem product_range_affine {X : Scheme.{u}} {J : X.Modules}
     (ι : J ⟶ SheafOfModules.unit X.ringCatSheaf) (M : X.Modules)
     [J.IsQuasicoherent] [M.IsQuasicoherent] (U : X.affineOpens) :
-    Set.range ((idealModuleProductι ι M).app U.1) =
-      (AddSubgroup.closure {s | ∃ (a : Γ(J, U.1)) (t : Γ(M, U.1)),
-        s = (Modules.unitSectionsEquiv U.1).symm (ι.app U.1 a) • t} : Set Γ(M, U.1)) := by
+    Set.range ((idealModuleProductι ι M).app U.val) =
+      (AddSubgroup.closure {s | ∃ (a : Γ(J, U.val)) (t : Γ(M, U.val)),
+        s = (Modules.unitSectionsEquiv U.val).symm (ι.app U.val a) • t} : Set Γ(M, U.val)) := by
   let ψ : J ⊗ M ⟶ M := ι ▷ M ≫ (λ_ M).hom
   have : (J ⊗ M).IsQuasicoherent :=
     (Modules.quasiCoherent_tensor_product_affine_sections J M).1
-  change Set.range ((image.ι ψ).app U.1) = _
+  change Set.range ((image.ι ψ).app U.val) = _
   rw [image_range_affine ψ U]
-  let H := AddSubgroup.closure {s | ∃ (a : Γ(J, U.1)) (t : Γ(M, U.1)),
-    s = (Modules.unitSectionsEquiv U.1).symm (ι.app U.1 a) • t}
-  have ht (a : Γ(J, U.1)) (t : Γ(M, U.1)) :
-      ψ.app U.1 (Modules.tmulSection a t) =
-        (Modules.unitSectionsEquiv U.1).symm (ι.app U.1 a) • t := by
+  let H := AddSubgroup.closure {s | ∃ (a : Γ(J, U.val)) (t : Γ(M, U.val)),
+    s = (Modules.unitSectionsEquiv U.val).symm (ι.app U.val a) • t}
+  have ht (a : Γ(J, U.val)) (t : Γ(M, U.val)) :
+      ψ.app U.val (Modules.tmulSection a t) =
+        (Modules.unitSectionsEquiv U.val).symm (ι.app U.val a) • t := by
     rw [Modules.Hom.comp_app, ConcreteCategory.comp_apply,
       Modules.whiskerRight_app_tmulSection]
     exact Modules.leftUnitor_hom_app_tmulSection' _ _
   apply Set.Subset.antisymm
   · rintro _ ⟨s, rfl⟩
     obtain ⟨z, rfl⟩ :=
-      (Modules.quasiCoherent_tensor_product_affine_sections J M).2 U.1 U.2 |>.2 s
+      (Modules.quasiCoherent_tensor_product_affine_sections J M).2 U.val U.property |>.2 s
     induction z using TensorProduct.inductionOn with
     | tmul a t =>
       rw [Modules.tensorSectionsMap_tmul, ht]
@@ -87,43 +87,43 @@ private theorem product_range_affine {X : Scheme.{u}} {J : X.Modules}
     | add z z' hz hz' =>
       simp only [map_add]
       exact H.add_mem hz hz'
-  · change H ≤ (ψ.val.app (op U.1)).hom.range.toAddSubgroup
+  · change H ≤ (ψ.val.app (op U.val)).hom.range.toAddSubgroup
     apply (AddSubgroup.closure_le _).mpr
     rintro s ⟨a, t, rfl⟩
     exact ⟨Modules.tmulSection a t, ht a t⟩
 
 /-- Sheaf separatedness detects a zero morphism on the affine basis (Stacks, Tag 01YP). -/
 private theorem hom_zero_of_affine {X : Scheme.{u}} {M N : X.Modules}
-    (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.1), φ.app V.1 s = 0) :
+    (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.val), φ.app V.val s = 0) :
     φ = 0 := by
   apply Modules.hom_ext
   intro W
   ext s
   change φ.app W s = 0
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : {V : X.affineOpens // V.1 ≤ W} ↦ i.1.1) W
-    (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : {V : X.affineOpens // V.val ≤ W} ↦ i.val.val) W
+    (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   · intro i
     rw [← Modules.Hom.app_presheaf_map, map_zero]
-    exact h i.1 _
+    exact h i.val _
 
 /-- Factor an inclusion through a monomorphism by vanishing of its cokernel projection.
 (Stacks, Tag 01YP) -/
 private theorem subobject_le_of_affine_range {X : Scheme.{u}} {M N P : X.Modules}
     (i : M ⟶ P) (j : N ⟶ P) [Mono i] [Mono j]
-    (h : ∀ V : X.affineOpens, Set.range (i.app V.1) ⊆ Set.range (j.app V.1)) :
+    (h : ∀ V : X.affineOpens, Set.range (i.app V.val) ⊆ Set.range (j.app V.val)) :
     Subobject.mk i ≤ Subobject.mk j := by
   have hz : i ≫ cokernel.π j = 0 := by
     apply hom_zero_of_affine
     intro V s
     obtain ⟨t, ht⟩ := h V ⟨s, rfl⟩
-    change (cokernel.π j).app V.1 (i.app V.1 s) = 0
+    change (cokernel.π j).app V.val (i.app V.val s) = 0
     rw [← ht]
-    exact congrArg (fun q ↦ q.app V.1 t) (cokernel.condition j)
+    exact congrArg (fun q ↦ q.app V.val t) (cokernel.condition j)
   let k : M ⟶ Abelian.image j := kernel.lift (cokernel.π j) i hz
   let l : M ⟶ N := k ≫ inv (Abelian.factorThruImage j)
   apply Subobject.mk_le_mk_of_comm l
@@ -167,11 +167,11 @@ theorem closedImmersion_idealPower_image
     dsimp [a]
     exact Functor.map_mono _ _
   have hb : Mono b := by dsimp [b, idealModuleProductι]; infer_instance
-  have hr (V : X.affineOpens) : Set.range (a.app V.1) = Set.range (b.app V.1) := by
-    let U : Z.affineOpens := ⟨i ⁻¹ᵁ V.1, V.2.preimage i⟩
+  have hr (V : X.affineOpens) : Set.range (a.app V.val) = Set.range (b.app V.val) := by
+    let U : Z.affineOpens := ⟨i ⁻¹ᵁ V.val, V.property.preimage i⟩
     have hpX := (hX.2.2.2.1 V).2.2.2 n hpos
     have hpZ := (hZ.2.2.2.1 U).2.2.2 n hpos
-    have he : (I.comap i).ideal U ^ n = Ideal.map (i.app V.1).hom (I.ideal V ^ n) := by
+    have he : (I.comap i).ideal U ^ n = Ideal.map (i.app V.val).hom (I.ideal V ^ n) := by
       rw [IdealSheafData.ideal_comap_appLE I i V U le_rfl]
       simp only [U, Hom.appLE_eq_app, Ideal.map_pow]
     dsimp only [a, b]
@@ -179,44 +179,45 @@ theorem closedImmersion_idealPower_image
     refine (product_range_affine (idealSheafPower (I.comap i).toModulesι n).2 G U).trans
       (Eq.trans ?_ (product_range_affine (idealSheafPower I.toModulesι n).2
         ((Modules.pushforward i).obj G) V).symm)
-    apply congrArg (fun H : AddSubgroup Γ(G, U.1) ↦ (H : Set Γ(G, U.1)))
+    apply congrArg (fun H : AddSubgroup Γ(G, U.val) ↦ (H : Set Γ(G, U.val)))
     apply congrArg AddSubgroup.closure
     ext s
     constructor
     · rintro ⟨z, t, rfl⟩
-      have hz : (idealSheafPower (I.comap i).toModulesι n).2.app U.1 z ∈
+      have hz : (idealSheafPower (I.comap i).toModulesι n).2.app U.val z ∈
           (I.comap i).ideal U ^ n := by
         exact (Set.ext_iff.mp hpZ _).mp ⟨z, rfl⟩
       rw [he] at hz
       obtain ⟨r, hr, hri⟩ :=
-        (Ideal.mem_map_iff_of_surjective (i.app V.1).hom (i.app_surjective V.1 V.2)).mp hz
-      have hr' : r ∈ Set.range ((idealSheafPower I.toModulesι n).2.app V.1) := by
+        (Ideal.mem_map_iff_of_surjective (i.app V.val).hom (i.app_surjective V.val V.property)).mp
+            hz
+      have hr' : r ∈ Set.range ((idealSheafPower I.toModulesι n).2.app V.val) := by
         exact (Set.ext_iff.mp hpX _).mpr hr
       obtain ⟨x, hx⟩ := hr'
       refine ⟨x, t, ?_⟩
-      change (show Γ(Z, U.1) from
-        (idealSheafPower (I.comap i).toModulesι n).2.app U.1 z) • t =
-        i.app V.1 ((idealSheafPower I.toModulesι n).2.app V.1 x) • t
-      exact congrArg (fun r : Γ(Z, U.1) ↦ r • t)
-        (hri.symm.trans (congrArg (i.app V.1) hx.symm))
+      change (show Γ(Z, U.val) from
+        (idealSheafPower (I.comap i).toModulesι n).2.app U.val z) • t =
+        i.app V.val ((idealSheafPower I.toModulesι n).2.app V.val x) • t
+      exact congrArg (fun r : Γ(Z, U.val) ↦ r • t)
+        (hri.symm.trans (congrArg (i.app V.val) hx.symm))
     · rintro ⟨x, t, rfl⟩
-      have hx : (idealSheafPower I.toModulesι n).2.app V.1 x ∈ I.ideal V ^ n := by
+      have hx : (idealSheafPower I.toModulesι n).2.app V.val x ∈ I.ideal V ^ n := by
         exact (Set.ext_iff.mp hpX _).mp ⟨x, rfl⟩
-      have hz : i.app V.1 ((idealSheafPower I.toModulesι n).2.app V.1 x) ∈
+      have hz : i.app V.val ((idealSheafPower I.toModulesι n).2.app V.val x) ∈
           (I.comap i).ideal U ^ n := by
         rw [he]
         exact Ideal.mem_map_of_mem _ hx
-      have hz' : i.app V.1 ((idealSheafPower I.toModulesι n).2.app V.1 x) ∈
-          Set.range ((idealSheafPower (I.comap i).toModulesι n).2.app U.1) := by
+      have hz' : i.app V.val ((idealSheafPower I.toModulesι n).2.app V.val x) ∈
+          Set.range ((idealSheafPower (I.comap i).toModulesι n).2.app U.val) := by
         exact (Set.ext_iff.mp hpZ _).mpr hz
       obtain ⟨z, hz⟩ := hz'
       refine ⟨z, t, ?_⟩
-      change i.app V.1 ((idealSheafPower I.toModulesι n).2.app V.1 x) •
-          (show Γ(G, U.1) from t) =
-        (show Γ(Z, U.1) from
-          (idealSheafPower (I.comap i).toModulesι n).2.app U.1 z) •
-          (show Γ(G, U.1) from t)
-      exact congrArg (fun r : Γ(Z, U.1) ↦ r • (show Γ(G, U.1) from t)) hz.symm
+      change i.app V.val ((idealSheafPower I.toModulesι n).2.app V.val x) •
+          (show Γ(G, U.val) from t) =
+        (show Γ(Z, U.val) from
+          (idealSheafPower (I.comap i).toModulesι n).2.app U.val z) •
+          (show Γ(G, U.val) from t)
+      exact congrArg (fun r : Γ(Z, U.val) ↦ r • (show Γ(G, U.val) from t)) hz.symm
   change imageSubobject a = imageSubobject b
   rw [imageSubobject_mono, imageSubobject_mono]
   exact le_antisymm

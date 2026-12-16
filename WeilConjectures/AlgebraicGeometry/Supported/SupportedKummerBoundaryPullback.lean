@@ -119,8 +119,8 @@ open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 
 -- Match the stored instances of the boundary and scalar interfaces.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 section ExactSquare
 variable {C : Type uC} {B : Type uB} {D : Type uD} {E : Type uE}

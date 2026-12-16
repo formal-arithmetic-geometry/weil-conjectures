@@ -85,9 +85,9 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
 degrees `≤ 0`: it is the cone of the action of a uniformizer on `N`. -/
 lemma isLE_derivedReduction_singleFunctor_obj {X : Scheme.{u}}
     (N : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :
     ((derivedReduction X ℓ E).obj ((DerivedCategory.singleFunctor _ 0).obj N)).IsLE 0 := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   have hS := shortExact_padicIntegersRegularEnd X ℓ E ϖ hϖ
   obtain ⟨g, δ, hT⟩ := Mod.exists_distinguished_regularEndCenter_derivedExtendScalars _ hS
@@ -116,13 +116,13 @@ theorem isLE_rightDerivedLowerStar_singleFunctor_padicIntegers_of_isProper
         (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) Y
         ((R((p)_*[ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)])).obj L))
     (N : Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z))
     (hN : IsConstructibleModuleObject _ N) :
-    ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
+    ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj N)).IsLE (2 * d) := by
   have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
-    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.1)))
-  have hN₀ := boundedConstructible_singleFunctor_obj (Profinite.padicIntegersRingObj ℓ E.1) Z 0
+    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.val)))
+  have hN₀ := boundedConstructible_singleFunctor_obj (Profinite.padicIntegersRingObj ℓ E.val) Z 0
     N hN
   refine isLE_of_isLE_derivedReduction
     (boundedConstructible_rightDerivedLowerStar_padicIntegers_of_residueField ℓ E p hp _ hN₀) _ ?_

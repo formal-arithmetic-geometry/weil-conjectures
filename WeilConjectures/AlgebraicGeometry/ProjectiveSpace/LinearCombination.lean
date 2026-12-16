@@ -205,7 +205,7 @@ theorem mono_of_eq_sum_smul [IsAffine S] (hχ : χ ≫ ℙ(n; S) ↘ S = g) [Mon
   set a' := (O (q, l)).ι ≫ a
   set b' := (O (q, l)).ι ≫ b
   have hab' : a' ≫ ψ = b' ≫ ψ := by simp only [a', b', Category.assoc, hab]
-  have haY : ⊤ ≤ a' ⁻¹ᵁ (ψ ⁻¹ᵁ ℙ(m; S).basicOpen (linearRatio c q l)) := fun t _ ↦ t.2
+  have haY : ⊤ ≤ a' ⁻¹ᵁ (ψ ⁻¹ᵁ ℙ(m; S).basicOpen (linearRatio c q l)) := fun t _ ↦ t.property
   have hbY : ⊤ ≤ b' ⁻¹ᵁ (ψ ⁻¹ᵁ ℙ(m; S).basicOpen (linearRatio c q l)) := by
     rw [← Scheme.Hom.comp_preimage, ← hab', Scheme.Hom.comp_preimage]
     exact haY
@@ -283,7 +283,7 @@ theorem map_comp_eq_of_pullbackTopSection [IsAffine S]
       (Proj.basicOpen (MvPolynomial.homogeneousSubmodule m (ULift.{u} ℤ)) (MvPolynomial.X q))
     rw [map_toProjInt] at this
     exact this.symm
-  have hOι : ⊤ ≤ (O q).ι ⁻¹ᵁ O q := fun x _ ↦ x.2
+  have hOι : ⊤ ≤ (O q).ι ⁻¹ᵁ O q := fun x _ ↦ x.property
   -- the ratios `Tᵣ / T_q` pulled back to `O q` along both morphisms agree
   have key (r : m) : ψ.appLE (standardOpen m S' q) (O q) hOψ (coordRatio m S' q r) =
       φ.appLE (j ⁻¹ᵁ standardOpen m S q) (O q) le_rfl
@@ -296,12 +296,12 @@ theorem map_comp_eq_of_pullbackTopSection [IsAffine S]
       pullbackTopSection_map (V := j ⁻¹ᵁ standardOpen m S q),
       pullbackTopSection_map (V := j ⁻¹ᵁ standardOpen m S q), ← pullbackSection_smul,
       ← map_eq_coordRatio_smul_of_twistRestrict_iso εj hεj q r]
-  have hD : ⊤ ≤ ((O q).ι ≫ φ ≫ j) ⁻¹ᵁ standardOpen m S q := fun x _ ↦ x.2
+  have hD : ⊤ ≤ ((O q).ι ≫ φ ≫ j) ⁻¹ᵁ standardOpen m S q := fun x _ ↦ x.property
   refine hom_ext_of_preimage_standardOpen_eq_top q ?_ (eq_top_iff.mpr hD) ?_ fun r ↦ ?_
   · refine eq_top_iff.mpr fun x _ ↦ ?_
-    change ψ x.1 ∈ map m gS ⁻¹ᵁ standardOpen m S q
+    change ψ x.val ∈ map m gS ⁻¹ᵁ standardOpen m S q
     rw [hpre]
-    exact hOψ x.2
+    exact hOψ x.property
   · simp only [Category.assoc, map_over]
     rw [h]
   · have e₁ (e) : ((O q).ι ≫ ψ ≫ map m gS).appLE (standardOpen m S q) ⊤ e

@@ -291,11 +291,15 @@ noncomputable def coefficientComplexStageIso {E F G : FiniteIntermediateField �
     DerivedCategory.Q.obj ((coefficientComplexStage X ℓ he hf).obj C) ≅
       (finiteCoefficientDerivedRestriction X ℓ he).obj
         ((derivedExtendScalarsSubfield X ℓ hf).obj (DerivedCategory.Q.obj C)) :=
-  ((Mod.comap (padicSubfieldRingObjMap X ℓ he)).mapDerivedCategoryFactors.app
+  let e₀ : DerivedCategory.Q.obj ((coefficientComplexStage X ℓ he hf).obj C) ≅
+      (finiteCoefficientDerivedRestriction X ℓ he).obj (DerivedCategory.Q.obj
+        (((Mod.extendScalars (padicSubfieldRingObjMap X ℓ hf)).mapHomologicalComplex
+          (.up ℤ)).obj C)) :=
+    ((Mod.comap (padicSubfieldRingObjMap X ℓ he)).mapDerivedCategoryFactors.{u + 1, u + 1}.app
       (((Mod.extendScalars (padicSubfieldRingObjMap X ℓ hf)).mapHomologicalComplex
-        (.up ℤ)).obj C)).symm ≪≫
-    (finiteCoefficientDerivedRestriction X ℓ he).mapIso
-      (coefficientComplexExtensionIso X ℓ hf C).symm
+        (.up ℤ)).obj C)).symm
+  e₀ ≪≫ (finiteCoefficientDerivedRestriction X ℓ he).mapIso
+    (coefficientComplexExtensionIso X ℓ hf C).symm
 
 /-- Localization of the actual vertex is restriction of the prescribed derived extension. -/
 noncomputable def coefficientComplexVertexIso {E F : FiniteIntermediateField ℓ}
@@ -304,10 +308,15 @@ noncomputable def coefficientComplexVertexIso {E F : FiniteIntermediateField ℓ
     DerivedCategory.Q.obj (coefficientComplexVertex X ℓ (E := E) C) ≅
       (finiteCoefficientDerivedFromAlgCl X ℓ E).obj
         ((derivedExtendScalarsToPadicAlgCl X ℓ F).obj (DerivedCategory.Q.obj C)) :=
-  ((Mod.comap (padicSubfieldRingObjToPadicAlgCl X ℓ E)).mapDerivedCategoryFactors.app
+  let e₀ : DerivedCategory.Q.obj (coefficientComplexVertex X ℓ (E := E) C) ≅
+      (finiteCoefficientDerivedFromAlgCl X ℓ E).obj (DerivedCategory.Q.obj
+        (((Mod.extendScalars (padicSubfieldRingObjToPadicAlgCl X ℓ F)).mapHomologicalComplex
+          (.up ℤ)).obj C)) :=
+    ((Functor.mapDerivedCategoryFactors.{u + 1, u + 1}
+        (Mod.comap (padicSubfieldRingObjToPadicAlgCl X ℓ E))).app
       (((Mod.extendScalars (padicSubfieldRingObjToPadicAlgCl X ℓ F)).mapHomologicalComplex
-        (.up ℤ)).obj C)).symm ≪≫
-    (finiteCoefficientDerivedFromAlgCl X ℓ E).mapIso
-      (coefficientComplexAlgClExtensionIso X ℓ F C).symm
+        (.up ℤ)).obj C)).symm
+  e₀ ≪≫ (finiteCoefficientDerivedFromAlgCl X ℓ E).mapIso
+    (coefficientComplexAlgClExtensionIso X ℓ F C).symm
 
 end AlgebraicGeometry.ProEtale

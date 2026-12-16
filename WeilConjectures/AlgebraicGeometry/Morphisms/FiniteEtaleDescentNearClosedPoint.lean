@@ -59,7 +59,7 @@ theorem etale_of_flat_base_change_near_closed_point
         infer_instance
       refine ⟨⟨?_, inferInstance⟩, hqc⟩
       refine ⟨fun b ↦ ?_⟩
-      obtain ⟨w, hw⟩ := Surjective.surj (f := tV) b.1
+      obtain ⟨w, hw⟩ := Surjective.surj (f := tV) b.val
       refine ⟨w, ?_⟩
       apply Subtype.ext
       simpa only [Hom.coe_resLE_apply, tV, Hom.comp_apply, Scheme.Opens.ι_apply] using hw

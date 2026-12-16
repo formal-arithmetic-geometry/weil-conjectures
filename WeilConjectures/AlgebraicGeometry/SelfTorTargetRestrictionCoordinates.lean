@@ -127,32 +127,32 @@ theorem exists_selfTor_target_restriction_coordinates
         (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj
           (S.obj B ⊗ S.obj B))
     let T := fun U : Y.affineOpens ↦
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
     ∃ t : ∀ U : Y.affineOpens,
-        ((T U).obj _).over (i ⁻¹ᵁ U.1) ≅ Q.over (i ⁻¹ᵁ U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-        ∃ q : (((Tor' (ModuleCat.{u} (Γ(Y, U.1) : Type u)) n).obj
-            (ModuleCat.of _ ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).obj
-            (ModuleCat.of _ ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))) →
-          (((Tor' (ModuleCat.{u} (Γ(Y, V.1) : Type u)) n).obj
-            (ModuleCat.of _ ((Γ(Y, V.1) : Type u) ⧸ i.ker.ideal V))).obj
-            (ModuleCat.of _ ((Γ(Y, V.1) : Type u) ⧸ i.ker.ideal V))),
-          IsSelfTorRestrictionMap (Γ(Y, U.1) : Type u) (Γ(Y, V.1) : Type u)
+        ((T U).obj _).over (i ⁻¹ᵁ U.val) ≅ Q.over (i ⁻¹ᵁ U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+        ∃ q : (((Tor' (ModuleCat.{u} (Γ(Y, U.val) : Type u)) n).obj
+            (ModuleCat.of _ ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).obj
+            (ModuleCat.of _ ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))) →
+          (((Tor' (ModuleCat.{u} (Γ(Y, V.val) : Type u)) n).obj
+            (ModuleCat.of _ ((Γ(Y, V.val) : Type u) ⧸ i.ker.ideal V))).obj
+            (ModuleCat.of _ ((Γ(Y, V.val) : Type u) ⧸ i.ker.ideal V))),
+          IsSelfTorRestrictionMap (Γ(Y, U.val) : Type u) (Γ(Y, V.val) : Type u)
             (i.ker.ideal U) (i.ker.ideal V) (Y.presheaf.map (homOfLE h).op).hom n q ∧
           ∀ x,
             (t U).hom.val.app (op (Over.mk (homOfLE (i.preimage_mono h))))
                 (((T U).obj _).val.map (homOfLE (i.preimage_mono h)).op
                   (selfTorAffineSection i U _ x)) =
-              (t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1))))
+              (t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val))))
                 (selfTorAffineSection i V _ (q x))  := by
   obtain ⟨t, ht⟩ := exists_selfTor_chosen_resolution_charts.{u, w} i n
   refine ⟨t, ?_⟩
   intro V U h hbasic
   obtain ⟨ψ, a, k, hψ, ha, hk, hsections⟩ := ht V U h hbasic
-  let A := (Γ(Y, U.1) : Type u)
-  let C := (Γ(Y, V.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
+  let C := (Γ(Y, V.val) : Type u)
   let I := i.ker.ideal U
   let J := i.ker.ideal V
   let φ := (Y.presheaf.map (homOfLE h).op).hom

@@ -113,7 +113,7 @@ lemma exists_transcendental_pt {K : Type u} [Field K] (aS : S ⟶ Spec (.of K))
   push Not at hcon
   have halg : Algebra.IsAlgebraic K f.range := ⟨fun ⟨_, c, rfl⟩ ↦
     (isAlgebraic_algHom_iff f.range.val Subtype.val_injective).1
-      (not_not.1 (hcon N c))⟩
+      (hcon N c)⟩
   have hfield : IsField f.range := isField_of_isIntegral_of_isField' (Field.toIsField K)
   let := hfield.toField
   have hmax : (RingHom.ker f.toRingHom).IsMaximal := by

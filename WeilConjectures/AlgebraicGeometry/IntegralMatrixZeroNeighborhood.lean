@@ -57,7 +57,8 @@ private theorem integralMatrixFunctions_eq_zero (ℓ : ℕ) [Fact ℓ.Prime]
 
 private theorem matrix_eq_zero_of_rank_zero {E : Type} [Field E]
     {n t : ℕ} (M : Matrix (Fin t) (Fin n) E) (h : M.rank = 0) : M = 0 := by
-  have hr : LinearMap.range M.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp h
+  have hr : LinearMap.range M.mulVecLin = ⊥ :=
+    Submodule.finrank_eq_zero.mp ((Matrix.finrank_range_mulVecLin M).trans h)
   have hl : M.mulVecLin = 0 := LinearMap.range_eq_bot.mp hr
   ext i j
   have hh := congrArg (fun f : (Fin n → E) →ₗ[E] (Fin t → E) ↦

@@ -61,7 +61,7 @@ private lemma telescopeD_succ (f : R) (x : ℕ →₀ R) (n : ℕ) :
   | zero => simp
   | add x y hx hy => simp [hx, hy]; ring
   | single m a =>
-    simp only [localizationTelescopeD_single, Finsupp.sub_apply, Finsupp.single_apply]
+    simp only [localizationTelescopeD_single, sub_apply, Finsupp.single_apply]
     split_ifs <;> simp_all
 
 private lemma telescopeD_injective (f : R) : Function.Injective (localizationTelescopeD f) := by

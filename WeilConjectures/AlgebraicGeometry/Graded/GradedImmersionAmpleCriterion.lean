@@ -75,7 +75,7 @@ private theorem evaluate_one
     {Z S : Scheme.{u}} {h : Z ⟶ S} {L : Z.Modules}
     {A : S.GradedAlgebraData} (ψ : RelativeGradedLineMap h A L)
     {W : Scheme.{u}} (j : W ⟶ Z) (V : S.affineOpens)
-    (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1)) :
+    (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val)) :
     ψ.evaluate j V q 0 ⟨1, SetLike.one_mem_graded (A.grading V)⟩ =
       unitSectionsEquiv ⊤ 1 := by
   unfold RelativeGradedLineMap.evaluate
@@ -87,17 +87,17 @@ private theorem evaluate_one
           (unitSectionsEquiv _ 1)))) = _
   have hc := Hom.app_presheaf_map
     ((boundaryPullbackComparison j).app (unit Z)).hom (homOfLE q)
-    (((tensorPullbackSectionAdjunction j).unit.app (unit Z)).app (h ⁻¹ᵁ V.1)
+    (((tensorPullbackSectionAdjunction j).unit.app (unit Z)).app (h ⁻¹ᵁ V.val)
       (unitSectionsEquiv _ 1))
   rw [hc, boundary_unit_transport j (unit Z)]
   have hu := Hom.app_presheaf_map (pullbackObjUnitIso j).hom (homOfLE q)
-    (pullbackSection j (unitSectionsEquiv (h ⁻¹ᵁ V.1) 1))
+    (pullbackSection j (unitSectionsEquiv (h ⁻¹ᵁ V.val) 1))
   rw [hu]
   change (unit W).presheaf.map (homOfLE q).op
-    ((pullbackObjUnitIso j).hom.app (j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
-      (pullbackSection j (M := unit Z) (1 : Γ(Z, h ⁻¹ᵁ V.1)))) = _
+    ((pullbackObjUnitIso j).hom.app (j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
+      (pullbackSection j (M := unit Z) (1 : Γ(Z, h ⁻¹ᵁ V.val)))) = _
   rw [pullbackObjUnitIso_hom_app_pullbackSection]
-  change W.presheaf.map (homOfLE q).op (j.app (h ⁻¹ᵁ V.1) 1) = 1
+  change W.presheaf.map (homOfLE q).op (j.app (h ⁻¹ᵁ V.val) 1) = 1
   rw [map_one, map_one]
 
 private theorem boundary_tensor_unit {X Y : Scheme.{u}} (j : X ⟶ Y)
@@ -145,7 +145,7 @@ private theorem evaluate_mul
     {Z S : Scheme.{u}} {h : Z ⟶ S} {L : Z.Modules}
     {A : S.GradedAlgebraData} (ψ : RelativeGradedLineMap h A L)
     {W : Scheme.{u}} (j : W ⟶ Z) (V : S.affineOpens)
-    (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (m n : ℕ) (a : A.grading V m) (b : A.grading V n) :
     ψ.evaluate j V q (m + n)
       ⟨a * b, SetLike.mul_mem_graded a.property b.property⟩ =
@@ -153,12 +153,12 @@ private theorem evaluate_mul
         (tmulSection (ψ.evaluate j V q m a) (ψ.evaluate j V q n b)) := by
   unfold RelativeGradedLineMap.evaluate
   rw [ψ.mul]
-  have hn := congrArg (fun f ↦ f.app (h ⁻¹ᵁ V.1)
+  have hn := congrArg (fun f ↦ f.app (h ⁻¹ᵁ V.val)
     (tmulSection (ψ.component V m a) (ψ.component V n b)))
     ((tensorPullbackSectionAdjunction j).unit_naturality
       (L.tensorPowAddIso m n).inv)
   change (((tensorPullback j).map (L.tensorPowAddIso m n).inv).app
-    (j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (((tensorPullbackSectionAdjunction j).unit.app _).app _
       (tmulSection (ψ.component V m a) (ψ.component V n b)))) = _ at hn
   simp only [Hom.comp_app, ConcreteCategory.comp_apply] at hn
@@ -168,7 +168,7 @@ private theorem evaluate_mul
   have hrmap := Hom.app_presheaf_map
     ((tensorPullback j).map (L.tensorPowAddIso m n).inv) (homOfLE q)
     (((tensorPullbackSectionAdjunction j).unit.app
-      (L.tensorPow m ⊗ L.tensorPow n)).app (h ⁻¹ᵁ V.1)
+      (L.tensorPow m ⊗ L.tensorPow n)).app (h ⁻¹ᵁ V.val)
         (tmulSection (ψ.component V m a) (ψ.component V n b)))
   rw [← hrmap]
   rw [← ConcreteCategory.comp_apply, ← Hom.comp_app, power_add_hom]
@@ -176,7 +176,7 @@ private theorem evaluate_mul
   have hc := Hom.app_presheaf_map
     (boundaryPullbackTensorIso j (L.tensorPow m) (L.tensorPow n)).hom (homOfLE q)
     (((tensorPullbackSectionAdjunction j).unit.app
-      (L.tensorPow m ⊗ L.tensorPow n)).app (h ⁻¹ᵁ V.1)
+      (L.tensorPow m ⊗ L.tensorPow n)).app (h ⁻¹ᵁ V.val)
         (tmulSection (ψ.component V m a) (ψ.component V n b)))
   rw [hc, boundary_tensor_unit j (L.tensorPow m) (L.tensorPow n)]
   rw [tmulSection_map, tensorHom_app_tmulSection]

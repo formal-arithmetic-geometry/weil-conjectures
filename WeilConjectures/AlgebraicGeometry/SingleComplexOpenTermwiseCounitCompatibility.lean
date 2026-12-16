@@ -31,7 +31,7 @@ namespace AlgebraicGeometry
 open SingleComplexBaseChange
 set_option synthInstance.maxSize 2048
 attribute [local instance_reducible] Scheme.Modules
-attribute [local implicit_reducible] DerivedCategory HomotopyCategory
+attribute [local implicit_reducible] DerivedCategory
   DerivedCategory.Q DerivedCategory.Qh
 
 private theorem cancel_counit_factors

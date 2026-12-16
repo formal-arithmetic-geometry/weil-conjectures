@@ -147,8 +147,8 @@ private theorem spec_joint_surjective (A : Type*) (S : A → Profinite.{u}) (T :
     (LocallyConstant.toPrimeSpectrum (s, (e.symm t).2)) = t
   conv_rhs => rw [← e.apply_symm_apply t]
   change PrimeSpectrum.comap (LocallyConstant.comapRingHom (f a).hom.hom)
-    (PrimeSpectrum.comap (LocallyConstant.evalRingHom s) (e.symm t).2) =
-    PrimeSpectrum.comap (LocallyConstant.evalRingHom (e.symm t).1) (e.symm t).2
+    (PrimeSpectrum.comap (FunLike.evalRingHom (LocallyConstant (S a) ℤ) s) (e.symm t).2) =
+    PrimeSpectrum.comap (FunLike.evalRingHom (LocallyConstant T ℤ) (e.symm t).1) (e.symm t).2
   ext h
   change h (f a s) ∈ (e.symm t).2.asIdeal ↔ h (e.symm t).1 ∈ (e.symm t).2.asIdeal
   rw [hs]
@@ -208,7 +208,7 @@ private theorem profinite_cover_preserving :
   exact ⟨S a, f a, 𝟙 _, hmem a, (Category.id_comp _).symm⟩
 
 local instance (X : Scheme.{u}) : HasCoproducts.{u} (Over X) :=
-  fun _ ↦ Over.instHasColimitsOfShape
+  ⟨fun _ ↦ Over.instHasColimitsOfShape⟩
 
 /-- The relative profinite test functor is independent of finite-quotient presentation,
 preserves finite limits and finite disjoint unions, and takes finite jointly surjective

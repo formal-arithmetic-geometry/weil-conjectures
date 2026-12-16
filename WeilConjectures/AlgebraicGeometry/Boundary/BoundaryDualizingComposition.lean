@@ -101,7 +101,7 @@ noncomputable def boundaryDualizingComparisonIso {X S : Scheme.{u}} (a : X ⟶ S
           (_root_.DerivedCategory.singleFunctorObjUnitIso _).symm ≪≫
         ((ProEtale.comparisonUpperStar
           (ModuleCat.{u + 1} Λ) S).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-        (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+        (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
           (ProEtale.comparisonUpperStarUnitIso Λ S) ≪≫
         _root_.DerivedCategory.singleFunctorObjUnitIso _)
 

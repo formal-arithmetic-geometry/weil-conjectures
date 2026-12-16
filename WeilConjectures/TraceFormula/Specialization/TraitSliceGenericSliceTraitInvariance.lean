@@ -324,22 +324,22 @@ theorem isIso_pullbackExchange_traitSliceGaloisModelHom {ℓ : ℕ} [Fact ℓ.Pr
     (baseChangeGaloisModel hM b hb (traitSlice (traitSliceCoord k')) (traitSlice_over _)).i
   have hint (E : PadicAlgCl.FiniteIntermediateField ℓ)
       (K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology M.generic) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) M.generic)))
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) M.generic)))
       (hK₀ : boundedConstructible _ K₀) :
       IsIso ((L(((baseChangeGaloisModel hM b hb (traitSlice (traitSliceCoord k'))
-          (traitSlice_over _)).i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map
+          (traitSlice_over _)).i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map
         ((Adjunction.exchangeRight
-          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) M.j)
-          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) M.j)
+          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
             (baseChangeGaloisModel hM b hb (traitSlice (traitSliceCoord k'))
               (traitSlice_over _)).j)
-          (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1)
+          (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val)
             (traitSliceGaloisModelHom hM b hb).commSq_j)).app K₀)) := by
     have : K₀.IsGE hK₀.1.1.choose := hK₀.1.1.choose_spec
     have hpe := plusEtaleOrigin_extendScalars_residueField_of_boundedConstructible E hK₀
-    have hu := isUnit_natCast_integersResidueField (ℓ := ℓ) E.1 hp hpℓ
+    have hu := isUnit_natCast_integersResidueField (ℓ := ℓ) E.val hp hpℓ
     have hres := isIso_map_exchangeRight_traitSliceGaloisModelHom_finite hM b hb D hD
-      (PadicAlgCl.integersResidueField ℓ E.1) hu _ hpe
+      (PadicAlgCl.integersResidueField ℓ E.val) hu _ hpe
     have h := isIso_map_baseChangeMap_app_padicIntegers_of_residueField ℓ E
       (traitSliceGaloisModelHom hM b hb).commSq_j
       (baseChangeGaloisModel hM b hb (traitSlice (traitSliceCoord k')) (traitSlice_over _)).i K₀

@@ -93,8 +93,8 @@ private theorem self_overlap {t : ℕ} (φ : R →+* S) (f : Fin t → R)
       (LocalizedModule.mkLinearMap T (localize (f i) P))).mpr
       (fun c ↦ IsLocalizedModule.smul_injective (LocalizedModule.mkLinearMap T P) c)
   apply hm
-  simpa only [localMap, T, P, d, LinearEquiv.coe_coe, IsLocalizedModule.map_LocalizedModules,
-    LocalizedModule.mkLinearMap_apply] using he
+  simpa only [localMap, T, P, d, LinearEquiv.coe_toLinearMap,
+    IsLocalizedModule.map_LocalizedModules, LocalizedModule.mkLinearMap_apply] using he
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A chart section becomes the projection of a global compatible section after

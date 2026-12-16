@@ -215,37 +215,46 @@ private def ambientModels (E : FieldStage.{u} l) (D : FiniteFieldDatum.{u})
     (a : IntegralSystemRealization.Realizations l E.carrier D o) :
     IntegralSystemRealization.AmbientModels l E.carrier o := by
   cases a with
-  | mk compositors openComparisons canonicalBridge properOpen ringedTensorCoherence comparison
-      realizationModel openRealization openNormalization inputNormalization push pull shriek tensor
-      supportRecursion reduction normalization ringedModels ringedOpenComparisons ringedProperOpen
-      completionIso coherence compactSupport =>
-    exact {
-      compositors := compositors
-      openComparisons := openComparisons
-      canonicalBridge := canonicalBridge
-      properOpen := properOpen
-      ringedTensorCoherence := ringedTensorCoherence
-      realizationModel := realizationModel
-      openRealization := openRealization
-      openNormalization := openNormalization
-      ringedModels := ringedModels
-      ringedOpenComparisons := ringedOpenComparisons
-      ringedProperOpen := ringedProperOpen }
+  | mk rc comparison realizationModel openRealization openNormalization inputNormalization
+      push pull shriek tensor supportRecursion reduction normalization ringedModels
+      ringedOpenComparisons ringedProperOpen completionIso coherence compactSupport =>
+    cases rc with
+    | mk compositors openComparisons canonicalBridge properOpen ringedTensorCoherence =>
+      exact {
+        compositors := compositors
+        openComparisons := openComparisons
+        canonicalBridge := canonicalBridge
+        properOpen := properOpen
+        ringedTensorCoherence := ringedTensorCoherence
+        realizationModel := realizationModel
+        openRealization := openRealization
+        openNormalization := openNormalization
+        ringedModels := ringedModels
+        ringedOpenComparisons := ringedOpenComparisons
+        ringedProperOpen := ringedProperOpen }
 
 private theorem ambientModels_model (E : FieldStage.{u} l) (D : FiniteFieldDatum.{u})
     (o : IntegralSystemRealization.Operations l E.carrier)
     (a : IntegralSystemRealization.Realizations l E.carrier D o) :
     (ambientModels l E D o a).realizationModel = a.realizationModel := by
-  cases a
-  rfl
+  cases a with
+  | mk rc comparison realizationModel openRealization openNormalization inputNormalization
+      push pull shriek tensor supportRecursion reduction normalization ringedModels
+      ringedOpenComparisons ringedProperOpen completionIso coherence compactSupport =>
+    cases rc
+    rfl
 
 private theorem ambientModels_open (E : FieldStage.{u} l) (D : FiniteFieldDatum.{u})
     (o : IntegralSystemRealization.Operations l E.carrier)
     (a : IntegralSystemRealization.Realizations l E.carrier D o) :
     @IntegralSystemRealization.AmbientModels.openRealization _ _ _ _ _ _ _
       (ambientModels l E D o a) = @a.openRealization := by
-  cases a
-  rfl
+  cases a with
+  | mk rc comparison realizationModel openRealization openNormalization inputNormalization
+      push pull shriek tensor supportRecursion reduction normalization ringedModels
+      ringedOpenComparisons ringedProperOpen completionIso coherence compactSupport =>
+    cases rc
+    rfl
 
 private def inputRho (E : FieldStage.{u} l) (T : Scheme.{u})
     (R : Reconstruction l E T) (K : finiteTorConstructibleIntegralCategory l E.carrier T) :

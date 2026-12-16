@@ -34,8 +34,7 @@ namespace AlgebraicGeometry.Scheme.DerivedScalarMate
 
 open ProjectionRestriction
 
-attribute [local implicit_reducible] resolving proEtaleFlatRepresentatives
-  CategoryTheory.Functor.map₂HomologicalComplex Operation.left
+attribute [local implicit_reducible] resolving proEtaleFlatRepresentatives Operation.left
 attribute [local irreducible] SheafOfModules.monoidalCategory
   SheafOfModules.siteDerivedTensorIndependentCoefficients
   HomologicalComplex₂.total MorphismProperty.Q'

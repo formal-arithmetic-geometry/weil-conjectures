@@ -135,7 +135,7 @@ theorem hasWeilObjectComparison_toComplex_of_surjective (r : Z ⟶ X) [IsClosedI
     (G : WeilSheaf k₀ l X)
     (h : WeilComplex.HasWeilObjectComparison ι (toComplex.obj ((WeilSheaf.upperStar r).obj G))) :
     WeilComplex.HasWeilObjectComparison ι (toComplex.obj G) := by
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   refine hasWeilObjectComparison_toComplex_of_openClosed (⊥ : X.Opens).ι r ?_
     (hasWeilObjectComparison_toComplex_of_isEmpty _) h
   rw [hr.range_eq, Scheme.Opens.range_ι]

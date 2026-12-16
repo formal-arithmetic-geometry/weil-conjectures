@@ -73,7 +73,8 @@ noncomputable def derivedEquivCondensedSingleIso (G : WeilSheaf k₀ l X)
         (X ↘ Spec (CommRingCat.of k₀))).mapDerivedCategory.obj
           ((_root_.DerivedCategory.singleFunctor _ 0).obj M) :=
   (ProEtaleWeilSheaf.singleFunctorCompDerivedEquivCondensedIso k₀ l X 0).app G.obj ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso α ≪≫
+    (by simpa only [Functor.comp_obj] using
+      (_root_.DerivedCategory.singleFunctor _ 0).mapIso α) ≪≫
     ((geometricFiberWeilLowerStar (Profinite.padicAlgClRingObj l)
       (X ↘ Spec (CommRingCat.of k₀))).mapDerivedCategorySingleFunctor 0).symm.app M
 

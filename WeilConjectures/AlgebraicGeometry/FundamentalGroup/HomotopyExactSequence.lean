@@ -60,10 +60,11 @@ instance FiniteSubfield.instNonempty : Nonempty (FiniteSubfield K) :=
 
 instance FiniteSubfield.instIsDirected : IsDirected (FiniteSubfield K) (· ≤ ·) where
   directed L₁ L₂ := by
-    have := L₁.2
-    have := L₂.2
-    exact ⟨⟨L₁.1 ⊔ L₂.1, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a := L₁.1),
-      le_sup_right (a := L₁.1)⟩
+    have := L₁.property
+    have := L₂.property
+    exact ⟨⟨L₁.val ⊔ L₂.val, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a :=
+        L₁.val),
+      le_sup_right (a := L₁.val)⟩
 
 /-- Two finite subextensions are contained in a third one. -/
 lemma FiniteSubfield.exists_ge {K : Type u} [Field K] (L M : FiniteSubfield K) :
@@ -71,7 +72,7 @@ lemma FiniteSubfield.exists_ge {K : Type u} [Field K] (L M : FiniteSubfield K) :
   @directed_of _ (· ≤ ·) (FiniteSubfield.instIsDirected K) L M
 
 instance FiniteSubfield.instIsFiltered : IsFiltered (FiniteSubfield K) :=
-  @isFiltered_of_directed_le_nonempty _ _ (FiniteSubfield.instIsDirected K) _
+  inferInstance
 
 variable {K}
 
@@ -80,7 +81,7 @@ noncomputable def FiniteSubfield.adjoin (x : AlgebraicClosure K) : FiniteSubfiel
   ⟨IntermediateField.adjoin K {x},
     IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)⟩
 
-lemma FiniteSubfield.mem_adjoin (x : AlgebraicClosure K) : x ∈ (FiniteSubfield.adjoin x).1 :=
+lemma FiniteSubfield.mem_adjoin (x : AlgebraicClosure K) : x ∈ (FiniteSubfield.adjoin x).val :=
   IntermediateField.mem_adjoin_simple_self K x
 
 variable (K)
@@ -88,14 +89,14 @@ variable (K)
 /-- The diagram `L ↦ L` of the finite subextensions of `K̄ / K` in `CommRingCat`. -/
 @[simps]
 noncomputable def finiteSubfieldDiagram : FiniteSubfield K ⥤ CommRingCat.{u} where
-  obj L := .of L.1
+  obj L := .of L.val
   map {L L'} f := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom f)).toRingHom
 
 /-- The algebraic closure `K̄` as a cocone over its finite subextensions. -/
 @[simps]
 noncomputable def finiteSubfieldCocone : Cocone (finiteSubfieldDiagram K) where
   pt := .of (AlgebraicClosure K)
-  ι := { app L := CommRingCat.ofHom L.1.val.toRingHom }
+  ι := { app L := CommRingCat.ofHom L.val.val.toRingHom }
 
 variable {K}
 
@@ -106,7 +107,7 @@ noncomputable def finiteSubfieldDescFun (s : Cocone (finiteSubfieldDiagram K))
   (s.ι.app (FiniteSubfield.adjoin x)).hom ⟨x, FiniteSubfield.mem_adjoin x⟩
 
 lemma finiteSubfieldDescFun_eq (s : Cocone (finiteSubfieldDiagram K)) (L : FiniteSubfield K)
-    (x : L.1) : finiteSubfieldDescFun s x = (s.ι.app L).hom x := by
+    (x : L.val) : finiteSubfieldDescFun s x = (s.ι.app L).hom x := by
   obtain ⟨M, hLM, hxM⟩ :=
     FiniteSubfield.exists_ge L (FiniteSubfield.adjoin (x : AlgebraicClosure K))
   have h₁ := ConcreteCategory.congr_hom (s.w (homOfLE hLM)) x
@@ -125,11 +126,11 @@ noncomputable def isColimitFiniteSubfieldCocone : IsColimit (finiteSubfieldCocon
       map_mul' x y := by
         obtain ⟨M, hM₁, hM₂⟩ := FiniteSubfield.exists_ge (FiniteSubfield.adjoin x)
           (FiniteSubfield.adjoin y)
-        have hx : x ∈ M.1 := hM₁ (FiniteSubfield.mem_adjoin x)
-        have hy : y ∈ M.1 := hM₂ (FiniteSubfield.mem_adjoin y)
+        have hx : x ∈ M.val := hM₁ (FiniteSubfield.mem_adjoin x)
+        have hy : y ∈ M.val := hM₂ (FiniteSubfield.mem_adjoin y)
         rw [finiteSubfieldDescFun_eq s M ⟨x, hx⟩, finiteSubfieldDescFun_eq s M ⟨y, hy⟩]
         exact (finiteSubfieldDescFun_eq s M ⟨x * y, mul_mem hx hy⟩).trans
-          (map_mul (s.ι.app M).hom (⟨x, hx⟩ : M.1) ⟨y, hy⟩)
+          (map_mul (s.ι.app M).hom (⟨x, hx⟩ : M.val) ⟨y, hy⟩)
       map_zero' := by
         change finiteSubfieldDescFun s
           ((0 : (⊥ : IntermediateField K (AlgebraicClosure K))) : AlgebraicClosure K) = 0
@@ -138,11 +139,11 @@ noncomputable def isColimitFiniteSubfieldCocone : IsColimit (finiteSubfieldCocon
       map_add' x y := by
         obtain ⟨M, hM₁, hM₂⟩ := FiniteSubfield.exists_ge (FiniteSubfield.adjoin x)
           (FiniteSubfield.adjoin y)
-        have hx : x ∈ M.1 := hM₁ (FiniteSubfield.mem_adjoin x)
-        have hy : y ∈ M.1 := hM₂ (FiniteSubfield.mem_adjoin y)
+        have hx : x ∈ M.val := hM₁ (FiniteSubfield.mem_adjoin x)
+        have hy : y ∈ M.val := hM₂ (FiniteSubfield.mem_adjoin y)
         rw [finiteSubfieldDescFun_eq s M ⟨x, hx⟩, finiteSubfieldDescFun_eq s M ⟨y, hy⟩]
         exact (finiteSubfieldDescFun_eq s M ⟨x + y, add_mem hx hy⟩).trans
-          (map_add (s.ι.app M).hom (⟨x, hx⟩ : M.1) ⟨y, hy⟩) }
+          (map_add (s.ι.app M).hom (⟨x, hx⟩ : M.val) ⟨y, hy⟩) }
   fac s L := by
     ext x
     exact finiteSubfieldDescFun_eq s L x
@@ -161,19 +162,19 @@ variable {K : Type u} [Field K] [Finite K] {C : Scheme.{u}} (p : C ⟶ Spec (.of
 `K` is perfect. -/
 noncomputable def FiniteSubfield.toFiniteEtaleAlgebra (L : FiniteSubfield K) :
     FiniteEtaleAlgebra K :=
-  have := L.2
-  ⟨CommAlgCat.of K L.1, inferInstance,
-    ⟨Algebra.FormallyEtale.of_isSeparable K L.1,
+  have := L.property
+  ⟨CommAlgCat.of K L.val, inferInstance,
+    ⟨Algebra.FormallyEtale.of_isSeparable K L.val,
       Algebra.FinitePresentation.of_finiteType.1 inferInstance⟩⟩
 
 /-- The inclusion of finite subextensions, as a map of finite étale `K`-algebras. -/
 noncomputable def FiniteSubfield.inclusion {L L' : FiniteSubfield K} (h : L ≤ L') :
-    L.toFiniteEtaleAlgebra.1 →ₐ[K] L'.toFiniteEtaleAlgebra.1 :=
+    L.toFiniteEtaleAlgebra.val →ₐ[K] L'.toFiniteEtaleAlgebra.val :=
   IntermediateField.inclusion h
 
 omit [Finite K] in
 lemma constantCoverHom_id (A : FiniteEtaleAlgebra K) :
-    constantCoverHom p (AlgHom.id K A.1) = 𝟙 _ := by
+    constantCoverHom p (AlgHom.id K A.val) = 𝟙 _ := by
   apply hom_ext
   change _ = 𝟙 (Limits.pullback p A.specHom)
   apply Limits.pullback.hom_ext <;> simp
@@ -197,7 +198,7 @@ noncomputable def constantCoverSchemeDiagram : (FiniteSubfield K)ᵒᵖ ⥤ Sche
   map_comp f g := congrArg (fun φ ↦ φ.hom.left) ((constantCoverDiagram p).map_comp f g)
 
 lemma specMap_val_comp_specHom (L : FiniteSubfield K) :
-    Spec.map (CommRingCat.ofHom L.1.val.toRingHom) ≫ L.toFiniteEtaleAlgebra.specHom =
+    Spec.map (CommRingCat.ofHom L.val.val.toRingHom) ≫ L.toFiniteEtaleAlgebra.specHom =
       (Scheme.specAlgebraicClosure K).hom := by
   rw [← Spec.map_comp]
   rfl
@@ -206,7 +207,7 @@ lemma specMap_val_comp_specHom (L : FiniteSubfield K) :
 noncomputable def geometricFiberToConstantCover (L : FiniteSubfield K) :
     p.geometricFiber ⟶ (constantCover p L.toFiniteEtaleAlgebra).obj.left :=
   Limits.pullback.map p (Scheme.specAlgebraicClosure K).hom p L.toFiniteEtaleAlgebra.specHom
-    (𝟙 C) (Spec.map (CommRingCat.ofHom L.1.val.toRingHom)) (𝟙 _) (by simp)
+    (𝟙 C) (Spec.map (CommRingCat.ofHom L.val.val.toRingHom)) (𝟙 _) (by simp)
     (by rw [Category.comp_id, specMap_val_comp_specHom])
 
 @[reassoc (attr := simp)]
@@ -218,13 +219,13 @@ lemma geometricFiberToConstantCover_fst (L : FiniteSubfield K) :
 @[reassoc (attr := simp)]
 lemma geometricFiberToConstantCover_snd (L : FiniteSubfield K) :
     geometricFiberToConstantCover p L ≫ Limits.pullback.snd p L.toFiniteEtaleAlgebra.specHom =
-      p.geometricFiberToAlgebraicClosure ≫ Spec.map (CommRingCat.ofHom L.1.val.toRingHom) :=
+      p.geometricFiberToAlgebraicClosure ≫ Spec.map (CommRingCat.ofHom L.val.val.toRingHom) :=
   Limits.pullback.lift_snd _ _ _
 
 lemma isPullback_geometricFiberToConstantCover (L : FiniteSubfield K) :
     IsPullback (geometricFiberToConstantCover p L) p.geometricFiberToAlgebraicClosure
       (Limits.pullback.snd p L.toFiniteEtaleAlgebra.specHom)
-      (Spec.map (CommRingCat.ofHom L.1.val.toRingHom)) :=
+      (Spec.map (CommRingCat.ofHom L.val.val.toRingHom)) :=
   isPullback_pullback_map p _ _ _ (specMap_val_comp_specHom L)
 
 /-- The geometric fibre `C₀ ×_K K̄` as a cone over the constant covers `C₀ ×_K Spec L`. -/
@@ -296,10 +297,10 @@ change of `Spec K̄ ⟶ Spec L`. -/
 lemma surjective_flat_quasiCompact_geometricFiberToConstantCover (L : FiniteSubfield K) :
     (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme)
       (geometricFiberToConstantCover p L) := by
-  let φ := Spec.map (CommRingCat.ofHom L.1.val.toRingHom)
+  let φ := Spec.map (CommRingCat.ofHom L.val.val.toRingHom)
   have hφ : (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme) φ := by
     refine ⟨⟨⟨fun _ ↦ ⟨Nonempty.some inferInstance, Subsingleton.elim _ _⟩⟩, ?_⟩, inferInstance⟩
-    have h : (L.1.val.toRingHom : L.1 →+* AlgebraicClosure K) = algebraMap L.1 _ := rfl
+    have h : (L.val.val.toRingHom : L.val →+* AlgebraicClosure K) = algebraMap L.val _ := rfl
     exact HasRingHomProperty.Spec_iff.2 (h ▸ RingHom.flat_algebraMap_iff.2 inferInstance)
   exact MorphismProperty.of_isPullback (isPullback_geometricFiberToConstantCover p L).flip hφ
 

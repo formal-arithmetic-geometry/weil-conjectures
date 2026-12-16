@@ -65,31 +65,31 @@ theorem exists_proper_flat_cohomology_model_data {X T : Scheme.{u}} (f : X ⟶ T
   have hchartG : G.IsFlatOver ((f ∣_ U) ≫ k.hom) := by
     let eGH : G ≅ H := ((Scheme.Modules.overFunctorEquiv (f ⁻¹ᵁ U)).app F).symm
     intro W Z e
-    let φ := (((f ∣_ U) ≫ k.hom).appLE W.1 Z.1 e).hom
-    let : Module Γ(Spec Γ(T, U), W.1) Γ(G, Z.1) := Module.compHom _ φ
-    let : Module Γ(Spec Γ(T, U), W.1) Γ(H, Z.1) := Module.compHom _ φ
-    have : Module.Flat Γ(Spec Γ(T, U), W.1) Γ(H, Z.1) := hchart W Z e
+    let φ := (((f ∣_ U) ≫ k.hom).appLE W.val Z.val e).hom
+    let : Module Γ(Spec Γ(T, U), W.val) Γ(G, Z.val) := Module.compHom _ φ
+    let : Module Γ(Spec Γ(T, U), W.val) Γ(H, Z.val) := Module.compHom _ φ
+    have : Module.Flat Γ(Spec Γ(T, U), W.val) Γ(H, Z.val) := hchart W Z e
     let E := (ModuleCat.restrictScalars φ).mapIso
-      ((SheafOfModules.evaluation (R := Y.ringCatSheaf) (Opposite.op Z.1)).mapIso eGH)
+      ((SheafOfModules.evaluation (R := Y.ringCatSheaf) (Opposite.op Z.val)).mapIso eGH)
     exact (Module.Flat.equiv_iff E.toLinearEquiv).mpr (hchart W Z e)
   have hflat : G.IsFlatOver (f ∣_ U) := by
     have hcomp : G.IsFlatOver (((f ∣_ U) ≫ k.hom) ≫ k.inv) := by
       intro W Z e
       let W1 : (Spec Γ(T, U)).affineOpens :=
-        ⟨k.inv ⁻¹ᵁ W.1, W.2.preimage_of_isIso k.inv⟩
-      have e1 : Z.1 ≤ ((f ∣_ U) ≫ k.hom) ⁻¹ᵁ W1.1 := by
+        ⟨k.inv ⁻¹ᵁ W.val, W.property.preimage_of_isIso k.inv⟩
+      have e1 : Z.val ≤ ((f ∣_ U) ≫ k.hom) ⁻¹ᵁ W1.val := by
         simpa only [Scheme.Hom.comp_preimage] using e
-      let φ := k.inv.app W.1
-      let ψ := (((f ∣_ U) ≫ k.hom).appLE W1.1 Z.1 e1)
-      let : Module Γ(Spec Γ(T, U), W1.1) Γ(G, Z.1) := Module.compHom _ ψ.hom
-      have : Module.Flat Γ(Spec Γ(T, U), W1.1) Γ(G, Z.1) := hchartG W1 Z e1
-      let : Algebra Γ(U.toScheme, W.1) Γ(Spec Γ(T, U), W1.1) := φ.hom.toAlgebra
-      have : Module.Flat Γ(U.toScheme, W.1) Γ(Spec Γ(T, U), W1.1) :=
+      let φ := k.inv.app W.val
+      let ψ := (((f ∣_ U) ≫ k.hom).appLE W1.val Z.val e1)
+      let : Module Γ(Spec Γ(T, U), W1.val) Γ(G, Z.val) := Module.compHom _ ψ.hom
+      have : Module.Flat Γ(Spec Γ(T, U), W1.val) Γ(G, Z.val) := hchartG W1 Z e1
+      let : Algebra Γ(U.toScheme, W.val) Γ(Spec Γ(T, U), W1.val) := φ.hom.toAlgebra
+      have : Module.Flat Γ(U.toScheme, W.val) Γ(Spec Γ(T, U), W1.val) :=
         RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso φ)
-      let : Module Γ(U.toScheme, W.1) Γ(G, Z.1) := Module.compHom _ φ.hom
-      let : IsScalarTower Γ(U.toScheme, W.1) Γ(Spec Γ(T, U), W1.1) Γ(G, Z.1) :=
+      let : Module Γ(U.toScheme, W.val) Γ(G, Z.val) := Module.compHom _ φ.hom
+      let : IsScalarTower Γ(U.toScheme, W.val) Γ(Spec Γ(T, U), W1.val) Γ(G, Z.val) :=
         ⟨fun a b m ↦ mul_smul _ _ _⟩
-      have hh := Module.Flat.trans Γ(U.toScheme, W.1) Γ(Spec Γ(T, U), W1.1) Γ(G, Z.1)
+      have hh := Module.Flat.trans Γ(U.toScheme, W.val) Γ(Spec Γ(T, U), W1.val) Γ(G, Z.val)
       simpa only [Scheme.Hom.comp_appLE] using hh
     simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using hcomp
   refine ⟨U, C, r, ht, hU, finiteAffineCechModel_ge _ _ _,

@@ -54,11 +54,11 @@ theorem supportedCoherent_completion_reflects_zero
       M.property).1
   let := hqc F
   let := hqc H
-  have hcover : ∀ x : X, ∃ U ∈ (Set.univ : Set X.affineOpens), x ∈ U.1 := by
+  have hcover : ∀ x : X, ∃ U ∈ (Set.univ : Set X.affineOpens), x ∈ U.val := by
     intro x
     obtain ⟨_, ⟨U, hU, rfl⟩, hx, _⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ (⊤ : X.Opens) from trivial) (⊤ : X.Opens).2
+        (show x ∈ (⊤ : X.Opens) from trivial) (⊤ : X.Opens).is_open'
     exact ⟨⟨U, hU⟩, Set.mem_univ _, hx⟩
   have hann := (Scheme.idealPowerProduct_isZero_iff_affine_cover X F.obj K
     Set.univ hcover q).mp hF
@@ -71,11 +71,11 @@ theorem supportedCoherent_completion_reflects_zero
         intro U _ a ha
         apply Module.mem_annihilator.mpr
         intro x
-        have hinj : Function.Injective (j.app U.1) :=
+        have hinj : Function.Injective (j.app U.val) :=
           (ModuleCat.mono_iff_injective _).mp
-            ((SheafOfModules.evaluation X.ringCatSheaf (op U.1)).map_mono j)
+            ((SheafOfModules.evaluation X.ringCatSheaf (op U.val)).map_mono j)
         apply hinj
-        change (j.val.app (op U.1)).hom (a • x) = (j.val.app (op U.1)).hom 0
+        change (j.val.app (op U.val)).hom (a • x) = (j.val.app (op U.val)).hom 0
         rw [map_smul, map_zero]
         apply Module.mem_annihilator.mp (hann U (Set.mem_univ U) _)
         simpa using ha)

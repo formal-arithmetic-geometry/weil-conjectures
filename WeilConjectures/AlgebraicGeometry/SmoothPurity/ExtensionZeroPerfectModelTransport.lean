@@ -315,16 +315,18 @@ private def scalarEquivalence {C : Type (u + 1)} [Category.{u} C]
     (J := J) (K := J) (S := R) (R := S)
     (CategoryTheory.Equivalence.refl (C := C)) c.hom c.inv
     (by
+      ext1
       apply NatTrans.ext
       funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [S.obj.map_id]
+      change 𝟙 _ ≫ S.obj.map (𝟙 U) = c.inv.hom.app U ≫ c.hom.hom.app U
+      rw [CategoryTheory.Functor.map_id, Category.id_comp]
       exact congrArg (fun q ↦ q.hom.app U) c.inv_hom_id.symm)
     (by
+      ext1
       apply NatTrans.ext
       funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [R.obj.map_id, Category.comp_id]
+      change (c.hom.hom.app U ≫ c.inv.hom.app U) ≫ R.obj.map (𝟙 U) = 𝟙 _
+      rw [CategoryTheory.Functor.map_id, Category.comp_id]
       exact congrArg (fun q ↦ q.hom.app U) c.hom_inv_id)
 
 private def scalarOverIso {C : Type (u + 1)} [Category.{u} C]

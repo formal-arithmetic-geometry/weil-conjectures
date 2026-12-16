@@ -149,25 +149,25 @@ theorem exists_finset_isZero_of_forall_exists_coordinates (Y : Over (Spec (.of k
   have : TopologicalSpace.NoetherianSpace (finsetComplOpens S hS) :=
     IsImmersion.noetherianSpace (finsetComplOpens S hS).ι
   refine isZero_of_forall_exists_isZero_upperStar (Profinite.padicAlgClRingObj ℓ) _ fun w ↦ ?_
-  obtain ⟨y, hyt, hwy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ w.1))
-  have hnot : (⟨w.1, hwy⟩ : U y) ∉ supp y := by
+  obtain ⟨y, hyt, hwy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ w.val))
+  have hnot : (⟨w.val, hwy⟩ : U y) ∉ supp y := by
     intro hsupp
-    refine w.2 ?_
+    refine w.property ?_
     simp only [S, Set.Finite.coe_toFinset, Set.mem_iUnion]
     exact ⟨y, hyt, _, hsupp, rfl⟩
-  obtain ⟨i, hi⟩ : ∃ i, b y i ⟨w.1, hwy⟩ ∉ F y i := by
+  obtain ⟨i, hi⟩ : ∃ i, b y i ⟨w.val, hwy⟩ ∉ F y i := by
     by_contra hc
     push Not at hc
     exact hnot hc
   let V := (b y i) ⁻¹ᵁ finsetComplOpens (F y i) (hFc y i)
   let W := (finsetComplOpens S hS).ι ⁻¹ᵁ (V.ι ≫ (U y).ι).opensRange
-  refine ⟨W, ⟨⟨⟨w.1, hwy⟩, hi⟩, rfl⟩, ?_⟩
+  refine ⟨W, ⟨⟨⟨w.val, hwy⟩, hi⟩, rfl⟩, ?_⟩
   refine IsZero.of_iso ?_ ((leftDerivedUpperStarComp (Profinite.padicAlgClRingObj ℓ) W.ι
     (finsetComplOpens S hS).ι).app C).symm
   refine isZero_leftDerivedUpperStar_of_range_subset (Profinite.padicAlgClRingObj ℓ) _
     (V.ι ≫ (U y).ι) ?_ ?_
   · rintro _ ⟨v, rfl⟩
-    exact v.2
+    exact v.property
   · exact (hFz y i).of_iso ((leftDerivedUpperStarComp (Profinite.padicAlgClRingObj ℓ) V.ι
       (U y).ι).app C)
 

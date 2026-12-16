@@ -33,20 +33,20 @@ theorem exists_selfTor_conormal_exterior_section_model
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     (n : ℕ) (U : Y.affineOpens) :
     let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
-    let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
-    ∃ e : (⋀[Z.presheaf.obj (op (i ⁻¹ᵁ U.1))]^n
-        (N.val.obj (op (i ⁻¹ᵁ U.1)))) ≃ₗ[Z.presheaf.obj (op (i ⁻¹ᵁ U.1))]
-        (T.obj M).val.obj (op (i ⁻¹ᵁ U.1)),
-      ∀ b : Fin n → i.ker.toModules.val.obj (op U.1),
-        e (exteriorPower.ιMulti (Z.presheaf.obj (op (i ⁻¹ᵁ U.1))) n
+    let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
+    ∃ e : (⋀[Z.presheaf.obj (op (i ⁻¹ᵁ U.val))]^n
+        (N.val.obj (op (i ⁻¹ᵁ U.val)))) ≃ₗ[Z.presheaf.obj (op (i ⁻¹ᵁ U.val))]
+        (T.obj M).val.obj (op (i ⁻¹ᵁ U.val)),
+      ∀ b : Fin n → i.ker.toModules.val.obj (op U.val),
+        e (exteriorPower.ιMulti (Z.presheaf.obj (op (i ⁻¹ᵁ U.val))) n
           (fun j ↦ ((Classical.choose
             (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
-              i.ker.toModules).val.app (op U.1) (b j))) =
+              i.ker.toModules).val.app (op U.val) (b j))) =
           selfTorAffineSection i U M (selfTorIdealWedge i U n b) := by
-  let : Algebra Γ(Y, U.1) Γ(Z, i ⁻¹ᵁ U.1) := (i.app U.1).hom.toAlgebra
-  let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+  let : Algebra Γ(Y, U.val) Γ(Z, i ⁻¹ᵁ U.val) := (i.app U.val).hom.toAlgebra
+  let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
   obtain ⟨e₁, h₁⟩ := exists_selfTor_conormal_exterior_tensor i n U
   obtain ⟨e₂, h₂⟩ := exists_selfTor_affine_tensor_sections i U M
   refine ⟨e₁.trans e₂, ?_⟩

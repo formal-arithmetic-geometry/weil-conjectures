@@ -64,12 +64,12 @@ theorem compl_support_zeroLocus_unitToTwist
   obtain ⟨g, hg, hxg⟩ := h x
   let U : (Proj 𝒜).affineOpens := ⟨_, isAffineOpen_basicOpen 𝒜 g hg one_pos⟩
   obtain ⟨b, hb⟩ := (isFreeGenerator_unitToTwist hg).exists_smul_eq
-    ((unitToTwist hf).app U.1 (1 : Γ(Proj 𝒜, U.1)))
+    ((unitToTwist hf).app U.val (1 : Γ(Proj 𝒜, U.val)))
   have : x.asHomogeneousIdeal.toIdeal.IsPrime := x.isPrime
-  have hval : (b.1 ⟨x, hxg⟩).val * ((1 : AtPrime 𝒜 x.asHomogeneousIdeal.toIdeal).val *
+  have hval : (b.val ⟨x, hxg⟩).val * ((1 : AtPrime 𝒜 x.asHomogeneousIdeal.toIdeal).val *
       Localization.mk g 1) = (1 : AtPrime 𝒜 x.asHomogeneousIdeal.toIdeal).val *
         Localization.mk f 1 :=
-    congr((($hb).1 ⟨x, hxg⟩).1)
+    congr((($hb).val ⟨x, hxg⟩).val)
   rw [HomogeneousLocalization.val_one, one_mul, one_mul] at hval
   have hunit (a : A) : IsUnit (Localization.mk a 1 : Localization.AtPrime
       x.asHomogeneousIdeal.toIdeal) ↔ a ∉ x.asHomogeneousIdeal := by

@@ -493,9 +493,9 @@ abbrev forgetKInjective : (Endofunctor.IsoAlgebra.forget
   let A := ProEtale.AdicSheaf l (X ↘ Spec (CommRingCat.of k₀)).geometricFiber
   letI : HasColimitsOfSize.{u + 1, u + 1} A := inferInstance
   letI : HasColimitsOfSize.{0, 0} A := hasColimitsOfSizeShrink.{0, 0, u + 1, u + 1} A
-  letI : HasCoproducts.{u + 1} A := fun J ↦
+  letI : HasCoproducts.{u + 1} A := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
-  letI : HasCoproducts.{0} A := fun J ↦
+  letI : HasCoproducts.{0} A := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   letI : AB4OfSize.{u + 1} A := inferInstance
   letI : AB4OfSize.{0} A := AB4OfSize_shrink.{0, u + 1} A

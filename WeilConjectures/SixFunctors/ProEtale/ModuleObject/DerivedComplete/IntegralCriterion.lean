@@ -77,9 +77,9 @@ extension of scalars along `𝒪_{E,X} ⟶ 𝔽_{E,X}` followed by the restricti
 noncomputable abbrev derivedReductionComap (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
     (E : FiniteIntermediateField ℓ) :
     DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) ⥤
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) ⥤
     DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :=
   (Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor ⋙
     (Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory
 
@@ -88,12 +88,12 @@ noncomputable abbrev derivedReductionComap (X : Scheme.{u}) (ℓ : ℕ) [Fact �
 lemma. -/
 lemma isZero_homology_of_derivedCompleteIntegers
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
     (hK : derivedCompleteIntegers ℓ E X K) (q : ℤ)
     (hq : IsZero ((DerivedCategory.homologyFunctor _ q).obj
       ((derivedReductionComap X ℓ E).obj K))) :
     IsZero ((DerivedCategory.homologyFunctor _ q).obj K) := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   have := epi_padicIntegersCenter_homology_of_isZero hϖ K q hq
   exact isZero_of_derivedCompleteIntegers_singleFunctor_of_epi hϖ
@@ -104,14 +104,14 @@ constructible, then `Hᵇ K` is constructible: the cokernel of `ϖ` on it is `H�
 kernel of `ϖ` on it is a quotient of `Hᵇ⁻¹ K₁`. -/
 lemma isConstructibleModuleObject_homology_of_derivedCompleteIntegers [IsNoetherian X]
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
     (hK : derivedCompleteIntegers ℓ E X K) (b : ℤ)
     (hb : IsZero ((DerivedCategory.homologyFunctor _ (b + 1)).obj K))
-    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj K)) :
-    IsConstructibleModuleObject (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    IsConstructibleModuleObject (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((DerivedCategory.homologyFunctor _ b).obj K) := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   obtain ⟨e⟩ := nonempty_cokernel_padicIntegersCenter_homology_iso hϖ K b (b + 1) rfl hb
   obtain ⟨f, _⟩ :=
@@ -124,7 +124,7 @@ lemma isConstructibleModuleObject_homology_of_derivedCompleteIntegers [IsNoether
 distinguished triangles to distinguished triangles. -/
 lemma map_distinguished_comap_derivedExtendScalars
     (T : Triangle (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) (hT : T ∈ distTriang _) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) (hT : T ∈ distTriang _) :
     (Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.mapTriangle.obj
       ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.mapTriangle.obj
         T) ∈ distTriang _ :=
@@ -136,12 +136,12 @@ lemma map_distinguished_comap_derivedExtendScalars
 triangle `T`: if `(T.obj₂)₁` and `(T.obj₃)₁` are bounded constructible, so is `(T.obj₁)₁`. -/
 lemma boundedConstructible_derivedReductionComap_obj₁ [IsNoetherian X]
     (T : Triangle (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) (hT : T ∈ distTriang _)
-    (h₂ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) (hT : T ∈ distTriang _)
+    (h₂ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj T.obj₂))
-    (h₃ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    (h₃ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj T.obj₃)) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj T.obj₁) :=
   (boundedConstructible _).ext_of_isTriangulatedClosed₁ _
     (map_distinguished_comap_derivedExtendScalars T hT) h₂ h₃
@@ -150,19 +150,19 @@ lemma boundedConstructible_derivedReductionComap_obj₁ [IsNoetherian X]
 constructible as a complex of `𝒪_{E,X}`-modules. -/
 lemma boundedConstructible_derivedReductionComap_obj [IsNoetherian X]
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
-    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
+    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K) :
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj K) :=
   boundedConstructible_comap_padicIntegersToResidueField
-    (boundedConstructible_derivedExtendScalars_residueField X ℓ E.1 K hK)
+    (boundedConstructible_derivedExtendScalars_residueField X ℓ E.val K hK)
 
 /-- In a distinguished triangle `T` whose first object lies in degrees `≤ b - 1` and whose third
 object is concentrated in degree `b`, the third object is derived complete if the second one
 is: its only cohomology sheaf is `Hᵇ T.obj₃ ≅ Hᵇ T.obj₂`. -/
 lemma derivedCompleteIntegers_obj₃_of_isLE_of_isGE
     (T : Triangle (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) (hT : T ∈ distTriang _)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) (hT : T ∈ distTriang _)
     (b : ℤ) [T.obj₁.IsLE (b - 1)] [T.obj₃.IsGE b] [T.obj₃.IsLE b]
     (hK : derivedCompleteIntegers ℓ E X T.obj₂) : derivedCompleteIntegers ℓ E X T.obj₃ := by
   refine (derivedCompleteIntegers_iff_forall_singleFunctor_homology _).2 fun q ↦ ?_
@@ -179,11 +179,11 @@ object is concentrated in degree `b`, the third object is bounded constructible 
 is constructible: its only cohomology sheaf is `Hᵇ T.obj₃ ≅ Hᵇ T.obj₂`. -/
 lemma boundedConstructible_obj₃_of_isLE_of_isGE
     (T : Triangle (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) (hT : T ∈ distTriang _)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) (hT : T ∈ distTriang _)
     (b : ℤ) [T.obj₁.IsLE (b - 1)] [T.obj₃.IsGE b] [T.obj₃.IsLE b]
-    (hM : IsConstructibleModuleObject (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    (hM : IsConstructibleModuleObject (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((DerivedCategory.homologyFunctor _ b).obj T.obj₂)) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) T.obj₃ := by
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) T.obj₃ := by
   refine (mem_boundedConstructible_iff _ _).2 ⟨⟨b, b, fun i hi ↦
     DerivedCategory.isZero_homologyFunctor_obj_of_ne T.obj₃ (hi.elim ne_of_lt ne_of_gt)⟩,
     fun i ↦ ?_⟩
@@ -200,14 +200,14 @@ object lies in degrees `≥ b`, if the reduction `(T.obj₂)₁` has cohomology 
 triangles, and `(T.obj₁)₁ ⟶ (T.obj₂)₁ ⟶ (T.obj₃)₁ ⟶` is distinguished. -/
 lemma isZero_homology_derivedReductionComap_obj₁ (m : ℕ)
     (T : Triangle (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) (hT : T ∈ distTriang _)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) (hT : T ∈ distTriang _)
     (b : ℤ) (hT₁ : T.obj₁.IsLE (b - 1)) (hT₃ : T.obj₃.IsGE b)
     (hb : ∀ i, i < b - (m + 1 : ℕ) ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((derivedReductionComap X ℓ E).obj T.obj₂)))
     (i : ℤ) (hi : i < b - 1 - m ∨ b - 1 < i) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((derivedReductionComap X ℓ E).obj T.obj₁)) := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   rcases hi with hi | hi
   · -- `(T.obj₃)₁` lies in degrees `≥ b - 1`, by the reduction triangle of `T.obj₃`
@@ -232,22 +232,22 @@ complete with `K₁ = 𝔽_{E,X} ⊗ᴸ K` bounded constructible, with cohomolog
 cohomology in `[b - m, b]` for every `b`. -/
 lemma boundedConstructible_of_derivedCompleteIntegers_of_triangle [IsNoetherian X] (m : ℕ)
     (ih : ∀ (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (b : ℤ),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (b : ℤ),
       derivedCompleteIntegers ℓ E X K →
-      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
         ((derivedReductionComap X ℓ E).obj K) →
       (∀ i, i < b - m ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((derivedReductionComap X ℓ E).obj K))) →
-      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K)
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K)
     (T : Triangle (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) (hT : T ∈ distTriang _)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) (hT : T ∈ distTriang _)
     (b : ℤ) [T.obj₁.IsLE (b - 1)] [T.obj₃.IsGE b] [T.obj₃.IsLE b]
     (hK : derivedCompleteIntegers ℓ E X T.obj₂)
-    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj T.obj₂))
     (hb : ∀ i, i < b - (m + 1 : ℕ) ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((derivedReductionComap X ℓ E).obj T.obj₂))) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) T.obj₂ := by
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) T.obj₂ := by
   have hK₃c := boundedConstructible_obj₃_of_isLE_of_isGE T hT b
     (isConstructibleModuleObject_homology_of_derivedCompleteIntegers hK b
       (isZero_homology_of_derivedCompleteIntegers hK _ (hb _ (Or.inr (lt_add_one b)))) h₁)
@@ -263,21 +263,21 @@ lemma boundedConstructible_of_derivedCompleteIntegers_of_triangle [IsNoetherian 
 derived reduction is bounded constructible, with cohomology in `[b - (m + 1), b]`. -/
 lemma boundedConstructible_of_derivedCompleteIntegers_succ [IsNoetherian X] (m : ℕ)
     (ih : ∀ (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (b : ℤ),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (b : ℤ),
       derivedCompleteIntegers ℓ E X K →
-      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
         ((derivedReductionComap X ℓ E).obj K) →
       (∀ i, i < b - m ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((derivedReductionComap X ℓ E).obj K))) →
-      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K)
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (b : ℤ)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (b : ℤ)
     (hK : derivedCompleteIntegers ℓ E X K)
-    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj K))
     (hb : ∀ i, i < b - (m + 1 : ℕ) ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((derivedReductionComap X ℓ E).obj K))) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K := by
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K := by
   have : K.IsLE b := (DerivedCategory.isLE_iff K b).2 fun q hq ↦
     isZero_homology_of_derivedCompleteIntegers hK q (hb q (Or.inr hq))
   have : ((DerivedCategory.TStructure.t.triangleLEGE (b - 1) b (sub_add_cancel b 1)).obj
@@ -299,13 +299,13 @@ lemma boundedConstructible_of_derivedCompleteIntegers_succ [IsNoetherian X] (m :
 constructible. -/
 lemma boundedConstructible_of_derivedCompleteIntegers_of_amplitude [IsNoetherian X] (n : ℕ)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (b : ℤ)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (b : ℤ)
     (hK : derivedCompleteIntegers ℓ E X K)
-    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    (h₁ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((derivedReductionComap X ℓ E).obj K))
     (hb : ∀ i, i < b - n ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((derivedReductionComap X ℓ E).obj K))) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K := by
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K := by
   induction n generalizing K b with
   | zero =>
     have hK₀ (i : ℤ) (hi : i ≠ b) : IsZero ((DerivedCategory.homologyFunctor _ i).obj K) :=
@@ -324,11 +324,11 @@ lemma boundedConstructible_of_derivedCompleteIntegers_of_amplitude [IsNoetherian
 `Dᵇc(X, 𝔽_E)` is bounded constructible (Bhatt–Scholze, Proposition 6.8.11). -/
 theorem boundedConstructible_of_derivedCompleteIntegers {X : Scheme.{u}} [IsNoetherian X]
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
     (hK : derivedCompleteIntegers ℓ E X K)
     (h₁ : ProEtale.DerivedCategory.boundedConstructible
       (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X ((derivedReduction X ℓ E).obj K)) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K := by
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K := by
   have h₁' := boundedConstructible_comap_derivedExtendScalars_of_derivedReduction K h₁
   obtain ⟨⟨a, b, hab⟩, -⟩ := (mem_boundedConstructible_iff _ _).1 h₁'
   exact boundedConstructible_of_derivedCompleteIntegers_of_amplitude (b - a).toNat K b hK h₁'

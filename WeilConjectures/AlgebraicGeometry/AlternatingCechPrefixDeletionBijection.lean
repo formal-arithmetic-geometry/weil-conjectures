@@ -52,22 +52,22 @@ theorem cechPrefixDeletionBijection {I : Type v} [LinearOrder I] (p : ℕ)
     (t : Fin (p + 2) → I) :
     ∃ e : CechPrefixOutgoing p t ≃ CechPrefixIncoming p t, ∀ x,
       let y := e x
-      x.1.2.1.val = y.1.2.2.1.val + 1 ∧
-      ∃ hr : x.1.2.2.2.val < p + 2,
-        x.1.2.2.1 ⟨x.1.2.2.2.val, hr⟩ = y.1.1 ∧
+      x.val.2.1.val = y.val.2.2.1.val + 1 ∧
+      ∃ hr : x.val.2.2.2.val < p + 2,
+        x.val.2.2.1 ⟨x.val.2.2.2.val, hr⟩ = y.val.1 ∧
         (∀ k : Fin (p + 1),
-          x.1.1 ((⟨x.1.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
-            y.1.1.succAbove (y.1.2.1 k)) ∧
+          x.val.1 ((⟨x.val.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
+            y.val.1.succAbove (y.val.2.1 k)) ∧
         (∀ k : Fin (p + 1),
-          x.1.2.2.1 ((⟨x.1.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
-            y.1.1.succAbove (y.1.2.2.2 k)) := by
+          x.val.2.2.1 ((⟨x.val.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
+            y.val.1.succAbove (y.val.2.2.2 k)) := by
   obtain ⟨e, he⟩ := prefixDeletionExistence p t
   refine ⟨e, ?_⟩
   intro x
   let y := e x
   obtain ⟨ha, ⟨hr₀, hb⟩⟩ := he x
   obtain ⟨hr, hσ, hτ⟩ := prefixDeletionRestrictions p t e he x
-  have hb' : x.1.2.2.1 ⟨x.1.2.2.2.val, hr⟩ = y.1.1 := by
+  have hb' : x.val.2.2.1 ⟨x.val.2.2.2.val, hr⟩ = y.val.1 := by
     simpa using hb
   exact ⟨ha, hr, hb', hσ, hτ⟩
 

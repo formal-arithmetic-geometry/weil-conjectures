@@ -12,6 +12,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.ToPadicA
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructibleTriangulated
 public import WeilConjectures.SmoothPurity.TateTwistBoundedConstructible
 public import WeilConjectures.TateTwist.IntegralLocallyFree
+public import WeilConjectures.TateTwist.IntegralSubfieldInclusion
 
 /-!
 # Extension of scalars of the integral Tate twists
@@ -34,21 +35,6 @@ open CategoryTheory Limits MonoidalCategory
 
 open scoped CategoryTheory.Obj
 
-namespace Profinite
-
-variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-
-/-- The inclusions `𝒪̲_E ⟶ E̲ ⟶ ℚ̲̄_ℓ` compose to the inclusion `𝒪̲_E ⟶ ℚ̲̄_ℓ`. -/
-lemma padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl :
-    AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E ≫
-        padicSubfieldRingObjToPadicAlgCl ℓ E =
-      padicIntegersRingObjToPadicAlgCl ℓ E.1 := by
-  rw [AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj,
-    padicSubfieldRingObjToPadicAlgCl, padicIntegersRingObjToPadicAlgCl, ← Functor.map_comp]
-  rfl
-
-end Profinite
-
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 
 open Scheme
@@ -62,16 +48,16 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 `𝒪_E ⟶ E ⟶ ℚ̄_ℓ`. -/
 noncomputable def extendScalarsIntegralTateTwistBoundedConstructibleIso (d : ℕ) (n : ℤ) :
     (boundedConstructibleExtendScalars X.left ℓ E ⋙ boundedConstructibleToPadicAlgCl X.left ℓ E).obj
-        ((shiftFunctor _ n).obj (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)) ≅
+        ((shiftFunctor _ n).obj (integralTateTwistBoundedConstructible ℓ E.val X.hom d)) ≅
       boundedConstructibleTateTwist ℓ X d n :=
   let φ := padicIntegersToPadicSubfield X.left ℓ E
   let ψ := padicSubfieldRingObjToPadicAlgCl X.left ℓ E
-  let χ := coefficientMap (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.1) X.left
+  let χ := coefficientMap (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.val) X.left
   have h : φ ≫ ψ = χ := by
     rw [← coefficientMap_comp,
       Profinite.padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl]
   let ι := (boundedConstructible
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)).ι
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)).ι
   (ObjectProperty.fullyFaithfulι _).preimageIso
     ((boundedConstructibleToPadicAlgClCompatibility X.left ℓ E).app _ ≪≫
       (derivedExtendScalarsToPadicAlgCl X.left ℓ E).mapIso
@@ -80,8 +66,8 @@ noncomputable def extendScalarsIntegralTateTwistBoundedConstructibleIso (d : ℕ
       ((Mod.extendScalars χ).leftDerivedFunctor).mapIso ((ι.commShiftIso n).app _) ≪≫
       (((Mod.extendScalars χ).leftDerivedFunctor).commShiftIso n).app _ ≪≫
       (shiftFunctor _ n).mapIso (Functor.leftDerivedFunctorSingleFunctorIsoOfFlat _
-          (isLocallyFree_integralTateTwistNat ℓ E.1 X.hom d).flat ≪≫
+          (isLocallyFree_integralTateTwistNat ℓ E.val X.hom d).flat ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso
-          (extendScalarsIntegralTateTwistNatIso X.left ℓ E.1 d)))
+          (extendScalarsIntegralTateTwistNatIso X.left ℓ E.val d)))
 
 end AlgebraicGeometry.ProEtale.CondensedRing

@@ -184,12 +184,12 @@ private noncomputable abbrev cochainMap
         map_smul' := by intro a c; ext g; exact map_smul f.hom.hom a (c g) }) (fun n ↦ by
       ext c g
       simp only [cochainComplex, CochainComplex.of_d]
-      change N.obj.ρ (g 0) (f.hom.hom (c (fun i ↦ g i.succ))) +
+      change f.hom.hom (M.obj.ρ (g 0) (c (fun i ↦ g i.succ)) +
         ∑ k : Fin (n + 1), (-1 : ℤ) ^ (k.val + 1) •
-          f.hom.hom (c (Fin.contractNth k (· * ·) g)) =
-        f.hom.hom (M.obj.ρ (g 0) (c (fun i ↦ g i.succ)) +
+          c (Fin.contractNth k (· * ·) g)) =
+        N.obj.ρ (g 0) (f.hom.hom (c (fun i ↦ g i.succ))) +
           ∑ k : Fin (n + 1), (-1 : ℤ) ^ (k.val + 1) •
-            c (Fin.contractNth k (· * ·) g))
+            f.hom.hom (c (Fin.contractNth k (· * ·) g))
       simp [map_add, map_sum, map_zsmul, Rep.hom_comm_apply])
 
 /-- Continuous inhomogeneous cochains carry a short exact sequence of discrete continuous

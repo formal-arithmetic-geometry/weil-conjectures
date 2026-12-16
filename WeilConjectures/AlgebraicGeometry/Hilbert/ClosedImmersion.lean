@@ -173,8 +173,8 @@ pushing forward closed subschemes along the closed immersions `X ×[S] T ⟶ Y �
 natural transformation `Hilb^d_{X/S} ⟶ Hilb^d_{Y/S}`. -/
 noncomputable def hilbertPresheafCompι (d : ℕ) :
     hilbertPresheaf (i ≫ g) d ⟶ hilbertPresheaf g d where
-  app T := TypeCat.ofHom fun J ↦ ⟨J.1.map (pullbackCompMap i g T.unop),
-    J.2.map_pullbackCompMap i g⟩
+  app T := TypeCat.ofHom fun J ↦ ⟨J.val.map (pullbackCompMap i g T.unop),
+    J.property.map_pullbackCompMap i g⟩
   naturality W W' b := by
     ext J : 3
     exact Subtype.ext (Scheme.IdealSheafData.map_comap_of_isPullback_of_isClosedImmersion _
@@ -182,7 +182,7 @@ noncomputable def hilbertPresheafCompι (d : ℕ) :
 
 lemma hilbertPresheafCompι_app_coe (d : ℕ) {T : Over S}
     (J : (hilbertPresheaf (i ≫ g) d).obj (op T)) :
-    ((hilbertPresheafCompι i g d).app (op T) J).1 = J.1.map (pullbackCompMap i g T) :=
+    ((hilbertPresheafCompι i g d).app (op T) J).val = J.val.map (pullbackCompMap i g T) :=
   rfl
 
 /-- The inclusion `Hilb^d_{X/S} ⟶ Hilb^d_{Y/S}` is injective. -/
@@ -190,21 +190,21 @@ lemma hilbertPresheafCompι_app_injective (d : ℕ) (T : Over S) :
     Function.Injective ((hilbertPresheafCompι i g d).app (op T)) := by
   intro J₁ J₂ hJ
   apply Subtype.ext
-  rw [← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackCompMap i g T) J₁.1,
-    ← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackCompMap i g T) J₂.1]
+  rw [← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackCompMap i g T) J₁.val,
+    ← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackCompMap i g T) J₂.val]
   exact congrArg (fun I ↦ Scheme.IdealSheafData.comap I _) (congrArg Subtype.val hJ)
 
 /-- A point `Z` of `Hilb^d_{Y/S}(T)` comes from `Hilb^d_{X/S}(T)` if and only if `Z ⊆ X_T`. -/
 lemma exists_hilbertPresheafCompι_app_eq_iff (d : ℕ) {T : Over S}
     (I : (hilbertPresheaf g d).obj (op T)) :
     (∃ J, (hilbertPresheafCompι i g d).app (op T) J = I) ↔
-      (pullbackCompMap i g T).ker ≤ I.1 := by
+      (pullbackCompMap i g T).ker ≤ I.val := by
   constructor
   · rintro ⟨J, rfl⟩
     rw [hilbertPresheafCompι_app_coe, ← Scheme.IdealSheafData.map_bot]
     exact Scheme.IdealSheafData.map_mono _ bot_le
   · intro hI
-    exact ⟨⟨I.1.comap _, I.2.comap_pullbackCompMap i g hI⟩, Subtype.ext
+    exact ⟨⟨I.val.comap _, I.property.comap_pullbackCompMap i g hI⟩, Subtype.ext
       (Scheme.IdealSheafData.map_comap_of_ker_le _ _ hI)⟩
 
 /-- The ideal sheaf of `X_{T'} ⊆ Y_{T'}` is the pullback of that of `X_T ⊆ Y_T`. -/
@@ -294,7 +294,7 @@ theorem exists_le_ker_iff_mem_range_hilbertPresheafCompι (d : ℕ) (T : Over S)
     ∃ K : T.left.IdealSheafData, ∀ (W : Over S) [IsAffine W.left] (a : W ⟶ T),
       (∃ x, (hilbertPresheafCompι i g d).app (op W) x = (hilbertPresheaf g d).map a.op z) ↔
         K ≤ a.left.ker := by
-  obtain ⟨K, hK⟩ := exists_le_ker_iff_comap_le_of_isAffine g z.2 (pullbackCompMap i g T).ker
+  obtain ⟨K, hK⟩ := exists_le_ker_iff_comap_le_of_isAffine g z.property (pullbackCompMap i g T).ker
   refine ⟨K, fun W _ a ↦ ?_⟩
   rw [exists_hilbertPresheafCompι_app_eq_iff, hK W a, ker_pullbackCompMap_eq_comap i g a]
   rfl
@@ -309,18 +309,18 @@ theorem isRepresentable_hilbertPresheaf_of_isClosedImmersion (d : ℕ)
   let Φ := hilbertPresheafCompι i g d
   obtain ⟨H, ⟨e⟩⟩ := hg.has_representation
   -- the affine opens `V` of `H`, as `S`-schemes
-  let TV (V : H.left.affineOpens) : Over S := Over.mk (V.1.ι ≫ H.hom)
-  let jV (V : H.left.affineOpens) : TV V ⟶ H := Over.homMk V.1.ι
+  let TV (V : H.left.affineOpens) : Over S := Over.mk (V.val.ι ≫ H.hom)
+  let jV (V : H.left.affineOpens) : TV V ⟶ H := Over.homMk V.val.ι
   have hclaim (V : H.left.affineOpens) :=
-    haveI : IsAffine (TV V).left := V.2
+    haveI : IsAffine (TV V).left := V.property
     exists_le_ker_iff_mem_range_hilbertPresheafCompι i g d (TV V) (e.homEquiv (jV V))
   choose K hK using hclaim
   -- the closed subschemes `K_V ⊆ V` over which the universal element comes from `X`
-  let X' (V : H.left.affineOpens) : Over S := Over.mk ((K V).subschemeι ≫ V.1.ι ≫ H.hom)
+  let X' (V : H.left.affineOpens) : Over S := Over.mk ((K V).subschemeι ≫ V.val.ι ≫ H.hom)
   let cV (V : H.left.affineOpens) : X' V ⟶ TV V := Over.homMk (K V).subschemeι
   let π (V : H.left.affineOpens) : X' V ⟶ H := cV V ≫ jV V
   have hξ (V : H.left.affineOpens) : ∃ x, Φ.app (op (X' V)) x = e.homEquiv (π V) := by
-    have : IsAffine (TV V).left := V.2
+    have : IsAffine (TV V).left := V.property
     have : IsAffine (X' V).left := isAffine_of_isAffineHom (K V).subschemeι
     rw [e.homEquiv_comp]
     refine (hK V (X' V) (cV V)).2 ?_
@@ -335,14 +335,14 @@ theorem isRepresentable_hilbertPresheaf_of_isClosedImmersion (d : ℕ)
       Φ.app (op W) (P.map a.op x) = e.homEquiv (a ≫ φ x) := by
     rw [e.homEquiv_comp, Equiv.apply_symm_apply, NatTrans.naturality_apply]
   have hfac (V : H.left.affineOpens) {T W : Over S} [IsAffine W.left] (x : P.obj (op T))
-      (a : W ⟶ T) (h : Set.range a.left ⊆ (φ x).left ⁻¹' V.1) :
+      (a : W ⟶ T) (h : Set.range a.left ⊆ (φ x).left ⁻¹' V.val) :
       ∃ b : W ⟶ X' V, P.map a.op x = P.map b.op (ξ V) := by
-    have h' : Set.range (a.left ≫ (φ x).left) ⊆ Set.range V.1.ι := by
+    have h' : Set.range (a.left ≫ (φ x).left) ⊆ Set.range V.val.ι := by
       rw [Scheme.Opens.range_ι]
       rintro _ ⟨w, rfl⟩
       exact h ⟨w, rfl⟩
-    let c := IsOpenImmersion.lift V.1.ι _ h'
-    have hc : c ≫ V.1.ι = a.left ≫ (φ x).left := IsOpenImmersion.lift_fac _ _ _
+    let c := IsOpenImmersion.lift V.val.ι _ h'
+    have hc : c ≫ V.val.ι = a.left ≫ (φ x).left := IsOpenImmersion.lift_fac _ _ _
     let c' : W ⟶ TV V := Over.homMk c (by
       simp only [TV, Over.mk_hom]
       rw [← Category.assoc, hc, Category.assoc, Over.w, Over.w])
@@ -350,7 +350,7 @@ theorem isRepresentable_hilbertPresheaf_of_isClosedImmersion (d : ℕ)
       ext
       exact hc
     have hKc : K V ≤ c.ker := by
-      have : IsAffine (TV V).left := V.2
+      have : IsAffine (TV V).left := V.property
       refine (hK V W c').1 ⟨P.map a.op x, ?_⟩
       rw [hφ, ← hc', e.homEquiv_comp]
     let b' := IsClosedImmersion.lift (K V).subschemeι c
@@ -375,13 +375,13 @@ theorem isRepresentable_hilbertPresheaf_of_isClosedImmersion (d : ℕ)
   have hopen (V : H.left.affineOpens) (T : Over S) [IsAffine T.left] (x : P.obj (op T)) :
       ∃ U : T.left.Opens, ∀ (W : Over S) [IsAffine W.left] (a : W ⟶ T),
         (∃ b : W ⟶ X' V, P.map a.op x = P.map b.op (ξ V)) ↔ Set.range a.left ⊆ U := by
-    refine ⟨(φ x).left ⁻¹ᵁ V.1, fun W _ a ↦ ⟨?_, hfac V x a⟩⟩
+    refine ⟨(φ x).left ⁻¹ᵁ V.val, fun W _ a ↦ ⟨?_, hfac V x a⟩⟩
     rintro ⟨b, hb⟩ _ ⟨w, rfl⟩
     have h : b ≫ π V = a ≫ φ x := e.homEquiv.injective (by rw [← hΦξ, ← hφ, hb])
-    have hw : (a ≫ φ x).left w ∈ V.1 := by
+    have hw : (a ≫ φ x).left w ∈ V.val := by
       rw [← h]
       simp only [π, cV, jV, Over.comp_left, Over.homMk_left, Scheme.Hom.comp_apply]
-      exact ((K V).subschemeι (b.left w)).2
+      exact ((K V).subschemeι (b.left w)).property
     simpa using hw
   have hcov (T : Over S) [IsAffine T.left] (x : P.obj (op T)) (t : T.left) :
       ∃ (V : H.left.affineOpens) (W : Over S) (a : W ⟶ T) (b : W ⟶ X' V),
@@ -389,13 +389,13 @@ theorem isRepresentable_hilbertPresheaf_of_isClosedImmersion (d : ℕ)
     obtain ⟨_, ⟨V, hV, rfl⟩, htV, -⟩ := H.left.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ ((φ x).left t)) isOpen_univ
     obtain ⟨_, ⟨U, hU, rfl⟩, htU, hUV⟩ := T.left.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := t) (ou := ((φ x).left ⁻¹ᵁ V).2) htV
+      (a := t) (ou := ((φ x).left ⁻¹ᵁ V).is_open') htV
     let W : Over S := Over.mk (Scheme.Opens.ι U ≫ T.hom)
     let a : W ⟶ T := Over.homMk (Scheme.Opens.ι U) rfl
     have : IsAffine W.left := hU
     obtain ⟨b, hb⟩ := hfac ⟨V, hV⟩ x a (by
       rintro _ ⟨u, rfl⟩
-      exact hUV u.2)
+      exact hUV u.property)
     exact ⟨⟨V, hV⟩, W, a, b, ⟨⟨t, htU⟩, rfl⟩, hb⟩
   exact Scheme.LocalRepresentability.isRepresentable_of_isSheaf_over_of_isAffine P
     (isSheaf_zariskiTopology_hilbertPresheaf _ d) X' ξ hinj hopen hcov
@@ -420,11 +420,11 @@ theorem exists_idealSheafData_le_ker_iff_comap_le {d : ℕ} {T : Over S}
     have := hP e.inv _ h₁
     rwa [← h, e.inv_hom_id_assoc] at this
   -- the affine opens of `T`, as `S`-schemes, and the containment loci over them
-  let TU (U : T.left.affineOpens) : Over S := Over.mk (U.1.ι ≫ T.hom)
-  let ιU (U : T.left.affineOpens) : TU U ⟶ T := Over.homMk U.1.ι
-  have hKU (U : T.left.affineOpens) : ∃ K : U.1.toScheme.IdealSheafData,
+  let TU (U : T.left.affineOpens) : Over S := Over.mk (U.val.ι ≫ T.hom)
+  let ιU (U : T.left.affineOpens) : TU U ⟶ T := Over.homMk U.val.ι
+  have hKU (U : T.left.affineOpens) : ∃ K : U.val.toScheme.IdealSheafData,
       ∀ (W : Over S) [IsAffine W.left] (a : W ⟶ TU U), K ≤ a.left.ker ↔ P (a ≫ ιU U) := by
-    have : IsAffine (TU U).left := U.2
+    have : IsAffine (TU U).left := U.property
     obtain ⟨K, hK⟩ := exists_le_ker_iff_comap_le_of_isAffine g (hI.comap (ιU U))
       (J.comap (baseChangeMap g (ιU U)))
     refine ⟨K, fun W _ a ↦ (hK W a).trans ?_⟩
@@ -433,17 +433,17 @@ theorem exists_idealSheafData_le_ker_iff_comap_le {d : ℕ} {T : Over S}
   -- the local containment loci agree on basic opens, hence glue
   have hcompat (U : T.left.affineOpens) (f : Γ(T.left, U)) :
       (K U).comap (T.left.homOfLE (T.left.basicOpen_le f)) = K (T.left.affineBasicOpen f) := by
-    have : IsAffine (T.left.affineBasicOpen f).1.toScheme := (T.left.affineBasicOpen f).2
-    have : IsAffine (T.left.basicOpen f).toScheme := (T.left.affineBasicOpen f).2
+    have : IsAffine (T.left.affineBasicOpen f).val.toScheme := (T.left.affineBasicOpen f).property
+    have : IsAffine (T.left.basicOpen f).toScheme := (T.left.affineBasicOpen f).property
     refine Scheme.IdealSheafData.eq_of_forall_le_ker_iff fun W _ a ↦ ?_
     rw [Scheme.IdealSheafData.comap_le_ker_iff]
-    refine (@hK U (Over.mk ((a ≫ T.left.homOfLE (T.left.basicOpen_le f)) ≫ U.1.ι ≫ T.hom))
+    refine (@hK U (Over.mk ((a ≫ T.left.homOfLE (T.left.basicOpen_le f)) ≫ U.val.ι ≫ T.hom))
       (by exact ‹IsAffine W›) (Over.homMk (a ≫ T.left.homOfLE (T.left.basicOpen_le f)))).trans
       (Iff.trans ?_ (@hK (T.left.affineBasicOpen f)
-        (Over.mk (a ≫ (T.left.affineBasicOpen f).1.ι ≫ T.hom))
+        (Over.mk (a ≫ (T.left.affineBasicOpen f).val.ι ≫ T.hom))
         (by exact ‹IsAffine W›) (Over.homMk a)).symm)
-    refine hPiso (T₁ := Over.mk ((a ≫ T.left.homOfLE (T.left.basicOpen_le f)) ≫ U.1.ι ≫ T.hom))
-      (T₂ := Over.mk (a ≫ (T.left.affineBasicOpen f).1.ι ≫ T.hom))
+    refine hPiso (T₁ := Over.mk ((a ≫ T.left.homOfLE (T.left.basicOpen_le f)) ≫ U.val.ι ≫ T.hom))
+      (T₂ := Over.mk (a ≫ (T.left.affineBasicOpen f).val.ι ≫ T.hom))
       (Over.isoMk (Iso.refl W) (by simp [Scheme.homOfLE_ι_assoc]; rfl)) _ _ ?_
     ext
     simp [TU, ιU, Scheme.homOfLE_ι]
@@ -451,26 +451,26 @@ theorem exists_idealSheafData_le_ker_iff_comap_le {d : ℕ} {T : Over S}
   obtain ⟨K₀, hK₀⟩ := Scheme.IdealSheafData.exists_comap_ι_eq K hcompat
   -- the containment locus over an affine open of `T'` mapping to an affine open of `T`
   have hloc (T' : Over S) (φ : T' ⟶ T) (U : T.left.affineOpens) (V : T'.left.affineOpens)
-      (hUV : V.1 ≤ φ.left ⁻¹ᵁ U.1) :
-      K₀ ≤ (V.1.ι ≫ φ.left).ker ↔
-        P ((Over.homMk V.1.ι : Over.mk (V.1.ι ≫ T'.hom) ⟶ T') ≫ φ) := by
+      (hUV : V.val ≤ φ.left ⁻¹ᵁ U.val) :
+      K₀ ≤ (V.val.ι ≫ φ.left).ker ↔
+        P ((Over.homMk V.val.ι : Over.mk (V.val.ι ≫ T'.hom) ⟶ T') ≫ φ) := by
     rw [← φ.left.resLE_comp_ι hUV, ← Scheme.IdealSheafData.comap_le_ker_iff, hK₀]
-    refine (@hK U (Over.mk (φ.left.resLE U.1 V.1 hUV ≫ U.1.ι ≫ T.hom)) V.2
-      (Over.homMk (φ.left.resLE U.1 V.1 hUV))).trans ?_
-    refine hPiso (T₁ := Over.mk (φ.left.resLE U.1 V.1 hUV ≫ U.1.ι ≫ T.hom))
-      (T₂ := Over.mk (V.1.ι ≫ T'.hom))
+    refine (@hK U (Over.mk (φ.left.resLE U.val V.val hUV ≫ U.val.ι ≫ T.hom)) V.property
+      (Over.homMk (φ.left.resLE U.val V.val hUV))).trans ?_
+    refine hPiso (T₁ := Over.mk (φ.left.resLE U.val V.val hUV ≫ U.val.ι ≫ T.hom))
+      (T₂ := Over.mk (V.val.ι ≫ T'.hom))
       (Over.isoMk (Iso.refl _) (by simp [Scheme.Hom.resLE_comp_ι_assoc])) _ _ ?_
     ext
     simp [TU, ιU]
   refine ⟨K₀, fun T' φ ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
   · -- `Z_{T'} ⊆ W_{T'}` may be checked over the affine opens of `T'`
-    let ι' := {p : T.left.affineOpens × T'.left.affineOpens // p.2.1 ≤ φ.left ⁻¹ᵁ p.1.1}
+    let ι' := {p : T.left.affineOpens × T'.left.affineOpens // p.2.val ≤ φ.left ⁻¹ᵁ p.1.val}
     let ιV (p : ι') :
-        Over.mk (p.1.2.1.ι ≫ T'.hom) ⟶ T' := Over.homMk p.1.2.1.ι
+        Over.mk (p.val.2.val.ι ≫ T'.hom) ⟶ T' := Over.homMk p.val.2.val.ι
     have hpb (p : ι') := isPullback_baseChangeMap g (ιV p)
     have (p : ι') : IsOpenImmersion (baseChangeMap g (ιV p)) :=
       MorphismProperty.of_isPullback (P := @IsOpenImmersion) (hpb p).flip
-        (show IsOpenImmersion p.1.2.1.ι from inferInstance)
+        (show IsOpenImmersion p.val.2.val.ι from inferInstance)
     refine Scheme.IdealSheafData.le_of_forall_comap_le (fun p ↦ baseChangeMap g (ιV p)) ?_
       fun p ↦ ?_
     · rw [eq_top_iff]
@@ -479,7 +479,7 @@ theorem exists_idealSheafData_le_ker_iff_comap_le {d : ℕ} {T : Over S}
         (Set.mem_univ (φ.left (pullback.snd g T'.hom z))) isOpen_univ
       obtain ⟨_, ⟨V, hV, rfl⟩, htV, hVU⟩ :=
         T'.left.isBasis_affineOpens.exists_subset_of_mem_open
-          (a := pullback.snd g T'.hom z) htU (φ.left ⁻¹ᵁ U).2
+          (a := pullback.snd g T'.hom z) htU (φ.left ⁻¹ᵁ U).is_open'
       let p : ι' :=
         ⟨(⟨U, hU⟩, ⟨V, hV⟩), hVU⟩
       have hz : z ∈ Set.range (pullback.fst (pullback.snd g T'.hom) (ιV p).left) := by
@@ -488,7 +488,7 @@ theorem exists_idealSheafData_le_ker_iff_comap_le {d : ℕ} {T : Over S}
       obtain ⟨w, rfl⟩ := hz
       refine TopologicalSpace.Opens.mem_iSup.mpr ⟨p, (hpb p).isoPullback.inv w, ?_⟩
       rw [← Scheme.Hom.comp_apply, IsPullback.isoPullback_inv_fst]
-    · have := (hloc T' φ p.1.1 p.1.2 p.2).mp (h.trans (Scheme.Hom.le_ker_comp _ _))
+    · have := (hloc T' φ p.val.1 p.val.2 p.property).mp (h.trans (Scheme.Hom.le_ker_comp _ _))
       simpa only [P, baseChangeMap_comp, Scheme.IdealSheafData.comap_comp] using this
   · -- conversely, `K₀` is contained in the kernel of `φ` over the affine opens of `T'`
     refine Scheme.IdealSheafData.le_ker_of_comap_eq_bot _

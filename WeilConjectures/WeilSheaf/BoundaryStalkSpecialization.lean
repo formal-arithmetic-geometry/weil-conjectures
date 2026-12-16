@@ -338,14 +338,14 @@ theorem exists_stalk_directImage_linearMap_invariants (hF : F.IsLisse)
       IsLocalRing.closedPoint A)
     (α : Spec (.of A) ⟶ Spec (.of A))
     (hα : α ≫ h = h ≫ ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1).asIso.hom)
-    (hcα : (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1).asIso.hom ≫
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val).asIso.hom)
+    (hcα : (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val).asIso.hom ≫
       (t.left ≫ pullback.fst h _) = (t.left ≫ pullback.fst h _) ≫ α)
     (η : Spec (.of Ω) ⟶ (U ↘ Spec (CommRingCat.of k₀)).geometricFiber)
     (hη : specFieldMap K' Ω ≫ k = η) (a : Spec (.of Ω) ⟶ Spec (.of Ω))
     (ha : a ≫ η = η ≫
       ((U ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-        (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1).asIso.hom)
+        (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val).asIso.hom)
     (haε : a ≫ nbhdGenericPoint j h Ω k e = nbhdGenericPoint j h Ω k e ≫ α) :
     ∃ Sp : (((lowerStar j).obj F).stalk x).carrier →ₗ[PadicAlgCl l]
         (WeilCoefficients.toModuleCat l).obj
@@ -448,8 +448,8 @@ theorem exists_stalk_directImage_linearMap_invariants (hF : F.IsLisse)
     change DΩ (F.obj.carrier.X.obj.map (fieldExtHom Ω k).op
       (F.obj.carrier.X.obj.map e.hom.op (F.obj.carrier.X.obj.map e.inv.op s))) = DΩ q
     rw [hee, hs]
-  · have hpos : 1 ≤ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 :=
-      Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ x.2)
+  · have hpos : 1 ≤ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val :=
+      Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ x.property)
     have hs := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
       (X ↘ Spec (CommRingCat.of k₀)) x
     have h₁ := globalSectionsTransport_comp_resOver hα hs.symm _ hc hcα P

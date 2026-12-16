@@ -47,7 +47,7 @@ private theorem maximalIdeal_eq_span_of_equiv
     (hs : IsLocalRing.maximalIdeal D = Ideal.span {s}) (he : e s = t) :
     IsLocalRing.maximalIdeal C = Ideal.span {t} := by
   rw [← IsLocalRing.map_ringEquiv_maximalIdeal e, hs, Ideal.map_span,
-    Set.image_singleton, he]
+    Set.image_singleton, RingHom.coe_coe, he]
 
 /-- The image of the root does not belong to the square of the normalized maximal ideal. -/
 theorem root_normalization_root_not_square

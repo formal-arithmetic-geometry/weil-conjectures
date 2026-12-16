@@ -333,6 +333,160 @@ private theorem proEtaleOpenComp_symm (R : Type (u + 1)) [CommRing R]
           (openImmersionLowerShriek (ModuleCat.{u + 1} R) b)).symm := by
   exact derivedComp_symm _ _ _ _
 
+private theorem finiteSiteWordRefinement_comp (R : Type (u + 1)) [CommRing R] [Finite R] :
+    ∀ {A B C : Scheme.{u}} [IsNoetherian A] [IsNoetherian B] [IsNoetherian C]
+      (a : A ⟶ B) (b : B ⟶ C) [IsProper a] [IsProper b],
+      etaleComparisonDirectImageCompIso R a b =
+        conjugateIsoEquiv
+          ((Etale.derivedUpperStarLowerStarAdjunctionPlus (ModuleCat.{u + 1} R) b).comp
+            (Etale.derivedUpperStarLowerStarAdjunctionPlus (ModuleCat.{u + 1} R) a))
+          (Etale.derivedUpperStarLowerStarAdjunctionPlus (ModuleCat.{u + 1} R) (a ≫ b))
+          (Etale.upperStarCompDerivedPlus (ModuleCat.{u + 1} R) a b) ∧
+      proEtaleComparisonDirectImageCompIso R a b =
+        conjugateIsoEquiv
+          ((derivedUpperStarLowerStarAdjunctionPlus (ModuleCat.{u + 1} R) b).comp
+            (derivedUpperStarLowerStarAdjunctionPlus (ModuleCat.{u + 1} R) a))
+          (derivedUpperStarLowerStarAdjunctionPlus (ModuleCat.{u + 1} R) (a ≫ b))
+          (Functor.mapDerivedCategoryPlusNatIso
+              (upperStarComp (ModuleCat.{u + 1} R) a b) ≪≫
+            Functor.mapDerivedCategoryPlusCompIso _ _) := by
+  intro A B C _ _ _ a b _ _
+  constructor
+  · apply Iso.ext
+    symm
+    apply conjugateEquiv_eq_of_unit
+    intro K
+    dsimp only [Etale.derivedUpperStarLowerStarAdjunctionPlus]
+    simp only [Adjunction.derivedAdjunctionPlus_eq_derivedPlus]
+    simpa only [Adjunction.comp_unit_app, etaleComparisonDirectImageCompIso,
+      Category.assoc, Functor.comp_obj] using
+      (Etale.derivedPlus_unit_comp_upperStarCompDerivedPlus (ModuleCat.{u + 1} R)
+        a b (a ≫ b) rfl K).symm
+  · apply Iso.ext
+    symm
+    dsimp only [derivedUpperStarLowerStarAdjunctionPlus]
+    simp only [Adjunction.derivedAdjunctionPlus_eq_derivedPlus]
+    apply conjugateEquiv_eq_of_unit
+    intro K
+    let M := ModuleCat.{u + 1} R
+    have : (lowerStar M a).PreservesInjectiveObjects :=
+      Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
+        (upperStarLowerStarAdjunction M a)
+    have hu (F : Sheaf (Scheme.ProEt.topology C) M) :
+        (upperStarLowerStarAdjunction M (a ≫ b)).unit.app F ≫
+            (lowerStar M (a ≫ b)).map ((upperStarComp M a b).hom.app F) =
+          ((upperStarLowerStarAdjunction M b).comp
+            (upperStarLowerStarAdjunction M a)).unit.app F ≫
+            (lowerStarComp M a b).hom.app
+              ((upperStar M a).obj ((upperStar M b).obj F)) := by
+      have h := unit_conjugateEquiv ((upperStarLowerStarAdjunction M b).comp
+        (upperStarLowerStarAdjunction M a)) (upperStarLowerStarAdjunction M (a ≫ b))
+        (upperStarComp M a b).hom F
+      rw [conjugateEquiv_upperStarComp_hom] at h
+      exact h.symm
+    have hC := Adjunction.derivedPlus_unit_comp_app
+      (upperStarLowerStarAdjunction M (a ≫ b))
+      ((upperStarLowerStarAdjunction M b).comp (upperStarLowerStarAdjunction M a))
+      (upperStarComp M a b) (lowerStarComp M a b) hu K
+    have hcomp := Adjunction.derivedPlus_comp_unit_app
+      (upperStarLowerStarAdjunction M b) (upperStarLowerStarAdjunction M a) K
+    have hn := (Functor.rightDerivedFunctorPlusNatTrans
+      (lowerStarComp M a b).hom).naturality
+        ((Functor.mapDerivedCategoryPlusCompIso
+          (upperStar M b) (upperStar M a)).hom.app K)
+    have hc := (Functor.rightDerivedFunctorPlusCompIso (lowerStar M a)
+      (lowerStar M b)).inv.naturality ((Functor.mapDerivedCategoryPlusCompIso
+        (upperStar M b) (upperStar M a)).hom.app K)
+    simp only [Functor.comp_obj, Functor.comp_map] at hn hc
+    symm
+    change (upperStarLowerStarAdjunction M (a ≫ b)).derivedPlus.unit.app K ≫
+        (lowerStar M (a ≫ b)).rightDerivedFunctorPlus.map
+          ((Functor.mapDerivedCategoryPlusNatIso (upperStarComp M a b)).hom.app K ≫
+            (Functor.mapDerivedCategoryPlusCompIso
+              (upperStar M b) (upperStar M a)).hom.app K) = _
+    rw [Functor.map_comp, ← Category.assoc, hC, Category.assoc, ← hn]
+    simp only [Adjunction.comp_unit_app, Category.assoc]
+    rw [← reassoc_of% hcomp]
+    simp only [proEtaleComparisonDirectImageCompIso,
+      Functor.rightDerivedFunctorPlusCompIso', Iso.trans_hom, Iso.symm_hom,
+      NatTrans.comp_app]
+    erw [reassoc_of% hc, Iso.hom_inv_id_app_assoc]
+    rfl
+
+private theorem finiteSiteWordRefinement_openComp (R : Type (u + 1)) [CommRing R] [Finite R] :
+    ∀ {X Y Z : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] [IsNoetherian Z]
+      (a : X ⟶ Y) (b : Y ⟶ Z) [IsOpenImmersion a] [IsOpenImmersion b]
+      (E : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} R))),
+      (comparisonUpperStar (ModuleCat.{u + 1} R) Z).mapDerivedCategoryPlus.map
+          ((finiteSiteEtaleOpenComp R a b).hom.app E) ≫
+          (properOpenSiteExtensionIso R (a ≫ b)).hom.app E =
+        (properOpenSiteExtensionIso R b).hom.app
+            ((Etale.openImmersionLowerShriek (ModuleCat.{u + 1} R) a).mapDerivedCategoryPlus.obj
+              E) ≫
+          (openImmersionLowerShriek (ModuleCat.{u + 1} R) b).mapDerivedCategoryPlus.map
+            ((properOpenSiteExtensionIso R a).hom.app E) ≫
+          (finiteSiteProEtaleOpenComp R a b).hom.app
+            ((comparisonUpperStar (ModuleCat.{u + 1} R) X).mapDerivedCategoryPlus.obj E) := by
+  intro X Y Z _ _ _ a b _ _ E
+  let M := ModuleCat.{u + 1} R
+  let e (U T : Scheme.{u}) (j : U ⟶ T) [IsOpenImmersion j] :=
+    openImmersionLowerShriekComparisonUpperStarIso.{u + 2, u}
+      (ModuleCat.{u + 1} R) j
+  have hq (F : Sheaf X.smallEtaleTopology M) :
+      (e X Z (a ≫ b)).inv.app F ≫
+        (comparisonUpperStar M Z).map ((Etale.openImmersionLowerShriekComp M a b).hom.app F) =
+      (proEtaleOpenExtensionComp R a b).hom.app ((comparisonUpperStar M X).obj F) ≫
+        (openImmersionLowerShriek M b).map ((e X Y a).inv.app F) ≫
+        (e Y Z b).inv.app ((Etale.openImmersionLowerShriek M a).obj F) := by
+    apply (Iso.cancel_iso_hom_right _ _
+      ((e Y Z b).app ((Etale.openImmersionLowerShriek M a).obj F) ≪≫
+        (openImmersionLowerShriek M b).mapIso ((e X Y a).app F) ≪≫
+        (proEtaleOpenExtensionComp R a b).symm.app ((comparisonUpperStar M X).obj F))).mp
+    simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom]
+    simp only [Category.assoc]
+    erw [(openImmersionLowerShriekComparison_coherence R).2.1 a b F]
+    simp only [e, M, Iso.inv_hom_id_app, Iso.inv_hom_id_app_assoc,
+      ← Functor.map_comp_assoc]
+    erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app]
+    rfl
+  have hd := Functor.mapDerivedCategoryPlusSquareIso_comp
+    (Etale.openImmersionLowerShriek M a) (Etale.openImmersionLowerShriek M b)
+    (Etale.openImmersionLowerShriek M (a ≫ b))
+    (openImmersionLowerShriek M a) (openImmersionLowerShriek M b)
+    (openImmersionLowerShriek M (a ≫ b))
+    (comparisonUpperStar M X) (comparisonUpperStar M Y) (comparisonUpperStar M Z)
+    (e X Y a).symm (e Y Z b).symm (e X Z (a ≫ b)).symm
+    (Etale.openImmersionLowerShriekComp M a b) (proEtaleOpenExtensionComp R a b) hq E
+  dsimp only [e, M] at hd
+  rw [siteExtension_symm, siteExtension_symm, siteExtension_symm] at hd
+  have he := congrArg Iso.inv (etaleOpenComp_symm R a b)
+  have hp := congrArg Iso.inv (proEtaleOpenComp_symm R a b)
+  simp only [Iso.symm_inv] at he hp
+  rw [← he, ← hp] at hd
+  simp only [Iso.symm_hom] at hd
+  change (properOpenSiteExtensionIso R (a ≫ b)).inv.app E ≫
+      (comparisonUpperStar M Z).mapDerivedCategoryPlus.map
+        ((finiteSiteEtaleOpenComp R a b).inv.app E) =
+    (finiteSiteProEtaleOpenComp R a b).inv.app
+        ((comparisonUpperStar M X).mapDerivedCategoryPlus.obj E) ≫
+      (openImmersionLowerShriek M b).mapDerivedCategoryPlus.map
+        ((properOpenSiteExtensionIso R a).inv.app E) ≫
+      (properOpenSiteExtensionIso R b).inv.app
+        ((Etale.openImmersionLowerShriek M a).mapDerivedCategoryPlus.obj E) at hd
+  have hi := congrArg Iso.inv (show
+    (properOpenSiteExtensionIso R (a ≫ b)).symm.app E ≪≫
+        (comparisonUpperStar M Z).mapDerivedCategoryPlus.mapIso
+          ((finiteSiteEtaleOpenComp R a b).symm.app E) =
+      (finiteSiteProEtaleOpenComp R a b).symm.app
+          ((comparisonUpperStar M X).mapDerivedCategoryPlus.obj E) ≪≫
+        (openImmersionLowerShriek M b).mapDerivedCategoryPlus.mapIso
+          ((properOpenSiteExtensionIso R a).symm.app E) ≪≫
+        (properOpenSiteExtensionIso R b).symm.app
+          ((Etale.openImmersionLowerShriek M a).mapDerivedCategoryPlus.obj E)
+    from Iso.ext hd)
+  simpa only [Iso.trans_inv, Iso.symm_inv, Iso.app_inv, Functor.mapIso_inv,
+    Category.assoc] using hi
+
 /-- Finite-site word comparisons, lower bounds, normalized compositor and unit laws,
 and compatibility with pushed proper/open refinements. -/
 theorem finiteSiteWordRefinement (R : Type (u + 1)) [CommRing R] [Finite R] :
@@ -445,131 +599,12 @@ theorem finiteSiteWordRefinement (R : Type (u + 1)) [CommRing R] [Finite R] :
     have := isIso_fixedComparisonDirectImageMatePlus R r
     unfold finiteSiteWordComparison
     infer_instance
-  · intro A B C _ _ _ a b _ _
-    constructor
-    · apply Iso.ext
-      symm
-      apply conjugateEquiv_eq_of_unit
-      intro K
-      dsimp only [Etale.derivedUpperStarLowerStarAdjunctionPlus]
-      simp only [Adjunction.derivedAdjunctionPlus_eq_derivedPlus]
-      simpa only [Adjunction.comp_unit_app, etaleComparisonDirectImageCompIso,
-        Category.assoc, Functor.comp_obj] using
-        (Etale.derivedPlus_unit_comp_upperStarCompDerivedPlus (ModuleCat.{u + 1} R)
-          a b (a ≫ b) rfl K).symm
-    · apply Iso.ext
-      symm
-      dsimp only [derivedUpperStarLowerStarAdjunctionPlus]
-      simp only [Adjunction.derivedAdjunctionPlus_eq_derivedPlus]
-      apply conjugateEquiv_eq_of_unit
-      intro K
-      let M := ModuleCat.{u + 1} R
-      have : (lowerStar M a).PreservesInjectiveObjects :=
-        Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-          (upperStarLowerStarAdjunction M a)
-      have hu (F : Sheaf (Scheme.ProEt.topology C) M) :
-          (upperStarLowerStarAdjunction M (a ≫ b)).unit.app F ≫
-              (lowerStar M (a ≫ b)).map ((upperStarComp M a b).hom.app F) =
-            ((upperStarLowerStarAdjunction M b).comp
-              (upperStarLowerStarAdjunction M a)).unit.app F ≫
-              (lowerStarComp M a b).hom.app
-                ((upperStar M a).obj ((upperStar M b).obj F)) := by
-        have h := unit_conjugateEquiv ((upperStarLowerStarAdjunction M b).comp
-          (upperStarLowerStarAdjunction M a)) (upperStarLowerStarAdjunction M (a ≫ b))
-          (upperStarComp M a b).hom F
-        rw [conjugateEquiv_upperStarComp_hom] at h
-        exact h.symm
-      have hC := Adjunction.derivedPlus_unit_comp_app
-        (upperStarLowerStarAdjunction M (a ≫ b))
-        ((upperStarLowerStarAdjunction M b).comp (upperStarLowerStarAdjunction M a))
-        (upperStarComp M a b) (lowerStarComp M a b) hu K
-      have hcomp := Adjunction.derivedPlus_comp_unit_app
-        (upperStarLowerStarAdjunction M b) (upperStarLowerStarAdjunction M a) K
-      have hn := (Functor.rightDerivedFunctorPlusNatTrans
-        (lowerStarComp M a b).hom).naturality
-          ((Functor.mapDerivedCategoryPlusCompIso
-            (upperStar M b) (upperStar M a)).hom.app K)
-      have hc := (Functor.rightDerivedFunctorPlusCompIso (lowerStar M a)
-        (lowerStar M b)).inv.naturality ((Functor.mapDerivedCategoryPlusCompIso
-          (upperStar M b) (upperStar M a)).hom.app K)
-      simp only [Functor.comp_obj, Functor.comp_map] at hn hc
-      symm
-      change (upperStarLowerStarAdjunction M (a ≫ b)).derivedPlus.unit.app K ≫
-          (lowerStar M (a ≫ b)).rightDerivedFunctorPlus.map
-            ((Functor.mapDerivedCategoryPlusNatIso (upperStarComp M a b)).hom.app K ≫
-              (Functor.mapDerivedCategoryPlusCompIso
-                (upperStar M b) (upperStar M a)).hom.app K) = _
-      rw [Functor.map_comp, ← Category.assoc, hC, Category.assoc, ← hn]
-      simp only [Adjunction.comp_unit_app, Category.assoc]
-      rw [← reassoc_of% hcomp]
-      simp only [proEtaleComparisonDirectImageCompIso,
-        Functor.rightDerivedFunctorPlusCompIso', Iso.trans_hom, Iso.symm_hom,
-        NatTrans.comp_app]
-      erw [reassoc_of% hc, Iso.hom_inv_id_app_assoc]
-      rfl
+  · exact finiteSiteWordRefinement_comp R
   · intro A B C _ _ _ a b _ _ E
     exact comparisonDirectImagePlus_comp R a b E
   · intro X _ E
     exact comparisonDirectImagePlus_id R X E
-  · intro X Y Z _ _ _ a b _ _ E
-    let M := ModuleCat.{u + 1} R
-    let e (U T : Scheme.{u}) (j : U ⟶ T) [IsOpenImmersion j] :=
-      openImmersionLowerShriekComparisonUpperStarIso.{u + 2, u}
-        (ModuleCat.{u + 1} R) j
-    have hq (F : Sheaf X.smallEtaleTopology M) :
-        (e X Z (a ≫ b)).inv.app F ≫
-          (comparisonUpperStar M Z).map ((Etale.openImmersionLowerShriekComp M a b).hom.app F) =
-        (proEtaleOpenExtensionComp R a b).hom.app ((comparisonUpperStar M X).obj F) ≫
-          (openImmersionLowerShriek M b).map ((e X Y a).inv.app F) ≫
-          (e Y Z b).inv.app ((Etale.openImmersionLowerShriek M a).obj F) := by
-      apply (Iso.cancel_iso_hom_right _ _
-        ((e Y Z b).app ((Etale.openImmersionLowerShriek M a).obj F) ≪≫
-          (openImmersionLowerShriek M b).mapIso ((e X Y a).app F) ≪≫
-          (proEtaleOpenExtensionComp R a b).symm.app ((comparisonUpperStar M X).obj F))).mp
-      simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom]
-      simp only [Category.assoc]
-      erw [(openImmersionLowerShriekComparison_coherence R).2.1 a b F]
-      simp only [e, M, Iso.inv_hom_id_app, Iso.inv_hom_id_app_assoc,
-        ← Functor.map_comp_assoc]
-      erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app]
-      rfl
-    have hd := Functor.mapDerivedCategoryPlusSquareIso_comp
-      (Etale.openImmersionLowerShriek M a) (Etale.openImmersionLowerShriek M b)
-      (Etale.openImmersionLowerShriek M (a ≫ b))
-      (openImmersionLowerShriek M a) (openImmersionLowerShriek M b)
-      (openImmersionLowerShriek M (a ≫ b))
-      (comparisonUpperStar M X) (comparisonUpperStar M Y) (comparisonUpperStar M Z)
-      (e X Y a).symm (e Y Z b).symm (e X Z (a ≫ b)).symm
-      (Etale.openImmersionLowerShriekComp M a b) (proEtaleOpenExtensionComp R a b) hq E
-    dsimp only [e, M] at hd
-    rw [siteExtension_symm, siteExtension_symm, siteExtension_symm] at hd
-    have he := congrArg Iso.inv (etaleOpenComp_symm R a b)
-    have hp := congrArg Iso.inv (proEtaleOpenComp_symm R a b)
-    simp only [Iso.symm_inv] at he hp
-    rw [← he, ← hp] at hd
-    simp only [Iso.symm_hom] at hd
-    change (properOpenSiteExtensionIso R (a ≫ b)).inv.app E ≫
-        (comparisonUpperStar M Z).mapDerivedCategoryPlus.map
-          ((finiteSiteEtaleOpenComp R a b).inv.app E) =
-      (finiteSiteProEtaleOpenComp R a b).inv.app
-          ((comparisonUpperStar M X).mapDerivedCategoryPlus.obj E) ≫
-        (openImmersionLowerShriek M b).mapDerivedCategoryPlus.map
-          ((properOpenSiteExtensionIso R a).inv.app E) ≫
-        (properOpenSiteExtensionIso R b).inv.app
-          ((Etale.openImmersionLowerShriek M a).mapDerivedCategoryPlus.obj E) at hd
-    have hi := congrArg Iso.inv (show
-      (properOpenSiteExtensionIso R (a ≫ b)).symm.app E ≪≫
-          (comparisonUpperStar M Z).mapDerivedCategoryPlus.mapIso
-            ((finiteSiteEtaleOpenComp R a b).symm.app E) =
-        (finiteSiteProEtaleOpenComp R a b).symm.app
-            ((comparisonUpperStar M X).mapDerivedCategoryPlus.obj E) ≪≫
-          (openImmersionLowerShriek M b).mapDerivedCategoryPlus.mapIso
-            ((properOpenSiteExtensionIso R a).symm.app E) ≪≫
-          (properOpenSiteExtensionIso R b).symm.app
-            ((Etale.openImmersionLowerShriek M a).mapDerivedCategoryPlus.obj E)
-      from Iso.ext hd)
-    simpa only [Iso.trans_inv, Iso.symm_inv, Iso.app_inv, Functor.mapIso_inv,
-      Category.assoc] using hi
+  · exact finiteSiteWordRefinement_openComp R
   · intro X _ E
     let M := ModuleCat.{u + 1} R
     let eE := Adjunction.leftAdjointIdIso

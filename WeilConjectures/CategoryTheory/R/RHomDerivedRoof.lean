@@ -80,11 +80,11 @@ theorem exists_rhom_hom_derived_roof
   let S := (DerivedCategory.singleFunctor C 0).obj M
   obtain ⟨τ, hnat, hnorm⟩ := exists_rhom_natural_cocycle_map M
   have hbij (X : DerivedCategory.Plus C) (n : ℤ) : Function.Bijective (τ X n) := by
-    obtain ⟨m, hm⟩ := X.2
+    obtain ⟨m, hm⟩ := X.property
     have : X.IsGE m := (X.isGE_ι_obj_iff m).1 hm
     obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso X m
     let I := (InjectiveObject.ι C).mapCochainComplexPlus.obj L
-    have hi (k : ℤ) : Injective (I.obj.X k) := (L.obj.X k).2
+    have hi (k : ℤ) : Injective (I.obj.X k) := (L.obj.X k).property
     have hb := rhom_injective_cocycle_map_bijective M I hi n
       (τ ((DerivedCategory.Plus.Q (C := C)).obj I) n) (hnorm I hi n)
     let B := ((DerivedCategory.Plus.ι (C := C)).mapIso e)

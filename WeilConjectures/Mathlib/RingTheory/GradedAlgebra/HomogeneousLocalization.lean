@@ -309,7 +309,7 @@ instance : SetLike.GradedMonoid (degreePart 𝒜 x) where
 and `i = j + m`. -/
 def degreePart.mk {m : ℤ} {i j : ℕ} (a : 𝒜 i) (b : 𝒜 j) (hb : (b : A) ∈ x)
     (h : (i : ℤ) = j + m) : degreePart 𝒜 x m :=
-  ⟨Localization.mk a ⟨b, hb⟩, .inr ⟨i, j, a, b, hb, a.2, b.2, h, rfl⟩⟩
+  ⟨Localization.mk a ⟨b, hb⟩, .inr ⟨i, j, a, b, hb, a.property, b.property, h, rfl⟩⟩
 
 @[simp]
 lemma degreePart.coe_mk {m : ℤ} {i j : ℕ} (a : 𝒜 i) (b : 𝒜 j) (hb : (b : A) ∈ x)
@@ -347,8 +347,8 @@ isomorphism from the degree-`n` part onto the degree-`(n + m)` part. -/
 def degreePart.mulUnitEquiv {m : ℤ} (u : degreePart 𝒜 x m) (v : degreePart 𝒜 x (-m))
     (huv : (u : Localization x) * v = 1) (n : ℤ) :
     degreePart 𝒜 x n ≃ₗ[HomogeneousLocalization 𝒜 x] degreePart 𝒜 x (n + m) where
-  toFun y := ⟨y * u, mul_mem_degreePart y.2 u.2⟩
-  invFun z := ⟨z * v, by simpa using mul_mem_degreePart z.2 v.2⟩
+  toFun y := ⟨y * u, mul_mem_degreePart y.property u.property⟩
+  invFun z := ⟨z * v, by simpa using mul_mem_degreePart z.property v.property⟩
   map_add' y z := Subtype.ext (add_mul _ _ _)
   map_smul' p y := Subtype.ext (smul_mul_assoc _ _ _)
   left_inv y := Subtype.ext (by simp [mul_assoc, huv])

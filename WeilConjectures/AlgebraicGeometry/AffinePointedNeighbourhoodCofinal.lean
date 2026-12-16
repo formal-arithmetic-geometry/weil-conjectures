@@ -34,13 +34,13 @@ theorem affinePointedNeighbourhoods_initial_and_final_op
     (s : Spec (.of Ω) ⟶ S) :
     Functor.Initial
       (ObjectProperty.ι
-        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)) ∧
+        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)) ∧
     Functor.Final
       (ObjectProperty.ι
-        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)).op := by
+        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)).op := by
   have h : Functor.Initial
       (ObjectProperty.ι
-        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)) := by
+        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)) := by
     apply Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful
     intro n
     induction n with | @mk X x

@@ -11,6 +11,8 @@ public import WeilConjectures.AlgebraicGeometry.ModuleObjectProjectionMap
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import WeilConjectures.AlgebraicGeometry.FiniteDiscreteOrdinary.FiniteDiscreteOrdinaryEncodingSupplement
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalDerivedScalarComparisons
+public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
+public import WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotientExchangeComparison
 import Mathlib.Logic.Function.Basic
 import Mathlib.Lean.Meta.CongrTheorems
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteProperBaseChange
@@ -202,6 +204,8 @@ private meta def coefficientCongrGoal : TacticM Unit := do
     goal.assign (← mkEqOfHEq h)
     return []
 
+attribute [local instance] QuotientChange.hasDerivedCategoryModules
+
 section Helpers
 
 attribute [local semireducible] L F adj IntegralQuotient.actualProjection
@@ -213,14 +217,6 @@ attribute [local instance] finiteProperCache1 finiteProperCache2 finiteProperCac
   finiteProperCache4 finiteProperCache5 finiteProperCache6 finiteProperCache7
   finiteProperCache8 finiteProperCache9 finiteProperCache10 finiteProperCache11
   finiteProperCache12
-
-private instance sectionDerived
-    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
-    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
-  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
-    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
-      (Scheme.ProEt.topology T) _)
 
 private noncomputable instance modulesClosed
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
@@ -319,7 +315,8 @@ private theorem finite_formulas
     refine Eq.mp ?_ hf
     run_tac coefficientCongrGoal
 
-private theorem quotient_ambient_eq
+/-- The scalar presentation of ambient exchange agrees with the module-object exchange. -/
+theorem quotient_ambient_eq
     (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj R] [IsCommMonObj R]
     {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {p' : X' ⟶ Y'}
