@@ -110,31 +110,31 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   (Y : Over (Spec (.of k))) [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
 
 /-- The affine line `𝔸¹_Y` over a `k`-scheme `Y`, as a `k`-scheme. -/
-noncomputable abbrev affineLineOver : Over (Spec (.of k)) where
+noncomputable abbrev relativeAffineLine : Over (Spec (.of k)) where
   left := 𝔸(ULift.{u} (Fin 1); Y.left)
   right := ⟨⟨⟩⟩
   hom := (𝔸(ULift.{u} (Fin 1); Y.left) ↘ Y.left) ≫ Y.hom
 
-instance : LocallyOfFiniteType (affineLineOver Y).hom := by
-  dsimp [affineLineOver]; infer_instance
+instance : LocallyOfFiniteType (relativeAffineLine Y).hom := by
+  dsimp [relativeAffineLine]; infer_instance
 
-instance : QuasiCompact (affineLineOver Y).hom := by
-  dsimp [affineLineOver]; infer_instance
+instance : QuasiCompact (relativeAffineLine Y).hom := by
+  dsimp [relativeAffineLine]; infer_instance
 
-instance : IsSeparated (affineLineOver Y).hom := by
-  dsimp [affineLineOver]; infer_instance
+instance : IsSeparated (relativeAffineLine Y).hom := by
+  dsimp [relativeAffineLine]; infer_instance
 
-instance : IsNoetherian (affineLineOver Y).left :=
-  isNoetherian_of_locallyOfFiniteType (affineLineOver Y).hom
+instance : IsNoetherian (relativeAffineLine Y).left :=
+  isNoetherian_of_locallyOfFiniteType (relativeAffineLine Y).hom
 
 /-- The projection `p : 𝔸¹_Y ⟶ Y` of the affine line, as a morphism of `k`-schemes. -/
-noncomputable abbrev affineLineProj : affineLineOver Y ⟶ Y where
+noncomputable abbrev relativeAffineLineProj : relativeAffineLine Y ⟶ Y where
   left := 𝔸(ULift.{u} (Fin 1); Y.left) ↘ Y.left
   right := 𝟙 _
   w := by simp
 
-instance : SmoothOfRelativeDimension 1 (affineLineProj Y).left := by
-  dsimp [affineLineProj]; infer_instance
+instance : SmoothOfRelativeDimension 1 (relativeAffineLineProj Y).left := by
+  dsimp [relativeAffineLineProj]; infer_instance
 
 namespace PadicIntegersRingObj
 
@@ -143,14 +143,14 @@ variable (E : PadicAlgCl.FiniteIntermediateField ℓ)
 /-- Modulo `ℓⁿ`, read on the étale site, the integral Tate twist `𝒪_E(1)[2]` of the affine line
 is `Λ(1)[2]`, `Λ = 𝒪_E ⧸ ℓⁿ`. -/
 noncomputable def etaleReductionAffineLineTateTwistIso (n : ℕ) :
-    (etaleReduction ℓ E.val n (affineLineOver Y)).obj
-        (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ))) ≅
+    (etaleReduction ℓ E.val n (relativeAffineLine Y)).obj
+        (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ≅
       (shiftFunctor _ (2 : ℤ)).obj
         (Etale.tateObject (integersModPowCoeff.{u} ℓ E.val n) 𝔸(ULift.{u} (Fin 1); Y.left) 1) :=
-  haveI := commShift_finiteEtaleReading ℓ E.val n (affineLineOver Y)
-  (finiteEtaleReading ℓ E.val n (affineLineOver Y)).mapIso
+  haveI := commShift_finiteEtaleReading ℓ E.val n (relativeAffineLine Y)
+  (finiteEtaleReading ℓ E.val n (relativeAffineLine Y)).mapIso
       (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.val n _ _ (2 * (1 : ℕ))) ≪≫
-    ((finiteEtaleReading ℓ E.val n (affineLineOver Y)).commShiftIso (2 * (1 : ℕ) : ℤ)).app _ ≪≫
+    ((finiteEtaleReading ℓ E.val n (relativeAffineLine Y)).commShiftIso (2 * (1 : ℕ) : ℤ)).app _ ≪≫
     (shiftFunctor _ (2 * (1 : ℕ) : ℤ)).mapIso (etaleReductionIntegralTateTwistIso ℓ E.val n _ 1) ≪≫
     eqToIso (by norm_num)
 
@@ -158,15 +158,15 @@ noncomputable def etaleReductionAffineLineTateTwistIso (n : ℕ) :
 `n ≥ 1` its reduction modulo `ℓⁿ`, read on the étale site, is the trace map of the affine line
 `Tr_p : Rp_! Λ(1)[2] ⟶ Λ` (`Etale.affineLineTrace`), `Λ = 𝒪_E ⧸ ℓⁿ`. -/
 def IsAffineLineTrace
-    (φ : (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _) : Prop :=
-  ∀ n : ℕ, have := HasCompactification.of_over (affineLineProj Y)
+    (φ : (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _) : Prop :=
+  ∀ n : ℕ, have := HasCompactification.of_over (relativeAffineLineProj Y)
     have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) Y.left :=
       HasInvertibleExponent.of_hom Y.hom
     (etaleReduction ℓ E.val (n + 1) Y).map φ =
       (etaleReductionLowerShriekIsoOfCompactification ℓ E.val (n + 1)
-          (compactificationOverField (affineLineProj Y))).hom.app _ ≫
-        (Etale.rightDerivedLowerShriek _ (affineLineProj Y).left).map
+          (compactificationOverField (relativeAffineLineProj Y))).hom.app _ ≫
+        (Etale.rightDerivedLowerShriek _ (relativeAffineLineProj Y).left).map
           (etaleReductionAffineLineTateTwistIso ℓ Y E (n + 1)).hom ≫
         Etale.affineLineTrace (integersModPowCoeff.{u} ℓ E.val (n + 1)) Y.left ≫
         (etaleReductionUnitIso ℓ E.val (n + 1) Y).inv
@@ -175,8 +175,8 @@ def IsAffineLineTrace
 the morphism lifting the finite affine-line traces (`IsAffineLineTrace`), which is unique
 (`eq_of_isAffineLineTrace`), when one exists, and `0` otherwise. -/
 noncomputable def affineLineTrace :
-    (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ := by
+    (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ := by
   classical
   exact if h : ∃ φ, IsAffineLineTrace ℓ Y E φ then h.choose else 0
 
@@ -194,16 +194,16 @@ isomorphism `Rp_! Λ(1)[2] ≅ Λ` (`Etale.isIso_affineLineTrace`). -/
 theorem finite_shift_hom_affineLineTrace_reduction (n : ℕ) :
     Finite
       ((shiftFunctor _ (1 : ℤ)).obj
-          ((boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).obj
-            (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ)))).obj ⟶
+          ((boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).obj
+            (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ)))).obj ⟶
         (Mod.comap (integersModPowReduction Y.left ℓ E.val n)).mapDerivedCategory.obj
           ((Mod.extendScalars (integersModPowReduction Y.left ℓ E.val n)).leftDerivedFunctor.obj
             (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj)) := by
-  have := HasCompactification.of_over (affineLineProj Y)
+  have := HasCompactification.of_over (relativeAffineLineProj Y)
   have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) Y.left :=
     HasInvertibleExponent.of_hom Y.hom
-  let K := (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).obj
-    (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ)))
+  let K := (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).obj
+    (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ)))
   let L := 𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
   let red := boundedConstructibleIntegersModPowReduction Y.left ℓ E.val n
   let ρ := finiteEtaleReading ℓ E.val n Y
@@ -213,8 +213,8 @@ theorem finite_shift_hom_affineLineTrace_reduction (n : ℕ) :
   have := Etale.isIso_affineLineTrace (integersModPowCoeff.{u} ℓ E.val n) Y.left
   let eK : ρ.obj (red.obj K) ≅ Etale.constantComplex (integersModPowCoeff.{u} ℓ E.val n) Y.left :=
     (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n
-        (compactificationOverField (affineLineProj Y))).app _ ≪≫
-      (Etale.rightDerivedLowerShriek _ (affineLineProj Y).left).mapIso
+        (compactificationOverField (relativeAffineLineProj Y))).app _ ≪≫
+      (Etale.rightDerivedLowerShriek _ (relativeAffineLineProj Y).left).mapIso
         (etaleReductionAffineLineTateTwistIso ℓ Y E n) ≪≫
       asIso (Etale.affineLineTrace (integersModPowCoeff.{u} ℓ E.val n) Y.left)
   let eL : ρ.obj (red.obj L) ≅ Etale.constantComplex (integersModPowCoeff.{u} ℓ E.val n) Y.left :=
@@ -242,8 +242,8 @@ theorem finite_shift_hom_affineLineTrace_reduction (n : ℕ) :
 
 /-- A lift of the finite affine-line traces is unique. -/
 theorem eq_of_isAffineLineTrace
-    {φ ψ : (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _}
+    {φ ψ : (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _}
     (hφ : IsAffineLineTrace ℓ Y E φ) (hψ : IsAffineLineTrace ℓ Y E ψ) : φ = ψ := by
   have hL : derivedCompleteIntegers ℓ E.val Y.left
       (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj := by
@@ -252,8 +252,8 @@ theorem eq_of_isAffineLineTrace
   have := fun n : ℕ ↦ finite_shift_hom_affineLineTrace_reduction ℓ Y E (n + 1)
   apply (ObjectProperty.fullyFaithfulι _).map_injective
   refine eq_of_derivedReduction_map_eq (K := ((boundedConstructibleLowerShriek ℓ E.val
-    (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ)))).obj)
+    (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ)))).obj)
     (L := (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj) hL fun n ↦ ?_
   have hred : (boundedConstructibleIntegersModPowReduction Y.left ℓ E.val (n + 1)).map φ =
       (boundedConstructibleIntegersModPowReduction Y.left ℓ E.val (n + 1)).map ψ :=
@@ -266,8 +266,8 @@ theorem eq_of_isAffineLineTrace
 
 /-- A lift of the finite affine-line traces is the trace map of the affine line. -/
 theorem eq_affineLineTrace_of_isAffineLineTrace
-    {φ : (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _}
+    {φ : (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _}
     (hφ : IsAffineLineTrace ℓ Y E φ) : φ = affineLineTrace ℓ Y E :=
   eq_of_isAffineLineTrace ℓ Y E hφ (isAffineLineTrace_affineLineTrace_of_exists ℓ Y E ⟨φ, hφ⟩)
 
@@ -409,13 +409,14 @@ lemma _root_.CategoryTheory.Adjunction.map_homEquiv_symm_eq_of_map_comp_eq
 /-- The smooth trace of the standard purity isomorphism of the affine line at `𝒪_E`, read from
 `𝒪_E(1)[2]`, is the opposite of the counit transpose of the orientation. -/
 lemma lowerShriek_map_twistedUpperStarUnitIso_inv_comp_smoothTrace_standardSmoothPurityIso :
-    (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).map
-        (twistedUpperStarUnitIso ℓ E (affineLineProj Y) 1).inv ≫
-      smoothTrace ℓ E (affineLineProj Y) 1
-        ((standardSmoothPurityIso ℓ E (affineLineProj Y) 1).app (𝟙_ _)) =
-    -((boundedConstructibleUpperShriekAdjunction ℓ E.val (affineLineProj Y)).homEquiv _ _).symm
-      (smoothOrientation ℓ E (affineLineProj Y) 1) := by
-  have : (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).Additive :=
+    (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).map
+        (twistedUpperStarUnitIso ℓ E (relativeAffineLineProj Y) 1).inv ≫
+      smoothTrace ℓ E (relativeAffineLineProj Y) 1
+        ((standardSmoothPurityIso ℓ E (relativeAffineLineProj Y) 1).app (𝟙_ _)) =
+    -((boundedConstructibleUpperShriekAdjunction ℓ E.val (relativeAffineLineProj Y)).homEquiv
+      _ _).symm
+      (smoothOrientation ℓ E (relativeAffineLineProj Y) 1) := by
+  have : (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).Additive :=
     additive_boundedConstructibleLowerShriek ℓ E.val _
   rw [smoothTrace, Iso.app_hom, standardSmoothPurityIso_hom_app, pow_one, Units.neg_smul,
     one_smul, Functor.map_neg,
@@ -430,13 +431,15 @@ lemma lowerShriek_map_leftUnitor_inv_comp_counit_affineLine (n : ℕ) :
       HasInvertibleExponent.of_hom Y.hom
     have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n)
         𝔸(ULift.{u} (Fin 1); Y.left) :=
-      HasInvertibleExponent.of_hom (affineLineOver Y).hom
-    (Etale.rightDerivedLowerShriek _ (affineLineProj Y).left).map
-        ((λ_ (Etale.tateObject (integersModPowCoeff.{u} ℓ E.val n) (affineLineOver Y).left
+      HasInvertibleExponent.of_hom (relativeAffineLine Y).hom
+    (Etale.rightDerivedLowerShriek _ (relativeAffineLineProj Y).left).map
+        ((λ_ (Etale.tateObject (integersModPowCoeff.{u} ℓ E.val n) (relativeAffineLine Y).left
           ((1 : ℕ) : ℤ))).inv⟦2 * ((1 : ℕ) : ℤ)⟧' ≫
-          (Etale.dualizingComplexTwistShiftIso _ (affineLineProj Y).left 1 Y.hom).inv) ≫
-      (Etale.rightDerivedUpperShriekAdjunction _ (affineLineProj Y).left).counit.app (𝟙_ _) =
-    -((Etale.rightDerivedLowerShriek _ (affineLineProj Y).left).map (eqToHom (by norm_num)) ≫
+          (Etale.dualizingComplexTwistShiftIso _ (relativeAffineLineProj Y).left 1 Y.hom).inv) ≫
+      (Etale.rightDerivedUpperShriekAdjunction _ (relativeAffineLineProj Y).left).counit.app
+        (𝟙_ _) =
+    -((Etale.rightDerivedLowerShriek _ (relativeAffineLineProj Y).left).map
+        (eqToHom (by norm_num)) ≫
       Etale.affineLineTrace (integersModPowCoeff.{u} ℓ E.val n) Y.left) := by
   intro _ _
   have : HasCompactification (𝔸(ULift.{u} (Fin 1); Y.left).zeroLocusSubschemeι
@@ -464,41 +467,41 @@ lemma etaleReduction_additive {X : Over (Spec (.of k))} [LocallyOfFiniteType X.h
 level, the opposite of the counit transpose of the orientation lifts the finite affine-line
 traces. -/
 theorem isAffineLineTrace_neg_homEquiv_symm_smoothOrientation
-    (h : CanonicalIntegralOrientationCompatible ℓ E (affineLineProj Y) 1) :
+    (h : CanonicalIntegralOrientationCompatible ℓ E (relativeAffineLineProj Y) 1) :
     IsAffineLineTrace ℓ Y E
-      (-((boundedConstructibleUpperShriekAdjunction ℓ E.val (affineLineProj Y)).homEquiv _
+      (-((boundedConstructibleUpperShriekAdjunction ℓ E.val (relativeAffineLineProj Y)).homEquiv _
         (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧))).symm
-        (smoothOrientation ℓ E (affineLineProj Y) 1)) := by
+        (smoothOrientation ℓ E (relativeAffineLineProj Y) 1)) := by
   intro n
   dsimp only
-  have := HasCompactification.of_over (affineLineProj Y)
+  have := HasCompactification.of_over (relativeAffineLineProj Y)
   have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) Y.left :=
     HasInvertibleExponent.of_hom Y.hom
   have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1))
       𝔸(ULift.{u} (Fin 1); Y.left) :=
-    HasInvertibleExponent.of_hom (affineLineOver Y).hom
+    HasInvertibleExponent.of_hom (relativeAffineLine Y).hom
   have : HasCompactification (𝔸(ULift.{u} (Fin 1); Y.left).zeroLocusSubschemeι
       {AffineSpace.coord Y.left (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y.left) ↘ Y.left)) :=
     HasCompactification.of_comp_eq _ _ Y.hom rfl
   have := etaleReduction_additive ℓ E (X := Y) (n + 1)
-  have := commShift_finiteEtaleReading ℓ E.val (n + 1) (affineLineOver Y)
-  have ho := isIntegralSmoothOrientation_smoothOrientation ℓ E (affineLineProj Y) 1 h n
+  have := commShift_finiteEtaleReading ℓ E.val (n + 1) (relativeAffineLine Y)
+  have ho := isIntegralSmoothOrientation_smoothOrientation ℓ E (relativeAffineLineProj Y) 1 h n
   have hG := etaleReductionSmoothOrientationIso_hom_comp_etaleReductionUpperShriekIso_hom_app' ℓ E
-    (affineLineProj Y) 1 (n + 1)
+    (relativeAffineLineProj Y) 1 (n + 1)
   dsimp only at hG
   have key := Adjunction.map_homEquiv_symm_eq_of_map_comp_eq
     (U := 𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧))
-    (etaleReduction ℓ E.val (n + 1) (affineLineOver Y)) (etaleReduction ℓ E.val (n + 1) Y)
-    (boundedConstructibleUpperShriekAdjunction ℓ E.val (affineLineProj Y))
-    (smoothOrientation ℓ E (affineLineProj Y) 1) _
-    (etaleReductionUpperShriekIso ℓ E.val (n + 1) (affineLineProj Y)) (by
-      change (finiteEtaleReading ℓ E.val (n + 1) (affineLineOver Y)).map
+    (etaleReduction ℓ E.val (n + 1) (relativeAffineLine Y)) (etaleReduction ℓ E.val (n + 1) Y)
+    (boundedConstructibleUpperShriekAdjunction ℓ E.val (relativeAffineLineProj Y))
+    (smoothOrientation ℓ E (relativeAffineLineProj Y) 1) _
+    (etaleReductionUpperShriekIso ℓ E.val (n + 1) (relativeAffineLineProj Y)) (by
+      change (finiteEtaleReading ℓ E.val (n + 1) (relativeAffineLine Y)).map
         ((boundedConstructibleIntegersModPowReduction _ ℓ E.val (n + 1)).map _) ≫ _ = _
       rw [ho, Category.assoc, Category.assoc, hG])
-    (Etale.rightDerivedUpperShriekAdjunction _ (affineLineProj Y).left)
+    (Etale.rightDerivedUpperShriekAdjunction _ (relativeAffineLineProj Y).left)
     (etaleReductionLowerShriekIsoOfCompactification ℓ E.val (n + 1)
-      (compactificationOverField (affineLineProj Y)))
-    (etaleReductionUpperShriekIso_hom ℓ E.val (n + 1) (affineLineProj Y)).symm
+      (compactificationOverField (relativeAffineLineProj Y)))
+    (etaleReductionUpperShriekIso_hom ℓ E.val (n + 1) (relativeAffineLineProj Y)).symm
   rw [Functor.map_neg, key]
   unfold etaleReductionAffineLineTateTwistIso
   simp only [Functor.map_comp, Category.assoc, Iso.trans_hom,
@@ -515,11 +518,11 @@ standard purity isomorphism at `𝒪_E` (`standardSmoothPurityIso`), read from `
 trace map of the affine line (`affineLineTrace`), as soon as the canonical finite orientations of
 `p` are compatible with the change of level. -/
 theorem smoothTrace_standardSmoothPurityIso_affineLine
-    (h : CanonicalIntegralOrientationCompatible ℓ E (affineLineProj Y) 1) :
-    (boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).map
-        (twistedUpperStarUnitIso ℓ E (affineLineProj Y) 1).inv ≫
-      smoothTrace ℓ E (affineLineProj Y) 1
-        ((standardSmoothPurityIso ℓ E (affineLineProj Y) 1).app (𝟙_ _)) =
+    (h : CanonicalIntegralOrientationCompatible ℓ E (relativeAffineLineProj Y) 1) :
+    (boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).map
+        (twistedUpperStarUnitIso ℓ E (relativeAffineLineProj Y) 1).inv ≫
+      smoothTrace ℓ E (relativeAffineLineProj Y) 1
+        ((standardSmoothPurityIso ℓ E (relativeAffineLineProj Y) 1).app (𝟙_ _)) =
     affineLineTrace ℓ Y E := by
   rw [lowerShriek_map_twistedUpperStarUnitIso_inv_comp_smoothTrace_standardSmoothPurityIso]
   exact eq_affineLineTrace_of_isAffineLineTrace ℓ Y E

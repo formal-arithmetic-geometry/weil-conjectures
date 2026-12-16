@@ -82,9 +82,9 @@ extension of scalars along `𝒪_E ⟶ E` of the trace map with coefficients in 
 (`PadicIntegersRingObj.affineLineTrace`), read through the comparison
 `T(Rp_! -) ≅ Rp_!(T -)` and `T(𝒪_E) ≅ E`. -/
 noncomputable def affineLineTrace :
-    (boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
-  (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (affineLineProj Y)).inv.app _ ≫
+    (boundedConstructibleLowerShriek ℓ E (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
+  (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (relativeAffineLineProj Y)).inv.app _ ≫
     (boundedConstructibleExtendScalars Y.left ℓ E).map
       (PadicIntegersRingObj.affineLineTrace ℓ Y E) ≫
     (Functor.Monoidal.εIso (boundedConstructibleExtendScalars Y.left ℓ E)).inv
@@ -92,13 +92,13 @@ noncomputable def affineLineTrace :
 /-- The identification `Lp^* E ⊗ E(1)[2] ≅ E(1)[2]`, through `E ≅ T(𝒪_E)`, the comparison of the
 twisted pullbacks with `T` and `Lp^* 𝒪_E ⊗ 𝒪_E(1)[2] ≅ 𝒪_E(1)[2]`. -/
 noncomputable def twistedUpperStarUnitIso :
-    (twistedUpperStar ℓ E (affineLineProj Y) 1).obj (𝟙_ _) ≅
-      boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ)) :=
-  (twistedUpperStar ℓ E (affineLineProj Y) 1).mapIso
+    (twistedUpperStar ℓ E (relativeAffineLineProj Y) 1).obj (𝟙_ _) ≅
+      boundedConstructibleTateTwist ℓ E (relativeAffineLine Y) 1 (2 * (1 : ℕ)) :=
+  (twistedUpperStar ℓ E (relativeAffineLineProj Y) 1).mapIso
       (Functor.Monoidal.εIso (boundedConstructibleExtendScalars Y.left ℓ E)) ≪≫
-    (twistedUpperStarExtendScalarsIso ℓ E (affineLineProj Y) 1).symm.app _ ≪≫
+    (twistedUpperStarExtendScalarsIso ℓ E (relativeAffineLineProj Y) 1).symm.app _ ≪≫
     (boundedConstructibleExtendScalars _ ℓ E).mapIso
-      (PadicIntegersRingObj.twistedUpperStarUnitIso ℓ E (affineLineProj Y) 1)
+      (PadicIntegersRingObj.twistedUpperStarUnitIso ℓ E (relativeAffineLineProj Y) 1)
 
 /-- **Normalization of the standard purity isomorphism on the affine line, with coefficients in
 `E`.** For the affine line `p : 𝔸¹_Y ⟶ Y`, the smooth trace `ε_p ∘ Rp_!(γ^std_p)` of the
@@ -106,51 +106,56 @@ standard purity isomorphism at `E` (`standardSmoothPurityIso`), read from `E(1)[
 map of the affine line (`affineLineTrace`), as soon as the canonical finite orientations of `p`
 are compatible with the change of level. -/
 theorem smoothPurityTrace_standardSmoothPurityIso_affineLine
-    (h : CanonicalIntegralOrientationCompatible ℓ E (affineLineProj Y) 1) :
-    (boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).map
+    (h : CanonicalIntegralOrientationCompatible ℓ E (relativeAffineLineProj Y) 1) :
+    (boundedConstructibleLowerShriek ℓ E (relativeAffineLineProj Y)).map
         (twistedUpperStarUnitIso ℓ Y E).inv ≫
-      (boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).map
-        ((standardSmoothPurityIso ℓ E (affineLineProj Y) 1).hom.app (𝟙_ _)) ≫
-      (boundedConstructibleUpperShriekAdjunction ℓ E (affineLineProj Y)).counit.app (𝟙_ _) =
+      (boundedConstructibleLowerShriek ℓ E (relativeAffineLineProj Y)).map
+        ((standardSmoothPurityIso ℓ E (relativeAffineLineProj Y) 1).hom.app (𝟙_ _)) ≫
+      (boundedConstructibleUpperShriekAdjunction ℓ E (relativeAffineLineProj Y)).counit.app (𝟙_ _) =
     affineLineTrace ℓ Y E := by
   have hT : (boundedConstructibleExtendScalars Y.left ℓ E).Additive := by
     have := (Mod.derivedExtendMapDerivedCategoryAdjunction
       (padicIntegersToPadicSubfield Y.left ℓ E)).left_adjoint_additive
     unfold boundedConstructibleExtendScalars
     infer_instance
-  have hL : (boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).Additive :=
+  have hL : (boundedConstructibleLowerShriek ℓ E (relativeAffineLineProj Y)).Additive :=
     additive_boundedConstructibleLowerShriek ℓ E _
   have :
-      (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).Additive :=
+      (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val
+        (relativeAffineLineProj Y)).Additive :=
     PadicIntegersRingObj.additive_boundedConstructibleLowerShriek ℓ E.val _
   have h6 := PadicIntegersRingObj.smoothTrace_standardSmoothPurityIso_affineLine ℓ Y E h
   rw [PadicIntegersRingObj.smoothTrace, Iso.app_hom,
     PadicIntegersRingObj.standardSmoothPurityIso_hom_app, pow_one, Units.neg_smul, one_smul,
     Functor.map_neg, Preadditive.neg_comp, Preadditive.comp_neg, ← Functor.map_comp_assoc] at h6
-  have hmap := map_smoothPurityTrace ℓ E (affineLineProj Y) 1 (𝟙_ _)
-  have hnat := lowerShriek_map_twistedUpperStar_map_comp_smoothPurityTrace ℓ E (affineLineProj Y) 1
+  have hmap := map_smoothPurityTrace ℓ E (relativeAffineLineProj Y) 1 (𝟙_ _)
+  have hnat := lowerShriek_map_twistedUpperStar_map_comp_smoothPurityTrace ℓ E
+    (relativeAffineLineProj Y) 1
     (Functor.Monoidal.εIso (boundedConstructibleExtendScalars Y.left ℓ E)).inv
   rw [standardSmoothPurityIso_hom_app, pow_one, Units.neg_smul, one_smul, Functor.map_neg,
     Preadditive.neg_comp, Preadditive.comp_neg]
-  have hmap' : (boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).map
-        ((twistedUpperStarExtendScalarsIso ℓ E (affineLineProj Y) 1).hom.app (𝟙_ _)) ≫
-      smoothPurityTrace ℓ E (affineLineProj Y) 1
+  have hmap' : (boundedConstructibleLowerShriek ℓ E (relativeAffineLineProj Y)).map
+        ((twistedUpperStarExtendScalarsIso ℓ E (relativeAffineLineProj Y) 1).hom.app (𝟙_ _)) ≫
+      smoothPurityTrace ℓ E (relativeAffineLineProj Y) 1
         ((boundedConstructibleExtendScalars Y.left ℓ E).obj (𝟙_ _)) =
-      (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (affineLineProj Y)).inv.app _ ≫
+      (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (relativeAffineLineProj Y)).inv.app _ ≫
         (boundedConstructibleExtendScalars Y.left ℓ E).map
-          (PadicIntegersRingObj.smoothPurityTrace ℓ E (affineLineProj Y) 1 (𝟙_ _)) := by
+          (PadicIntegersRingObj.smoothPurityTrace ℓ E (relativeAffineLineProj Y) 1 (𝟙_ _)) := by
     rw [hmap, Iso.inv_hom_id_app_assoc]
-  have hn := (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (affineLineProj Y)).inv.naturality
-    (PadicIntegersRingObj.twistedUpperStarUnitIso ℓ E (affineLineProj Y) 1).inv
+  have hn :=
+    (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (relativeAffineLineProj Y)).inv.naturality
+    (PadicIntegersRingObj.twistedUpperStarUnitIso ℓ E (relativeAffineLineProj Y) 1).inv
   simp only [Functor.comp_map] at hn
-  have h6' : (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).map
-        (PadicIntegersRingObj.twistedUpperStarUnitIso ℓ E (affineLineProj Y) 1).inv ≫
-      PadicIntegersRingObj.smoothPurityTrace ℓ E (affineLineProj Y) 1 (𝟙_ _) =
+  have h6' :
+      (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (relativeAffineLineProj Y)).map
+        (PadicIntegersRingObj.twistedUpperStarUnitIso ℓ E (relativeAffineLineProj Y) 1).inv ≫
+      PadicIntegersRingObj.smoothPurityTrace ℓ E (relativeAffineLineProj Y) 1 (𝟙_ _) =
       -PadicIntegersRingObj.affineLineTrace ℓ Y E := by
     rw [← h6, PadicIntegersRingObj.smoothPurityTrace, Functor.map_comp_assoc]
     simp only [neg_neg]
-  change -((boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).map
-    (twistedUpperStarUnitIso ℓ Y E).inv ≫ smoothPurityTrace ℓ E (affineLineProj Y) 1 (𝟙_ _)) = _
+  change -((boundedConstructibleLowerShriek ℓ E (relativeAffineLineProj Y)).map
+    (twistedUpperStarUnitIso ℓ Y E).inv ≫
+      smoothPurityTrace ℓ E (relativeAffineLineProj Y) 1 (𝟙_ _)) = _
   simp only [twistedUpperStarUnitIso, Iso.trans_inv, Functor.mapIso_inv, Iso.app_inv,
     Iso.symm_inv, Functor.map_comp, Category.assoc]
   rw [hnat, reassoc_of% hmap', reassoc_of% hn, ← Functor.map_comp_assoc, h6', Functor.map_neg,
@@ -169,12 +174,13 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 coefficients in `𝒪_E` (`PadicIntegersRingObj.affineLineTrace`) by extension of scalars along
 `𝒪_E ⟶ ℚ̄_ℓ`, read through the comparisons for `Rp_!`, for the Tate twist and for the unit. -/
 noncomputable def affineLineTraceOfIntegers (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    (boundedConstructibleLowerShriek ℓ (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
-  (boundedConstructibleLowerShriek ℓ (affineLineProj Y)).map
-      (extendScalarsIntegralTateTwistBoundedConstructibleIso ℓ E (affineLineOver Y) 1
+    (boundedConstructibleLowerShriek ℓ (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
+  (boundedConstructibleLowerShriek ℓ (relativeAffineLineProj Y)).map
+      (extendScalarsIntegralTateTwistBoundedConstructibleIso ℓ E (relativeAffineLine Y) 1
         (2 * (1 : ℕ))).inv ≫
-    (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E (affineLineProj Y)).hom.app _ ≫
+    (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E (relativeAffineLineProj Y)).hom.app
+      _ ≫
     (boundedConstructibleToPadicAlgCl Y.left ℓ E).map
       ((boundedConstructibleExtendScalars Y.left ℓ E).map
         (PadicIntegersRingObj.affineLineTrace ℓ Y E)) ≫
@@ -186,8 +192,8 @@ noncomputable def affineLineTraceOfIntegers (E : PadicAlgCl.FiniteIntermediateFi
 `ℚ̄_ℓ`: the extension of scalars along `ℤ_ℓ ⟶ ℚ̄_ℓ` of the trace map with coefficients in `ℤ_ℓ`
 (`affineLineTraceOfIntegers`). -/
 noncomputable def affineLineTrace :
-    (boundedConstructibleLowerShriek ℓ (affineLineProj Y)).obj
-      (boundedConstructibleTateTwist ℓ (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
+    (boundedConstructibleLowerShriek ℓ (relativeAffineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ (relativeAffineLine Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
   affineLineTraceOfIntegers ℓ Y ⟨⊥, inferInstance⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing
