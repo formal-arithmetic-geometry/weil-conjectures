@@ -9,7 +9,8 @@ public import WeilConjectures.PoincareDuality.ProjectionFormulaBaseChangeIntegra
 public import WeilConjectures.SmoothPurity.IntegralUpperShriekBaseChange
 public import WeilConjectures.SmoothPurity.IntegralUpperShriekTensorMapBaseChange
 public import WeilConjectures.SmoothPurity.RationalAdjunction
-public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalLift
+public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalCompatible
+public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalUnique
 
 /-!
 # The smooth purity isomorphism with coefficients in `𝒪_E`
@@ -30,11 +31,11 @@ compatible with base change
 `f^* K ⊗ Rf^! 𝒪_{E,Y} ⟶ Rf^! K` (`PadicIntegersRingObj.upperShriekUnitTensorMap`, an isomorphism
 by `PadicIntegersRingObj.isIso_upperShriekUnitTensorMap`), where
 `o_f : 𝒪_{E,X}(d)[2d] ⟶ Rf^! 𝒪_{E,Y}` is the orientation
-(`PadicIntegersRingObj.smoothOrientation`): the unique lift of the canonical finite orientations
-(`IsIntegralSmoothOrientation`) when it is known to exist, which is the case as soon as the
-canonical finite orientations are compatible with the reduction transitions
-(`PadicIntegersRingObj.isIntegralSmoothOrientation_smoothOrientation`), and otherwise a
-non-canonical isomorphism, as for `ℚ̄_ℓ`-coefficients (`smoothOrientationOfSmooth`).
+(`PadicIntegersRingObj.smoothOrientation`): a lift of the canonical finite orientations
+(`IsIntegralSmoothOrientation`, `PadicIntegersRingObj.smoothOrientation_spec`), which exists since
+the canonical finite orientations are compatible with the change of level
+(`exists_isIntegralSmoothOrientation`) and is unique
+(`PadicIntegersRingObj.eq_smoothOrientation_of_isIntegralSmoothOrientation`).
 
 ## Base change
 
@@ -101,40 +102,40 @@ section Orientation
 variable (f : X ⟶ Y) (d : ℕ) [SmoothOfRelativeDimension d f.left]
 
 /-- The **orientation** `o_f : 𝒪_{E,X}(d)[2d] ⟶ Rf^! 𝒪_{E,Y}` of a morphism `f` smooth of pure
-relative dimension `d`: the lift of the canonical finite orientations
-(`IsIntegralSmoothOrientation`) when one is known to exist, and otherwise a non-canonical
-isomorphism (`nonempty_iso_integralTateTwist_upperShriekUnit`). -/
+relative dimension `d`: the unique lift of the canonical finite orientations
+(`IsIntegralSmoothOrientation`, see `exists_isIntegralSmoothOrientation`). -/
 noncomputable def smoothOrientation :
     boundedConstructibleTateTwist ℓ E X d (2 * d) ⟶
-      (boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _) := by
-  classical
-  exact if h : ∃ φ, IsIntegralSmoothOrientation ℓ E f d φ then h.choose
-    else (Classical.choice (nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.val)
-      f d)).hom
+      (boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _) :=
+  (exists_isIntegralSmoothOrientation ℓ E f d).choose
+
+/-- The orientation lifts the canonical finite orientations. -/
+theorem smoothOrientation_spec : IsIntegralSmoothOrientation ℓ E f d (smoothOrientation ℓ E f d) :=
+  (exists_isIntegralSmoothOrientation ℓ E f d).choose_spec
+
+/-- The orientation is the unique lift of the canonical finite orientations. -/
+theorem eq_smoothOrientation_of_isIntegralSmoothOrientation
+    {φ : boundedConstructibleTateTwist ℓ E X d (2 * d) ⟶
+      (boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)}
+    (hφ : IsIntegralSmoothOrientation ℓ E f d φ) : φ = smoothOrientation ℓ E f d :=
+  eq_of_isIntegralSmoothOrientation ℓ E f d hφ (smoothOrientation_spec ℓ E f d)
 
 /-- The orientation is an isomorphism. -/
-instance isIso_smoothOrientation : IsIso (smoothOrientation ℓ E f d) := by
-  classical
-  rw [smoothOrientation]
-  split_ifs with h
-  · exact isIso_of_isIntegralSmoothOrientation ℓ E f d _ h.choose_spec
-  · infer_instance
+instance isIso_smoothOrientation : IsIso (smoothOrientation ℓ E f d) :=
+  isIso_of_isIntegralSmoothOrientation ℓ E f d _ (smoothOrientation_spec ℓ E f d)
 
 /-- The orientation lifts the canonical finite orientations as soon as some morphism does. -/
 theorem isIntegralSmoothOrientation_smoothOrientation_of_exists
-    (h : ∃ φ, IsIntegralSmoothOrientation ℓ E f d φ) :
-    IsIntegralSmoothOrientation ℓ E f d (smoothOrientation ℓ E f d) := by
-  classical
-  rw [smoothOrientation, dite_eq_left_of_eq_true (eq_true h)]
-  exact h.choose_spec
+    (_ : ∃ φ, IsIntegralSmoothOrientation ℓ E f d φ) :
+    IsIntegralSmoothOrientation ℓ E f d (smoothOrientation ℓ E f d) :=
+  smoothOrientation_spec ℓ E f d
 
 /-- If the canonical finite orientations are compatible with the reduction transitions, the
 orientation is the lift of the canonical finite orientations. -/
 theorem isIntegralSmoothOrientation_smoothOrientation
-    (h : CanonicalIntegralOrientationCompatible ℓ E f d) :
+    (_ : CanonicalIntegralOrientationCompatible ℓ E f d) :
     IsIntegralSmoothOrientation ℓ E f d (smoothOrientation ℓ E f d) :=
-  isIntegralSmoothOrientation_smoothOrientation_of_exists ℓ E f d
-    (exists_isIntegralSmoothOrientation_of_compatible ℓ E f d h)
+  smoothOrientation_spec ℓ E f d
 
 end Orientation
 
