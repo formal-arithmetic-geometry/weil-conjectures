@@ -214,19 +214,19 @@ private theorem colimit_of_rep_zero_of_ringEquiv
     obtain ⟨j, t, ht⟩ := hs (L x)
     refine ⟨j, (e j).symm t, L.injective ?_⟩
     have h := DFunLike.congr_fun (hc j) ((e j).symm t)
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
       RingEquiv.apply_symm_apply] at h
     exact h.trans ht
   · intro j t ht
     have h0 : m j (e j t) = 0 := by
       have h := DFunLike.congr_fun (hc j) t
-      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+      simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom] at h
       rw [← h]
       exact (congrArg L ht).trans (map_zero L)
     obtain ⟨k, hjk, hk⟩ := hz j (e j t) h0
     refine ⟨k, homOfLE hjk, (e k).injective ?_⟩
     have h := DFunLike.congr_fun (hG j k hjk) t
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+    simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom] at h
     rw [h, hk, map_zero]
 
 /-- Canonical cocones of coherent tensor diagrams over a directed upper tail are colimits. -/

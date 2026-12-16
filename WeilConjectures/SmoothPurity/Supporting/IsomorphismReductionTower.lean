@@ -435,7 +435,9 @@ private theorem isoReduction_equivalence
         _ = φ ≫ 𝟙 _ ≫ c := congrArg (fun h ↦ φ ≫ h ≫ c) ht
         _ = _ := by simp [φ]
     exact congrArg (fun f ↦ f.hom) hh
-  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ H₁ H₂
+  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ
+    (by ext U : 3; exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U))
+    (by ext U : 3; exact NatTrans.congr_app H₂ U)
   exact EM.isEquivalence_functor
 
 private theorem isoReductionConstant_hom_ext (W : Scheme.{t})

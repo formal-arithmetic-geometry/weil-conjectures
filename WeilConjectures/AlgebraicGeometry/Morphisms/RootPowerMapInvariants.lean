@@ -99,8 +99,8 @@ theorem root_power_map_invariants
   have hcoeff (ζ : rootsOfUnity n H) (x) (i) :
       b.repr (ρ ζ x) i = (((ζ : Hˣ) : H) ^ i.val) * b.repr x i := by
     conv_lhs => rw [← b.sum_repr x]
-    simp only [map_sum, map_smul, haction, smul_smul, Finsupp.coe_finsetSum,
-      Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
+    simp only [map_sum, map_smul, haction, smul_smul, FunLike.coe_sum,
+      Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply,
       b.repr_self_apply, smul_eq_mul]
     simp [mul_comm]
   obtain ⟨z, hz⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := K)

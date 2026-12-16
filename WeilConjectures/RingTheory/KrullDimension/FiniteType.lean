@@ -50,12 +50,12 @@ transcendence degrees over `k`, and `φ` induces an injection `A ⧸ φ⁻¹(�
 theorem ringKrullDim_quotient_comap_le (k : Type*) {A B : Type*} [Field k] [CommRing A]
     [CommRing B] [Algebra k A] [Algebra k B] [Algebra.FiniteType k A] [Algebra.FiniteType k B]
     (φ : A →ₐ[k] B) (P : Ideal B) [P.IsPrime] :
-    ringKrullDim (A ⧸ P.comap φ) ≤ ringKrullDim (B ⧸ P) := by
-  have : Algebra.FiniteType k (A ⧸ P.comap φ) :=
+    ringKrullDim (A ⧸ P.comap (φ : A →+* B)) ≤ ringKrullDim (B ⧸ P) := by
+  have : Algebra.FiniteType k (A ⧸ P.comap (φ : A →+* B)) :=
     .of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
   have : Algebra.FiniteType k (B ⧸ P) :=
     .of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
-  obtain ⟨n, hn⟩ := exists_ringKrullDim_eq_natCast_of_finiteType k (A ⧸ P.comap φ)
+  obtain ⟨n, hn⟩ := exists_ringKrullDim_eq_natCast_of_finiteType k (A ⧸ P.comap (φ : A →+* B))
   obtain ⟨m, hm⟩ := exists_ringKrullDim_eq_natCast_of_finiteType k (B ⧸ P)
   have h := lift_trdeg_le_of_injective (Ideal.quotientMapₐ P φ le_rfl)
     Ideal.quotientMap_injective

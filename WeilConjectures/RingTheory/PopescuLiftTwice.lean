@@ -67,7 +67,7 @@ private theorem relation_presentation
     intro j _
     congr 1
     exact (MvPolynomial.aevalTower_X φ y j).symm
-  have hker : K ≤ RingHom.ker ev := by
+  have hker : K ≤ RingHom.ker (ev : P →+* Λ) := by
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
     exact hev i
@@ -120,7 +120,7 @@ private theorem kill_one
   have hN : N ^ 2 = ⊥ := by
     apply le_antisymm _ bot_le
     calc
-      N ^ 2 ≤ (I.map (algebraMap R B')) ^ 2 := pow_le_pow_left' hNI 2
+      N ^ 2 ≤ (I.map (algebraMap R B')) ^ 2 := pow_le_pow_left hNI 2
       _ = ⊥ := hIB
   obtain ⟨α, hα⟩ := FormallySmooth.comp_surjective R B N hN (g.comp ιB)
   let β : B' →ₐ[R] Λ := χ.comp q
@@ -192,7 +192,7 @@ private theorem kill_finite
       have htailI : ∀ i : Fin n, α₁ (s i.succ) ∈ I.map (algebraMap R B₁) := by
         intro i
         rw [← hmap]
-        exact Ideal.mem_map_of_mem α₁ (hsI i.succ)
+        exact Ideal.mem_map_of_mem α₁.toRingHom (hsI i.succ)
       have htailφ : ∀ i : Fin n, β₁ (α₁ (s i.succ)) = 0 := by
         intro i
         change (β₁.comp α₁) (s i.succ) = 0
@@ -218,10 +218,10 @@ theorem exists_smooth_factorization_killing_ideal
     (hflat : RingHom.Flat (algebraMap R Λ))
     (B : Type w) [CommRing B] [Algebra R B] [Smooth R B]
     (φ : B →ₐ[R] Λ) (J : Ideal B) (hJfg : J.FG)
-    (hJI : J ≤ I.map (algebraMap R B)) (hφJ : J ≤ RingHom.ker φ) :
+    (hJI : J ≤ I.map (algebraMap R B)) (hφJ : J ≤ RingHom.ker (φ : B →+* Λ)) :
     ∃ (B' : Type (max u v w)) (_ : CommRing B') (_ : Algebra R B'),
       Smooth R B' ∧ ∃ (α : B →ₐ[R] B') (β : B' →ₐ[R] Λ),
-        J ≤ RingHom.ker α ∧ β.comp α = φ := by
+        J ≤ RingHom.ker (α : B →+* B') ∧ β.comp α = φ := by
   classical
   obtain ⟨n, s, hs⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hJfg
   let B₀ := ULift.{max u v w} B
@@ -237,7 +237,7 @@ theorem exists_smooth_factorization_killing_ideal
   have hsI : ∀ i, s₀ i ∈ I.map (algebraMap R B₀) := by
     intro i
     rw [← hmap]
-    exact Ideal.mem_map_of_mem e.symm (hJI (hsJ i))
+    exact Ideal.mem_map_of_mem e.symm.toAlgHom.toRingHom (hJI (hsJ i))
   have hsφ : ∀ i, φ₀ (s₀ i) = 0 := by
     intro i
     simpa [φ₀, s₀] using hφJ (hsJ i)

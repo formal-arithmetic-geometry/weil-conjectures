@@ -444,7 +444,7 @@ lemma restrictScalarsMatrix_mul_latticeP (A : Matrix (Fin n) (Fin n) E) :
       _ = _ := by
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun s _ ↦ ?_
-          rw [hA, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply, map_sum, Finset.mul_sum]
+          rw [hA, map_sum, FunLike.coe_sum, Finset.sum_apply, map_sum, Finset.mul_sum]
   rw [hLHS]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have := sum_fieldDualBasis_mul_apply

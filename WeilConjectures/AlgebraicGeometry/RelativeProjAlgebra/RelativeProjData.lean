@@ -310,7 +310,8 @@ theorem irrelevant_le {V W : X.affineOpens} (h : W ≤ V) :
         change (A.algebra.obj.hom.hom.app (op W.val)).hom r *
           A.restriction h ((Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.val a) ∈
             I.toIdeal
-        exact I.toIdeal.mul_mem_left _ (Ideal.mem_map_of_mem (A.restriction h)
+        rw [HomogeneousIdeal.toIdeal_map]
+        exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _
           (HomogeneousIdeal.mem_irrelevant_of_mem _ hn (homogeneousProjection_mem A n V a)))
     | add t s ht hs => simpa using I.toIdeal.add_mem ht hs
   obtain ⟨t, htb⟩ := hc.2 b

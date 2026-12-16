@@ -33,7 +33,7 @@ universe u v w
 
 namespace Algebra
 
-private def diagonalIdeal {A : Type w} [CommRing A] (I J : Ideal A) (k : ℕ) :
+private abbrev diagonalIdeal {A : Type w} [CommRing A] (I J : Ideal A) (k : ℕ) :
     Ideal A := J ^ (k + 1) ⊔ I ^ (k + 1)
 
 private def diagonalStage
@@ -63,21 +63,20 @@ private theorem first_row_kills_power
     (hg : ∀ x ∈ n ^ r, g x ∈ I.map (Ideal.Quotient.mk J)) :
     ∀ x ∈ n ^ (r * b),
       ((Ideal.Quotient.factorₐ R (le_sup_left : J ≤ J ⊔ I ^ b)).comp g) x = 0 := by
-  let q := Ideal.Quotient.factorₐ R (le_sup_left : J ≤ J ⊔ I ^ b)
-  have hmap : (n ^ r).map g ≤ I.map (Ideal.Quotient.mk J) :=
+  let q : A ⧸ J →+* A ⧸ (J ⊔ I ^ b) :=
+    Ideal.Quotient.factorₐ R (le_sup_left : J ≤ J ⊔ I ^ b)
+  have hmap : (n ^ r).map (g : S →+* A ⧸ J) ≤ I.map (Ideal.Quotient.mk J) :=
     Ideal.map_le_iff_le_comap.mpr hg
-  have hp : (n ^ (r * b)).map g ≤ (I ^ b).map (Ideal.Quotient.mk J) := by
-    simpa only [pow_mul, Ideal.map_pow] using pow_le_pow_left' hmap b
+  have hp : (n ^ (r * b)).map (g : S →+* A ⧸ J) ≤ (I ^ b).map (Ideal.Quotient.mk J) := by
+    simpa only [pow_mul, Ideal.map_pow] using pow_le_pow_left hmap b
   have hzero : ((I ^ b).map (Ideal.Quotient.mk J)).map q = ⊥ := by
-    change ((I ^ b).map (Ideal.Quotient.mkₐ R J)).map q = ⊥
-    rw [Ideal.map_mapₐ]
-    change (I ^ b).map (Ideal.Quotient.mkₐ R (J ⊔ I ^ b)) = ⊥
-    apply (Ideal.map_eq_bot_iff_le_ker _).mpr
+    rw [Ideal.map_map, Ideal.map_eq_bot_iff_le_ker]
     intro x hx
+    rw [RingHom.mem_ker]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr
       ((show I ^ b ≤ J ⊔ I ^ b from le_sup_right) hx)
   intro x hx
-  have hm := Ideal.mem_map_of_mem q (hp (Ideal.mem_map_of_mem g hx))
+  have hm := Ideal.mem_map_of_mem q (hp (Ideal.mem_map_of_mem (g : S →+* A ⧸ J) hx))
   rw [hzero] at hm
   exact hm
 

@@ -112,7 +112,7 @@ theorem exists_valuation_sub_frobeniusComb_lt_of_sum {S K₀ D : Subfield Ω} (h
       _ = v t := by rw [map_div₀, mul_div_cancel₀ _ hcpos.ne']
   choose e heK he using hterm
   refine ⟨∑ l, c l • e l, fun j ↦ ?_, ?_⟩
-  · rw [Finsupp.finsetSum_apply]
+  · rw [sum_apply]
     exact S.sum_mem fun l _ ↦ S.mul_mem (hc l) (hK₀S (heK l j))
   · rw [frobeniusComb_sum, ← Finset.sum_sub_distrib]
     refine v.map_sum_lt hvt.ne' fun l _ ↦ ?_

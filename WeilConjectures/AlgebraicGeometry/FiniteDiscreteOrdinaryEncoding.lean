@@ -435,10 +435,10 @@ private def scalarEquivalence (T : Scheme.{u})
   letI : eqv.inverse.IsContinuous (Scheme.ProEt.topology T) (Scheme.ProEt.topology T) :=
     inferInstanceAs (Functor.IsContinuous (𝟭 _) _ _)
   exact SheafOfModules.pushforwardPushforwardEquivalence eqv e.hom e.inv
-    (by ext V : 2
+    (by ext V : 3
         exact (R.obj.map_id V).trans
           (congr_app (congrArg (fun f : R ⟶ R ↦ f.hom) e.inv_hom_id) V).symm)
-    (by ext V : 2
+    (by ext V : 3
         exact (congrArg (fun f ↦ e.hom.hom.app V ≫ e.inv.hom.app V ≫ f)
           (S.obj.map_id V)).trans ((Category.comp_id _).trans
             (congr_app (congrArg (fun f : S ⟶ S ↦ f.hom) e.hom_inv_id) V)))

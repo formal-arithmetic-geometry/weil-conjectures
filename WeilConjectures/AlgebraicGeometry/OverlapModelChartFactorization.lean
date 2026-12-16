@@ -97,7 +97,7 @@ private theorem tensor_compat {X Y Z : Scheme.{u}}
       apply Scheme.Modules.hom_ext
       intro U
       simp
-    simp [Scheme.Modules.tensorPullbackCompositionIso, hr, conjugateIsoEquiv, aq, ap, aT]
+    simp [Scheme.Modules.tensorPullbackCompositionIso, conjugateIsoEquiv, aq, ap, aT]
   have hn :
       (Scheme.Modules.tensorPullbackCompositionIso p q (p ≫ q) rfl).hom ≫
         Functor.whiskerLeft (Scheme.Modules.tensorPullback q)

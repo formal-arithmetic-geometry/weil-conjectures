@@ -64,7 +64,7 @@ maps homeomorphically to `D(f) ∩ V(I)`.
 -/
 noncomputable
 def ideal (f : A) (I : Ideal A) : Ideal (Generalization f I) :=
-  RingHom.ker (toLocQuotient f I)
+  RingHom.ker (toLocQuotient f I).toRingHom
 
 instance indZariski : Algebra.IndZariski A (Generalization f I) := by
   dsimp [Generalization]
@@ -180,7 +180,8 @@ lemma exists_mem_zeroLocus_ideal_specComap_eq {f : A} {I : Ideal A}
       q.asIdeal q.isPrime hq_disj⟩, ?_, ?_⟩
   · rw [PrimeSpectrum.mem_zeroLocus]
     intro z hz
-    simp only [ideal, SetLike.mem_coe, RingHom.mem_ker] at hz
+    simp only [ideal, SetLike.mem_coe, RingHom.mem_ker,
+      AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hz
     obtain ⟨a, s, hzas⟩ := IsLocalization.exists_mk'_eq (submonoid f I) z
     rw [← hzas] at hz ⊢
     have hz' : algebraMap A (Localization.Away (Ideal.Quotient.mk I f)) a = 0 := by
@@ -224,7 +225,7 @@ lemma bijOn_algebraMap_generalization_specComap_zeroLocus_ideal (f : A) (I : Ide
     rw [PrimeSpectrum.mem_zeroLocus]
     intro a ha
     refine hy ?_
-    simp only [ideal, SetLike.mem_coe, RingHom.mem_ker]
+    simp only [ideal, SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     rw [(toLocQuotient f I).commutes, IsScalarTower.algebraMap_apply A (A ⧸ I)]
     simp [Ideal.Quotient.eq_zero_iff_mem.mpr ha]
   · exact (PrimeSpectrum.localization_comap_isEmbedding (Generalization f I)
@@ -263,7 +264,8 @@ lemma map_ideal_le {f f' : A} {I I' : Ideal A}
     (ideal f I).map (map h_sub).toRingHom ≤ ideal f' I' := by
   rw [Ideal.map_le_iff_le_comap]
   intro z hz
-  simp only [Ideal.mem_comap, ideal, RingHom.mem_ker] at hz ⊢
+  simp only [Ideal.mem_comap, ideal, RingHom.mem_ker, AlgHom.toRingHom_eq_coe,
+    RingHom.coe_coe] at hz ⊢
   obtain ⟨a, s, rfl⟩ := IsLocalization.exists_mk'_eq (submonoid f I) z
   have h_alg_zero : toLocQuotient f I (algebraMap A _ a) = 0 := by
     have := congr_arg (toLocQuotient f I) (IsLocalization.mk'_spec _ a s)

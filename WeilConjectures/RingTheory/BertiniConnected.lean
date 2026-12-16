@@ -314,7 +314,8 @@ lemma BertiniConnected.connectedSpace_quotient_of_fiber {k B : Type*} [Field k] 
     Ideal.ResidueField.liftₐ p.asIdeal (Algebra.ofId _ _)
       (fun x hx ↦ by
         rw [hp, RingHom.mem_ker] at hx
-        rw [RingHom.mem_ker, Algebra.ofId_apply, ← Ideal.Quotient.mk_algebraMap, hRB, hx, map_zero,
+        rw [RingHom.mem_ker, RingHom.coe_coe, Algebra.ofId_apply,
+          ← Ideal.Quotient.mk_algebraMap, hRB, hx, map_zero,
           map_zero])
       (fun x hx ↦ by
         have hx' : MvPolynomial.eval b x ≠ 0 := by
@@ -397,6 +398,7 @@ theorem exists_ne_zero_forall_connectedSpace_quotient {k A B : Type u} [Field k]
     (by rw [(RingHom.injective_iff_ker_eq_bot _).mp hinj]; exact bot_le)
   obtain ⟨φ, hφ⟩ := exists_algHom_ker_eq_of_isMaximal k B n
   have hφw (i : Fin M) : φ (w i) = 0 := by
+    change (φ : B →+* k) (w i) = 0
     rw [← RingHom.mem_ker, hφ]
     change v i ∈ n.under A
     rw [hnm]
@@ -411,12 +413,14 @@ theorem exists_ne_zero_forall_connectedSpace_quotient {k A B : Type u} [Field k]
   let s : Universal w →ₐ[MvPolynomial (Fin M) k] MvPolynomial (Fin M) k :=
     Ideal.Quotient.liftₐ _ s₀ hs₀
   -- the generic fibre of the universal member is irreducible
-  have : (RingHom.ker s).IsPrime := RingHom.ker_isPrime s
-  obtain ⟨Q, hQ, hQle⟩ := exists_isPrime_forall_le w h2 (RingHom.ker s)
+  have : (RingHom.ker (s : Universal w →+* MvPolynomial (Fin M) k)).IsPrime :=
+    RingHom.ker_isPrime _
+  obtain ⟨Q, hQ, hQle⟩ :=
+    exists_isPrime_forall_le w h2 (RingHom.ker (s : Universal w →+* MvPolynomial (Fin M) k))
   have hQ0 : Q.comap (algebraMap (MvPolynomial (Fin M) k) (Universal w)) = ⊥ := by
     refine eq_bot_iff.mpr fun r hr ↦ ?_
-    have := hQle (RingHom.ker s) inferInstance hr
-    rw [RingHom.mem_ker, AlgHom.commutes] at this
+    have := hQle (RingHom.ker (s : Universal w →+* MvPolynomial (Fin M) k)) inferInstance hr
+    rw [RingHom.mem_ker, RingHom.coe_coe, AlgHom.commutes] at this
     exact this
   have hgen := irreducibleSpace_tensor_of_forall_le (FractionRing (MvPolynomial (Fin M) k)) Q
     hQle hQ0

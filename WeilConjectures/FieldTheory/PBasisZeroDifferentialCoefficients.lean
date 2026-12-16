@@ -47,7 +47,7 @@ private theorem euler_monomial
   | zero => simp
   | @single_add j n f hj hn ih =>
     rw [Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _)]
-    simp only [Finsupp.prod_single_index, pow_zero, Finsupp.add_apply]
+    simp only [Finsupp.prod_single_index, pow_zero, add_apply]
     rw [d.leibniz, d.leibniz_pow, ht]
     by_cases hij : i = j
     · subst j
@@ -92,7 +92,7 @@ theorem pBasis_repr_eq_zero_of_D_eq_zero
     intro j
     change bd.repr (D k K (t j)) i = _
     rw [← hbd, bd.repr_self]
-    simp [Finsupp.single_apply, eq_comm]
+    simp [Finsupp.single_apply]
   let B := IntermediateField.adjoin k (Set.range (fun x : K ↦ x ^ p))
   have hk : ∀ c : B, d (c : K) = 0 := by
     suffices h : ∀ x : K, x ∈ B → d x = 0 from fun c ↦ h c c.property

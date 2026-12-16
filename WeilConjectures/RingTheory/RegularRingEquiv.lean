@@ -116,7 +116,7 @@ theorem RingHom.IsRegular.of_ringEquiv
     let : Algebra R₂ S₂ := g.toAlgebra
     intro q hq
     let p : Ideal R₁ := q.comap a.toRingHom
-    let : p.IsPrime := Ideal.comap_isPrime a.toRingHom q
+    let : p.IsPrime := Ideal.comap_isPrime q a.toRingHom
     let E : p.ResidueField ≃+* q.ResidueField :=
       Ideal.residueFieldRingEquiv p q a rfl
     have hE (r : R₁) : E (algebraMap R₁ p.ResidueField r) =

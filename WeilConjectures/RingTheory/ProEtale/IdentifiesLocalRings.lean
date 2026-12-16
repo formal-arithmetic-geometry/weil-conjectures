@@ -176,7 +176,8 @@ theorem localRingHomAt_eq (φ : HomOver A B C) (p : PrimeSpectrum C) (b : B)
       (algebraMap B (Localization.AtPrime (φ p).asIdeal) b) = z :=
     (RingEquiv.symm_apply_eq _).mpr hz.symm
   simp only [localRingHomAt, RingHom.coe_comp, Function.comp_apply,
-    RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hsymm]
+    RingEquiv.toRingHom_eq_coe]
+  exact congrArg _ hsymm
 
 /-- (Implementation) `localRingHomAt` is compatible with the algebra maps from `A`. -/
 theorem localRingHomAt_algebraMap (φ : HomOver A B C) (p : PrimeSpectrum C)

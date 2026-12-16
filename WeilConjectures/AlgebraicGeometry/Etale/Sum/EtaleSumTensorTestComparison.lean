@@ -87,20 +87,32 @@ private theorem constantRingTransport_equivalence (T : Scheme.{u})
     (CategoryTheory.Equivalence.refl (C := T.Etale))
     (constantModuleHomRingIso T.smallEtaleTopology A).hom
     (constantModuleHomRingIso T.smallEtaleTopology A).inv (by
-      ext W : 2
-      dsimp [CategoryTheory.Equivalence.refl, CategoryTheory.Equivalence.counit]
-      rw [CategoryTheory.Functor.map_id]
-      change 𝟙 _ = ((constantModuleHomRingIso T.smallEtaleTopology A).inv ≫
-        (constantModuleHomRingIso T.smallEtaleTopology A).hom).hom.app W
-      rw [Iso.inv_hom_id]
-      rfl) (by
-      ext W : 2
-      dsimp [CategoryTheory.Equivalence.refl, CategoryTheory.Equivalence.unit]
-      rw [CategoryTheory.Functor.map_id]
-      change ((constantModuleHomRingIso T.smallEtaleTopology A).hom ≫
-        (constantModuleHomRingIso T.smallEtaleTopology A).inv).hom.app W = 𝟙 _
-      rw [Iso.hom_inv_id]
-      rfl)
+      ext W x
+      simp only [sheafCompose_obj_obj, Functor.comp_obj, CommRingCat.forgetToRingCat_obj,
+        ObjectProperty.FullSubcategory.comp_hom,
+        SheafOfModules.pushforwardIdHom_hom, Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        ObjectProperty.ι_obj, NatTrans.comp_app, PresheafOfModules.pushforwardIdHom_app,
+        Functor.whiskerRight_app, Functor.op_obj, Functor.id_obj, Opposite.op_unop, NatTrans.op_app,
+        Functor.comp_map, Category.id_comp, SheafOfModules.pushforwardCompHom_hom,
+        PresheafOfModules.pushforwardCompHom_app,
+        RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply, CategoryTheory.Equivalence.refl,
+        Equivalence.counit, Iso.refl_hom, NatTrans.id_app, op_id,
+        CategoryTheory.Functor.map_id]
+      exact congrArg (fun f ↦ f.hom.app W x)
+        (constantModuleHomRingIso T.smallEtaleTopology A).inv_hom_id.symm) (by
+      ext W x
+      simp only [ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, sheafCompose_obj_obj,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        NatTrans.comp_app, PresheafOfModules.pushforwardCompHom_app, Functor.comp_obj,
+        Functor.op_obj, Functor.id_obj, Opposite.op_unop, Functor.whiskerRight_app, NatTrans.op_app,
+        Category.assoc, RingCat.hom_comp, CommRingCat.forgetToRingCat_obj, RingHom.coe_comp,
+        Function.comp_apply, SheafOfModules.pushforwardIdHom_hom,
+        PresheafOfModules.pushforwardIdHom_app, RingCat.hom_id, CategoryTheory.Equivalence.refl,
+        Equivalence.unit, Iso.refl_hom, NatTrans.id_app, op_id,
+        CategoryTheory.Functor.map_id]
+      exact congrArg (fun f ↦ f.hom.app W x)
+        (constantModuleHomRingIso T.smallEtaleTopology A).hom_inv_id)
   exact ⟨eT.isEquivalence_functor, eT.isEquivalence_inverse⟩
 
 set_option backward.isDefEq.respectTransparency false in

@@ -75,7 +75,7 @@ theorem Scheme.Hom.exists_divisor_restriction_picard
         have hqi : Q₁ = Q₂ := Subtype.ext (hinj (hQ₁.trans hQ₂.symm))
         subst Q₂
         refine ⟨Q₁, hQ₁, ?_⟩
-        simp only [Finsupp.add_apply]
+        simp only [add_apply]
         rw [h₁, h₂]
   | single P n =>
       by_cases hP : P.val ∈ Set.range c.i.base
@@ -98,10 +98,7 @@ theorem Scheme.Hom.exists_divisor_restriction_picard
               apply Subtype.ext
               exact hQ'.symm.trans ((congrArg (fun q : closedPoints C ↦ c.i.base q.val)
                 he).trans hQ)
-          simp only [Finsupp.single_apply]
-          have heq' : P = P' ↔ Q = Q' := by
-            exact ⟨fun h ↦ (heq.mp h.symm).symm, fun h ↦ (heq.mpr h.symm).symm⟩
-          simp only [heq']
+          simp only [Finsupp.single_apply, heq]
       · refine ⟨0, ?_, ?_⟩
         · simp only [map_zero, toMul_zero, Scheme.Divisor.toPic_single,
             toMul_zsmul, toMul_ofMul, map_zpow]

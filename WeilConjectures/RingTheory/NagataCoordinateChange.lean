@@ -205,7 +205,7 @@ theorem finite_quotient_comp_rename_succ (p : MvPolynomial (Fin (n + 1)) R)
   have hle : Ideal.span {hp.unit⁻¹ • finSuccEquiv R n p} ≤
       (Ideal.span {p}).comap (finSuccEquiv R n).symm.toRingEquiv.toRingHom := by
     rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap, Units.smul_def, Polynomial.smul_eq_C_mul,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, map_mul]
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_mul]
     exact Ideal.mul_mem_left _ _ (by simp)
   have heq : (Ideal.quotientMap _ _ hle).comp
       ((Ideal.Quotient.mk _).comp Polynomial.C) =
@@ -219,7 +219,7 @@ theorem finite_quotient_comp_rename_succ (p : MvPolynomial (Fin (n + 1)) R)
       simp [finSuccEquiv_apply]
     · simp only [RingHom.coe_comp, Function.comp_apply, Ideal.quotientMap_mk]
       rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, rename_X, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv, ← finSuccEquiv_X_succ,
+        RingHom.coe_coe, AlgEquiv.coe_toRingEquiv, ← finSuccEquiv_X_succ,
         AlgEquiv.symm_apply_apply]
   rw [← heq]
   refine RingHom.Finite.comp (RingHom.Finite.of_surjective _

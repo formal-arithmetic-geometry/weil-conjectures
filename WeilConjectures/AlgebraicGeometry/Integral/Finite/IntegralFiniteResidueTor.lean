@@ -484,7 +484,7 @@ theorem integral_finite_residue_tor
       exact Ideal.pow_le_self (by omega))
   have hm₀ : (Ideal.span {r₀}).IsMaximal := by
     simpa only [Ideal.map_span, Set.image_singleton] using hm
-  have hm' := hm₀.map_bijective (ULift.ringEquiv.symm : A ≃+* ULift.{u + 1} A)
+  have hm' := hm₀.map_bijective (ULift.ringEquiv.symm : A ≃+* ULift.{u + 1} A).toRingHom
     ULift.ringEquiv.symm.bijective
   have : (Ideal.span {r}).IsMaximal := by
     simpa [Ideal.map_span, r, ULift.ringEquiv] using hm'

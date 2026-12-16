@@ -95,22 +95,16 @@ private lemma moduleSheaves_grothendieck
   let φ : R ⟶ (e.functor.sheafPushforwardContinuous RingCat.{r} J K).obj R' :=
     ⟨Functor.whiskerRight (NatTrans.op e.unitInv) R.obj⟩
   let ψ : R' ⟶ (e.inverse.sheafPushforwardContinuous RingCat.{r} K J).obj R := 𝟙 _
-  have h₁ : Functor.whiskerRight (NatTrans.op e.counit) R'.obj =
-      ψ.hom ≫ e.inverse.op.whiskerLeft φ.hom := by
-    apply NatTrans.ext
-    funext U
-    change R.obj.map (e.inverse.map (e.counit.app U.unop)).op =
-      R.obj.map (e.unitInv.app (e.inverse.obj U.unop)).op
-    rw [e.unitInv_app_inverse]
-  have h₂ : φ.hom ≫ e.functor.op.whiskerLeft ψ.hom ≫
-      Functor.whiskerRight (NatTrans.op e.unit) R.obj = 𝟙 R.obj := by
-    apply NatTrans.ext
-    funext U
-    change R.obj.map (e.unitInv.app U.unop).op ≫
-      (𝟙 _ ≫ R.obj.map (e.unit.app U.unop).op) = 𝟙 _
-    rw [Category.id_comp, ← R.obj.map_comp, ← op_comp, e.unitIso.hom_inv_id_app]
-    exact R.obj.map_id _
-  let E := SheafOfModules.pushforwardPushforwardEquivalence.{r} e φ ψ h₁ h₂
+  let E := SheafOfModules.pushforwardPushforwardEquivalence.{r} e φ ψ
+    (Sheaf.hom_ext <| NatTrans.ext <| funext fun U ↦ by
+      change R.obj.map (e.inverse.map (e.counit.app U.unop)).op =
+        R.obj.map (e.unitInv.app (e.inverse.obj U.unop)).op
+      rw [e.unitInv_app_inverse])
+    (Sheaf.hom_ext <| NatTrans.ext <| funext fun U ↦ by
+      change R.obj.map (e.unitInv.app U.unop).op ≫
+        (𝟙 _ ≫ R.obj.map (e.unit.app U.unop).op) = 𝟙 _
+      rw [Category.id_comp, ← R.obj.map_comp, ← op_comp, e.unitIso.hom_inv_id_app]
+      exact R.obj.map_id _)
   have : IsGrothendieckAbelian.{r} (SheafOfModules.{r} R') :=
     SheafOfModules.isGrothendieckAbelian R'
   exact IsGrothendieckAbelian.of_equivalence E

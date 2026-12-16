@@ -61,7 +61,7 @@ theorem mem_span_C_mul_X_iff (f : MvPolynomial (Fin r) R) :
     rw [coeff_C_mul, coeff_X]
     split_ifs with h
     · rw [mul_one]
-      exact Ideal.subset_span ⟨j, ⟨hj, by simp [← h]⟩, rfl⟩
+      exact Ideal.subset_span ⟨j, ⟨hj, by simp [h]⟩, rfl⟩
     · simp
   · intro hf
     rw [f.as_sum]
@@ -106,7 +106,7 @@ theorem exists_linearMap_dfinsupp_quotient :
       rw [hφ, coeff_monomial, DFinsupp.single_apply]
       by_cases h : E = F
       · subst h; simp
-      · rw [ite_eq_right h, dite_eq_right h, map_zero]
+      · rw [ite_eq_right (Ne.symm h), dite_eq_right h, map_zero]
   · ext f
     simp only [LinearMap.mem_ker, Submodule.restrictScalars_mem, mem_span_C_mul_X_iff]
     rw [DFunLike.ext_iff]

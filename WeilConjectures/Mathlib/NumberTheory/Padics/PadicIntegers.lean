@@ -32,7 +32,7 @@ its fraction field `ℚ_[p]`, would be countable, whereas `ℚ_[p]` has the card
 continuum. -/
 theorem exists_transcendental : ∃ t : ℤ_[p], Transcendental ℤ t := by
   by_contra! h
-  have : Algebra.IsAlgebraic ℤ ℤ_[p] := ⟨fun t ↦ not_not.mp (h t)⟩
+  have : Algebra.IsAlgebraic ℤ ℤ_[p] := ⟨h⟩
   have hZ : #ℤ_[p] ≤ ℵ₀ := (Algebra.IsAlgebraic.cardinalMk_le_max ℤ ℤ_[p]).trans (by simp)
   have hQ : #ℚ_[p] ≤ ℵ₀ := by
     refine (mk_le_of_surjective (f := fun x : ℤ_[p] × ℤ_[p] ↦ (x.1 : ℚ_[p]) / x.2) ?_).trans ?_

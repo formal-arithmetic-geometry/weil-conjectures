@@ -52,7 +52,7 @@ instance (priority := 100) IsSepClosed.instInfinite (k : Type u) [Field k] [IsSe
     Infinite k := by
   refine Infinite.of_not_fintype fun _ ↦ ?_
   obtain ⟨a, ha⟩ := IsSepClosed.exists_root_C_mul_X_pow_add_C_mul_X_add_C (1 : k) (-1) (-1)
-    (FiniteField.cast_card_eq_zero k) (Fintype.one_lt_card (α := k)) (by simp)
+    (Nat.cast_card_eq_zero k) (Fintype.one_lt_card (α := k)) (by simp)
   simp [FiniteField.pow_card] at ha
 
 /-! ### Ported from the `proetale` package (`Proetale.Mathlib.FieldTheory.IsSepClosed`) -/

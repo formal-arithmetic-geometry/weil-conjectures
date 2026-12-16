@@ -664,7 +664,7 @@ theorem le_comap_toLin'_points [IsAlgClosed k] [CharZero k] [ConnectedSpace G.le
       (Spec (.of k)) = 𝟙 _ := by
     apply Over.OverMorphism.ext
     exact Spec.map_id _
-  have hmem : F l w ∈ ⨅ i : ℕ, RingHom.ker e ^ i := by
+  have hmem : F l w ∈ ⨅ i : ℕ, RingHom.ker (e : A →+* k) ^ i := by
     refine AlgHom.mem_iInf_pow_ker_of_forall_exists_derivation (ε := e)
       (W := {a | ∃ l', U ≤ LinearMap.ker l' ∧ ∃ w' ∈ U, a = F l' w'})
       (fun a ⟨l', hl', w', hw', ha⟩ ↦ ha ▸ hF0 l' hl' w' hw') (fun φ ↦ ?_) ⟨l, hUl, w, hw, rfl⟩

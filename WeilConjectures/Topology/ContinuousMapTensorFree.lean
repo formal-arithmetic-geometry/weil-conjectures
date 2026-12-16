@@ -80,7 +80,7 @@ theorem bijective_tensorRight [IsModuleTopology R (M ⊗[R] N)] {κ : Type*} [Fi
     simp
   · let e := TensorProduct.equivFinsuppOfBasisRight (M := M) b
     let c (i : κ) : M ⊗[R] N →ₗ[R] M :=
-      Finsupp.lapply i ∘ₗ e.toLinearMap
+      FunLike.evalLinearMap R (κ →₀ M) i ∘ₗ e.toLinearMap
     let g' (i : κ) : C(U, M) := ⟨fun x ↦ c i (g x),
       (IsModuleTopology.continuous_of_linearMap (c i)).comp g.continuous⟩
     refine ⟨∑ i, g' i ⊗ₜ b i, ext fun x ↦ ?_⟩

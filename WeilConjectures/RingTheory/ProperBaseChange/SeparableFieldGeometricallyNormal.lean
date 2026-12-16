@@ -91,7 +91,7 @@ private theorem normal_of_equiv {R : Type u} {S : Type v}
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q) := by
   intro q hq
   let p := q.comap e.toRingHom
-  let : p.IsPrime := Ideal.comap_isPrime e.toRingHom q
+  let : p.IsPrime := Ideal.comap_isPrime q e.toRingHom
   obtain ⟨hd, hi⟩ := hR p
   let : IsDomain (Localization.AtPrime p) := hd
   let : IsIntegrallyClosed (Localization.AtPrime p) := hi

@@ -73,7 +73,7 @@ private theorem formallySmoothAdic_descend_surjections
     refine ⟨k, hk, ?_⟩
     intro x hx
     apply hgk
-    apply pow_le_pow_left' hmap k
+    apply pow_le_pow_left hmap k
     rw [← Ideal.map_pow]
     exact Ideal.mem_map_of_mem v hx
   obtain ⟨l, hl⟩ := Algebra.formallySmoothAdic_lift_universe R T n hfs D J hJ gT hgT

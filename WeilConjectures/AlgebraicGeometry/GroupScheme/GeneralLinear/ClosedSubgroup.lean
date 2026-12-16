@@ -485,7 +485,7 @@ instance : IsMonHom.ContainsCommutators (subgroupSchemeHom (le_derivedIdeal I)) 
   obtain ⟨ψ, rfl⟩ : ∃ ψ₀, toConv ψ₀ = ψ := ⟨_, toConv_ofConv ψ⟩
   have hkill (J : Ideal (CoordinateRing n k)) [J.IsHopfIdeal k] (hIJ : I ≤ J)
       (hc : IsMonHom.ContainsCommutators (subgroupSchemeHom hIJ)) :
-      J ≤ RingHom.ker (ψ.comp (Ideal.Quotient.mkₐ k I)) := by
+      J ≤ RingHom.ker (ψ.comp (Ideal.Quotient.mkₐ k I)).toRingHom := by
     intro j hj
     obtain ⟨c, hc'⟩ := hc.exists_comp_eq_commutator (t ≫ a') (t ≫ b')
     obtain ⟨c', rfl⟩ := (ht _).2 c
@@ -498,9 +498,9 @@ instance : IsMonHom.ContainsCommutators (subgroupSchemeHom (le_derivedIdeal I)) 
     rw [mapMulEquiv_comp_subgroupSchemeHom, ← hψ] at e
     have e' : χ.ofConv.comp (Ideal.Quotient.factorₐ k hIJ) = ψ := by
       simpa using congrArg ofConv (Spec.mapMulEquiv.injective e)
-    rw [RingHom.mem_ker, AlgHom.comp_apply, ← e']
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply, ← e']
     simp [Ideal.Quotient.eq_zero_iff_mem.2 hj]
-  have hker : derivedIdeal I ≤ RingHom.ker (ψ.comp (Ideal.Quotient.mkₐ k I)) :=
+  have hker : derivedIdeal I ≤ RingHom.ker (ψ.comp (Ideal.Quotient.mkₐ k I)).toRingHom :=
     sSup_le fun J ⟨hJ, hIJ, hc⟩ ↦ hkill J hIJ hc
   refine ⟨t ≫ Spec.mapMulEquiv (toConv (Ideal.Quotient.liftₐ (derivedIdeal I)
     (ψ.comp (Ideal.Quotient.mkₐ k I)) fun j hj ↦ hker hj)), ?_⟩

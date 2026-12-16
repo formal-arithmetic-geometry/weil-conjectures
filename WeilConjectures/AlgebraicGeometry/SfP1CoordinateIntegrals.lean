@@ -46,7 +46,8 @@ private theorem rename_irrelevant {σ τ : Type u} (e : σ ≃ τ) :
     MvPolynomial.toIdeal_irrelevant_homogeneousSubmodule]
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
-  have h := Ideal.mem_map_of_mem (renameGraded e)
+  have h := Ideal.mem_map_of_mem
+    (renameGraded e : MvPolynomial σ (ULift.{u} ℤ) →+* MvPolynomial τ (ULift.{u} ℤ))
     (Ideal.subset_span (Set.mem_range_self (f := MvPolynomial.X) (e.symm i)))
   simpa [renameGraded] using h
 

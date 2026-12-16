@@ -84,7 +84,8 @@ section ClosedImmersion
 
 variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 
-/-- The comparison `Ψ_X(Ri_* N) ⟶ Ri_*(Ψ_Z N)` for a closed immersion `i`: the mate, under the
+omit [IsClosedImmersion i] in
+/-- The comparison `Ψ_X(Ri_* N) ⟶ Ri_*(Ψ_Z N)` for a morphism `i`: the mate, under the
 adjunctions `Li^* ⊣ Ri_*`, of the commutation `Ψ_X ⋙ Li^* ≅ Li^* ⋙ Ψ_Z`. -/
 noncomputable def derivedExtendScalarsLowerStarMap :
     R((i)_*[ModuleCat.{u + 1} Λ]) ⋙ derivedExtendScalars hρ ha X ⟶

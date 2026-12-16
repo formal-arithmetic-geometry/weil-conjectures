@@ -61,22 +61,17 @@ lemma exists_zsmul_eq_of_injective (A : AddCommGrpCat.{v}) [Injective A] (a : A)
   exact h
 
 /-- The universe lift of an injective abelian group is divisible. -/
-@[instance_reducible]
-noncomputable def divisibleByULiftOfInjective (A : AddCommGrpCat.{v}) [Injective A] :
-    DivisibleBy (ULift.{w} A) ℤ := by
-  classical exact
-  { div a n := if hn : n = 0 then 0 else
-      ULift.up (exists_zsmul_eq_of_injective A a.down hn).choose
-    div_zero a := dite_eq_left rfl
-    div_cancel {n} a hn := by
-      rw [dite_eq_right hn]
-      exact ULift.ext (exists_zsmul_eq_of_injective A a.down hn).choose_spec }
+lemma isDivisibleBy_ulift_of_injective (A : AddCommGrpCat.{v}) [Injective A] :
+    IsDivisibleBy (ULift.{w} A) ℕ :=
+  AddGroup.isDivisibleBy_int_iff_isDivisibleBy_nat.1
+    ⟨fun a _ hn ↦ ⟨ULift.up (exists_zsmul_eq_of_injective A a.down hn).choose,
+      ULift.ext (exists_zsmul_eq_of_injective A a.down hn).choose_spec⟩⟩
 
 /-- The universe lift of an injective abelian group is injective. -/
 instance injective_uliftFunctor_obj (A : AddCommGrpCat.{v}) [Injective A] :
     Injective (uliftFunctor.{w}.obj A) := by
-  let := divisibleByULiftOfInjective.{w} A
-  exact injective_of_divisible (ULift.{w} A)
+  have := isDivisibleBy_ulift_of_injective.{w} A
+  exact injective_of_isDivisibleBy (ULift.{w} A)
 
 end AddCommGrpCat
 

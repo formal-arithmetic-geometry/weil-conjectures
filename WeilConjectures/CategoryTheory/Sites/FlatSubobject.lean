@@ -86,12 +86,12 @@ lemma Presheaf.hasLocallyTrivialRelations_of_flat {P : Cᵒᵖ ⥤ ModuleCat.{u 
   · ext l m
     have := congrArg (fun w ↦ w m) (LinearMap.congr_fun hag (Finsupp.single l 1))
     simp only [Finsupp.equivFunOnFinite_symm_eq_sum, LinearMap.coe_comp, Function.comp_apply,
-      Finsupp.linearCombination_single, one_smul, map_sum, Finsupp.coe_finsetSum,
-      Finset.sum_apply, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, g] at this
+      Finsupp.linearCombination_single, one_smul, map_sum, FunLike.coe_sum,
+      Finset.sum_apply, LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply, g] at this
     simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.zero_apply]
     rw [← this]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [ha c (e l c), Finsupp.smul_apply, smul_eq_mul]
+    rw [ha c (e l c), smul_apply, smul_eq_mul]
   · have h1 : y j = z (a (Finsupp.single j 1)) := by
       rw [← LinearMap.comp_apply, ← hxa]
       simp [x]

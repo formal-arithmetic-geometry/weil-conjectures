@@ -68,7 +68,7 @@ lemma coe_reesMonomial {n : ℕ} (a : A) (ha : a ∈ I ^ n) :
 
 lemma reesMonomial_mem {n : ℕ} (a : A) (ha : a ∈ I ^ n) :
     reesMonomial I a ha ∈ reesGrading I n := fun k hk => by
-  rw [coe_reesMonomial, Polynomial.coeff_monomial_apply, ite_eq_right hk.symm]
+  rw [coe_reesMonomial, Polynomial.coeff_monomial_apply, ite_eq_right hk]
 
 @[simp]
 lemma reesMonomial_mul {m n : ℕ} (a b : A) (ha : a ∈ I ^ m) (hb : b ∈ I ^ n) :
@@ -93,8 +93,8 @@ lemma mem_reesGrading_iff_exists {n : ℕ} {F : reesAlgebra I} :
     refine Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_)
     rw [coe_reesMonomial, Polynomial.coeff_monomial_apply]
     by_cases h : n = k
-    · rw [ite_eq_left h, h]
-    · rw [ite_eq_right h, hF k fun hk => h hk.symm]
+    · rw [ite_eq_left h.symm, h]
+    · rw [ite_eq_right (Ne.symm h), hF k fun hk => h hk.symm]
   · rintro ⟨a, ha, rfl⟩
     exact reesMonomial_mem I a ha
 

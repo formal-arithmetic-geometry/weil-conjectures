@@ -152,7 +152,7 @@ noncomputable def div : Additive X.functionFieldˣ →+ X.Divisor where
     simp [Finsupp.ofSupportFinite_coe, ord_one]
   map_add' f g := by
     ext P
-    simp only [toMul_add, Units.val_mul, Finsupp.coe_add, Pi.add_apply,
+    simp only [toMul_add, Units.val_mul, FunLike.coe_add, Pi.add_apply,
       Finsupp.ofSupportFinite_coe]
     exact ord_mul f.toMul.ne_zero g.toMul.ne_zero
 

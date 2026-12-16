@@ -67,9 +67,9 @@ of `A`. -/
 theorem GrpObj.exists_derivation_of_isOpenImmersion {G : Over (Spec (.of K))} [GrpObj G]
     {A : Type u} [CommRing A] [Algebra K A] (j : Spec (.of A) ⟶ G.left) [IsOpenImmersion j]
     (hj : j ≫ G.hom = Spec.map (CommRingCat.ofHom (algebraMap K A))) (e : A →ₐ[K] K)
-    (φ : (RingHom.ker e).Cotangent →ₗ[K] K) :
-    ∃ D : Derivation K A A, ∀ a (ha : a ∈ RingHom.ker e),
-      e (D a) = φ ((RingHom.ker e).toCotangent ⟨a, ha⟩) := by
+    (φ : (RingHom.ker (e : A →+* K)).Cotangent →ₗ[K] K) :
+    ∃ D : Derivation K A A, ∀ a (ha : a ∈ RingHom.ker (e : A →+* K)),
+      e (D a) = φ ((RingHom.ker (e : A →+* K)).toCotangent ⟨a, ha⟩) := by
   let F := algSpec (CommRingCat.of K)
   let ob (R : Type u) [CommRing R] [Algebra K R] : Over (Spec (.of K)) :=
     F.obj (op (CommAlgCat.of K R))
@@ -306,7 +306,7 @@ theorem isReduced_of_grpObj_of_isAlgClosed [IsAlgClosed K] : IsReduced G := by
     obtain ⟨g, rfl⟩ := exists_algHom_ker_eq_of_isMaximal K R M
     obtain ⟨t, ht, htb⟩ := AlgHom.exists_apply_eq_one_mul_eq_zero_of_forall_exists_derivation
       (fun φ ↦ GrpObj.exists_derivation_of_isOpenImmersion (G := Over.mk f) (A := R) j hj g φ) hb
-    have h := RingHom.mem_ker.1 (hJM (show t ∈ J by simpa [J] using htb))
+    have h : g t = 0 := RingHom.mem_ker.1 (hJM (show t ∈ J by simpa [J] using htb))
     rw [ht] at h
     exact absurd h one_ne_zero
   let 𝒰 := G.affineOpenCover

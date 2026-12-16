@@ -87,10 +87,10 @@ private noncomputable def coefficientSubring
     have hg : q.1 + q.2 = g := Finset.mem_antidiagonal.mp hq
     constructor
     · intro i
-      rw [← ha, Finsupp.add_apply]
+      rw [← ha, add_apply]
       exact dvd_add (hfa i) (hha i)
     · intro j
-      rw [← hg, Finsupp.add_apply]
+      rw [← hg, add_apply]
       exact dvd_add (hfg j) (hhg j)
   · intro a g
     by_cases hg : g = 0
@@ -99,7 +99,7 @@ private noncomputable def coefficientSubring
       · subst a
         simp [c, MvPowerSeries.coeff_one, good]
       · simp [c, MvPowerSeries.coeff_one, ha]
-    · simp [c, MvPolynomial.coeff_one, Ne.symm hg]
+    · simp [c, MvPolynomial.coeff_one, hg]
   · intro f h hf hh a g
     obtain ⟨hfS, hfG⟩ := hf a g
     obtain ⟨hhS, hhG⟩ := hh a g

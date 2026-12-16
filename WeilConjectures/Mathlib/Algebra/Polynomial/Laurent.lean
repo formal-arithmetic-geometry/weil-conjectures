@@ -46,7 +46,6 @@ lemma coeff_T_mul (d j : ℤ) (f : R[T;T⁻¹]) : (T d * f).coeff j = f.coeff (j
 lemma coeff_C_mul_T (a : R) (j i : ℤ) :
     (C a * T j : R[T;T⁻¹]).coeff i = if i = j then a else 0 := by
   rw [← single_eq_C_mul_T, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  simp only [eq_comm]
 
 
 section Map

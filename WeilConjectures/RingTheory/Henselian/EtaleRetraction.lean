@@ -81,12 +81,13 @@ maps from a formally unramified, essentially of finite type `R`-algebra `S` to t
 `R` with the same preimage of the maximal ideal are equal. -/
 theorem algHom_ext_of_comap_maximalIdeal_eq {S : Type v} [CommRing S] [Algebra R S]
     [Algebra.FormallyUnramified R S] [Algebra.EssFiniteType R S] {σ₁ σ₂ : S →ₐ[R] R}
-    (h : (maximalIdeal R).comap σ₁ = (maximalIdeal R).comap σ₂) : σ₁ = σ₂ := by
+    (h : (maximalIdeal R).comap (σ₁ : S →+* R) = (maximalIdeal R).comap (σ₂ : S →+* R)) :
+    σ₁ = σ₂ := by
   obtain ⟨t, ht, ht1⟩ := Algebra.FormallyUnramified.iff_exists_tensorProduct.mp ‹_›
   have hmod (s : S) : σ₂ s - σ₁ s ∈ maximalIdeal R := by
-    have hs : s - algebraMap R S (σ₁ s) ∈ (maximalIdeal R).comap σ₁ := by
+    have hs : s - algebraMap R S (σ₁ s) ∈ (maximalIdeal R).comap (σ₁ : S →+* R) := by
       simp [Ideal.mem_comap]
-    rwa [h, Ideal.mem_comap, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
+    rwa [h, Ideal.mem_comap, RingHom.coe_coe, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
       RingHom.id_apply] at hs
   let φ : S ⊗[R] S →ₐ[R] R := Algebra.TensorProduct.lift σ₁ σ₂ fun _ _ ↦ Commute.all _ _
   have hφ : (IsScalarTower.toAlgHom R R (ResidueField R)).comp φ =
@@ -119,10 +120,12 @@ theorem exists_algHom_comp_eq_of_forall_exists_isRoot
     {S : Type v} [CommRing S] [Algebra R S] [Algebra.Etale R S]
     (χ : S →ₐ[R] ResidueField R) :
     ∃ σ : S →ₐ[R] R, (IsScalarTower.toAlgHom R R (ResidueField R)).comp σ = χ := by
-  have : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime _
-  have : Algebra.IsEtaleAt R (RingHom.ker χ) :=
-    inferInstanceAs (Algebra.FormallyEtale R (Localization (RingHom.ker χ).primeCompl))
-  obtain ⟨h, hh, hstd⟩ := Algebra.IsEtaleAt.exists_isStandardEtale (R := R) (RingHom.ker χ)
+  have : (RingHom.ker (χ : S →+* ResidueField R)).IsPrime := RingHom.ker_isPrime _
+  have : Algebra.IsEtaleAt R (RingHom.ker (χ : S →+* ResidueField R)) :=
+    inferInstanceAs (Algebra.FormallyEtale R
+      (Localization (RingHom.ker (χ : S →+* ResidueField R)).primeCompl))
+  obtain ⟨h, hh, hstd⟩ := Algebra.IsEtaleAt.exists_isStandardEtale (R := R)
+    (RingHom.ker (χ : S →+* ResidueField R))
   have hu (y : Submonoid.powers h) : IsUnit (χ y) := by
     obtain ⟨y, n, rfl⟩ := y
     rw [map_pow]
@@ -161,7 +164,7 @@ theorem existsUnique_algHom_comap_maximalIdeal_eq_of_forall_exists_isRoot
     (hq : q.comap (algebraMap R S) = maximalIdeal R)
     (hκ : Function.Bijective (Ideal.ResidueField.mapₐ (maximalIdeal R) q (Algebra.ofId R S)
       hq.symm)) :
-    ∃! τ : S →ₐ[R] R, (maximalIdeal R).comap τ = q := by
+    ∃! τ : S →ₐ[R] R, (maximalIdeal R).comap (τ : S →+* R) = q := by
   let e₁ : ResidueField R ≃ₐ[R] (maximalIdeal R).ResidueField :=
     AlgEquiv.ofBijective (IsScalarTower.toAlgHom R (R ⧸ maximalIdeal R) _)
       (maximalIdeal R).bijective_algebraMap_quotient_residueField
@@ -169,11 +172,11 @@ theorem existsUnique_algHom_comap_maximalIdeal_eq_of_forall_exists_isRoot
   let χ : S →ₐ[R] ResidueField R := (e₁.symm.toAlgHom.comp e₂.symm.toAlgHom).comp
     (IsScalarTower.toAlgHom R S q.ResidueField)
   obtain ⟨σ, hσ⟩ := exists_algHom_comp_eq_of_forall_exists_isRoot H χ
-  have hσq : (maximalIdeal R).comap σ = q := by
+  have hσq : (maximalIdeal R).comap (σ : S →+* R) = q := by
     ext s
     have hs := congr($hσ s)
     simp only [AlgHom.comp_apply, IsScalarTower.coe_toAlgHom', ResidueField.algebraMap_eq] at hs
-    rw [Ideal.mem_comap, ← residue_eq_zero_iff, hs]
+    rw [Ideal.mem_comap, RingHom.coe_coe, ← residue_eq_zero_iff, hs]
     simp [χ]
   exact ⟨σ, hσq, fun σ' hσ' ↦ algHom_ext_of_comap_maximalIdeal_eq (hσ'.trans hσq.symm)⟩
 
@@ -212,7 +215,7 @@ theorem exists_algEquiv_pi_isLocalRing_of_forall_exists_algHom
       [m'.IsPrime] (hm' : m'.comap (algebraMap R R') = maximalIdeal R),
       Function.Bijective (Ideal.ResidueField.mapₐ (maximalIdeal R) m' (Algebra.ofId R R')
         hm'.symm) →
-      ∃ τ : R' →ₐ[R] R, (maximalIdeal R).comap τ = m')
+      ∃ τ : R' →ₐ[R] R, (maximalIdeal R).comap (τ : R' →+* R) = m')
     (B : Type u) [CommRing B] [Algebra R B] [Module.Finite R B] :
     ∃ (r : ℕ) (B' : Fin r → Type u) (_ : ∀ i, CommRing (B' i)) (_ : ∀ i, Algebra R (B' i))
       (_ : ∀ i, IsLocalRing (B' i)), Nonempty (B ≃ₐ[R] ∀ i, B' i) := by
@@ -225,7 +228,7 @@ theorem exists_algEquiv_pi_isLocalRing_of_forall_exists_algHom
     Algebra.TensorProduct.lift ((Algebra.ofId R B).comp τ) (AlgHom.id R B)
       fun _ _ ↦ Commute.all _ _
   have hφs : Function.Surjective φ := fun b ↦ ⟨1 ⊗ₜ b, by simp [φ]⟩
-  have hlies (M : Ideal B) [M.IsMaximal] : (M.comap φ).LiesOver P := by
+  have hlies (M : Ideal B) [M.IsMaximal] : (M.comap (φ : R' ⊗[R] B →+* B)).LiesOver P := by
     refine ⟨?_⟩
     rw [← hτ]
     ext x
@@ -234,9 +237,9 @@ theorem exists_algEquiv_pi_isLocalRing_of_forall_exists_algHom
     simp [φ, Algebra.TensorProduct.algebraMap_apply]
   have hkey (i : Fin (n + 1)) (M₁ M₂ : Ideal B) (h₁ : M₁.IsMaximal) (h₂ : M₂.IsMaximal)
       (hM₁ : φ (e i) ∉ M₁) (hM₂ : φ (e i) ∉ M₂) : M₁ = M₂ := by
-    have H₁ := hP'' (M₁.comap φ) inferInstance (hlies M₁)
-    have H₂ := hP'' (M₂.comap φ) inferInstance (hlies M₂)
-    refine Ideal.comap_injective_of_surjective φ hφs ?_
+    have H₁ := hP'' (M₁.comap (φ : R' ⊗[R] B →+* B)) inferInstance (hlies M₁)
+    have H₂ := hP'' (M₂.comap (φ : R' ⊗[R] B →+* B)) inferInstance (hlies M₂)
+    refine Ideal.comap_injective_of_surjective (φ : R' ⊗[R] B →+* B) hφs ?_
     obtain ⟨j, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
     · rw [H₁.2 j hM₁, H₂.2 j hM₂]
     · exact absurd H₁.1 hM₁
@@ -421,9 +424,9 @@ theorem henselianLocalRing_of_forall_exists_isIdempotentElem
   let IA : Ideal A := (maximalIdeal R).map (algebraMap R A)
   have hπI : ∀ s ∈ I, π s ∈ IA := by
     intro s hs
-    refine (Ideal.map_le_iff_le_comap.mpr ?_ hs : s ∈ IA.comap π)
+    refine (Ideal.map_le_iff_le_comap.mpr ?_ hs : s ∈ IA.comap (π : AdjoinRoot f →+* A))
     intro r hr
-    rw [Ideal.mem_comap, Ideal.mem_comap, AlgHom.commutes]
+    rw [Ideal.mem_comap, Ideal.mem_comap, RingHom.coe_coe, AlgHom.commutes]
     exact Ideal.mem_map_of_mem _ hr
   have hπe : π e = 1 := by
     rw [← sub_eq_zero, ← map_one π, ← map_sub, Ideal.Quotient.mkₐ_eq_mk,
@@ -444,7 +447,7 @@ theorem henselianLocalRing_of_forall_exists_isIdempotentElem
     have hre : r • e = 0 := by
       rw [Algebra.smul_def, ← hs, mul_assoc, he.one_sub_mul_self, mul_zero]
     have := congr(pb.basis.repr $hre i)
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, map_zero, Finsupp.zero_apply] at this
+    rw [map_smul, smul_apply, smul_eq_mul, map_zero, zero_apply] at this
     exact hi.mul_left_eq_zero.mp this
   have hsurj : Function.Surjective (algebraMap R A) := by
     let N : Submodule R A := LinearMap.range (Algebra.linearMap R A)
@@ -514,7 +517,7 @@ theorem existsUnique_algHom_comap_maximalIdeal_eq [HenselianLocalRing R]
     (hq : q.comap (algebraMap R S) = maximalIdeal R)
     (hκ : Function.Bijective (Ideal.ResidueField.mapₐ (maximalIdeal R) q (Algebra.ofId R S)
       hq.symm)) :
-    ∃! σ : S →ₐ[R] R, (maximalIdeal R).comap σ = q :=
+    ∃! σ : S →ₐ[R] R, (maximalIdeal R).comap (σ : S →+* R) = q :=
   IsLocalRing.existsUnique_algHom_comap_maximalIdeal_eq_of_forall_exists_isRoot
     (((HenselianLocalRing.TFAE R).out 1 2).mp ‹HenselianLocalRing R›) q hq hκ
 
@@ -525,7 +528,7 @@ theorem exists_algHom_comap_maximalIdeal_eq [HenselianLocalRing R]
     (hq : q.comap (algebraMap R S) = maximalIdeal R)
     (hκ : Function.Bijective (Ideal.ResidueField.mapₐ (maximalIdeal R) q (Algebra.ofId R S)
       hq.symm)) :
-    ∃ σ : S →ₐ[R] R, (maximalIdeal R).comap σ = q :=
+    ∃ σ : S →ₐ[R] R, (maximalIdeal R).comap (σ : S →+* R) = q :=
   (existsUnique_algHom_comap_maximalIdeal_eq q hq hκ).exists
 
 /-- **Henselian local rings lift idempotents.** A local ring `(R, 𝔪)` is henselian (in Mathlib's
@@ -552,34 +555,35 @@ theorem existsUnique_algHom_comp_eq {K : Type*} [Field K] [Algebra R K]
     (hK : RingHom.ker (algebraMap R K) = maximalIdeal R) {S : Type v} [CommRing S]
     [Algebra R S] [Algebra.Etale R S] (χ : S →ₐ[R] K) :
     ∃! τ : S →ₐ[R] R, (Algebra.ofId R K).comp τ = χ := by
-  have : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime _
-  have hq : (RingHom.ker χ).comap (algebraMap R S) = maximalIdeal R := by
+  have : (RingHom.ker (χ : S →+* K)).IsPrime := RingHom.ker_isPrime _
+  have hq : (RingHom.ker (χ : S →+* K)).comap (algebraMap R S) = maximalIdeal R := by
     ext r
-    rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.commutes, ← RingHom.mem_ker, hK]
-  have : (RingHom.ker χ).LiesOver (maximalIdeal R) := ⟨hq.symm⟩
-  let := Localization.AtPrime.algebraOfLiesOver (maximalIdeal R) (RingHom.ker χ)
+    rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.coe_coe, AlgHom.commutes, ← RingHom.mem_ker, hK]
+  have : (RingHom.ker (χ : S →+* K)).LiesOver (maximalIdeal R) := ⟨hq.symm⟩
+  let := Localization.AtPrime.algebraOfLiesOver (maximalIdeal R) (RingHom.ker (χ : S →+* K))
   have : IsSepClosed (maximalIdeal R).ResidueField := by
     let e : ResidueField R ≃+* (maximalIdeal R).ResidueField :=
       RingEquiv.ofBijective (algebraMap (R ⧸ maximalIdeal R) (maximalIdeal R).ResidueField)
         (maximalIdeal R).bijective_algebraMap_quotient_residueField
     exact IsSepClosed.of_ringEquiv e
-  have hκ : Function.Bijective (Ideal.ResidueField.mapₐ (maximalIdeal R) (RingHom.ker χ)
+  have hκ : Function.Bijective (Ideal.ResidueField.mapₐ (maximalIdeal R) (RingHom.ker (χ : S →+* K))
       (Algebra.ofId R S) hq.symm) :=
     ⟨RingHom.injective _, IsSepClosed.algebraMap_surjective (maximalIdeal R).ResidueField
-      (RingHom.ker χ).ResidueField⟩
+      (RingHom.ker (χ : S →+* K)).ResidueField⟩
   obtain ⟨τ, hτ, -⟩ :=
-    HenselianLocalRing.existsUnique_algHom_comap_maximalIdeal_eq (RingHom.ker χ) hq hκ
+    HenselianLocalRing.existsUnique_algHom_comap_maximalIdeal_eq (RingHom.ker (χ : S →+* K)) hq hκ
   have key : (Algebra.ofId R K).comp τ = χ := by
     ext d
-    have : d - algebraMap R S (τ d) ∈ RingHom.ker χ := by
-      rw [← hτ, Ideal.mem_comap, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
+    have : d - algebraMap R S (τ d) ∈ RingHom.ker (χ : S →+* K) := by
+      rw [← hτ, Ideal.mem_comap, RingHom.coe_coe, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
         RingHom.id_apply, sub_self]
       exact zero_mem _
-    rw [RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero] at this
+    rw [RingHom.mem_ker, RingHom.coe_coe, map_sub, AlgHom.commutes, sub_eq_zero] at this
     simp [this]
   refine ⟨τ, key, fun τ' hτ' ↦ IsLocalRing.algHom_ext_of_comap_maximalIdeal_eq ?_⟩
   ext d
-  rw [Ideal.mem_comap, Ideal.mem_comap, ← hK, RingHom.mem_ker, RingHom.mem_ker,
-    ← Algebra.ofId_apply, ← Algebra.ofId_apply, ← AlgHom.comp_apply, ← AlgHom.comp_apply, hτ', key]
+  rw [Ideal.mem_comap, Ideal.mem_comap, ← hK, RingHom.mem_ker, RingHom.mem_ker, RingHom.coe_coe,
+    RingHom.coe_coe, ← Algebra.ofId_apply, ← Algebra.ofId_apply, ← AlgHom.comp_apply,
+    ← AlgHom.comp_apply, hτ', key]
 
 end IsStrictlyHenselianLocalRing

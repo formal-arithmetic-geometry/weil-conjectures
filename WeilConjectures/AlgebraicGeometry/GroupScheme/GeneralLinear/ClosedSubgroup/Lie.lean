@@ -116,7 +116,7 @@ theorem dualUnit_mem_zeroLocus_identityComponent [IsAlgClosed k] [CharZero k] {X
   rw [mem_zeroLocus] at hX ⊢
   intro a ha
   set B := CoordinateRing n k ⧸ I
-  set P := ⨅ r : ℕ, RingHom.ker (Bialgebra.counitAlgHom k B) ^ r
+  set P := ⨅ r : ℕ, RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ r
   have hP : P.IsPrime := Bialgebra.isPrime_iInf_pow_ker_counitAlgHom k B
   set P' := P.comap (Ideal.Quotient.mk I)
   have hP' : P'.IsPrime := Ideal.IsPrime.comap _ (hK := hP)
@@ -125,10 +125,11 @@ theorem dualUnit_mem_zeroLocus_identityComponent [IsAlgClosed k] [CharZero k] {X
     exact zero_mem _
   have h1 : toPrimeSpectrum (1 : GL n k) ∈
       PrimeSpectrum.zeroLocus (P' : Set (CoordinateRing n k)) := fun b hb ↦ by
-    have hb' : Ideal.Quotient.mk I b ∈ RingHom.ker (Bialgebra.counitAlgHom k B) := by
+    have hb' : Ideal.Quotient.mk I b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) := by
       have := (Submodule.mem_iInf _).1 (Ideal.mem_comap.1 hb) 1
       rwa [pow_one] at this
-    rw [RingHom.mem_ker, Bialgebra.counitAlgHom_apply, Bialgebra.Quotient.counit_mk] at hb'
+    rw [RingHom.mem_ker, RingHom.coe_coe, Bialgebra.counitAlgHom_apply,
+      Bialgebra.Quotient.counit_mk] at hb'
     exact hb'
   have hsub : PrimeSpectrum.zeroLocus (P' : Set (CoordinateRing n k)) ⊆
       connectedComponentIn (PrimeSpectrum.zeroLocus (I : Set (CoordinateRing n k)))
@@ -211,7 +212,8 @@ noncomputable def lieAlgebraEquivIdentityComponent [IsAlgClosed k] [CharZero k] 
 The points `1 + εX` of `V(I)` over the dual numbers are the linear forms on the cotangent space
 `𝔪/𝔪²` of the coordinate ring `k[GL_n] ⧸ I` at the identity: `X i j = ψ (x_ij - δ_ij)`. -/
 
-local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom k (CoordinateRing n k ⧸ I))
+local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom k (CoordinateRing n k ⧸ I) :
+    CoordinateRing n k ⧸ I →+* k)
 
 /-- The tangent vector `X ∈ gl_n` of a linear form `ψ` on the cotangent space at the identity of
 `V(I)`: `X i j = ψ (x_ij - δ_ij)`. -/

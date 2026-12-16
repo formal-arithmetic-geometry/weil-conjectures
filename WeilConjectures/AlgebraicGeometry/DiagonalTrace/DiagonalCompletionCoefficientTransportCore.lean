@@ -250,7 +250,8 @@ private noncomputable def moduleSiteEquivalence
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  exact SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂
+  exact SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+    (Sheaf.hom_ext H₁) (Sheaf.hom_ext H₂)
 
 private def ringModuleEquiv {C : Type a} [Category.{va} C]
     {J : GrothendieckTopology C} {R B : Sheaf J RingCat.{v}} (e : R ≅ B) :
@@ -262,12 +263,14 @@ private def ringModuleEquiv {C : Type a} [Category.{va} C]
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (CategoryTheory.Equivalence.refl (C := C)) e.hom e.inv
     (by
+      ext1
       apply NatTrans.ext
       funext U
       change B.obj.map (𝟙 U) = e.inv.hom.app U ≫ e.hom.hom.app U
       rw [CategoryTheory.Functor.map_id]
       exact congrArg (fun f : B ⟶ B ↦ f.hom.app U) e.inv_hom_id.symm)
     (by
+      ext1
       apply NatTrans.ext
       funext U
       change e.hom.hom.app U ≫ e.inv.hom.app U ≫ R.obj.map (𝟙 U) = 𝟙 _

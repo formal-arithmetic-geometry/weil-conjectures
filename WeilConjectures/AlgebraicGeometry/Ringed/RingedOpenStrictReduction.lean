@@ -471,7 +471,11 @@ private def sliceModuleEquivalence
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  exact SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂
+  refine SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+    (Sheaf.hom_ext (NatTrans.ext (funext fun U ↦ ?_)))
+    (Sheaf.hom_ext (NatTrans.ext (funext fun U ↦ ?_)))
+  · exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U)
+  · exact NatTrans.congr_app H₂ U
 
 private def sliceModules {T : Scheme.{u}} (W : T.ProEt)
     {R : Sheaf (ProEt.topology T) CommRingCat.{u + 1}}

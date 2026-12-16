@@ -301,7 +301,7 @@ alias surjective_artinSchreierMap := AffineSpace.surjective_artinSchreierMap
 /-- The Artin–Schreier map `AS_q` is étale. -/
 lemma etale_artinSchreierMap : Etale AS[k] :=
   AffineSpace.etale_artinSchreierMap PUnit (Spec (.of k)) (by
-    rw [← map_natCast (Scheme.ΓSpecIso (.of k)).inv.hom, FiniteField.cast_card_eq_zero,
+    rw [← map_natCast (Scheme.ΓSpecIso (.of k)).inv.hom, Nat.cast_card_eq_zero,
       map_zero])
 
 instance : IsFinite AS[k] :=
