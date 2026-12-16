@@ -39,7 +39,7 @@ noncomputable def Fiber.toResidueField (q : Ideal S) [q.IsPrime] (hq : q.under R
     (IsScalarTower.toAlgHom _ _ _) fun _ _ ↦ .all _ _
 
 instance Fiber.isPrime_ker_toResidueField (q : Ideal S) [q.IsPrime] (hq : q.under R = p) :
-    (RingHom.ker (Fiber.toResidueField p q hq)).IsPrime :=
+    (RingHom.ker (Fiber.toResidueField p q hq : p.Fiber S →+* q.ResidueField)).IsPrime :=
   RingHom.ker_isPrime _
 
 @[simp]
@@ -53,7 +53,8 @@ lemma Fiber.isPrime_comap_includeRight (Q : Ideal (p.Fiber S)) (hQ : Q.IsPrime) 
   exact ⟨x.val.isPrime, congr($(x.property).asIdeal)⟩
 
 lemma Fiber.comap_ker_toResidueField (q : Ideal S) [q.IsPrime] (hq : q.under R = p) :
-    (RingHom.ker (Fiber.toResidueField p q hq)).comap includeRight.toRingHom = q := by
+    (RingHom.ker (Fiber.toResidueField p q hq : p.Fiber S →+* q.ResidueField)).comap
+        includeRight.toRingHom = q := by
   let x : PrimeSpectrum.comap (algebraMap R S) ⁻¹' {⟨p, ‹_›⟩} :=
     ⟨⟨q, ‹_›⟩, PrimeSpectrum.ext hq⟩
   exact congr($((PrimeSpectrum.preimageEquivFiber R S ⟨p, ‹_›⟩).left_inv x).val.asIdeal)
@@ -65,10 +66,12 @@ lemma Fiber.comap_includeRight_le_iff (Q Q' : Ideal (p.Fiber S)) (hQ : Q.IsPrime
     (y := ⟨Q', hQ'⟩)
 
 lemma Fiber.exists_residueField_ringEquiv (q : Ideal S) [q.IsPrime] (hq : q.under R = p) :
-    ∃ σ : (RingHom.ker (Fiber.toResidueField p q hq)).ResidueField ≃+* q.ResidueField,
+    ∃ σ : (RingHom.ker (Fiber.toResidueField p q hq : p.Fiber S →+* q.ResidueField)).ResidueField
+        ≃+* q.ResidueField,
       ∀ c, σ (algebraMap _ _ c) = Fiber.toResidueField p q hq c := by
   set ψ := Fiber.toResidueField p q hq
-  let σ := Ideal.ResidueField.lift (RingHom.ker ψ) (ψ : p.Fiber S →+* q.ResidueField) le_rfl
+  let σ := Ideal.ResidueField.lift (RingHom.ker (ψ : p.Fiber S →+* q.ResidueField))
+    (ψ : p.Fiber S →+* q.ResidueField) le_rfl
     (fun c hc => by simpa [Ideal.primeCompl, IsUnit.mem_submonoid_iff] using hc)
   have hσ : ∀ c, σ (algebraMap _ _ c) = ψ c := Ideal.ResidueField.lift_algebraMap _ _ _ _
   refine ⟨RingEquiv.ofBijective σ ⟨σ.injective, fun z => ?_⟩, hσ⟩
@@ -94,14 +97,17 @@ theorem Fiber.primes_residueField :
     (∀ Q : Ideal (p.Fiber S), Q.IsPrime →
       (Q.comap includeRight.toRingHom).IsPrime ∧ (Q.comap includeRight.toRingHom).under R = p) ∧
     (∀ (q : Ideal S) [q.IsPrime] (hq : q.under R = p),
-      (RingHom.ker (Fiber.toResidueField p q hq)).IsPrime ∧
-      (RingHom.ker (Fiber.toResidueField p q hq)).comap includeRight.toRingHom = q) ∧
+      (RingHom.ker (Fiber.toResidueField p q hq : p.Fiber S →+* q.ResidueField)).IsPrime ∧
+      (RingHom.ker (Fiber.toResidueField p q hq : p.Fiber S →+* q.ResidueField)).comap
+        includeRight.toRingHom = q) ∧
     (∀ (Q : Ideal (p.Fiber S)) [Q.IsPrime] (hQ : (Q.comap includeRight.toRingHom).under R = p),
-      RingHom.ker (Fiber.toResidueField p _ hQ) = Q) ∧
+      RingHom.ker (Fiber.toResidueField p _ hQ :
+        p.Fiber S →+* (Q.comap includeRight.toRingHom).ResidueField) = Q) ∧
     (∀ Q Q' : Ideal (p.Fiber S), Q.IsPrime → Q'.IsPrime →
       (Q.comap includeRight.toRingHom ≤ Q'.comap includeRight.toRingHom ↔ Q ≤ Q')) ∧
     (∀ (q : Ideal S) [q.IsPrime] (hq : q.under R = p),
-      ∃ σ : (RingHom.ker (Fiber.toResidueField p q hq)).ResidueField ≃+* q.ResidueField,
+      ∃ σ : (RingHom.ker (Fiber.toResidueField p q hq : p.Fiber S →+* q.ResidueField)).ResidueField
+        ≃+* q.ResidueField,
         ∀ c, σ (algebraMap _ _ c) = Fiber.toResidueField p q hq c) := by
   refine ⟨Fiber.isPrime_comap_includeRight p, fun q _ hq =>
     ⟨inferInstance, Fiber.comap_ker_toResidueField p q hq⟩, fun Q _ hQ => ?_,

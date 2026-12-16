@@ -52,8 +52,8 @@ private theorem model_exact_products (X : Scheme.{u})
   let S := (F.sheafPushforwardContinuous RingCat.{max v (u + 1)} (ProEt.topology X) T).obj R
   let E : SheafOfModules.{max v (u + 1)} R ≌ SheafOfModules.{max v (u + 1)} S :=
     SheafOfModules.pushforwardPushforwardEquivalence (S := S) (R := R) e (𝟙 S) (𝟙 R)
-      (by ext U; dsimp [e, AsSmall.equiv]; erw [R.obj.map_id]; rfl)
-      (by ext U; dsimp [e, AsSmall.equiv]; erw [S.obj.map_id]; rfl)
+      (by ext U x; exact ConcreteCategory.congr_hom (R.obj.map_id _) x)
+      (by ext U x; exact ConcreteCategory.congr_hom (S.obj.map_id _) x)
   have : HasExactLimitsOfShape (Discrete ℕ) (SheafOfModules.{max v (u + 1)} S) :=
     ProEt.products_exact.{u, v, 0} X S ℕ
   exact HasExactLimitsOfShape.of_codomain_equivalence (Discrete ℕ) E.symm
@@ -75,8 +75,8 @@ private theorem model_tower_epi (X : Scheme.{u})
   let S := (F.sheafPushforwardContinuous RingCat.{max v (u + 1)} (ProEt.topology X) T).obj R
   let E : SheafOfModules.{max v (u + 1)} R ≌ SheafOfModules.{max v (u + 1)} S :=
     SheafOfModules.pushforwardPushforwardEquivalence (S := S) (R := R) e (𝟙 S) (𝟙 R)
-      (by ext U; dsimp [e, AsSmall.equiv]; erw [R.obj.map_id]; rfl)
-      (by ext U; dsimp [e, AsSmall.equiv]; erw [S.obj.map_id]; rfl)
+      (by ext U x; exact ConcreteCategory.congr_hom (R.obj.map_id _) x)
+      (by ext U x; exact ConcreteCategory.congr_hom (S.obj.map_id _) x)
   have : E.functor.Additive := Functor.additive_of_preserves_binary_products E.functor
   let := HasDerivedCategory.standard (SheafOfModules.{max v (u + 1)} S)
   let M := Functor.ofOpSequence (X := fun n ↦ E.functor.obj (K n))

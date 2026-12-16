@@ -76,9 +76,7 @@ theorem exists_subfield_model
   refine ⟨i, B, inferInstance, inferInstance, ?_⟩
   let ep := MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) (K i) k
   have hmap : J = (J₀.map (Algebra.TensorProduct.includeRight
-      (A := k) (R := K i))).map ep.toRingHom := by
-    change J = (J₀.map (Algebra.TensorProduct.includeRight
-      (A := k) (R := K i)).toRingHom).map ep.toRingHom
+      (A := k) (R := K i)).toRingHom).map ep.toRingHom := by
     rw [Ideal.map_map]
     simp only [J₀, Ideal.map_span]
     have himage : (ep.toRingHom.comp (Algebra.TensorProduct.includeRight

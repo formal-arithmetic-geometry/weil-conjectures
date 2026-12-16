@@ -152,7 +152,7 @@ theorem exists_artinSchreier_root_of_approx
       by_contra hle
       rw [not_lt] at hle
       have : v (ϑ ^ p - ϑ) ≤ 1 :=
-        Valuation.map_sub_le v (by rw [map_pow]; exact pow_le_one' hle _) hle
+        Valuation.map_sub_le v (by rw [map_pow]; exact pow_le_one hle _) hle
       rw [hϑeq, hvr₀] at this
       exact (not_le.2 hbig) this
     have hp1 : 1 < p := hp.out.one_lt

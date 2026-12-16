@@ -125,11 +125,11 @@ def compatibleLocallyConstant : Subring (∀ n : ℕ, LocallyConstant T (ZMod (p
   zero_mem' _ _ _ _ := map_zero _
   one_mem' _ _ _ _ := map_one _
   add_mem' ha hb m n h t := by
-    simp only [Pi.add_apply, LocallyConstant.coe_add, map_add, ha m n h t, hb m n h t]
+    simp only [Pi.add_apply, FunLike.coe_add, map_add, ha m n h t, hb m n h t]
   mul_mem' ha hb m n h t := by
-    simp only [Pi.mul_apply, LocallyConstant.coe_mul, map_mul, ha m n h t, hb m n h t]
+    simp only [Pi.mul_apply, FunLike.coe_mul, map_mul, ha m n h t, hb m n h t]
   neg_mem' ha m n h t := by
-    simp only [Pi.neg_apply, LocallyConstant.coe_neg, map_neg, ha m n h t]
+    simp only [Pi.neg_apply, FunLike.coe_neg, map_neg, ha m n h t]
 
 variable {p T}
 

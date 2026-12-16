@@ -260,7 +260,7 @@ lemma comb_mul (hvp : 0 < v (p : Ω))
     exact sum_congr rfl fun j _ ↦ sum_congr rfl fun j' _ ↦ by ring
   rw [h]
   refine sum hvp _ fun j _ ↦ sum hvp _ fun j' _ ↦ mul_left (mul_mem (ha j) (hb j'))
-    (by rw [map_mul]; exact mul_le_one' (ha1 j) (hb1 j')) ?_
+    (by rw [map_mul]; exact mul_le_one (ha1 j) (hb1 j')) ?_
   obtain ⟨e, he, hlt⟩ := hprod j j'
   exact ⟨e, he, hlt⟩
 
@@ -297,7 +297,7 @@ lemma pow {K : Subfield Ω} (hS : S ≤ K) (hp1 : v (p : Ω) < 1) (hvp : 0 < v (
   | zero => rw [pow_zero]; exact one hvp
   | succ n ih =>
     rw [pow_succ]
-    exact mul hS hp1 hvp hval hprod ih hx (by rw [map_pow]; exact pow_le_one' hx1 n) hx1
+    exact mul hS hp1 hvp hval hprod ih hx (by rw [map_pow]; exact pow_le_one hx1 n) hx1
 
 end IsFrobeniusApprox
 
@@ -405,10 +405,10 @@ lemma valuation_coeff_some_zero_lt (K L₂ : Subfield Ω) (hp : p.Prime) (hp1 : 
   have h := hres1 _ hzL hz1 ((γ ^ p)⁻¹ • c)
     (fun j ↦ mul_mem (inv_mem (pow_mem hγK _)) (hcK j))
     (fun j ↦ by
-      rw [Finsupp.smul_apply, smul_eq_mul, map_mul, map_inv₀, hγp,
+      rw [smul_apply, smul_eq_mul, map_mul, map_inv₀, hγp,
         inv_mul_le_one₀ (pos_iff_ne_zero.2 hμ0)]
       exact hcμ j) hlt1 i
-  rwa [Finsupp.smul_apply, smul_eq_mul, map_mul, map_inv₀, hγp,
+  rwa [smul_apply, smul_eq_mul, map_mul, map_inv₀, hγp,
     inv_mul_lt_one₀ (pos_iff_ne_zero.2 hμ0)] at h
 
 /-- **One step of stage 1**: if `u = y ^ p` is congruent modulo `{v < v p}` to `1 + ∑ c j m j`
@@ -500,7 +500,7 @@ lemma kummer_stage1_step (K L₁ L₂ Kst : Subfield Ω)
       rw [hTdef, sub_eq_iff_eq_add, ← frobeniusComb_add, sub_add_cancel]
     rw [h]
     refine valuation_frobeniusComb_lt p hw1 _ hμ0 fun j ↦ ?_
-    rw [Finsupp.coe_sub, Pi.sub_apply, hleaddef, Finsupp.filter_apply]
+    rw [FunLike.coe_sub, Pi.sub_apply, hleaddef, Finsupp.filter_apply]
     split_ifs with h
     · rw [sub_self, map_zero]
       exact pos_iff_ne_zero.2 hμ0
@@ -659,7 +659,7 @@ theorem exists_valuation_div_pow_sub_one_lt (K L₁ L₂ Kst : Subfield Ω)
       exact (hc1 j₀).ne hn
     have hM : v (frobeniusComb p w c) ^ N < v (p : Ω) := by
       rw [← hj₀, hn, ← pow_mul]
-      exact (pow_le_pow_right_of_le_one' hγ1.le (Nat.le_mul_of_pos_left N hn1)).trans_lt hN
+      exact (pow_le_pow_right_of_le_one hγ1.le (Nat.le_mul_of_pos_left N hn1)).trans_lt hN
     obtain ⟨g₁, hg₁L, hg₁0, c', hc', hc'μ, hu'⟩ := kummer_stage1_step p K L₁ L₂ Kst hp hp1 hp0
       hKL₁ hL hKst hroot hw hw1 hval hprod hres1 c hc hc1 hu1 hyL hyu hT N hM
     have hnk : N - k ≤ n := by
@@ -669,7 +669,7 @@ theorem exists_valuation_div_pow_sub_one_lt (K L₁ L₂ Kst : Subfield Ω)
     have hc'k (j : Option (ι × ℕ)) : v (c' j) < γ ^ (N - k) := by
       refine (hc'μ j).trans_le ?_
       rw [← hj₀, hn]
-      exact pow_le_pow_right_of_le_one' hγ1.le hnk
+      exact pow_le_pow_right_of_le_one hγ1.le hnk
     obtain ⟨g', hg'L, hg'0, hg'⟩ := ih (u / g₁ ^ p) (div_mem hu (pow_mem hg₁L _)) (y / g₁)
       (div_mem hyL (hL hg₁L)) (by rw [div_pow, hyu]) c' hc' hc'k hu'
     refine ⟨g₁ * g', mul_mem hg₁L hg'L, mul_ne_zero hg₁0 hg'0, ?_⟩
@@ -689,14 +689,14 @@ lemma frobeniusComb_sum_single (s : Finset ι) (c : ι → Ω) :
 lemma sum_single_some_apply (s : Finset ι) (c : ι → Ω) {i : ι} (hi : i ∈ s) :
     (∑ i ∈ s, Finsupp.single (some (i, 0)) (c i)) (some (i, 0)) = c i := by
   classical
-  rw [Finsupp.finsetSum_apply, sum_eq_single i (fun b _ hb ↦ by simp [hb]) (fun h ↦ absurd hi h),
+  rw [sum_apply, sum_eq_single i (fun b _ hb ↦ by simp [hb]) (fun h ↦ absurd hi h),
     Finsupp.single_eq_same]
 
 lemma sum_single_some_mem (S : Subfield Ω) (s : Finset ι) {c : ι → Ω}
     (hc : ∀ i ∈ s, c i ∈ S) (j : Option (ι × ℕ)) :
     (∑ i ∈ s, Finsupp.single (some (i, 0)) (c i)) j ∈ S := by
   classical
-  rw [Finsupp.finsetSum_apply]
+  rw [sum_apply]
   refine sum_mem fun i hi ↦ ?_
   rw [Finsupp.single_apply]
   split_ifs
@@ -774,7 +774,7 @@ theorem exists_pow_eq_of_kummer (K L₁c L₁ L₂ Kst : Subfield Ω)
       (hc₀ : ∀ i ∈ s, c₀ i ∈ K) (hc₀1 : ∀ i ∈ s, v (c₀ i) ≤ 1)
       (hlt : v (z ^ p - ∑ i ∈ s, c₀ i * w i) < 1) (i : ι) (hi : i ∈ s) : v (c₀ i) < 1 := by
     have h := hres1 z hz hz1 _ (sum_single_some_mem K s hc₀) (fun j ↦ by
-      rw [Finsupp.finsetSum_apply]
+      rw [sum_apply]
       refine v.map_sum_le fun i hi ↦ ?_
       rw [Finsupp.single_apply]
       split_ifs

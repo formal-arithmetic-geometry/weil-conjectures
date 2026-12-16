@@ -53,7 +53,7 @@ theorem subsingleton_h1Cotangent_of_finite_subfields
       have hx := congrArg (fun z => P.cotangentSpaceBasis.repr z i) x.property
       rw [← hg, Extension.cotangentComplex_mk] at hx
       rw [Generators.cotangentSpaceBasis_repr_one_tmul] at hx
-      simpa only [show P.val = _root_.id from rfl, map_zero, Finsupp.zero_apply] using hx
+      simpa only [show P.val = _root_.id from rfl, map_zero, zero_apply] using hx
     let E : IntermediateField k L := IntermediateField.adjoin k (g.val.vars : Set L)
     have hE : E.FG := IntermediateField.fg_adjoin_finset _
     obtain ⟨q, hq⟩ := MvPolynomial.exists_rename_eq_of_vars_subset_range g.val
@@ -89,19 +89,19 @@ theorem subsingleton_h1Cotangent_of_finite_subfields
         (⟨Extension.Cotangent.mk ⟨q, hqker⟩, hqc⟩ : H1Cotangent k E) 0)
     have hqsq : q ∈ Q.ker ^ 2 := (Extension.Cotangent.mk_eq_zero_iff _).mp hqm
     have hgsq : g.val ∈ P.ker ^ 2 := by
-      let f := MvPolynomial.rename (R := k) (Subtype.val : E → L)
+      let f := RingHomClass.toRingHom (MvPolynomial.rename (R := k) (Subtype.val : E → L))
       have hf : Ideal.map f Q.ker ≤ P.ker := by
         rw [Ideal.map_le_iff_le_comap]
         intro r hr
         rw [Ideal.mem_comap, Generators.ker_eq_ker_aeval_val, RingHom.mem_ker]
-        change MvPolynomial.aeval _root_.id (f r) = 0
+        change MvPolynomial.aeval _root_.id (MvPolynomial.rename (Subtype.val : E → L) r) = 0
         rw [← heval]
         have hr0 := Generators.aeval_val_eq_zero (P := Q) hr
         change MvPolynomial.aeval _root_.id r = 0 at hr0
         rw [hr0, map_zero]
       have hs := Ideal.mem_map_of_mem f hqsq
       rw [Ideal.map_pow] at hs
-      have hs' := (pow_le_pow_left' hf 2) hs
+      have hs' := (pow_le_pow_left hf 2) hs
       simpa [f, hq] using hs'
     apply Subtype.ext
     rw [← hg]

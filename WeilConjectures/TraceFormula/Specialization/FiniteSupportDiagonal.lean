@@ -5,8 +5,9 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.Specialization.PointsSupport
+public import WeilConjectures.AlgebraicGeometry.OverFibreSquare
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.Proper
+public import WeilConjectures.TraceFormula.Specialization.PointsSupport
 
 /-!
 
@@ -156,42 +157,11 @@ section Diagonal
 
 variable {Z B : Over (Spec (.of k))} (f : Z ⟶ B)
 
-/-- The fibre product `Z ×_B Z` of a morphism `f : Z ⟶ B`, as a scheme over `s`. -/
-noncomputable abbrev fibreSquare : Over (Spec (.of k)) :=
-  Over.mk (pullback.fst f.left f.left ≫ Z.hom)
-
-/-- The first projection `Z ×_B Z ⟶ Z`. -/
-noncomputable abbrev fibreSquareFst : fibreSquare f ⟶ Z :=
-  Over.homMk (pullback.fst f.left f.left)
-
-/-- The second projection `Z ×_B Z ⟶ Z`. -/
-noncomputable abbrev fibreSquareSnd : fibreSquare f ⟶ Z :=
-  Over.homMk (pullback.snd f.left f.left) (by
-    simp only [Over.mk_left, Over.mk_hom, ← Over.w f, pullback.condition_assoc])
-
-/-- The diagonal `Z ⟶ Z ×_B Z`. -/
-noncomputable abbrev fibreSquareDiagonal : Z ⟶ fibreSquare f :=
-  Over.homMk (pullback.diagonal f.left) (by simp)
-
-instance [IsFinite f.left] [LocallyOfFiniteType Z.hom] :
-    LocallyOfFiniteType (fibreSquare f).hom :=
-  inferInstanceAs (LocallyOfFiniteType (pullback.fst f.left f.left ≫ Z.hom))
-
 instance [IsFinite f.left] [QuasiCompact Z.hom] : QuasiCompact (fibreSquare f).hom :=
   inferInstanceAs (QuasiCompact (pullback.fst f.left f.left ≫ Z.hom))
 
-instance [IsFinite f.left] [IsSeparated Z.hom] : IsSeparated (fibreSquare f).hom :=
-  inferInstanceAs (IsSeparated (pullback.fst f.left f.left ≫ Z.hom))
-
 instance [IsFinite f.left] : IsFinite (fibreSquareFst f).left :=
   inferInstanceAs (IsFinite (pullback.fst f.left f.left))
-
-omit [Fact (ringChar k).Prime] in
-/-- The fibre square of `f` is cartesian. -/
-lemma isPullback_fibreSquare :
-    IsPullback (fibreSquareSnd f) (fibreSquareFst f) f f :=
-  IsPullback.of_map (Over.forget _) (by ext1; exact pullback.condition.symm)
-    (IsPullback.of_hasPullback f.left f.left).flip
 
 variable [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom]
   [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] [IsSeparated B.hom] [IsFinite f.left]

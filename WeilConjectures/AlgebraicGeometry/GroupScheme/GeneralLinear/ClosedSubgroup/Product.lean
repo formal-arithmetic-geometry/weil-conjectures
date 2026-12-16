@@ -356,7 +356,7 @@ theorem exists_mul_eq_of_commutator_mem {I J : Ideal (CoordinateRing n k)} [I.Is
   set Y := Set.range (PrimeSpectrum.comap (φ : CoordinateRing n k →+* B))
   have hcomap (χ : B →ₐ[k] k) {x : GL n k} (hx : χ.comp φ = evalAlgHom x) :
       PrimeSpectrum.comap (φ : CoordinateRing n k →+* B)
-        ⟨RingHom.ker χ, RingHom.ker_isPrime _⟩ = toPrimeSpectrum x := by
+        ⟨RingHom.ker (χ : B →+* k), RingHom.ker_isPrime _⟩ = toPrimeSpectrum x := by
     ext a
     simp only [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap, RingHom.mem_ker, toPrimeSpectrum]
     rw [← hx]
@@ -388,7 +388,8 @@ theorem exists_mul_eq_of_commutator_mem {I J : Ideal (CoordinateRing n k)} [I.Is
     have := (PrimeSpectrum.isClosed_singleton_iff_isMaximal q).1 hq
     obtain ⟨χ, hχq⟩ := exists_algHom_ker_eq_of_isMaximal k B q.asIdeal
     obtain ⟨t, ht, h, hh, hth⟩ := exists_comp_evalAlgHom_mul_eq T H χ
-    obtain rfl : q = ⟨RingHom.ker χ, RingHom.ker_isPrime _⟩ := PrimeSpectrum.ext hχq.symm
+    obtain rfl : q = ⟨RingHom.ker (χ : B →+* k), RingHom.ker_isPrime _⟩ :=
+      PrimeSpectrum.ext hχq.symm
     exact ⟨t * h, ⟨t, ht, h, hh, rfl⟩, (hcomap χ hth).symm⟩
   have hYc : IsConstructible Y := by
     change IsConstructible (Set.range _)

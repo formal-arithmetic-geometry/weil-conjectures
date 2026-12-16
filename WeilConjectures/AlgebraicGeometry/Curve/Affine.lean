@@ -351,7 +351,7 @@ theorem exists_addEquiv_pic_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve 
     rw [show D - (D - DS - Finsupp.single P₀.val b) = DS + Finsupp.single P₀.val b by abel] at hP
     by_cases h₀ : P = P₀.val
     · exact P₀.property (h₀ ▸ hPr)
-    · rw [Finsupp.add_apply, Finsupp.single_eq_of_ne h₀, add_zero] at hP
+    · rw [add_apply, Finsupp.single_eq_of_ne h₀, add_zero] at hP
       obtain ⟨Q, -, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support (f := Subtype.val)
         (s := a) (Finsupp.mem_support_iff.mpr hP))
       exact Q.property hPr

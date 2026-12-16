@@ -123,7 +123,7 @@ theorem isGRing_quotient {R : Type u} [CommRing R] (hR : IsGRing R) (I : Ideal R
   refine ⟨inferInstance, ?_⟩
   intro pbar _
   let p := pbar.comap (Ideal.Quotient.mk I)
-  have : p.IsPrime := Ideal.comap_isPrime (Ideal.Quotient.mk I) pbar
+  have : p.IsPrime := Ideal.comap_isPrime pbar (Ideal.Quotient.mk I)
   let φ := Localization.localRingHom p pbar (Ideal.Quotient.mk I) rfl
   have hφ : Function.Surjective φ :=
     RingHom.surjective_localRingHom_of_surjective

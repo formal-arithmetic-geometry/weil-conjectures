@@ -57,7 +57,7 @@ private theorem smoothAt_of_regular_tensor
   have hfg : (⊤ : IntermediateField k K).FG := IntermediateField.fg_top k K
   let ε : TensorProduct k K A →ₐ[K] K :=
     AlgHom.liftEquiv k K A K (IsScalarTower.toAlgHom k A K)
-  let q : PrimeSpectrum (TensorProduct k K A) := ⟨RingHom.ker ε, RingHom.ker_isPrime ε⟩
+  let q : PrimeSpectrum (TensorProduct k K A) := ⟨RingHom.ker ε.toRingHom, RingHom.ker_isPrime _⟩
   have : q.asIdeal.IsPrime := q.isPrime
   let τ : q.asIdeal.ResidueField →ₐ[K] K :=
     Ideal.ResidueField.liftₐ q.asIdeal ε le_rfl (by

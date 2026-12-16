@@ -557,10 +557,10 @@ lemma supportedEquivFinsupp_monomialCechComplex_d (p : ℕ)
           (c (τ ∘ i.succAbove))).mapDomain
           (Set.inclusion (laurentExponents_mono (Set.range_comp_subset_range _ _) m)) := by
   ext e
-  rw [supportedEquivFinsupp_apply, Finsupp.finsetSum_apply]
+  rw [supportedEquivFinsupp_apply, sum_apply]
   have h := ProjectiveSpace.monomialCechComplex_d_apply p c τ e.val
   refine h.trans (Finset.sum_congr rfl fun i _ ↦ ?_)
-  rw [Finsupp.smul_apply]
+  rw [_root_.smul_apply]
   congr 1
   by_cases he : e.val ∈ laurentExponents (Set.range (τ ∘ i.succAbove)) m
   · rw [show e = Set.inclusion (laurentExponents_mono (Set.range_comp_subset_range _ _) m)

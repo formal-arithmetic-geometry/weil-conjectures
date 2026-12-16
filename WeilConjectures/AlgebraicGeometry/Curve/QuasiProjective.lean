@@ -166,7 +166,7 @@ lemma exists_aeval_eq_one_of_map_eq_top {B K : Type*} [CommRing B] [CommRing K] 
   obtain ⟨q, hq, hq1⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp (h ▸ Submodule.mem_top :
     (1 : S) ∈ Ideal.map (φ : B[X] →+* S) (Ideal.map C I))
   refine ⟨q, fun i ↦ Ideal.mem_map_C_iff.mp hq i, ?_⟩
-  rw [← hφ, hq1]
+  rw [← hφ, show φ q = 1 from hq1]
   rfl
 
 namespace AlgebraicGeometry

@@ -97,7 +97,7 @@ private theorem smallPushforward_equivalence (X : Scheme.{u})
         ((e.functor.sheafPushforwardContinuous RingCat.{u + 1}
           (Scheme.coefficientProEtaleModelTopology.{u, u} X)
           (Scheme.ProEt.topology X)).obj B) from 𝟙 _)
-    (by ext V; simp [e, AsSmall.equiv]; rfl)
+    (by ext V; simp [e, AsSmall.equiv])
     (by
       ext V x
       change B.obj.map (𝟙 _) x = x
@@ -117,12 +117,12 @@ private theorem scalarRestriction_equivalence
     (S := S) (R := R) e c.hom c.inv
     (by
       ext V x
-      dsimp [e, CategoryTheory.Equivalence.refl]
+      change R.obj.map (𝟙 V) x = _
       rw [R.obj.map_id]
       exact congrArg (fun f ↦ f.hom.app V x) c.inv_hom_id.symm)
     (by
       ext V x
-      dsimp [e, CategoryTheory.Equivalence.refl]
+      change S.obj.map (𝟙 V) _ = _
       rw [S.obj.map_id]
       exact congrArg (fun f ↦ f.hom.app V x) c.hom_inv_id)
   exact E.isEquivalence_functor

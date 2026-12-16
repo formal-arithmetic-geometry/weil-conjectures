@@ -137,8 +137,6 @@ theorem dvr_galois_root_factor_uniformizer
       ((algebraMap S (Localization.AtPrime Q)).comp (algebraMap A S)) =
         IsLocalRing.maximalIdeal A
     rw [← Ideal.comap_comap]
-    change ((IsLocalRing.maximalIdeal (Localization.AtPrime Q)).comap
-      (algebraMap S (Localization.AtPrime Q))).comap (algebraMap A S) = _
     have hloc : (IsLocalRing.maximalIdeal (Localization.AtPrime Q)).comap
         (algebraMap S (Localization.AtPrime Q)) = Q :=
       Localization.AtPrime.under_maximalIdeal

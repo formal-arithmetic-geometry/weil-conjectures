@@ -78,7 +78,7 @@ private theorem exists_conormal_matrix
     simp only [KaehlerDifferential.mvPolynomialBasis_repr_apply, Algebra.smul_def,
       mul_one]
     simp only [map_sum, map_smul, Module.Basis.repr_self]
-    simp [Finsupp.single_apply, eq_comm]
+    simp [Finsupp.single_apply]
     rfl
   have he := congrArg (fun z ↦ b.repr (q z) k)
     (DFunLike.congr_fun hl (K.toCotangent x))
@@ -86,8 +86,8 @@ private theorem exists_conormal_matrix
     (KaehlerDifferential.D R (MvPolynomial (Fin n) R) (f j)))) k =
     b.repr (q (K.toCotangent x)) k at he
   rw [hd, hq] at he
-  simpa [a, map_sum, map_smul, Finsupp.smul_apply, smul_eq_mul,
-    Module.Basis.repr_self, Finsupp.single_apply] using he
+  simpa [a, map_sum, map_smul, smul_eq_mul,
+    Module.Basis.repr_self, Finsupp.single_apply, eq_comm] using he
 
 /-- For a smooth polynomial quotient `C = R[x]/(f)` whose equation classes form a basis of the
 conormal module, adjoining one variable per equation admits a localization `C[y]_g`, with `g` of

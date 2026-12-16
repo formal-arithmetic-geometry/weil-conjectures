@@ -234,7 +234,7 @@ theorem exists_coherent_idealPower_stable_annihilator
     intro b hb
     apply (haff n B s).mp hs b
     have hp : I.ideal B ^ m ≤ I.ideal B ^ n :=
-      pow_le_pow_right_of_le_one' (by rw [Ideal.one_eq_top]; exact le_top) hnm
+      pow_le_pow_right_of_le_one (by rw [Ideal.one_eq_top]; exact le_top) hnm
     exact hp hb
   have hGqc (n : ℕ) : (G n : X.Modules).IsQuasicoherent := by
     have := hqc n

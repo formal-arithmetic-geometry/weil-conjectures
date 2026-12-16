@@ -88,7 +88,7 @@ theorem completeLocalNonzeroFibreCharZero_reduction
   let q₀ := q.comap (algebraMap (Polynomial A₀) (Polynomial A))
   let r₀ := r.comap (algebraMap (Polynomial A₀) (Polynomial A))
   have : q₀.IsMaximal := Ideal.isMaximal_under_of_isIntegral_of_isMaximal q
-  have : r₀.IsPrime := Ideal.comap_isPrime _ r
+  have : r₀.IsPrime := Ideal.comap_isPrime r _
   have hc : (algebraMap (Polynomial A₀) (Polynomial A)).comp
       (Polynomial.C : A₀ →+* Polynomial A₀) =
       (Polynomial.C : A →+* Polynomial A).comp A₀.subtype := by

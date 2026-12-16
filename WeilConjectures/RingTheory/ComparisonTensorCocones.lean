@@ -222,7 +222,7 @@ theorem exists_comparison_tensor_cocones
       have hd := DFunLike.congr_fun he (μs j b)
       have hm := DFunLike.congr_fun (hμs j) b
       simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+        AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
         Algebra.TensorProduct.includeLeftRingHom_apply] at hc hb hd hm
       change cLim ((cE.ι.app j).hom ((α.app j).hom
         ((d j).symm (b ⊗ₜ[P] 1)))) = ζ (μs j b ⊗ₜ[P] 1)

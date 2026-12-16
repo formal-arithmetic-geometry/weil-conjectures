@@ -38,7 +38,7 @@ private theorem rees_coeff_mem {f : R[T;T⁻¹]} (hf : f ∈ I.extendedReesAlgeb
     · intro k
       by_cases hk : k = 1
       · subst k; simp
-      · simp [T_apply, Ne.symm hk]
+      · simp [T_apply, hk]
     · intro k
       change (C a * T (-1)).coeff k ∈ _
       rw [← single_eq_C_mul_T]
@@ -217,7 +217,7 @@ private theorem reesGradedMap_injective : Function.Injective (reesGradedMap I) :
             ∑ m ∈ x.support, C (a m).val * T (-(m : ℤ)) := by
           exact map_sum I.extendedReesAlgebra.val.toRingHom _ _
         rw [hsum]
-        simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+        simp only [AddMonoidAlgebra.coeff_sum, sum_apply,
           ← single_eq_C_mul_T, AddMonoidAlgebra.coeff_single]
         rw [Finset.sum_eq_single n]
         · exact Finsupp.single_eq_same

@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.AB
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Comparison
 
 /-!
@@ -17,6 +18,15 @@ degree zero back to `S` placed in degree zero
 `ν^*` of the exact functor `ν^*` commutes with `singleFunctor`, and the unit `M ⟶ Rν_* ν^* M` of
 the derived comparison adjunction is invertible on bounded below complexes
 (`AlgebraicGeometry.ProEtale.isIso_derivedComparisonAdjunction_unit_app`).
+
+## Implementation details
+
+The derived categories of sheaves of `Λ`-modules are built here on the instance
+`ModuleCat.isGrothendieckAbelian_of_commRing`
+(`WeilConjectures.Mathlib.Algebra.Category.ModuleCat.AB`), as in the files where
+`Rν_* ν^* S ≅ S` is composed with the restriction of scalars and the finite-coefficient
+comparison: comparing derived categories built on different instances makes the kernel unfold
+the derived functors.
 -/
 
 @[expose] public section
@@ -29,10 +39,7 @@ open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry.ProEtale
 
-/-- `Rν_* ν^* S ≅ S` for an étale sheaf `S` placed in degree zero: `ν^*` of `S` placed in degree
-zero is `ν^* S` placed in degree zero (`Functor.mapDerivedCategorySingleFunctor`), and the unit
-`M ⟶ Rν_* ν^* M` of the comparison adjunction is invertible on the bounded below `M = S[0]`
-(`isIso_derivedComparisonAdjunction_unit_app`). -/
+/-- `Rν_* ν^* S ≅ S` for an étale sheaf `S` placed in degree zero. -/
 noncomputable def rightDerivedComparisonLowerStarSingleFunctorIso (Λ : Type (u + 1))
     [CommRing Λ] (X : Scheme.{u}) (S : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
     (R(ν_*(X)[ModuleCat.{u + 1} Λ])).obj

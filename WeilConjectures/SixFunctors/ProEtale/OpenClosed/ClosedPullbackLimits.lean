@@ -80,9 +80,12 @@ lemma closedLiftSpecPullbackIso_hom_fst :
   congr 1
   ext x
   simp only [closedLiftTensorEquiv, CommRingCat.hom_comp, CommRingCat.hom_ofHom,
-    RingHom.coe_comp, Function.comp_apply, RingEquiv.coe_toRingHom, RingEquiv.trans_apply,
-    AlgEquiv.coe_toRingEquiv, RingEquiv.ofBijective_apply]
-  erw [Algebra.TensorProduct.quotIdealMapEquivTensorQuot_symm_tmul, one_smul]
+    RingHom.coe_comp, Function.comp_apply]
+  change RingEquiv.ofBijective _ (Algebra.ClosedLift.bijective_reduction A S I)
+    ((Algebra.TensorProduct.quotIdealMapEquivTensorQuot (Algebra.ClosedLift A S) I).symm
+      (x ⊗ₜ[A] 1)) = _
+  rw [← Algebra.TensorProduct.quotIdealMapEquivTensorQuot_mk, AlgEquiv.symm_apply_apply,
+    RingEquiv.ofBijective_apply]
   rfl
 
 /-- The second projection of `closedLiftSpecPullbackIso` is the structure morphism

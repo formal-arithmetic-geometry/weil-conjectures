@@ -233,9 +233,9 @@ theorem exists_continuous_extension_of_isBoundedOn_of_finiteIndex {W N P : Type*
     rw [LinearEquiv.mem_ker_quotientIdealSmulTopHom]
     refine ⟨fun h a b ↦ ?_, fun h ↦ bL.sub_mem_of_forall_basis (ρL w).toLinearMap fun a ↦ ?_⟩
     · have := (bL.mem_ideal_smul_top_iff _ _).1 (h (bL a)) b
-      simpa only [map_sub, Finsupp.coe_sub, Pi.sub_apply, Basis.equivFun_apply] using this
+      simpa only [map_sub, FunLike.coe_sub, Pi.sub_apply, Basis.equivFun_apply] using this
     · refine (bL.mem_ideal_smul_top_iff _ _).2 fun b ↦ ?_
-      simpa only [map_sub, Finsupp.coe_sub, Pi.sub_apply, Basis.equivFun_apply,
+      simpa only [map_sub, FunLike.coe_sub, Pi.sub_apply, Basis.equivFun_apply,
         LinearEquiv.coe_toLinearMap] using h a b
   have hHopen (n : ℕ) : IsOpen (ι ⁻¹' (H n : Set W)) := by
     have : ι ⁻¹' (H n : Set W) = ⋂ a, ⋂ b, (fun g ↦ bL.equivFun (ρL (ι g) (bL a)) b -
@@ -263,7 +263,7 @@ theorem exists_continuous_extension_of_isBoundedOn_of_finiteIndex {W N P : Type*
     have h₁ := (bL.mem_ideal_smul_top_iff _ _).1 (hw (ρL w₁ (bL a))) b
     rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right] at h₁
     have h₂ := (PadicInt.norm_le_pow_iff_mem_span_pow _ n).2 h₁
-    rw [map_sub, Finsupp.coe_sub, Pi.sub_apply, zpow_neg, zpow_natCast, ← inv_pow] at h₂
+    rw [map_sub, FunLike.coe_sub, Pi.sub_apply, zpow_neg, zpow_natCast, ← inv_pow] at h₂
     rw [dist_eq_norm, norm_sub_rev]
     simpa only [f, Basis.equivFun_apply] using h₂
   -- the representation of `P`

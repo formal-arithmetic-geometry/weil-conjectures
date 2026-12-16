@@ -92,7 +92,7 @@ theorem exists_isIdempotentElem_span_range_sub [EssFiniteType R S] [FormallyUnra
   let F := Algebra.TensorProduct.lift f g fun _ _ ↦ Commute.all _ _
   refine ⟨F e, he.map F, ?_⟩
   have h := map_lift_kaehlerDifferentialIdeal f g
-  rw [hsp, Ideal.map_span, Set.image_singleton] at h
+  rw [hsp, Ideal.map_span, Set.image_singleton, RingHom.coe_coe] at h
   rw [h]
   refine le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_) <;> rintro _ ⟨s, rfl⟩
   · simpa using (Ideal.neg_mem_iff _).2 (Ideal.subset_span ⟨s, rfl⟩ :

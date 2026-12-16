@@ -112,7 +112,7 @@ theorem exists_polynomial_regular_local_comparison
   classical
   have : IsNoetherianRing R := hR.1
   let p := Q.comap (Polynomial.C : R →+* Polynomial R)
-  have : p.IsPrime := Ideal.comap_isPrime _ Q
+  have : p.IsPrime := Ideal.comap_isPrime Q _
   let A := Localization.AtPrime p
   let S := AdicCompletion (IsLocalRing.maximalIdeal A) A
   have : IsNoetherianRing A := inferInstance

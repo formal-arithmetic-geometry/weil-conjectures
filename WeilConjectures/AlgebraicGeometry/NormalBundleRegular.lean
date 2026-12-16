@@ -256,7 +256,7 @@ lemma exists_normalConeCoord_relation {W₁ W₂ W : X.AffineZariskiSite} (h₁ 
   have hW : i.ker.siteIdeal W = Ideal.span (Set.range (res₁ ∘ a₁)) :=
     calc i.ker.siteIdeal W = (i.ker.siteIdeal W₁).map res₁ := (i.ker.map_siteIdeal h₁.op).symm
       _ = (Ideal.span (Set.range a₁)).map res₁ := by rw [hs₁]
-      _ = _ := by rw [Ideal.map_span, Set.range_comp]; rfl
+      _ = _ := by rw [Ideal.map_span, Set.range_comp]
   have hmem : res₂ (a₂ k) ∈ i.ker.siteIdeal W := by
     rw [← i.ker.map_siteIdeal h₂.op]
     exact Ideal.mem_map_of_mem _ (hs₂ ▸ Ideal.subset_span ⟨k, rfl⟩)

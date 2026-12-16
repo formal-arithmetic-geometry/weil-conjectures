@@ -74,19 +74,19 @@ its contraction `J₀` to `L ⊗[k] R`. Then `(K ⊗[k] R) ⧸ J ≅ Ω ⊗[L] (
 theorem exists_ringEquiv_quotient_tensorProduct {k K R Ω : Type*} [Field k] [Field K]
     [Algebra k K] [CommRing R] [Algebra k R] {L : IntermediateField k K} [Field Ω] [Algebra L Ω]
     [Algebra k Ω] [IsScalarTower k L Ω] (θ : K ≃ₐ[L] Ω) (J : Ideal (K ⊗[k] R))
-    (hJ : (J.comap (Algebra.TensorProduct.map L.val (AlgHom.id k R))).map
-      (Algebra.TensorProduct.map L.val (AlgHom.id k R)) = J) :
+    (hJ : (J.comap (Algebra.TensorProduct.map L.val (AlgHom.id k R) : L ⊗[k] R →+* K ⊗[k] R)).map
+      (Algebra.TensorProduct.map L.val (AlgHom.id k R) : L ⊗[k] R →+* K ⊗[k] R) = J) :
     ∃ τ : (K ⊗[k] R) ⧸ J ≃+* Ω ⊗[L] ((L ⊗[k] R) ⧸
-        J.comap (Algebra.TensorProduct.map L.val (AlgHom.id k R))),
+        J.comap (Algebra.TensorProduct.map L.val (AlgHom.id k R) : L ⊗[k] R →+* K ⊗[k] R)),
       ∀ a r, τ (Ideal.Quotient.mk J (a ⊗ₜ r)) = θ a ⊗ₜ Ideal.Quotient.mk _ (1 ⊗ₜ r) := by
   let ι := Algebra.TensorProduct.map L.val (AlgHom.id k R)
-  let J₀ := J.comap ι
+  let J₀ := J.comap (ι : L ⊗[k] R →+* K ⊗[k] R)
   let Ψ : K ⊗[k] R ≃+* Ω ⊗[L] (L ⊗[k] R) :=
     (Algebra.TensorProduct.congr (θ.restrictScalars k) AlgEquiv.refl).toRingEquiv.trans
       (Algebra.TensorProduct.cancelBaseChange k L L Ω R).symm.toRingEquiv
   have hΨ (a : K) (r : R) : Ψ (a ⊗ₜ r) = θ a ⊗ₜ (1 ⊗ₜ r) := by
     simp [Ψ]
-  have hΨι : (Ψ : K ⊗[k] R →+* _).comp (ι : L ⊗[k] R →+* K ⊗[k] R) =
+  have hΨι : (Ψ : K ⊗[k] R →+* Ω ⊗[L] (L ⊗[k] R)).comp (ι : L ⊗[k] R →+* K ⊗[k] R) =
       (Algebra.TensorProduct.includeRight : L ⊗[k] R →ₐ[L] Ω ⊗[L] (L ⊗[k] R)).toRingHom := by
     refine RingHom.ext fun x ↦ ?_
     induction x using TensorProduct.inductionOn with
@@ -97,10 +97,10 @@ theorem exists_ringEquiv_quotient_tensorProduct {k K R Ω : Type*} [Field k] [Fi
       rw [IntermediateField.coe_val, ← IntermediateField.algebraMap_apply, AlgEquiv.commutes,
         Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, TensorProduct.smul_tmul',
         smul_eq_mul, mul_one]
-    | add x y hx hy => simp only [map_add, hx, hy]
+    | add x y hx hy => simp only [RingHom.map_add, hx, hy]
   have hmap : J₀.map (Algebra.TensorProduct.includeRight :
-      L ⊗[k] R →ₐ[L] Ω ⊗[L] (L ⊗[k] R)) = J.map (Ψ : K ⊗[k] R →+* _) := by
-    rw [← hJ, ← Ideal.map_coe ι, Ideal.map_map, hΨι, AlgHom.toRingHom_eq_coe, Ideal.map_coe]
+      L ⊗[k] R →ₐ[L] Ω ⊗[L] (L ⊗[k] R)).toRingHom = J.map (Ψ : K ⊗[k] R →+* Ω ⊗[L] (L ⊗[k] R)) := by
+    rw [← hJ, Ideal.map_map, hΨι]
   let q := Ideal.quotientEquiv J _ Ψ hmap
   let t := Algebra.TensorProduct.tensorQuotientEquiv (R := L) L (L ⊗[k] R) Ω J₀
   refine ⟨q.trans t.symm.toRingEquiv, fun a r ↦ ?_⟩
@@ -262,13 +262,13 @@ theorem exists_finiteModel_of_isClosedImmersion {k₀ : Type u} [Field k₀] [Fi
     exact hle (hs ▸ Algebra.mem_top)
   -- the ideal `J₀` of `L ⊗[k₀] R` cutting out the model
   let ι := Algebra.TensorProduct.map L.val (AlgHom.id k₀ R)
-  have hJ₀ : (J.comap ι).map ι = J := by
+  have hJ₀ : (J.comap (ι : L ⊗[k₀] R →+* K ⊗[k₀] R)).map (ι : L ⊗[k₀] R →+* K ⊗[k₀] R) = J := by
     refine le_antisymm Ideal.map_comap_le ?_
     calc J = Ideal.span (G : Set (K ⊗[k₀] R)) := hG.symm
       _ ≤ _ := Ideal.span_le.mpr fun x hx ↦ ?_
     obtain ⟨y, rfl⟩ := hT x L (hTL x hx)
     exact Ideal.mem_map_of_mem _ (Ideal.mem_comap.mpr (hG ▸ Ideal.subset_span hx))
-  set J₀ := J.comap ι
+  set J₀ := J.comap (ι : L ⊗[k₀] R →+* K ⊗[k₀] R)
   let B := (L ⊗[k₀] R) ⧸ J₀
   -- Build the quotient's scalar structures directly, avoiding repeated searches for
   -- an action of the ambient field `K` through the intermediate-field instances.

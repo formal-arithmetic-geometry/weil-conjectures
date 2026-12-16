@@ -52,11 +52,12 @@ theorem exists_ne_zero_map_mem_of_isPrime [IsDomain A] [FormallySmooth k A] {M :
     intro h hh
     by_contra hne
     exact hcon h hne (Ideal.Quotient.eq_zero_iff_mem.mp (haeval h ▸ hh))
-  have hker : RingHom.ker (IsScalarTower.toAlgHom k A (MvPolynomial (Fin M) A ⧸ P)) =
+  have hker : RingHom.ker (IsScalarTower.toAlgHom k A (MvPolynomial (Fin M) A ⧸ P) :
+      A →+* MvPolynomial (Fin M) A ⧸ P) =
       P.comap C := by
     ext a
     simp only [RingHom.mem_ker, Ideal.mem_comap]
-    rw [IsScalarTower.coe_toAlgHom', ← Ideal.Quotient.mk_algebraMap,
+    rw [AlgHom.coe_toRingHom, IsScalarTower.coe_toAlgHom', ← Ideal.Quotient.mk_algebraMap,
       Ideal.Quotient.eq_zero_iff_mem, MvPolynomial.algebraMap_eq]
   obtain ⟨n, _, _, I, J, hdet, htr⟩ :=
     exists_det_derivationJet_notMem_of_isPrime v S hS hgen hvS hcot hS0 (P.comap C)

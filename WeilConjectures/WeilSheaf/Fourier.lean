@@ -292,7 +292,7 @@ instance affineLine.etale_geometricArtinSchreierMap :
   let := Fintype.ofFinite k₀
   refine Scheme.Hom.geometricFiberMap_of_isStableUnderBaseChange (P := @Etale) _ _ ?_
   exact AffineSpace.etale_artinSchreierMap PUnit _ (by
-    rw [← map_natCast (Scheme.ΓSpecIso (.of k₀)).inv.hom, FiniteField.cast_card_eq_zero,
+    rw [← map_natCast (Scheme.ΓSpecIso (.of k₀)).inv.hom, Nat.cast_card_eq_zero,
       map_zero])
 
 /-- The geometric Artin–Schreier map is surjective, as a base change of `AS`

@@ -111,6 +111,8 @@ theorem popescu_zero_base_chart_polynomial (R : Type a) (Cbar : Type c)
       | .inl j => d.equation (.inl j)
       | .inr l => d.equation (.inr (k, l))))
   let Dk := ULift.{c} (d.polynomial ⧸ J)
+  let : CommRing Dk := ULift.commRing
+  let : CommRing d.liftingAlgebra := ULift.commRing
   have hJ : J ≤ d.definingIdeal := by
     apply Ideal.span_le.mpr
     rintro _ ⟨i, rfl⟩
@@ -156,11 +158,12 @@ theorem popescu_zero_base_chart_polynomial (R : Type a) (Cbar : Type c)
     | inr kl =>
       exact d.zero_base_chart_relations R Cbar π hd B hπ k kl.1 kl.2
   have hker : ∀ x, f x = 0 → algebraMap A (Localization.Away t) x = 0 := by
-    have hmap : RingHom.ker f =
-        (RingHom.ker φ).map
-          (Algebra.TensorProduct.includeRight (R := R) (A := B)) := by
+    have hmap : RingHom.ker (f : A →+* B ⊗[R] d.liftingAlgebra) =
+        (RingHom.ker (φ : Dk →+* d.liftingAlgebra)).map
+          (Algebra.TensorProduct.includeRightRingHom (R := R) (A := B)) := by
       exact Algebra.TensorProduct.lTensor_ker (A := B) φ hchartSurj
-    have hle : RingHom.ker f ≤ RingHom.ker (algebraMap A (Localization.Away t)) := by
+    have hle : RingHom.ker (f : A →+* B ⊗[R] d.liftingAlgebra) ≤
+        RingHom.ker (algebraMap A (Localization.Away t)) := by
       rw [hmap, Ideal.map_le_iff_le_comap]
       rintro ⟨q⟩ hq
       obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective q

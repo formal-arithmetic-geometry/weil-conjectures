@@ -45,7 +45,7 @@ private theorem regular_fibre_baseChange
     [Algebra.EssFiniteType R R'] (hf : (algebraMap R S).IsRegular)
     (q : Ideal R') [q.IsPrime] : IsRegularRing (q.Fiber (TensorProduct R R' S)) := by
   let p := q.comap (algebraMap R R')
-  have : p.IsPrime := Ideal.comap_isPrime _ q
+  have : p.IsPrime := Ideal.comap_isPrime q _
   have : q.LiesOver p := ⟨rfl⟩
   let := Localization.AtPrime.algebraOfLiesOver p q
   have : Algebra.EssFiniteType p.ResidueField q.ResidueField := inferInstance

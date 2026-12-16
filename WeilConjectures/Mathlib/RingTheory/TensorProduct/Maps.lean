@@ -173,10 +173,12 @@ variable {K R S : Type*} [Field K] [CommRing R] [CommRing S] [Algebra K R] [Alge
 /-- If `f : R → K` and `g : S → K` are `K`-points with nilpotent ideals, then every element of
 `R ⊗[K] S` killed by the tensor product point `f ⊗ g` is nilpotent. -/
 theorem isNilpotent_of_productMap_eq_zero {f : R →ₐ[K] K} {g : S →ₐ[K] K}
-    (hf : IsNilpotent (RingHom.ker f)) (hg : IsNilpotent (RingHom.ker g)) {t : R ⊗[K] S}
+    (hf : IsNilpotent (RingHom.ker (f : R →+* K)))
+    (hg : IsNilpotent (RingHom.ker (g : S →+* K))) {t : R ⊗[K] S}
     (ht : productMap f g t = 0) : IsNilpotent t := by
-  set I₁ := (RingHom.ker f).map (includeLeft : R →ₐ[K] R ⊗[K] S)
-  set I₂ := (RingHom.ker g).map (includeRight : S →ₐ[K] R ⊗[K] S)
+  set I₁ := (RingHom.ker (f : R →+* K)).map (includeLeftRingHom : R →+* R ⊗[K] S)
+  set I₂ := (RingHom.ker (g : S →+* K)).map
+    ((includeRight : S →ₐ[K] R ⊗[K] S) : S →+* R ⊗[K] S)
   have key (t : R ⊗[K] S) : t - algebraMap K _ (productMap f g t) ∈ I₁ ⊔ I₂ := by
     induction t using TensorProduct.inductionOn with
     | add x y hx hy =>

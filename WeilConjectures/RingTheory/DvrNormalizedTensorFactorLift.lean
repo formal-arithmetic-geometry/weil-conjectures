@@ -143,8 +143,8 @@ private theorem tensor_factor_baseChange_embedding
     · intro e a
       exact Algebra.TensorProduct.lift_tmul
         (IsScalarTower.toAlgHom B E G) (IsScalarTower.toAlgHom B A₁ G) _ e a
-  let P₁ := RingHom.ker phi
-  have hP₁ : P₁.IsMaximal := RingHom.ker_isMaximal_of_surjective phi hphi
+  let P₁ := RingHom.ker phi.toRingHom
+  have hP₁ : P₁.IsMaximal := RingHom.ker_isMaximal_of_surjective phi.toRingHom hphi
   refine ⟨P₁, hP₁, ?_⟩
   let := hP₁
   let F₁ := (E ⊗[B] A₁) ⧸ P₁

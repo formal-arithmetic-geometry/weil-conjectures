@@ -98,7 +98,7 @@ theorem exists_linearEquiv_range_comp_nsmul [Module.Finite Λ L] {ℓ : ℕ} (h�
         rw [Submodule.coe_smul, ← hy, ← Nat.cast_pow, Nat.cast_smul_eq_nsmul, smul_smul,
           ← pow_add]
       funext i
-      rw [Pi.zero_apply, hφx, Submodule.Quotient.mk_eq_zero, hx, map_smul, Finsupp.smul_apply,
+      rw [Pi.zero_apply, hφx, Submodule.Quotient.mk_eq_zero, hx, map_smul, smul_apply,
         smul_eq_mul, Ideal.mem_span_singleton]
       exact dvd_mul_right _ _
     · intro hx

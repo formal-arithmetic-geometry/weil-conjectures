@@ -61,10 +61,12 @@ theorem tensor_quotient_span_one_sub (he : IsIdempotentElem e) :
   refine IsLocalization.away_of_isIdempotentElem (he.map _) ?_ ?_
   · rw [RingHom.algebraMap_toAlgebra]
     change RingHom.ker (Algebra.TensorProduct.map (AlgHom.id S A)
-      (Ideal.Quotient.mkₐ S (Ideal.span {1 - e}))) = _
+      (Ideal.Quotient.mkₐ S (Ideal.span {1 - e})) : A ⊗[S] R →+*
+        A ⊗[S] (R ⧸ Ideal.span {1 - e})) = _
     rw [Algebra.TensorProduct.lTensor_ker _ (Ideal.Quotient.mkₐ_surjective S _)]
     change Ideal.map _ (RingHom.ker (Ideal.Quotient.mk (Ideal.span {1 - e}))) = _
     rw [Ideal.mk_ker, Ideal.map_span, Set.image_singleton, map_sub, map_one]
+    rfl
   · exact Algebra.TensorProduct.map_surjective _ _ Function.surjective_id
       (Ideal.Quotient.mkₐ_surjective S _)
 

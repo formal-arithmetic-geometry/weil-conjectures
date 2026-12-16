@@ -48,7 +48,7 @@ private theorem depth_le_of_ringEquiv {A : Type*} {B : Type*}
   · intro x hx
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
     rw [← IsLocalRing.map_ringEquiv_maximalIdeal e]
-    exact Ideal.mem_map_of_mem e (hmem a ha)
+    exact Ideal.mem_map_of_mem (e : A →+* B) (hmem a ha)
 
 private theorem depth_eq_of_ringEquiv {A : Type*} {B : Type*}
     [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B) :

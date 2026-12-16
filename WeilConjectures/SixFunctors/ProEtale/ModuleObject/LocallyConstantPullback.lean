@@ -83,7 +83,7 @@ lemma sum_const_mul_fiberCharFn [CompactSpace T] (c : LocallyConstant T V) (F : 
     ∑ v ∈ c.range_finite.toFinset, const T (F v) * fiberCharFn R c v = c.map F := by
   classical
   ext t
-  simp only [sum_apply, coe_mul, Pi.mul_apply, coe_const, Function.const_apply,
+  simp only [sum_apply, FunLike.coe_mul, Pi.mul_apply, coe_const, Function.const_apply,
     fiberCharFn_apply, mul_ite, mul_one, mul_zero, map_apply]
   rw [Finset.sum_ite_eq, ite_eq_left (c.range_finite.mem_toFinset.2 (Set.mem_range_self t))]
   rfl
@@ -94,7 +94,7 @@ lemma sum_fiberCharFn [CompactSpace T] (c : LocallyConstant T V) :
     ∑ v ∈ c.range_finite.toFinset, fiberCharFn R c v = 1 := by
   classical
   ext t
-  simp only [sum_apply, fiberCharFn_apply, coe_one, Pi.one_apply]
+  simp only [sum_apply, fiberCharFn_apply, FunLike.coe_one, Pi.one_apply]
   rw [Finset.sum_ite_eq, ite_eq_left (c.range_finite.mem_toFinset.2 (Set.mem_range_self t))]
 
 /-- A locally constant function which is equal to `r` on the fibre of `c` over `v` is `r` times
@@ -104,7 +104,7 @@ lemma fiberCharFn_mul_eq (c : LocallyConstant T V) (v : V) (a : LocallyConstant 
     fiberCharFn R c v * a = const T r * fiberCharFn R c v := by
   classical
   ext t
-  simp only [coe_mul, Pi.mul_apply, coe_const, Function.const_apply, fiberCharFn_apply]
+  simp only [FunLike.coe_mul, Pi.mul_apply, coe_const, Function.const_apply, fiberCharFn_apply]
   split_ifs with ht
   · rw [h t ht, one_mul, mul_one]
   · rw [zero_mul, mul_zero]
@@ -191,7 +191,7 @@ theorem mem_closure_comap_mul_comap [CompactSpace P] [CompactSpace X] [T2Space X
     refine AddSubmonoid.subset_closure ⟨(const Y (h q₀) * fiberCharFn R cY β,
       fiberCharFn R cX α), ?_⟩
     ext q
-    simp only [coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, coe_const,
+    simp only [FunLike.coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, coe_const,
       Function.const_apply, fiberCharFn_apply]
     split_ifs with h₁ h₂
     · rw [hconst q q₀ (h₂.trans hq₀X.symm) (h₁.trans hq₀Y.symm)]
@@ -199,7 +199,8 @@ theorem mem_closure_comap_mul_comap [CompactSpace P] [CompactSpace X] [T2Space X
     all_goals ring
   · convert AddSubmonoid.zero_mem _
     ext q
-    simp only [coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, coe_zero, Pi.zero_apply,
+    simp only [FunLike.coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, FunLike.coe_zero,
+      Pi.zero_apply,
       fiberCharFn_apply]
     split_ifs with h₁ h₂
     · exact absurd ⟨q, h₁, h₂⟩ hb
@@ -242,7 +243,7 @@ theorem sum_tmul_eq_zero [CompactSpace X] [CompactSpace Y] [CompactSpace Z] [T2S
       const Z (∑ p : s, β p * α p) • (fiberCharFn R cY β ⊗ₜ fiberCharFn R cX α) := by
     have hconst : const Z (∑ p : s, β p * α p) = ∑ p : s, const Z (β p) * const Z (α p) := by
       ext
-      simp [sum_apply]
+      simp
     rw [hz, Finset.mul_sum, hconst, Finset.sum_smul]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [Algebra.TensorProduct.tmul_mul_tmul,
@@ -261,7 +262,8 @@ theorem sum_tmul_eq_zero [CompactSpace X] [CompactSpace Y] [CompactSpace Z] [T2S
     obtain ⟨q, rfl, rfl⟩ := hP x y hxy
     have h0 : ∑ p : s, β p * α p = 0 := by
       have := congrArg (fun φ : LocallyConstant P R ↦ φ q) hs
-      simp only [sum_apply, coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, coe_zero,
+      simp only [sum_apply, FunLike.coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply,
+        FunLike.coe_zero,
         Pi.zero_apply] at this
       rw [← hx, ← hy]
       exact this
@@ -277,14 +279,15 @@ theorem sum_tmul_eq_zero [CompactSpace X] [CompactSpace Y] [CompactSpace Z] [T2S
     have hχ : charFn R hW • fiberCharFn R cX α = fiberCharFn R cX α := by
       rw [Algebra.smul_def, hf]
       ext x
-      simp only [coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply]
+      simp only [FunLike.coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply]
       by_cases hx : cX x = α
       · rw [charFn_apply_of_mem hW (hKW ⟨x, hx, rfl⟩), one_mul]
       · rw [fiberCharFn_apply_of_ne cX hx, mul_zero]
     have hψ : charFn R hW • fiberCharFn R cY β = 0 := by
       rw [Algebra.smul_def, hg]
       ext y
-      simp only [coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, coe_zero, Pi.zero_apply]
+      simp only [FunLike.coe_mul, coe_comap, Function.comp_apply, Pi.mul_apply, FunLike.coe_zero,
+        Pi.zero_apply]
       by_cases hy : cY y = β
       · rw [charFn_apply_of_notMem hW (fun hgy ↦ hWK hgy ⟨y, hy, rfl⟩), zero_mul]
       · rw [fiberCharFn_apply_of_ne cY hy, mul_zero]

@@ -135,7 +135,8 @@ private theorem symmetricPresentation
     let a := fun j ↦ SymmetricAlgebra.ι A M (π (Pi.single j 1))
     let ℓ := fun k : Fin m → A ↦ ∑ j, MvPolynomial.C (k j) * MvPolynomial.X j
     Function.Surjective (MvPolynomial.aeval (R := A) a) ∧
-      RingHom.ker (MvPolynomial.aeval (R := A) a) = Ideal.span (ℓ '' (K : Set _)) := by
+      RingHom.ker (MvPolynomial.aeval (R := A) a : _ →+* SymmetricAlgebra A M) =
+        Ideal.span (ℓ '' (K : Set _)) := by
   classical
   let b := Pi.basisFun A (Fin m)
   let e := SymmetricAlgebra.equivMvPolynomial b
@@ -165,7 +166,10 @@ private theorem symmetricPresentation
     congr 1
     funext k
     exact (hlin k).symm
-  rw [himage, ← Ideal.map_span, ← hK, ← hker]
+  rw [himage]
+  change RingHom.ker f.toRingHom =
+    Ideal.span ((e.toRingEquiv : _ →+* _) '' (SymmetricAlgebra.ι A (Fin m → A) '' (K : Set _)))
+  rw [← Ideal.map_span, ← hK, ← hker]
   change RingHom.ker f.toRingHom = Ideal.map (e.toRingEquiv : _ →+* _) (RingHom.ker φ.toRingHom)
   rw [Ideal.map_comap_of_equiv e.toRingEquiv]
   exact (RingHom.comap_ker φ.toRingHom e.symm.toAlgHom.toRingHom).symm
@@ -187,7 +191,8 @@ theorem cotangentComplex_symmetricAlgebra
     let ℓ : (Fin m → A) → MvPolynomial (Fin m) A := fun k =>
       ∑ j, MvPolynomial.C (k j) * MvPolynomial.X j
     (∃ hα : Function.Surjective (MvPolynomial.aeval (R := A) a),
-      RingHom.ker (MvPolynomial.aeval (R := A) a) = Ideal.span (ℓ '' (K : Set (Fin m → A))) ∧
+      RingHom.ker (MvPolynomial.aeval (R := A) a : _ →+* SymmetricAlgebra A M) =
+        Ideal.span (ℓ '' (K : Set (Fin m → A))) ∧
       let G := Generators.ofSurjective a hα
       ∃ lam : SymmetricAlgebra A M ⊗[A] K →ₗ[SymmetricAlgebra A M] G.toExtension.Cotangent,
         (∀ (c : SymmetricAlgebra A M) (k : K) (x : G.toExtension.ker),
@@ -218,9 +223,9 @@ theorem cotangentComplex_symmetricAlgebra
         ∑ j, MvPolynomial.C (k j) * MvPolynomial.X j := by
       simp [ℓ, Algebra.smul_def]
     have hmem (k : K) : ℓ k ∈ G.toExtension.ker := by
-      change ℓ k ∈ RingHom.ker (MvPolynomial.aeval (R := A) G.val)
+      change ℓ k ∈ RingHom.ker (MvPolynomial.aeval (R := A) G.val : _ →+* SymmetricAlgebra A M)
       change ℓ k ∈ RingHom.ker (MvPolynomial.aeval (R := A)
-        (fun j ↦ SymmetricAlgebra.ι A M (π (Pi.single j 1))))
+        (fun j ↦ SymmetricAlgebra.ι A M (π (Pi.single j 1))) : _ →+* SymmetricAlgebra A M)
       rw [hker, hℓ]
       exact Ideal.subset_span ⟨k, k.property, rfl⟩
     let l : K →ₗ[A] G.toExtension.ker :=
@@ -240,7 +245,7 @@ theorem cotangentComplex_symmetricAlgebra
       have hs : Ideal.span (Set.range (fun k : K ↦ ℓ k)) = G.toExtension.ker := by
         change Ideal.span (Set.range (fun k : K ↦ ℓ k)) =
           RingHom.ker (MvPolynomial.aeval (R := A)
-            (fun j ↦ SymmetricAlgebra.ι A M (π (Pi.single j 1))))
+            (fun j ↦ SymmetricAlgebra.ι A M (π (Pi.single j 1))) : _ →+* SymmetricAlgebra A M)
         rw [hker]
         congr 1
         ext z

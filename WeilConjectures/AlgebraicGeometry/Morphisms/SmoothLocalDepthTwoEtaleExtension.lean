@@ -53,7 +53,7 @@ private theorem depth_le_of_ringEquiv {A B : Type*}
   · intro x hx
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
     rw [← IsLocalRing.map_ringEquiv_maximalIdeal e]
-    exact Ideal.mem_map_of_mem e (hmem a ha)
+    exact Ideal.mem_map_of_mem (e : A →+* B) (hmem a ha)
 
 /-- A fibrewise dense open containing every nonclosed fibre admits finite etale extension. -/
 theorem exists_finite_etale_extension_of_local_depth_two

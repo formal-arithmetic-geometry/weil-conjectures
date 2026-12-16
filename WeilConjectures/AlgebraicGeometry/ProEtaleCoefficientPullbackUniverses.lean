@@ -138,8 +138,16 @@ theorem coefficientProEtaleModuleDirectImage_isRightAdjoint {X Y : Scheme.{t}} (
         coefficientProEtaleSiteModel.{t, r} Z ⥤ Z.ProEt).sheafPushforwardContinuous
           RingCat.{max r (t + 1)} (coefficientProEtaleModelTopology Z)
             (ProEt.topology Z)).obj (rings Z)) (𝟙 _) (𝟙 _)
-      (by ext : 2; exact (rings Z).obj.map_id _)
-      (by ext : 2; exact (rings Z).obj.map_id _)
+      (by
+        ext U x
+        dsimp [AsSmall.equiv, Functor.sheafPushforwardContinuousNatTrans,
+          PresheafOfModules.pushforwardIdHom, PresheafOfModules.pushforwardCompHom]
+        erw [(rings Z).obj.map_id]; rfl)
+      (by
+        ext U x
+        dsimp [AsSmall.equiv, Functor.sheafPushforwardContinuousNatTrans,
+          PresheafOfModules.pushforwardIdHom, PresheafOfModules.pushforwardCompHom]
+        erw [(rings Z).obj.map_id]; rfl)
   let smallPush := SheafOfModules.pushforward.{max r (t + 1)}
     (coefficientProEtaleModelRingMap f A)
   have : smallPush.IsRightAdjoint := by

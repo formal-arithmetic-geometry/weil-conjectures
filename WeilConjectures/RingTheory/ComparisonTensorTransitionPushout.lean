@@ -155,7 +155,7 @@ private theorem map_symm_apply_of_comp_eq {X X' Y Y' : Type*} [CommRing X] [Comm
     (h : dk.toRingHom.comp m = b.comp dj.toRingHom) (z : Y) : m (dj.symm z) = dk.symm (b z) := by
   apply dk.injective
   have h' := DFunLike.congr_fun h (dj.symm z)
-  simpa only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+  simpa only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
     RingEquiv.apply_symm_apply] using h'
 
 /-- Ring maps out of an algebra pushout agreeing on both legs are equal. -/

@@ -52,11 +52,11 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 namespace Conv
 
 /-- The underlying morphism of an element of the convolution monoid. -/
-def toHom {M N : C} (f : Conv M N) : M ⟶ N := f
+def toHom {M N : C} (f : Conv M N) : M ⟶ N := f.hom
 
 omit [MonoidalCategory C] in
 lemma toHom_injective {M N : C} : Function.Injective (toHom : Conv M N → (M ⟶ N)) :=
-  fun _ _ h ↦ h
+  fun _ _ h ↦ Conv.ext h
 
 lemma toHom_mul {M N : C} [ComonObj M] [MonObj N] (f g : Conv M N) :
     toHom (f * g) = Δ[M] ≫ toHom f ▷ M ≫ N ◁ toHom g ≫ μ[N] :=
@@ -70,7 +70,9 @@ section Preadditive
 
 variable [Preadditive C] {M N : C}
 
-instance : AddCommGroup (Conv M N) := inferInstanceAs (AddCommGroup (M ⟶ N))
+instance : AddCommGroup (Conv M N) :=
+  Equiv.addCommGroup
+    { toFun := Conv.hom, invFun := Conv.mk, left_inv _ := rfl, right_inv _ := rfl }
 
 omit [MonoidalCategory C] in
 lemma toHom_add (f g : Conv M N) : toHom (f + g) = toHom f + toHom g := rfl
@@ -118,13 +120,13 @@ instance : Monoid (Γ R) := inferInstanceAs (Monoid (Conv (𝟙_ C) R))
 def hom (f : Γ R) : 𝟙_ C ⟶ R := Conv.toHom f
 
 /-- A morphism `𝟙_ C ⟶ R`, as a global section. -/
-def ofHom (f : 𝟙_ C ⟶ R) : Γ R := f
+def ofHom (f : 𝟙_ C ⟶ R) : Γ R := ⟨f⟩
 
 @[simp] lemma hom_ofHom (f : 𝟙_ C ⟶ R) : (ofHom f).hom = f := rfl
 
 @[simp] lemma ofHom_hom (f : Γ R) : ofHom f.hom = f := rfl
 
-@[ext] lemma ext {f g : Γ R} (h : f.hom = g.hom) : f = g := h
+@[ext] lemma ext {f g : Γ R} (h : f.hom = g.hom) : f = g := Conv.ext h
 
 @[simp] lemma one_hom : (1 : Γ R).hom = η[R] := Category.id_comp _
 

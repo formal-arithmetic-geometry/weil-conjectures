@@ -186,7 +186,7 @@ theorem exists_pullbackΓ_eq_zero_of_colimit_appTop [IsAffine X] (p : ∀ j, X �
   have hb' (i : ι) (g : P.G) :
       ∑ r, b i r * (p j).appTop (P.relation r g) = (p j).appTop (a i g) := by
     have := congr($(hb i) g)
-    simpa [Finsupp.finsetSum_apply] using this
+    simpa [sum_apply] using this
   obtain ⟨k₁, t₁, b', hb''⟩ := exists_appTop_eq_finset p hp hsurj j
     (Finset.univ : Finset (ι × P.R)) fun x ↦ b x.1 x.2
   obtain ⟨k, t₂, hk⟩ := exists_appTop_map_eq_zero_finset p hinj

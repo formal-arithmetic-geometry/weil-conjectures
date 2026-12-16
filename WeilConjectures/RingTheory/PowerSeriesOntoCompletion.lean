@@ -59,7 +59,7 @@ theorem exists_surjective_toAdicCompletion {R : Type u} [CommRing R] (n : ℕ)
       simp only [MvPolynomial.eval_X]
       rw [hI]
       exact Ideal.subset_span ⟨i, rfl⟩
-    exact ((pow_le_pow_left' h m).trans (Ideal.le_comap_pow (MvPolynomial.eval f) m)) hp
+    exact ((pow_le_pow_left h m).trans (Ideal.le_comap_pow (MvPolynomial.eval f) m)) hp
   let q (m : ℕ) : MvPowerSeries (Fin n) R →+* R ⧸ I ^ m :=
     (Ideal.quotientMap (I ^ m) (MvPolynomial.eval f)
       (fun _ hp ↦ eval_mem_pow n f I hI m hp)).comp
@@ -125,7 +125,7 @@ theorem exists_surjective_toAdicCompletion {R : Type u} [CommRing R] (n : ℕ)
         by_cases hd : d = 0
         · subst d
           simp [coeff_truncTotal_eq_ite, Nat.pos_of_ne_zero hm]
-        · simp [coeff_truncTotal_eq_ite, coeff_C, MvPolynomial.coeff_C, hd, Ne.symm hd]
+        · simp [coeff_truncTotal_eq_ite, coeff_C, MvPolynomial.coeff_C, hd]
       rw [map_add, htrunc, hC, map_add, map_sum, MvPolynomial.eval_C]
       simp only [hPeval]
       congr 1
@@ -148,7 +148,7 @@ theorem exists_surjective_toAdicCompletion {R : Type u} [CommRing R] (n : ℕ)
         by_cases hd : d = Finsupp.single i 1
         · subst d
           simp [coeff_truncTotal_eq_ite, hm, MvPolynomial.coeff_X]
-        · simp [coeff_truncTotal_eq_ite, coeff_X, MvPolynomial.coeff_X, hd, Ne.symm hd]
+        · simp [coeff_truncTotal_eq_ite, coeff_X, MvPolynomial.coeff_X, hd]
       · ext d
         by_cases hd : d = Finsupp.single i 1
         · subst d
@@ -174,7 +174,7 @@ theorem exists_surjective_toAdicCompletion {R : Type u} [CommRing R] (n : ℕ)
         by_cases hd : d = 0
         · subst d
           simp [coeff_truncTotal_eq_ite, hm]
-        · simp [coeff_truncTotal_eq_ite, coeff_C, MvPolynomial.coeff_C, hd, Ne.symm hd]
+        · simp [coeff_truncTotal_eq_ite, coeff_C, MvPolynomial.coeff_C, hd]
       · have : m = 0 := Nat.eq_zero_of_not_pos hm
         subst m
         ext d

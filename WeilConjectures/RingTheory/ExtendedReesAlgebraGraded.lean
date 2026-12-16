@@ -37,7 +37,7 @@ lemma _root_.LaurentPolynomial.eq_sum_C_mul_T (x : R[T;T⁻¹]) :
   ext a
   simp_rw [← single_eq_C_mul_T]
   simp only [AddMonoidAlgebra.coeff_sum, AddMonoidAlgebra.coeff_single]
-  rw [Finset.sum_apply', Finset.sum_eq_single a, Finsupp.single_eq_same]
+  rw [sum_apply, Finset.sum_eq_single a, Finsupp.single_eq_same]
   · intro b _ hb
     rw [Finsupp.single_eq_of_ne' hb]
   · intro ha
@@ -165,7 +165,7 @@ theorem pow_extendedReesAlgebraMap_mem_span_extendedReesAlgebraT {S : Type*} [Co
       span {J.extendedReesAlgebraT} := by
     refine mem_span_extendedReesAlgebraT_of_coeff_mem fun j ↦ ?_
     change (y - y₀).coeff j ∈ _
-    rw [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, hy₀_coeff]
+    rw [AddMonoidAlgebra.coeff_sub, sub_apply, hy₀_coeff]
     split_ifs with hj
     · rw [sub_self]
       exact zero_mem _
@@ -236,7 +236,7 @@ theorem mem_of_coeff_zero_mem_of_map_eq {S : Type*} [CommRing S] (φ : R →+* S
   have hdiff : y - z ∈ span {J.extendedReesAlgebraT} := by
     refine mem_span_extendedReesAlgebraT_of_coeff_mem fun j ↦ ?_
     change ((y : S[T;T⁻¹]) - (z : S[T;T⁻¹])).coeff j ∈ _
-    rw [show (z : S[T;T⁻¹]) = y₀ from hz, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
+    rw [show (z : S[T;T⁻¹]) = y₀ from hz, AddMonoidAlgebra.coeff_sub, sub_apply,
       LaurentPolynomial.coeff_nonposPart]
     split_ifs with hj
     · rw [sub_self]

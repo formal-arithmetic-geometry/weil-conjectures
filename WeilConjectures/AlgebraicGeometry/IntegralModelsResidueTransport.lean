@@ -51,7 +51,7 @@ theorem residue_transport (l : ℕ) [Fact l.Prime]
     h.2.2.2.2.1
   have hI : I.IsMaximal := by
     have hm := hmax.map_bijective
-      (ULift.ringEquiv.symm : Padic.coefficientExtensionIntegers l E ≃+* A)
+      (ULift.ringEquiv.symm : Padic.coefficientExtensionIntegers l E ≃+* A).toRingHom
       ULift.ringEquiv.symm.bijective
     rw [← hgen, Ideal.map_span, Set.image_singleton] at hm
     exact hm

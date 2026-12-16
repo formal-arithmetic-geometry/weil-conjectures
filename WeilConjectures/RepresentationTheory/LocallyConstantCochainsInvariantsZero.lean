@@ -91,7 +91,7 @@ theorem locallyConstantCochains_invariants_zero
     apply (e M 1).injective
     ext g
     change e M 1 (((C.obj M).d 0 1) (i M m)) g = e M 1 0 g
-    rw [map_zero, LocallyConstant.zero_apply, hdiff]
+    rw [map_zero, zero_apply, hdiff]
     change (E.functor.obj M).obj.ρ (g 0)
       ((e M 0) ((e M 0).symm (LocallyConstant.const _ m.val)) z) -
       ((e M 0) ((e M 0).symm (LocallyConstant.const _ m.val)) z) = 0
@@ -106,7 +106,7 @@ theorem locallyConstantCochains_invariants_zero
         have hx := ConcreteCategory.congr_hom ((C.obj M).iCycles_d 0 1) x
         change ((C.obj M).d 0 1) ((C.obj M).iCycles 0 x) = 0 at hx
         have hx' := hdiff M ((C.obj M).iCycles 0 x) (fun _ ↦ g)
-        rw [hx, map_zero, LocallyConstant.zero_apply] at hx'
+        rw [hx, map_zero, zero_apply] at hx'
         exact hx'.symm⟩
       map_zero' := by apply Subtype.ext; simp
       map_add' := by

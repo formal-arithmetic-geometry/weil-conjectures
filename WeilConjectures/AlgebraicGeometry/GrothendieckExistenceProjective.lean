@@ -84,7 +84,7 @@ private theorem quotient_spec_kernel {A : Type u} [CommRing A] (I : Ideal A) :
   congr 1
   rw [← RingHom.ker_equiv_comp _
     (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ I))).commRingCatIsoToRingEquiv]
-  rw [RingEquiv.toRingHom_eq_coe, Iso.commRingCatIsoToRingEquiv_toRingHom,
+  rw [Iso.commRingCatIsoToRingEquiv_toRingHom,
     ← CommRingCat.hom_comp, Scheme.ΓSpecIso_naturality, CommRingCat.hom_comp,
     ← RingHom.comap_ker]
   change (RingHom.ker (Ideal.Quotient.mk I)).comap

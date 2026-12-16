@@ -143,7 +143,7 @@ theorem Scheme.Hom.exists_etale_to_affineSpace_of_isStandardSmoothOfRelativeDime
     rw [RingHom.comp_apply] at this
     have hε : ε (C r) = C (U.topIso.hom r) := by simp [ε]
     rw [Scheme.Hom.resLE_app_top]
-    simp only [ψ, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hε,
+    simp only [ψ, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hε,
       this]
     rfl
   have : Etale (Spec.map (CommRingCat.ofHom ψ)) := HasRingHomProperty.Spec_iff.mpr hψ
@@ -645,7 +645,7 @@ theorem Scheme.Hom.mem_smoothLocus_of_isRegularLocalRing {K : Type u} [Field K] 
   have := RingHom.FormallySmooth.respectsIso.2 _ e.symm h
   convert this using 1
   refine RingHom.ext fun a ↦ ?_
-  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
     RingEquiv.apply_symm_apply]
 
 open Limits in

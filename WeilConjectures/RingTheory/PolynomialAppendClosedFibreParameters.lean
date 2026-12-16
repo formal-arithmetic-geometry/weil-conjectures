@@ -56,13 +56,14 @@ theorem polynomial_append_closed_fibre_parameters
       (algebraMap (MvPolynomial (Fin (t + e)) k) (Localization.AtPrime p₁)
         (MvPolynomial.X (Fin.natAdd t i))))
     ∃ h : IsRegularLocalRing C,
-      letI := h
+      letI := h.toIsLocalRing
       ringKrullDim C = (e : WithBot ℕ∞) ∧
         Ideal.ofList xs = IsLocalRing.maximalIdeal C := by
   classical
-  let R := MvPolynomial (Fin t) k
-  let P := MvPolynomial (Fin e) R
-  let E : MvPolynomial (Fin (t + e)) k ≃ₐ[k] P :=
+  let φ : MvPolynomial (Fin t) k →+* MvPolynomial (Fin e) (MvPolynomial (Fin t) k) :=
+    algebraMap _ _
+  let E : MvPolynomial (Fin (t + e)) k ≃ₐ[k]
+      MvPolynomial (Fin e) (MvPolynomial (Fin t) k) :=
     (MvPolynomial.renameEquiv k
       (finSumFinEquiv.symm.trans (Equiv.sumComm (Fin t) (Fin e)))).trans
         (MvPolynomial.sumAlgEquiv k (Fin e) (Fin t))
@@ -72,7 +73,8 @@ theorem polynomial_append_closed_fibre_parameters
       Equiv.sumComm_apply]
     exact MvPolynomial.sumAlgEquiv_X_inl k (Fin e) (Fin t) i
   have hEC : E.toRingHom.comp (MvPolynomial.rename (Fin.castAdd e)).toRingHom =
-      (MvPolynomial.C : R →+* P) := by
+      (MvPolynomial.C : MvPolynomial (Fin t) k →+*
+        MvPolynomial (Fin e) (MvPolynomial (Fin t) k)) := by
     apply MvPolynomial.ringHom_ext
     · intro a
       change E (MvPolynomial.rename (Fin.castAdd e) (MvPolynomial.C a)) =
@@ -92,7 +94,7 @@ theorem polynomial_append_closed_fibre_parameters
     ext a
     change a ∈ p₁ ↔ E.symm (E a) ∈ p₁
     rw [E.symm_apply_apply]
-  have hcontract : Q.comap (algebraMap R P) = p₀ := by
+  have hcontract : Q.comap φ = p₀ := by
     rw [hc]
     ext a
     change E.symm (MvPolynomial.C a) ∈ p₁ ↔
@@ -104,9 +106,11 @@ theorem polynomial_append_closed_fibre_parameters
     (MvPolynomial.rename (Fin.castAdd e)).toRingHom hc
   let J := (IsLocalRing.maximalIdeal (Localization.AtPrime p₀)).map α
   let C := Localization.AtPrime p₁ ⧸ J
-  let p := Q.comap (algebraMap R P)
-  let γ := Localization.localRingHom p Q (algebraMap R P) rfl
+  let ψ := algebraMap (MvPolynomial (Fin e) (MvPolynomial (Fin t) k)) (Localization.AtPrime Q)
+  let p := Q.comap φ
+  let γ := Localization.localRingHom p Q φ rfl
   let I := (IsLocalRing.maximalIdeal (Localization.AtPrime p)).map γ
+  let : CommRing (MvPolynomial (Fin e) (MvPolynomial (Fin t) k)) := inferInstance
   let D := Localization.AtPrime Q ⧸ I
   let EL := Localization.localRingEquiv p₁ Q E.toRingEquiv hQ
   have hI : I = J.map EL.toRingHom := by
@@ -114,24 +118,24 @@ theorem polynomial_append_closed_fibre_parameters
     rw [← Localization.AtPrime.map_eq_maximalIdeal,
       ← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map,
       Ideal.map_map, Ideal.map_map]
-    have hγ : γ.comp (algebraMap R (Localization.AtPrime p)) =
-        (algebraMap P (Localization.AtPrime Q)).comp (algebraMap R P) := by
+    have hγ : γ.comp (algebraMap (MvPolynomial (Fin t) k) (Localization.AtPrime p)) =
+        ψ.comp φ := by
       apply RingHom.ext
       intro a
-      exact Localization.localRingHom_to_map p Q (algebraMap R P) rfl a
+      exact Localization.localRingHom_to_map p Q φ rfl a
     have hα : (EL.toRingHom.comp α).comp
-        (algebraMap R (Localization.AtPrime p₀)) =
-        (algebraMap P (Localization.AtPrime Q)).comp (algebraMap R P) := by
+        (algebraMap (MvPolynomial (Fin t) k) (Localization.AtPrime p₀)) =
+        ψ.comp φ := by
       apply RingHom.ext
       intro a
-      change EL (α (algebraMap R (Localization.AtPrime p₀) a)) =
-        algebraMap P (Localization.AtPrime Q) (MvPolynomial.C a)
+      change EL (α (algebraMap (MvPolynomial (Fin t) k) (Localization.AtPrime p₀) a)) =
+        ψ (MvPolynomial.C a)
       dsimp only [α]
       rw [Localization.localRingHom_to_map]
       change Localization.localRingHom p₁ Q E.toRingHom hQ
         (algebraMap _ _ (MvPolynomial.rename (Fin.castAdd e) a)) = _
       rw [Localization.localRingHom_to_map]
-      exact congrArg (algebraMap P (Localization.AtPrime Q))
+      exact congrArg ψ
         (RingHom.congr_fun hEC a)
     rw [hγ, hα, show p = p₀ from hcontract]
   let ED : C ≃+* D := Ideal.quotientEquiv J I EL hI
@@ -151,7 +155,7 @@ theorem polynomial_append_closed_fibre_parameters
         rw [← hEX i, E.symm_apply_apply]
         exact hz i
       rw [← hback] at h
-      simpa using h
+      rwa [Ideal.mem_comap, MvPolynomial.map_X] at h
     exact (ho.eq_of_le hQk.ne_top hle).symm
   subst Qk
   let F : C ≃+* Localization.AtPrime o := ED.trans Ek
@@ -160,29 +164,27 @@ theorem polynomial_append_closed_fibre_parameters
         (MvPolynomial.X (Fin.natAdd t i)))) =
       algebraMap (MvPolynomial (Fin e) K) (Localization.AtPrime o) (MvPolynomial.X i) := by
     change Ek (ED (Ideal.Quotient.mk J _)) = _
-    rw [Ideal.quotientEquiv_mk]
     change Ek (Ideal.Quotient.mk I
       (Localization.localRingHom p₁ Q E.toRingHom hQ (algebraMap _ _ _))) = _
     rw [Localization.localRingHom_to_map]
-    change Ek (Ideal.Quotient.mk I (algebraMap P (Localization.AtPrime Q)
+    change Ek (Ideal.Quotient.mk I (ψ
       (E (MvPolynomial.X (Fin.natAdd t i))))) = _
     rw [hEX, hEk]
     rw [MvPolynomial.map_X]
   have hC : IsRegularLocalRing C := IsRegularLocalRing.of_ringEquiv F.symm
-  let := hC
+  let := hC.toIsLocalRing
   refine ⟨hC, ?_, ?_⟩
   · exact (ringKrullDim_eq_of_ringEquiv F).trans hdim
   · have hmapped : (Ideal.ofList (List.ofFn (fun i : Fin e ↦ Ideal.Quotient.mk J
         (algebraMap (MvPolynomial (Fin (t + e)) k) (Localization.AtPrime p₁)
-          (MvPolynomial.X (Fin.natAdd t i)))))).map F.toRingHom =
-        (IsLocalRing.maximalIdeal C).map F.toRingHom := by
-      change (Ideal.ofList _).map F = (IsLocalRing.maximalIdeal C).map F
-      rw [IsLocalRing.map_ringEquiv_maximalIdeal]
-      change (Ideal.ofList _).map F.toRingHom = _
+          (MvPolynomial.X (Fin.natAdd t i)))))).map (F : C →+* Localization.AtPrime o) =
+        (IsLocalRing.maximalIdeal C).map (F : C →+* Localization.AtPrime o) := by
+      refine Eq.trans ?_ (@IsLocalRing.map_ringEquiv_maximalIdeal _ _ _ _
+        hC.toIsLocalRing hregular.toIsLocalRing F).symm
       rw [Ideal.map_ofList]
       have hlist : (List.ofFn (fun i : Fin e ↦ Ideal.Quotient.mk J
           (algebraMap (MvPolynomial (Fin (t + e)) k) (Localization.AtPrime p₁)
-            (MvPolynomial.X (Fin.natAdd t i))))).map F.toRingHom =
+            (MvPolynomial.X (Fin.natAdd t i))))).map (F : C →+* Localization.AtPrime o) =
           List.ofFn (fun i : Fin e ↦ algebraMap (MvPolynomial (Fin e) K)
             (Localization.AtPrime o) (MvPolynomial.X i)) := by
         rw [List.map_ofFn]
@@ -202,8 +204,6 @@ theorem polynomial_append_closed_fibre_parameters
     ext x
     change x ∈ Ideal.ofList _ ↔ x ∈ IsLocalRing.maximalIdeal C
     have hh := congrArg (fun I : Ideal (Localization.AtPrime o) ↦ F x ∈ I) hmapped
-    change (F x ∈ (Ideal.ofList _).map F) =
-      (F x ∈ (IsLocalRing.maximalIdeal C).map F) at hh
     simpa only [Ideal.apply_mem_of_equiv_iff, eq_iff_iff] using hh
 
 end Algebra

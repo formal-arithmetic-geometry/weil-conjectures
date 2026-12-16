@@ -41,15 +41,15 @@ field. Then the closed subset `V(ker φ)` of `Spec A` has dimension at most `trd
 theorem topologicalKrullDim_zeroLocus_le_of_trdeg_le (K : Type*) {A L : Type*} [Field K]
     [CommRing A] [Algebra K A] [Algebra.FiniteType K A] [Field L] [Algebra K L]
     (φ : A →ₐ[K] L) (n : ℕ) (h : Algebra.trdeg K L ≤ n) :
-    topologicalKrullDim (zeroLocus (RingHom.ker φ : Set A)) ≤ n := by
-  set P := RingHom.ker φ
+    topologicalKrullDim (zeroLocus (RingHom.ker (φ : A →+* L) : Set A)) ≤ n := by
+  set P := RingHom.ker (φ : A →+* L)
   have hemb := isEmbedding_comap_of_surjective _ (Ideal.Quotient.mk P)
     Ideal.Quotient.mk_surjective
   rw [← Ideal.mk_ker (I := P),
     ← range_comap_of_surjective _ (Ideal.Quotient.mk P) Ideal.Quotient.mk_surjective,
     ← hemb.topologicalKrullDim_eq_range,
     topologicalKrullDim_eq_ringKrullDim]
-  have : P.IsPrime := RingHom.ker_isPrime φ
+  have : P.IsPrime := RingHom.ker_isPrime (φ : A →+* L)
   obtain ⟨m, hm⟩ : ∃ m : ℕ, ringKrullDim (A ⧸ P) = m := by
     have h1 := ringKrullDim_ne_top_of_finiteType K (A ⧸ P)
     have h0 := ringKrullDim_nonneg_of_nontrivial (R := A ⧸ P)
@@ -150,23 +150,24 @@ theorem topologicalKrullDim_closure_singleton_le_of_residueFieldTrdeg_le {K : Ty
       commutes' := fun r ↦ by
         simp only [RingHom.algebraMap_toAlgebra, φK, residueFieldHomOfOver, Scheme.Hom.appLE]
         simp }
-  have hP : RingHom.ker φ = (hV.primeIdealOf ⟨y, hy⟩).asIdeal := by
+  let P := RingHom.ker (φ : Γ(B, V) →+* B.residueField y)
+  have hP : P = (hV.primeIdealOf ⟨y, hy⟩).asIdeal := by
     rw [hV.primeIdealOf_eq_map_closedPoint, Spec.map_apply]
     ext a
-    simp only [φ, Scheme.residue, IsLocalRing.closedPoint]
+    simp only [P, φ, Scheme.residue, IsLocalRing.closedPoint]
     exact IsLocalRing.residue_eq_zero_iff _
   have hmem (p : PrimeSpectrum Γ(B, V)) :
-      p ∈ PrimeSpectrum.zeroLocus (RingHom.ker φ : Set Γ(B, V)) ↔ hV.fromSpec p ∈ C := by
+      p ∈ PrimeSpectrum.zeroLocus (P : Set Γ(B, V)) ↔ hV.fromSpec p ∈ C := by
     rw [hP, ← PrimeSpectrum.closure_singleton, ← specializes_iff_mem_closure,
       ← hV.fromSpec.isOpenEmbedding.isInducing.specializes_iff, hV.fromSpec_primeIdealOf,
       specializes_iff_mem_closure]
   have hf : Topology.IsEmbedding fun x : O ⟨V, hV⟩ ↦ (x.val.val : B) :=
     Topology.IsEmbedding.subtypeVal.comp Topology.IsEmbedding.subtypeVal
-  have hg : Topology.IsEmbedding fun x : PrimeSpectrum.zeroLocus (RingHom.ker φ : Set Γ(B, V)) ↦
+  have hg : Topology.IsEmbedding fun x : PrimeSpectrum.zeroLocus (P : Set Γ(B, V)) ↦
       hV.fromSpec x.val :=
     hV.fromSpec.isOpenEmbedding.isEmbedding.comp Topology.IsEmbedding.subtypeVal
   have hrange : Set.range (fun x : O ⟨V, hV⟩ ↦ (x.val.val : B)) =
-      Set.range fun x : PrimeSpectrum.zeroLocus (RingHom.ker φ : Set Γ(B, V)) ↦
+      Set.range fun x : PrimeSpectrum.zeroLocus (P : Set Γ(B, V)) ↦
         hV.fromSpec x.val := by
     ext x
     constructor

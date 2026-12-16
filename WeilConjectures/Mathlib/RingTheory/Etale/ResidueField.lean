@@ -161,11 +161,11 @@ theorem exists_etale_residueField_equiv
   have hmap : S.HasMap β := ⟨hFβ, hF'β.isUnit⟩
   let φ : S.Ring →ₐ[A] L := S.lift β hmap
   have hφX : φ S.X = β := S.lift_X β hmap
-  let P : Ideal S.Ring := RingHom.ker φ
+  let P : Ideal S.Ring := RingHom.ker (φ : S.Ring →+* L)
   have : P.IsPrime := RingHom.ker_isPrime _
   have hP : p = P.comap (algebraMap A S.Ring) := by
     ext x
-    rw [Ideal.mem_comap, RingHom.mem_ker, φ.commutes, hAL, RingHom.comp_apply,
+    rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.coe_coe, φ.commutes, hAL, RingHom.comp_apply,
       map_eq_zero_iff (algebraMap p.ResidueField L) (algebraMap p.ResidueField L).injective,
       Ideal.algebraMap_residueField_eq_zero]
   -- The residue field of `P` maps to `L`.
@@ -268,6 +268,6 @@ theorem MvPolynomial.exists_etale_comap_eq {R : Type u} [CommRing R] {n : Type*}
     RingHom.ker_isPrime ρ, ?_⟩
   rw [← Ideal.ker_algebraMap_residueField q, ← key]
   ext y
-  rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.mem_ker]
+  rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.mem_ker, RingHom.coe_coe]
   change _ ↔ e (ρ (ψ y)) = 0
   rw [map_eq_zero_iff e e.injective]

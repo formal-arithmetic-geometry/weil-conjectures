@@ -62,7 +62,7 @@ private theorem quotient_tensor_bijective (R A D : Type u)
   let f : A ⊗[R] D →ₐ[R] R ⧸ I :=
     Algebra.TensorProduct.lift fA fD (fun _ _ ↦ .all _ _)
   have hf : ∀ t ∈ IT, f t = 0 := by
-    change IT ≤ RingHom.ker f
+    change IT ≤ RingHom.ker (f : A ⊗[R] D →+* R ⧸ I)
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
     change f (algebraMap R (A ⊗[R] D) r) = 0
@@ -73,14 +73,14 @@ private theorem quotient_tensor_bijective (R A D : Type u)
     apply Ideal.Quotient.algHom_ext
     ext
   have hiA : IA ≤ IT.comap
-      (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] D) := by
+      (RingHomClass.toRingHom (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] D)) := by
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
-    change Algebra.TensorProduct.includeLeft (algebraMap R A r) ∈ IT
+    change Algebra.TensorProduct.includeLeft (S := R) (algebraMap R A r) ∈ IT
     rw [AlgHom.commutes]
     exact Ideal.mem_map_of_mem _ hr
   have hiD : ID ≤ IT.comap
-      (Algebra.TensorProduct.includeRight : D →ₐ[R] A ⊗[R] D) := by
+      (RingHomClass.toRingHom (Algebra.TensorProduct.includeRight : D →ₐ[R] A ⊗[R] D)) := by
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
     change Algebra.TensorProduct.includeRight (algebraMap R D r) ∈ IT

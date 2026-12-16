@@ -83,7 +83,7 @@ theorem IsStrictHenselization.localized_divisor_quotient
   let π : A →+* Localization.AtPrime p := e.toRingEquiv.toRingHom.comp (Ideal.Quotient.mk I)
   have hπ : Function.Surjective π := e.surjective.comp Ideal.Quotient.mk_surjective
   have hker : RingHom.ker π = I := by
-    rw [RingHom.ker_equiv_comp, Ideal.mk_ker]
+    exact (RingHom.ker_equiv_comp (Ideal.Quotient.mk I) e.toRingEquiv).trans Ideal.mk_ker
   have hπr (r : R) : π (algebraMap R A r) =
       algebraMap (R ⧸ J) (Localization.AtPrime p) (Ideal.Quotient.mk J r) := by
     change e (Ideal.Quotient.mk I (algebraMap R A r)) = _
