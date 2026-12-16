@@ -14,6 +14,13 @@ import WeilConjectures.CategoryTheory.Adjunction.MateCube
 
 /-! # The canonical restriction model in geometric scalar coordinates
 
+## Implementation details
+
+The faces `h2`–`h5` of `brown_cochain_normalized_cube` are stated with the regular definition
+`BrownCochainSquareCompat` (`brown_restriction_face`, `brown_inverse_face`), so that the kernel
+compares them with the cube's binders argument by argument. The category arguments are given
+explicitly in the spelling of these faces.
+
 ## References
 * Zheng, Six Operations and Lefschetz--Verdier, Constructions 4.1 and 5.15, Lemma 5.16
 * Stacks Project, Tags 03CY, 05RU, 07A4, 0FND
@@ -287,8 +294,7 @@ variable [HasZeroMorphisms C] [HasZeroMorphisms D] [HasZeroMorphisms E]
   [HasZeroMorphisms I] [HasZeroMorphisms J]
 
 /-- A square `s : xD ⋙ yD ≅ zD ⋙ wD` of derived functors is compatible, through the factorization
-isomorphisms `φx, φy, φz, φw`, with a square `q : x ⋙ y ≅ z ⋙ w` of exact functors. It is a
-regular definition, so that the kernel compares two such faces argument by argument. -/
+isomorphisms `φx, φy, φz, φw`, with a square `q : x ⋙ y ≅ z ⋙ w` of exact functors. -/
 private def BrownCochainSquareCompat
     {X₀ X₁ X₂ X₃ Y₀ Y₁ Y₂ Y₃ : Type*} [Category X₀] [Category X₁] [Category X₂] [Category X₃]
     [Category Y₀] [Category Y₁] [Category Y₂] [Category Y₃]
@@ -1124,11 +1130,6 @@ variable (O : Type (u + 1)) [CommRing O] (t : O)
             ((NatTrans.mapHomologicalComplex
               (strictEtaleBrownOrdinaryInverse O t g k A (B.level k) (rg k))
               (.up ℤ)).app K))
-
-/-! The faces `h2`–`h5` of `brown_cochain_normalized_cube` are stated with the regular definition
-`BrownCochainSquareCompat` (`brown_restriction_face`, `brown_inverse_face`), so that the kernel
-compares them with the cube's binders argument by argument. The category arguments are given
-explicitly in the spelling of these faces. -/
 
 include hinverse in
 private theorem brown_cube_all :
