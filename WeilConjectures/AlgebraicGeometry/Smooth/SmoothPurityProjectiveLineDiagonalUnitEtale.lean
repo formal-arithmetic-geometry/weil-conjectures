@@ -40,12 +40,11 @@ units of `κn` are universal arrows: they are the comparisons of the units of th
 * `SpTowerCalculus.bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel`:
   the level `n` kernel unit of a level kernel given by an étale diagonal class is a universal
   arrow.
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_towerDiagonalKernel_etaleClass_projectiveLine`:
-  there is a diagonal kernel on towers whose levels are given by étale diagonal classes.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelKernel_eq_of_realizes`: a level `n` diagonal
-  kernel realizing a diagonal kernel on towers is unique, so every level `n` kernel realizing the
-  kernel above is given by an étale diagonal class
-  (`SpTowerCalculus.exists_towerDiagonalKernel_forall_etaleClass_projectiveLine`).
+  kernel realizing a diagonal kernel on towers is unique.
+
+A diagonal kernel on towers whose levels are given by étale diagonal classes is assembled in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly`.
 
 ## Implementation details
 
@@ -67,22 +66,6 @@ of a tower.
 The diagram chases are proved for abstract functors and instantiated with `transport_exact`:
 rewriting directly in the derived categories makes the kernel time out. The statements are
 spelled so that both sides of each transported equation have syntactically equal types.
-
-## TODO
-
-Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine` with
-`κ := towerClassKernel tW v δ` and the data of
-`exists_towerClassData_isProjectiveLineDiagonalClass`, which also gives at every level `n` an
-étale diagonal class `cl` whose comparison is level `n` of `δ` (`levelTowerClassImage`). Missing:
-* a level `n` kernel `κn` defined directly at level `n` (a level unitor, the inverse of the level
-  projection map along `Δ`, the level class of `δ` and the level form of `twistShiftIsoTensor`),
-  and the identity between it and level `n` of `κ` through the evaluation isomorphisms;
-* level `n` formulas for `twistShiftIsoTensor` and for the unitor of `tensorUnitIso` (the level
-  closed structure has no fixed unit), and the comparison `C` of the left unitor in coefficient
-  coordinates;
-* a choice `ζ := twistComparisonOfTensor ζP` and the compatibility `hα` of
-  `levelKernelTargetComparison_app_eq_of_positivePullback`, which reduces the étale condition to
-  an identity on `W` before the direct image along `a`.
 -/
 
 @[expose] public noncomputable section
@@ -965,51 +948,6 @@ theorem levelKernel_eq_of_realizes (b : SpTowerShriek.Base l E) (o : SpTowerShri
   Adjunction.natTrans_ext_of_isIso_unit κ (towerKernelSourceEvaluationIso l E 𝐜 b o q n)
     (towerKernelTargetEvaluationIso l E 𝐜 b o q hP t n)
     (spDerivedCoefficientLevelAdjunction l E 𝐖 (q.abelian 𝐖) n) h h'
-
-/-- **The diagonal kernel of the projective line on towers, through étale diagonal classes.**
-There is a diagonal kernel `κ : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `W = P ×_S P` which at
-every level `n` is realized by a level `n` diagonal kernel `κn` given by an étale diagonal class
-(`IsEtaleClassLevelKernel`). -/
-theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field k]
-    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (hP : IsUnit (l : Γ(𝐏, ⊤))) (c : SpTowerClasses.Chern l E 𝐏) (hc : c.Normalized l E)
-    (t : SpTowerClasses.Twisting l E c) :
-    ∃ κ : towerKernelSource l E 𝐜 b o q ⟶ towerKernelTarget l E 𝐜 b o q t,
-      ∀ n : ℕ, ∃ κn : levelKernelSource l E 𝐜 n ⟶ levelKernelTarget l E 𝐜 hP c n,
-        (∀ N, (spDerivedCoefficientEvaluation l E 𝐏 (q.abelian 𝐏) n).map (κ.app N) ≫
-            (towerKernelTargetEvaluationIso l E 𝐜 b o q hP t n).hom.app N =
-          (towerKernelSourceEvaluationIso l E 𝐜 b o q n).hom.app N ≫ κn.app _) ∧
-        letI := b.finite n
-        haveI : NeZero (ringChar 𝚲) := ⟨CharP.ringChar_ne_zero_of_finite 𝚲⟩
-        haveI : HasInvertibleExponent 𝚲 S := .of_hom (S ↘ Spec (.of k))
-        haveI : HasInvertibleExponent 𝚲 𝐏 := .of_hom (𝐏 ↘ S)
-        IsEtaleClassLevelKernel l E S n hP c κn := by
-  sorry
-
-/-- Every level `n` diagonal kernel realizing the diagonal kernel of
-`exists_towerDiagonalKernel_etaleClass_projectiveLine` is given by an étale diagonal class. -/
-theorem exists_towerDiagonalKernel_forall_etaleClass_projectiveLine (k : Type u) [Field k]
-    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (hP : IsUnit (l : Γ(𝐏, ⊤))) (c : SpTowerClasses.Chern l E 𝐏) (hc : c.Normalized l E)
-    (t : SpTowerClasses.Twisting l E c) :
-    ∃ κ : towerKernelSource l E 𝐜 b o q ⟶ towerKernelTarget l E 𝐜 b o q t,
-      ∀ (n : ℕ) (κn : levelKernelSource l E 𝐜 n ⟶ levelKernelTarget l E 𝐜 hP c n),
-        (∀ N, (spDerivedCoefficientEvaluation l E 𝐏 (q.abelian 𝐏) n).map (κ.app N) ≫
-            (towerKernelTargetEvaluationIso l E 𝐜 b o q hP t n).hom.app N =
-          (towerKernelSourceEvaluationIso l E 𝐜 b o q n).hom.app N ≫ κn.app _) →
-        letI := b.finite n
-        haveI : NeZero (ringChar 𝚲) := ⟨CharP.ringChar_ne_zero_of_finite 𝚲⟩
-        haveI : HasInvertibleExponent 𝚲 S := .of_hom (S ↘ Spec (.of k))
-        haveI : HasInvertibleExponent 𝚲 𝐏 := .of_hom (𝐏 ↘ S)
-        IsEtaleClassLevelKernel l E S n hP c κn := by
-  obtain ⟨κ, hκ⟩ := exists_towerDiagonalKernel_etaleClass_projectiveLine l E S k b o q hP c hc t
-  refine ⟨κ, fun n κn hκn ↦ ?_⟩
-  obtain ⟨κn', hκn', h⟩ := hκ n
-  rwa [levelKernel_eq_of_realizes l E S b o q hP t κ n hκn hκn']
 
 end Tower
 

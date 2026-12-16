@@ -18,7 +18,7 @@ public import WeilConjectures.AlgebraicGeometry.Normalized.NormalizedTateLineCom
 public import WeilConjectures.EtaleCohomology.TateTwist.Normalized
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
-public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly
 
 /-!
 # The diagonal unit of the projective line on towers
@@ -82,14 +82,15 @@ levels of the constructible towers `L_n K` (`isIso_levelBaseChange_app_levelOpen
 The remaining input, `exists_towerDiagonalKernel_universal_projectiveLine`, is a diagonal kernel
 on towers whose level `n` kernel units are universal arrows. It follows from a diagonal kernel on
 towers whose levels are given by étale diagonal classes
-(`exists_towerDiagonalKernel_etaleClass_projectiveLine`), by
+(`exists_towerDiagonalKernel_etaleClass_projectiveLine` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly`), by
 `bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel` in
 `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale`.
 
 ## TODO
 
-Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine`, see
-`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale`.
+Prove `isEtaleClassLevelKernel_levelClassKernel`, see
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly`.
 -/
 
 @[expose] public noncomputable section
