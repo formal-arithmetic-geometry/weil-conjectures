@@ -29,29 +29,6 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E] [Algebra E (PadicAlgC
   [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
   [FiniteDimensional ℚ_[ℓ] E]
 
-/-- The integral coefficient as a monoid object. -/
-@[instance_reducible]
-noncomputable local instance residueIntegralMonObj :
-    MonObj (Profinite.padicIntegersRingObj.{u} ℓ E) :=
-  Sheaf.monObj_sheafCompose_obj _ (Profinite.padicIntegersCondensedRing ℓ E)
-
-/-- The residue coefficient as a monoid object. -/
-@[instance_reducible]
-noncomputable local instance residueMonObj :
-    MonObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E)) :=
-  Sheaf.monObj_sheafCompose_obj _
-    (Profinite.continuousMapRingSheaf (integersResidueField ℓ E))
-
-/-- The integral coefficient is commutative. -/
-noncomputable local instance integralComm :
-    IsCommMonObj (Profinite.padicIntegersRingObj.{u} ℓ E) :=
-  Profinite.isCommMonObj_padicIntegersRingObj ℓ E
-
-/-- The residue coefficient is commutative. -/
-noncomputable local instance residueComm :
-    IsCommMonObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E)) :=
-  Profinite.isCommMonObj_continuousMapRingObj _
-
 /-- Point pullback preserves the braiding of coefficient objects. -/
 noncomputable local instance residueLaxBraidedF (T : Scheme.{u}) :
     (upperStarFromPoint T).LaxBraided := laxBraided_upperStarFromPoint T
@@ -77,7 +54,7 @@ noncomputable local instance siteResidueMonObj (T : Scheme.{u}) :
 noncomputable local instance siteResidueMapMonHom (T : Scheme.{u}) :
     IsMonHom (coefficientMap (Profinite.padicIntegersRingObjToResidueField ℓ E) T) :=
   Functor.isMonHom_map_of_monObj (upperStarFromPoint T)
-    (residueIntegralMonObj ℓ E) (residueMonObj ℓ E)
+    inferInstance inferInstance
     _ (inferInstance : IsMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E))
 
 /-- The residue field is dualizable as a derived integral module. -/
