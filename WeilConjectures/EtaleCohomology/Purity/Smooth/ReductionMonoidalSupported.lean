@@ -45,6 +45,11 @@ syntactically: it compares `(F ⋙ G).obj X` with `G.obj (F.obj X)` inside large
 the derived functors, which times out. The statements therefore give some implicit objects
 explicitly, the general compatibilities are stated over general functors or coefficient
 categories, and the remaining differences between proofs of instances are removed by `cast_proofs`.
+For instance, the compatibility of mates with the tensor maps of `Ri^!`
+(`AlgebraicGeometry.Etale.map_lowerShriekRightAdjointTensorMap_comp_mateEquiv`) is
+`CategoryTheory.Adjunction.projectionTensorMap_mateEquiv` stated with `derivedTensor` over general
+coefficient categories, where the kernel identifies `derivedTensor` with the tensor product of
+`D(X_ét)` quickly.
 -/
 
 @[expose] public section
@@ -225,11 +230,7 @@ lemma derivedExtendScalarsLowerStarMap_eq :
 /-- **The reduction of coefficients carries the projection maps of `Rg_*` to the projection
 maps**: through `Ψ Rg_* ⟶ Rg_* Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and `Ψ Lg^* ≅ Lg^* Ψ`, the image
 under `Ψ` of the projection map `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` is the projection map at
-`(Ψ M, Ψ L)`.
-
-The source and target of `Ψ Lg^* L ≅ Lg^* Ψ L` are given explicitly, in the form in which the
-general compatibilities produce them: otherwise the kernel compares `(Lg^* ⋙ Ψ).obj L` with
-`Ψ.obj (Lg^* L)` inside large terms by unfolding `Ψ`, which times out. -/
+`(Ψ M, Ψ L)`. -/
 lemma derivedExtendScalars_map_rightDerivedLowerStarProjectionMap
     (M : 𝐃(Z, Λ)) (L : 𝐃(Y, Λ)) :
     (derivedExtendScalars hρ ha Y).map
@@ -274,10 +275,7 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 /-- **The reduction of coefficients carries the projection maps of `Ri_!` to the projection
 maps**, for a closed immersion `i`: through `Ψ Ri_! ≅ Ri_! Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and
 `Ψ Li^* ≅ Li^* Ψ`, the image under `Ψ` of the projection map
-`Ri_! M ⊗ᴸ N ⟶ Ri_!(M ⊗ᴸ Li^* N)` is the projection map at `(Ψ M, Ψ N)`. It follows from the
-case of `Ri_*`
-(`AlgebraicGeometry.Etale.derivedExtendScalars_map_rightDerivedLowerStarProjectionMap`)
-through `Ri_! ≅ Ri_*`. -/
+`Ri_! M ⊗ᴸ N ⟶ Ri_!(M ⊗ᴸ Li^* N)` is the projection map at `(Ψ M, Ψ N)`. -/
 lemma derivedExtendScalars_map_projectionMap (M : 𝐃(Z, Λ)) (N : 𝐃(X, Λ)) :
     (derivedExtendScalars hρ ha X).map (((projectionMap (ModuleCat.{u + 1} Λ) i).app M).app N) ≫
       (derivedExtendScalarsLowerShriekIso hρ ha i).hom.app
@@ -374,10 +372,7 @@ include A B in
 /-- Let `Ψ_Z`, `Ψ_X` be functors between derived categories of étale sheaves with comparisons
 `m : Ψ(M ⊗ᴸ N) ⟶ Ψ M ⊗ᴸ Ψ N` and `κ : Ψ_Z Li^* ⟶ Li^* Ψ_X`, and `Ex : Ri_! ⋙ Ψ_X ⟶ Ψ_Z ⋙ Ri_!`
 an isomorphism compatible with the projection maps of `Ri_!`. Then the mate of `Ex⁻¹` along
-right adjoints `G` of `Ri_!` is compatible with the tensor maps `G M ⊗ᴸ Li^* N ⟶ G(M ⊗ᴸ N)`.
-This is `CategoryTheory.Adjunction.projectionTensorMap_mateEquiv`, stated with `derivedTensor`
-over general coefficient categories, where the kernel identifies `derivedTensor` with the tensor
-product of `D(X_ét)` quickly. -/
+right adjoints `G` of `Ri_!` is compatible with the tensor maps `G M ⊗ᴸ Li^* N ⟶ G(M ⊗ᴸ N)`. -/
 lemma map_lowerShriekRightAdjointTensorMap_comp_mateEquiv
     (adjA : R(i)_![A] ⊣ GA) (adjB : R(i)_![B] ⊣ GB)
     (mZ : ∀ M N, ΨZ.obj (((-⊗ᴸ-(Z)[A]).obj M).obj N) ⟶
@@ -414,10 +409,7 @@ variable [Finite Λ] [Finite Λ']
 
 /-- **The reduction of coefficients is compatible with the tensor maps of `Ri^!`** for a closed
 immersion `i`: through `Ψ Ri^! ⟶ Ri^! Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and `Ψ Li^* ≅ Li^* Ψ`, the image
-under `Ψ` of the tensor map `Ri^! M ⊗ᴸ Li^* N ⟶ Ri^!(M ⊗ᴸ N)` is the tensor map at `(Ψ M, Ψ N)`.
-It follows from the compatibility with the projection maps of `Ri_!`
-(`AlgebraicGeometry.Etale.derivedExtendScalars_map_projectionMap`), since `Ψ Ri^! ⟶ Ri^! Ψ` is
-the mate of the inverse of `Ψ Ri_! ≅ Ri_! Ψ`. -/
+under `Ψ` of the tensor map `Ri^! M ⊗ᴸ Li^* N ⟶ Ri^!(M ⊗ᴸ N)` is the tensor map at `(Ψ M, Ψ N)`. -/
 lemma derivedExtendScalars_map_rightDerivedUpperShriekTensorMap {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (M N : 𝐃(X, Λ)) :
     (derivedExtendScalars hρ ha Z).map (rightDerivedUpperShriekTensorMap i M N) ≫
@@ -470,8 +462,7 @@ noncomputable def reductionMonoidalSupportedCoefficientChange
 
 /-- **The reduction of coefficients preserves the section invariant construction** at every
 closed immersion
-(`AlgebraicGeometry.Etale.SupportedCoefficientChange.PreservesSectionInvariantIso`),
-since it is a monoidal change of coefficients. -/
+(`AlgebraicGeometry.Etale.SupportedCoefficientChange.PreservesSectionInvariantIso`). -/
 theorem preservesSectionInvariantIso_reductionSupportedCoefficientChange
     (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha) {V B : Scheme.{u}} (s : B ⟶ V)
     [IsClosedImmersion s] :

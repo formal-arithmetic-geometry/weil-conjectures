@@ -17,8 +17,12 @@ projection maps `π_s`, `π'_s` correspond to `π_p`, `π'_p`, the exchange map
 (`CategoryTheory.map_comp_exchange_comp_map_eq_of_iso`).
 
 For the derived extension of scalars of étale sheaves and a closed immersion `i`, this transports
-the compatibility with the projection maps of `Ri_*` to those of `Ri_! ≅ Ri_*`. Being stated over
-general functors, it is checked by the kernel without unfolding them.
+the compatibility with the projection maps of `Ri_*` to those of `Ri_! ≅ Ri_*`.
+
+## Implementation details
+
+The statement is formulated over general functors, so that the kernel checks it without unfolding
+them.
 -/
 
 @[expose] public section
