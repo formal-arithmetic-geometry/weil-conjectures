@@ -39,19 +39,17 @@ noncomputable def hasDerivedCategoryModules
 
 attribute [local instance] hasDerivedCategoryModules
 
-/-- The scalar projection map is invertible when the target coefficient is dualizable
-(Stacks, Tag 0B56). -/
-theorem isIso_scalarProjection_of_isDualizable
+/-- The scalar projection map is invertible at `K` when the projection map
+`Rj_* K ⊗ᴸ Λ'_T ⟶ Rj_*(K ⊗ᴸ Lj^* Λ'_T)` of `Λ`-modules is. -/
+theorem isIso_scalarProjection_of_isIso_projectionMap
     {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
     [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
     (a : Λ ⟶ Λ') [IsMonHom a] {U T : Scheme.{u}} (j : U ⟶ T)
-    (K : DerivedCategory (Modules Λ U)) (hB : IsDualizable (B a T)) :
+    (K : DerivedCategory (Modules Λ U))
+    (hp : IsIso
+      ((((CondensedRing.derivedUpperStarLowerStarAdjunction Λ j).rightAdjointProjectionMap
+        (CondensedRing.leftDerivedUpperStarTensor Λ j)).app K).app (B a T))) :
     IsIso (scalarProjection a j K) := by
-  obtain ⟨br⟩ := DerivedCategory.nonempty_braidedCategory (Modules Λ T)
-  let := br
-  have hp := Adjunction.isIso_rightAdjointProjectionMap_app_app_of_isDualizable
-    (CondensedRing.derivedUpperStarLowerStarAdjunction Λ j)
-    (CondensedRing.leftDerivedUpperStarTensor Λ j) (fun _ _ ↦ rfl) K hB
   unfold scalarProjection CondensedRing.moduleObjectProjectionMap
     CondensedRing.moduleObjectProjectionData
   dsimp only
@@ -62,5 +60,20 @@ theorem isIso_scalarProjection_of_isDualizable
         (scalarCoefficientPull a j).hom) := Functor.map_isIso _ _
     unfold L at this
     exact @Functor.map_isIso _ _ _ _ _ _ _ _ this
+
+/-- The scalar projection map is invertible when the target coefficient is dualizable
+(Stacks, Tag 0B56). -/
+theorem isIso_scalarProjection_of_isDualizable
+    {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
+    [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
+    (a : Λ ⟶ Λ') [IsMonHom a] {U T : Scheme.{u}} (j : U ⟶ T)
+    (K : DerivedCategory (Modules Λ U)) (hB : IsDualizable (B a T)) :
+    IsIso (scalarProjection a j K) := by
+  obtain ⟨br⟩ := DerivedCategory.nonempty_braidedCategory (Modules Λ T)
+  let := br
+  exact isIso_scalarProjection_of_isIso_projectionMap a j K
+    (Adjunction.isIso_rightAdjointProjectionMap_app_app_of_isDualizable
+      (CondensedRing.derivedUpperStarLowerStarAdjunction Λ j)
+      (CondensedRing.leftDerivedUpperStarTensor Λ j) (fun _ _ ↦ rfl) K hB)
 
 end AlgebraicGeometry.ProEtale.QuotientChange
