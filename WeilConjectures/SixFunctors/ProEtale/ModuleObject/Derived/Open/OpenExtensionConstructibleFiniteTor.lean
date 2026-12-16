@@ -173,7 +173,7 @@ private theorem finiteStratification_models {X : Scheme.{u}}
 attribute [local irreducible] derivedTensor
 
 /-- Extension by zero along an open immersion of separated `k`-schemes of finite type preserves
-Tor amplitude in `[a, b]`: `j_! K ⊗ᴸ N ≅ j_!(K ⊗ᴸ j^* N)` by the projection formula. -/
+Tor amplitude in `[a, b]`. -/
 theorem torAmplitudeIn_openImmersionLowerShriek_mapDerivedCategory_obj
     (k : Type u) [Field k] (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj Λ] [IsCommMonObj Λ] {U X : Over (Spec (.of k))}

@@ -14,10 +14,13 @@ public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsI
 Let `φ : R ⟶ S` be a morphism of commutative algebra objects of a closed symmetric monoidal
 Grothendieck abelian category `C` with functorial flat resolutions. If `K ∈ D(Mod_R(C))` has Tor
 amplitude in `[a, b]`, so has `S ⊗ᴸ_R K ∈ D(Mod_S(C))`
-(`CategoryTheory.Mod.torAmplitudeIn_leftDerivedFunctor_extendScalars_obj`): for an `S`-module
-`N`, the projection formula identifies the restriction of scalars of `(S ⊗ᴸ_R K) ⊗ᴸ N` with
-`K ⊗ᴸ N`, `N` regarded as an `R`-module, and restriction of scalars is exact and reflects zero
-objects.
+(`CategoryTheory.Mod.torAmplitudeIn_leftDerivedFunctor_extendScalars_obj`).
+
+## Implementation details
+
+For an `S`-module `N`, the projection formula identifies the restriction of scalars of
+`(S ⊗ᴸ_R K) ⊗ᴸ N` with `K ⊗ᴸ N`, `N` regarded as an `R`-module, and restriction of scalars is
+exact and reflects zero objects.
 -/
 
 @[expose] public section
