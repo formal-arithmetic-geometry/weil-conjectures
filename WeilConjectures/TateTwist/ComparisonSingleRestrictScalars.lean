@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareSingle
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientMate
 public import WeilConjectures.TateTwist.ComparisonSingleInv
 
@@ -20,10 +21,9 @@ Auxiliary statements for
   inverse is `M ⟶ G F M ⟶ G N` for an adjunction `F ⊣ G` are natural;
 * `CategoryTheory.map_iso_hom_eq_mateEquiv_app_comp`: such isomorphisms are compatible with
   functors commuting with the left adjoints, through the mate of the commutation;
-* `CategoryTheory.Functor.mapDerivedCategorySquareIso_hom_app_singleFunctor`: the isomorphism
-  induced on derived categories by a square of exact functors is, in degree zero, the given one;
 * `AlgebraicGeometry.ProEtale.map_mapDerivedCategorySingleFunctor_hom_app_comp_restrictScalars`:
-  the instance of the latter for the commutation of `ν^*` with the restriction of scalars.
+  the instance of `CategoryTheory.Functor.mapDerivedCategorySquareIso_hom_app_singleFunctor`
+  for the commutation of `ν^*` with the restriction of scalars.
 -/
 
 @[expose] public section
@@ -68,32 +68,6 @@ lemma map_iso_hom_eq_mateEquiv_app_comp {Ee' Ee Pe' Pe : Type*} [Category* Ee'] 
     Category.assoc, reassoc_of% hβ, reassoc_of% hu, ← G.map_comp_assoc, ← G.map_comp_assoc,
     Category.assoc, ← hα, G.map_comp_assoc, adj.unit_naturality_assoc, ← reassoc_of% he,
     Iso.inv_hom_id_assoc, Iso.hom_inv_id]
-
-
-attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits in
-/-- The isomorphism `D(F₁) ⋙ D(F₂) ≅ D(G₁) ⋙ D(G₂)` induced by `e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂` is, on an
-object placed in degree zero, `e` placed in degree zero, up to the identifications
-`Functor.mapDerivedCategorySingleFunctor`. -/
-lemma Functor.mapDerivedCategorySquareIso_hom_app_singleFunctor {A B B' E : Type*} [Category* A]
-    [Category* B] [Category* B'] [Category* E] [Abelian A] [Abelian B] [Abelian B'] [Abelian E]
-    [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory B'] [HasDerivedCategory E]
-    {F₁ : A ⥤ B} {F₂ : B ⥤ E} {G₁ : A ⥤ B'} {G₂ : B' ⥤ E}
-    [F₁.Additive] [PreservesFiniteLimits F₁] [PreservesFiniteColimits F₁]
-    [F₂.Additive] [PreservesFiniteLimits F₂] [PreservesFiniteColimits F₂]
-    [G₁.Additive] [PreservesFiniteLimits G₁] [PreservesFiniteColimits G₁]
-    [G₂.Additive] [PreservesFiniteLimits G₂] [PreservesFiniteColimits G₂]
-    (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) (X : A) :
-    (Functor.mapDerivedCategorySquareIso e).hom.app ((DerivedCategory.singleFunctor A 0).obj X) ≫
-        G₂.mapDerivedCategory.map ((G₁.mapDerivedCategorySingleFunctor 0).hom.app X) ≫
-        (G₂.mapDerivedCategorySingleFunctor 0).hom.app (G₁.obj X) =
-      F₂.mapDerivedCategory.map ((F₁.mapDerivedCategorySingleFunctor 0).hom.app X) ≫
-        (F₂.mapDerivedCategorySingleFunctor 0).hom.app (F₁.obj X) ≫
-        (DerivedCategory.singleFunctor E 0).map (e.hom.app X) := by
-  simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Category.assoc]
-  rw [Functor.mapDerivedCategoryCompIso_hom_app_singleFunctor,
-    Functor.mapDerivedCategoryNatIso_hom_app_singleFunctor,
-    ← Functor.mapDerivedCategoryCompIso_hom_app_singleFunctor F₁ F₂, Category.assoc,
-    Iso.hom_inv_id_app_assoc, Category.assoc]
 
 end CategoryTheory
 
