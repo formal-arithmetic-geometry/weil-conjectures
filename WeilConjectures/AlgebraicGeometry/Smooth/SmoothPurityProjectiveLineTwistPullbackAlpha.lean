@@ -161,7 +161,7 @@ theorem map_δ_eq_of_projectiveLineLevelTensorTwistComparison
         (projectiveLinePullbackLevelTensorTwistComparison l E S n ch o hW p LP hLP eP
           eLP).inv.app ((L(Etale.upperStar 𝐌ₙ 𝐚)).obj X) := by
   rw [projectiveLineLevelTensorTwistComparison_hom_app,
-    projectiveLinePullbackLevelTensorTwistComparison_inv_app]
+    projectiveLinePullbackLevelTensorTwistComparison_eq]
   exact map_δ_eq_of_levelTensorTwistComparison l E S n hP ch hW cW
     (levelTwistShiftPullback l E v hP hW n adj) LP hLP eP
     (finiteCoefficientIntrinsicComparisonTensorRightCanonicalIso 𝐏 (SpTowerShriek.R l E n) LP _

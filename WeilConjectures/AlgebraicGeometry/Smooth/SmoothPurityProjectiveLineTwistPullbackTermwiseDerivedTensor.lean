@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTermwise
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTermwiseUnfold
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.TensorShiftIso
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.TermwiseDerivedTensor
 
@@ -96,6 +96,7 @@ theorem termwiseTensorPullback_eq (LP : Sheaf 𝐏.smallEtaleTopology 𝐌ₙ)
   have : PreservesFiniteColimits (tensorRight LP) := hLP.2.2
   have : PreservesFiniteLimits (tensorRight ((Etale.upperStar 𝐌ₙ 𝐚).obj LP)) := hLW.2.1
   have : PreservesFiniteColimits (tensorRight ((Etale.upperStar 𝐌ₙ 𝐚).obj LP)) := hLW.2.2
+  rw [termwiseTensorPullback_eq_comp]
   exact Etale.leftDerivedUpperStarIsoMapDerivedCategory_hom_app_comp_shift_map_eq 𝐚 LP hLP hLW X
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus

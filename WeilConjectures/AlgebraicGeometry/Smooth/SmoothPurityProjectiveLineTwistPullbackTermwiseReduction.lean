@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTermwise
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTermwiseUnfold
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistPullbackLevelIso
 
 /-!
@@ -156,7 +156,7 @@ theorem map_termwiseTensorPullback_eq (hP : IsUnit (l : Γ(𝐏, ⊤))) (ch : Ch
             (levelTwistPullbackIso l E (o.geometry 𝐚) p n)).hom.app K)⟦(2 : ℤ)⟧' := by
     rw [← levelPositivePullbackIso_eq_mapDerivedCategorySquareIso l E v hP hW n adj]
     exact TwoSquare.hComp_app_eq_comp _ _ K
-  rw [hρP, hτ, hρW]
+  rw [hρP, hτ, hρW, termwiseTensorPullback_eq_comp]
   exact Functor.map_twistPullbackTermwise_eq
     (Functor.Monoidal.commTensorRight (Etale.upperStar 𝐌ₙ 𝐚) LP).symm _ iP iW _ hU
     (Etale.leftDerivedUpperStarIsoMapDerivedCategory 𝐌ₙ 𝐚)

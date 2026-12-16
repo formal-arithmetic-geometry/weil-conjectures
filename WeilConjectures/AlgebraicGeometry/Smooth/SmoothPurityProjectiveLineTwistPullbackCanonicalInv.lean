@@ -8,12 +8,12 @@ module
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackCanonical
 
 /-!
-# The inverse of the canonical twist comparison on `P ×_S P`
+# The canonical twist comparison on `P ×_S P` unfolded
 
-The components of the inverse of the comparison `projectiveLinePullbackLevelTensorTwistComparison`
-on `W = P ×_S P` are those of `levelTensorTwistComparison`
-(`projectiveLinePullbackLevelTensorTwistComparison_inv_app`). This is a separate file since the
-kernel check of this identification is memory intensive.
+The comparison `projectiveLinePullbackLevelTensorTwistComparison` on `W = P ×_S P` is
+`levelTensorTwistComparison` for the pulled back line
+(`projectiveLinePullbackLevelTensorTwistComparison_eq`). This is a separate file since checking
+this identification is memory intensive.
 -/
 
 @[expose] public noncomputable section
@@ -81,21 +81,20 @@ set_option hygiene false in
 /-- The object `a^* q^* Λ(1)[2]` on `W`. -/
 local notation "𝐊" => (L(Etale.upperStar 𝐌ₙ 𝐚)).obj 𝐍
 
-/-- The components of the inverse of `projectiveLinePullbackLevelTensorTwistComparison` are
-those of `levelTensorTwistComparison`. -/
-theorem projectiveLinePullbackLevelTensorTwistComparison_inv_app {b : SpTowerShriek.Base l E}
+/-- `projectiveLinePullbackLevelTensorTwistComparison` is `levelTensorTwistComparison` for the
+pulled back line. -/
+theorem projectiveLinePullbackLevelTensorTwistComparison_eq {b : SpTowerShriek.Base l E}
     (o : SpTowerShriek.Operations l E b) {cW : Chern l E 𝐖} (hW : IsUnit (l : Γ(𝐖, ⊤)))
     (p : LinePullback l E 𝐚 (o.geometry 𝐚) ch cW) (LP : Sheaf 𝐏.smallEtaleTopology 𝐌ₙ)
     (hLP : ObjectProperty.flat LP)
     (eP : 𝐍 ≅ ((DerivedCategory.singleFunctor _ 0).obj LP)⟦(2 : ℤ)⟧)
     (eLP : (finiteCoefficientIntrinsicComparison 𝐏 (SpTowerShriek.R l E n)).obj LP ≅
-      (SpTowerShriek.ev l E 𝐏 n).obj (lineModule l E ch))
-    (Y : FiniteCoefficientEtaleDerivedCategory 𝐖 𝚲) :
-    (projectiveLinePullbackLevelTensorTwistComparison l E S n ch o hW p LP hLP eP eLP).inv.app Y =
+      (SpTowerShriek.ev l E 𝐏 n).obj (lineModule l E ch)) :
+    projectiveLinePullbackLevelTensorTwistComparison l E S n ch o hW p LP hLP eP eLP =
       (levelTensorTwistComparison l E n hW cW 𝐊 ((Etale.upperStar 𝐌ₙ 𝐚).obj LP)
         (Functor.PreservesFlat.flat_obj hLP) (Etale.leftDerivedUpperStarMapShiftSingleIso 𝐌ₙ 𝐚 eP)
         (finiteCoefficientIntrinsicComparisonTensorRightCanonicalIso 𝐖 (SpTowerShriek.R l E n) _ _
-          (levelLineComparisonPullIso l E (o.geometry 𝐚) p n LP eLP))).inv.app Y :=
+          (levelLineComparisonPullIso l E (o.geometry 𝐚) p n LP eLP))) :=
   rfl
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus
