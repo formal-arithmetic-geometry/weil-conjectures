@@ -43,7 +43,7 @@ private theorem regular_root_localization_of_derivative_not_mem
     IsRegularLocalRing (Localization.AtPrime q) := by
   let I := Ideal.span ({P} : Set (Polynomial R))
   let p := q.comap (Ideal.Quotient.mk I)
-  have hp : p.IsPrime := Ideal.comap_isPrime _ q
+  have hp : p.IsPrime := Ideal.comap_isPrime q (Ideal.Quotient.mk I)
   let L := Localization.AtPrime p
   let a := algebraMap (Polynomial R) L
   let D : Derivation ℤ (Polynomial R) (Polynomial R) :=

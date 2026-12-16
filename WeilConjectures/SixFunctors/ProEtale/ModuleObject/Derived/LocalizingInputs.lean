@@ -14,9 +14,11 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Projecti
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProjectionFormulaPadicIntegers
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProperPadicSubfield
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.ProperAmbientIntegral
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.ProperAmbientIntegralFiniteType
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.UpperShriekLocalizingEllAdic
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.LowerStarEllAdicReduction
 import WeilConjectures.Tactic.ExactModProofs
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # Inputs from other subsections for the projection formula on `Loc(Dbc)`
@@ -268,6 +270,28 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingOb
         (properLowerStarHypotheses_continuousMapRingObj ℓ E Y.hom p.left),
     fun j _ ↦ localizingClosure_boundedConstructible_openImmersionLowerShriek 𝐄 ℓ j⟩
 
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [IsSeparated Y.hom] [IsSeparated X'.hom]
+  [IsSeparated Y'.hom] in
+private theorem isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over
+    {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
+    [IsProper p.left] (sq : IsPullback g' p' p g)
+    (K : 𝔻[𝐄](X.left)) (hK : boundedConstructible (condensedRingObj 𝐄 X.left) K) :
+    IsIso ((baseChangeMap 𝐄 ((Over.forget _).map_commSq sq.toCommSq)).app K) := by
+  have : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
+  have : IsProper p'.left :=
+    MorphismProperty.of_isPullback (P := @IsProper) (sq.map (Over.forget _)) ‹IsProper p.left›
+  have : IsProper ((Over.forget (Spec (.of k))).map p) := ‹IsProper p.left›
+  have : IsProper ((Over.forget (Spec (.of k))).map p') := ‹IsProper p'.left›
+  have k := exists_derivedExtendScalars_iso_integralModel ℓ X.left E K hK
+  obtain ⟨K₀, he⟩ := k
+  have : K₀.obj.IsGE K₀.property.1.1.choose := K₀.property.1.1.choose_spec
+  have h₁ := isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType ℓ E sq K₀.obj
+    K₀.property
+  have h₂ := isIso_baseChangeMap_app_padicSubfield_of_padicIntegers ℓ E
+    ((Over.forget _).map_commSq sq.toCommSq) K₀.obj K₀.property.1.1.choose inferInstance h₁
+  rw [← NatTrans.isIso_app_iff_of_iso _ he.some]
+  transport_exact h₂
+
 /-- Proper base change on the localizing categories, for `Λ = E̲` (for which `Dctf = Dbc`): for a
 cartesian square `g' ≫ p = p' ≫ g` with `p` proper, the base change map
 `g^*Rp_*K ⟶ Rp'_*g'^*K` is an isomorphism for every `K ∈ Loc(Dbc(X, Λ))`. -/
@@ -286,13 +310,7 @@ theorem isIso_baseChangeMap_of_localizing_continuousMapRingObj {p : X ⟶ Y} {g 
   exact isIso_baseChangeMap_of_localizingBoundedConstructible 𝐄
     ((Over.forget _).map_commSq sq.toCommSq) h₁ h₂
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK)
-    (fun K hK ↦ by
-      have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y) := isNoetherian_left Y
-      have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y') := isNoetherian_left Y'
-      have : IsProper ((Over.forget (Spec (.of k))).map p) := ‹IsProper p.left›
-      exact isIso_baseChangeMap_app_padicSubfield_of_isProper ℓ
-        (Y := (Over.forget _).obj Y) (Y' := (Over.forget _).obj Y') Y.hom Y'.hom
-        ((Over.forget _).map_commSq sq.toCommSq) (sq.map (Over.forget _)) E K hK) hK
+    (isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over ℓ E sq) hK
 
 omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = E̲`: for a quasi-compact open immersion
@@ -377,20 +395,26 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_padicAlgClRingObj :
         (properLowerStarHypotheses_padicAlgClRingObj ℓ Y.hom p.left),
     fun j _ ↦ localizingClosure_boundedConstructible_openImmersionLowerShriek 𝐐 ℓ j⟩
 
-omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
-  [IsSeparated X.hom] [IsSeparated Y.hom] [LocallyOfFiniteType X'.hom]
-  [QuasiCompact X'.hom] [IsSeparated X'.hom] [IsSeparated Y'.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [IsSeparated Y.hom] [IsSeparated X'.hom]
+  [IsSeparated Y'.hom] in
 private theorem isIso_baseChangeMap_app_padicAlgCl_of_isProper_over
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
     [IsProper p.left] (sq : IsPullback g' p' p g)
     (K : 𝔻[𝐐](X.left)) (hK : boundedConstructible (condensedRingObj 𝐐 X.left) K) :
     IsIso ((baseChangeMap 𝐐 ((Over.forget _).map_commSq sq.toCommSq)).app K) := by
-  have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y) := isNoetherian_left Y
-  have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y') := isNoetherian_left Y'
+  have : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
+  have : IsProper p'.left :=
+    MorphismProperty.of_isPullback (P := @IsProper) (sq.map (Over.forget _)) ‹IsProper p.left›
   have : IsProper ((Over.forget (Spec (.of k))).map p) := ‹IsProper p.left›
-  exact isIso_baseChangeMap_app_padicAlgCl_of_isProper ℓ
-    (Y := (Over.forget _).obj Y) (Y' := (Over.forget _).obj Y') Y.hom Y'.hom
-    ((Over.forget _).map_commSq sq.toCommSq) (sq.map (Over.forget _)) K hK
+  have : IsProper ((Over.forget (Spec (.of k))).map p') := ‹IsProper p'.left›
+  have k := exists_padicAlgCl_iso_integralModel_obj ℓ X.left K hK
+  obtain ⟨E, K₀, he⟩ := k
+  have : K₀.obj.IsGE K₀.property.1.1.choose := K₀.property.1.1.choose_spec
+  have h₁ := isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType ℓ E sq K₀.obj
+    K₀.property
+  have h₂ := isIso_baseChangeMap_app_padicAlgCl_of_isIso_integral ℓ
+    ((Over.forget _).map_commSq sq.toCommSq) E K₀.obj K₀.property.1.1.choose h₁ he.some
+  transport_exact h₂
 
 /-- Proper base change on the localizing categories, for `Λ = ℚ̲̄_ℓ` (for which `Dctf = Dbc`): for a
 cartesian square `g' ≫ p = p' ≫ g` with `p` proper, the base change map `g^*Rp_*K ⟶ Rp'_*g'^*K` is

@@ -64,7 +64,7 @@ are the factors of the injection `B → K ⊗[A] B ≃ K ^ n`, so a product of e
 would vanish. -/
 lemma exists_algHom_ker_le (K : Type*) [Field K] [Algebra A K]
     [IsFractionRing A K] [IsSepClosed K] (q : Ideal B) [q.IsPrime] :
-    ∃ φ : B →ₐ[A] K, RingHom.ker φ ≤ q := by
+    ∃ φ : B →ₐ[A] K, RingHom.ker (φ : B →+* K) ≤ q := by
   classical
   let e := Algebra.FormallyEtale.equivPiOfIsSepClosed K (K ⊗[A] B)
   have := Algebra.FormallyUnramified.finite_of_free K (K ⊗[A] B)
@@ -100,7 +100,7 @@ under `ψ`. This is the algebraic heart of Stacks Project, Lemma 59.80.4 (Tag 09
 theorem exists_algHom_localizationAway_comap_eq (K : Type*) [Field K] [Algebra A K]
     [IsFractionRing A K] [IsSepClosed K] (q : Ideal B) [q.IsPrime] :
     ∃ (a : A) (ψ : B →ₐ[A] Localization.Away a) (P : Ideal (Localization.Away a)),
-      P.IsPrime ∧ P.comap ψ = q := by
+      P.IsPrime ∧ P.comap (ψ : B →+* Localization.Away a) = q := by
   obtain ⟨S', hS', r, hrq, hr⟩ :=
     Algebra.QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective (R := A) q
   obtain ⟨φ, hφ⟩ := exists_algHom_ker_le (A := A) K q
@@ -108,9 +108,10 @@ theorem exists_algHom_localizationAway_comap_eq (K : Type*) [Field K] [Algebra A
   obtain ⟨θ, hθ⟩ := AlgHom.exists_algebraMap_comp_eq_of_forall_mem_range
     (IsFractionRing.injective A K) (φ.comp S'.val) fun s ↦ IsIntegrallyClosed.isIntegral_iff.mp
       ((Algebra.IsIntegral.isIntegral s).map (φ.comp S'.val))
-  have hθker : RingHom.ker θ ≤ q.comap S'.val := fun s hs ↦ hφ <| by
-    rw [RingHom.mem_ker] at hs ⊢
-    simpa [hs] using (hθ s).symm
+  have hθker : RingHom.ker (θ : S' →+* A) ≤ q.comap (S'.val : S' →+* B) :=
+    fun s hs ↦ hφ <| by
+      simp only [RingHom.mem_ker, RingHom.coe_coe] at hs ⊢
+      simpa [hs] using (hθ s).symm
   have hθsurj : Function.Surjective θ := fun x ↦ ⟨algebraMap A S' x, θ.commutes x⟩
   let e : Localization.Away r ≃ₐ[A] Localization.Away r.val :=
     AlgEquiv.ofBijective (Localization.awayMapₐ S'.val r) hr
@@ -130,10 +131,11 @@ theorem exists_algHom_localizationAway_comap_eq (K : Type*) [Field K] [Algebra A
     refine ⟨k + n, ?_⟩
     rw [pow_add, mul_assoc, mul_comm _ b, hk]
     exact S'.mul_mem (S'.pow_mem r.property _) x.property
-  set P0 := (q.comap S'.val).map θ with hP0_def
+  set P0 := (q.comap (S'.val : S' →+* B)).map (θ : S' →+* A) with hP0_def
   have hP0 : P0.IsPrime := Ideal.map_isPrime_of_surjective hθsurj hθker
   have hθP0 (s : S') : θ s ∈ P0 ↔ s.val ∈ q := by
-    rw [← Ideal.mem_comap, hP0_def, Ideal.comap_map_of_surjective _ hθsurj,
+    rw [← RingHom.coe_coe θ, ← Ideal.mem_comap, hP0_def,
+      Ideal.comap_map_of_surjective (RingHomClass.toRingHom θ) hθsurj,
       sup_eq_left.mpr (by rwa [← RingHom.ker_eq_comap_bot]), Ideal.mem_comap]
     rfl
   have hdisj : Disjoint (Submonoid.powers (θ r) : Set A) P0 := by
@@ -152,7 +154,7 @@ theorem exists_algHom_localizationAway_comap_eq (K : Type*) [Field K] [Algebra A
   obtain ⟨m, hm⟩ := hmem b
   have := hψP ⟨_, hm⟩
   rw [map_mul, map_pow, Ideal.IsPrime.mul_mem_left_iff (mt (hPprime.mem_of_pow_mem m) hrP)] at this
-  rw [Ideal.mem_comap, this]
+  rw [Ideal.mem_comap, RingHom.coe_coe, this]
   exact Ideal.IsPrime.mul_mem_left_iff (mt (Ideal.IsPrime.mem_of_pow_mem inferInstance m) hrq)
 
 /-- Over an integrally closed local domain `A` with separably closed fraction field, every prime
@@ -161,7 +163,7 @@ under an `A`-algebra map `B →ₐ[A] A`. -/
 theorem exists_algHom_comap_maximalIdeal_eq [IsLocalRing A] (K : Type*) [Field K] [Algebra A K]
     [IsFractionRing A K] [IsSepClosed K] (q : Ideal B) [q.IsPrime]
     (hq : q.comap (algebraMap A B) = IsLocalRing.maximalIdeal A) :
-    ∃ ψ : B →ₐ[A] A, (IsLocalRing.maximalIdeal A).comap ψ = q := by
+    ∃ ψ : B →ₐ[A] A, (IsLocalRing.maximalIdeal A).comap (ψ : B →+* A) = q := by
   obtain ⟨a, ψ, P, hP, hPq⟩ := exists_algHom_localizationAway_comap_eq (A := A) K q
   have hPA : P.comap (algebraMap A (Localization.Away a)) = IsLocalRing.maximalIdeal A := by
     rw [← hq, ← hPq]
@@ -178,9 +180,9 @@ theorem exists_algHom_comap_maximalIdeal_eq [IsLocalRing A] (K : Type*) [Field K
       rintro _ ⟨n, rfl⟩
       exact ha.pow n)
   refine ⟨e.symm.toAlgHom.comp ψ, Ideal.ext fun b ↦ ?_⟩
-  rw [← hPq, Ideal.mem_comap, Ideal.mem_comap, ← hPA, Ideal.mem_comap, AlgHom.comp_apply,
-    AlgEquiv.coe_toAlgHom, ← e.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-    e.apply_symm_apply]
+  rw [← hPq, Ideal.mem_comap, Ideal.mem_comap, ← hPA, Ideal.mem_comap, RingHom.coe_coe,
+    RingHom.coe_coe, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, ← e.commutes,
+    Algebra.algebraMap_self, RingHom.id_apply, e.apply_symm_apply]
 
 end Algebra.Etale
 

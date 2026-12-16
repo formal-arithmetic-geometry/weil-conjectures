@@ -71,7 +71,7 @@ theorem exists_locallyConstantCochains_exact
     ext g
     change e N n (((C.map (f + h)).f n) x) g =
       e N n (((C.map f).f n) x + ((C.map h).f n) x) g
-    simp only [map_add, LocallyConstant.add_apply]
+    simp only [map_add, add_apply]
     rw [hm, hm, hm]
     rw [Functor.map_add]
     rfl

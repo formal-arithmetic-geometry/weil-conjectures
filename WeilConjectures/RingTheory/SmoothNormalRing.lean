@@ -60,7 +60,7 @@ private theorem smooth_normal_domain {R : Type uR} {S : Type uS}
     exact smooth_normal_noetherian hg hnormal)
   intro q hq
   let p := q.comap e.toRingHom
-  let : p.IsPrime := Ideal.comap_isPrime e.toRingHom q
+  let : p.IsPrime := Ideal.comap_isPrime q e.toRingHom
   obtain ⟨hd, hi⟩ := hn p
   let : IsDomain (Localization.AtPrime p) := hd
   let : IsIntegrallyClosed (Localization.AtPrime p) := hi
@@ -79,7 +79,7 @@ theorem Smooth.isNormalRing {R : Type uR} {S : Type uS} [CommRing R] [CommRing S
   let : Algebra.Smooth R S := hf.toAlgebra
   intro q hq
   let p := q.comap f
-  let : p.IsPrime := Ideal.comap_isPrime f q
+  let : p.IsPrime := Ideal.comap_isPrime q f
   obtain ⟨hdom, hint⟩ := hR p
   let A := Localization.AtPrime p
   let : IsDomain A := hdom
@@ -106,6 +106,7 @@ theorem Smooth.isNormalRing {R : Type uR} {S : Type uS} [CommRing R] [CommRing S
         M (Localization.AtPrime q') q')
   let e := IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q')
     (Localization.AtPrime q)
-  exact ⟨e.symm.injective.isDomain e.symm, IsIntegrallyClosed.of_equiv e.toRingEquiv⟩
+  exact ⟨e.symm.injective.isDomain e.symm,
+    IsIntegrallyClosed.of_equiv (R := Localization.AtPrime q') e.toRingEquiv⟩
 
 end RingHom

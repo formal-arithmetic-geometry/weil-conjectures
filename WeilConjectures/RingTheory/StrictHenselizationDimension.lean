@@ -15,7 +15,7 @@ import WeilConjectures.RingTheory.StrictHenselizationFaithfullyFlat
 import WeilConjectures.RingTheory.StrictHenselizationTriples
 import WeilConjectures.RingTheory.StrictHenselizationTriplesPresentation
 import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
-import Mathlib.AlgebraicGeometry.Sites.AffineEtale
+import WeilConjectures.RingTheory.ProEtale.Etale
 
 /-!
 # Krull dimension of a strict henselization
@@ -54,7 +54,8 @@ private theorem local_colimit_dimension_bound
     (D : I ⥤ CommRingCat.{u}) (c : Cocone D) (hc : IsColimit c)
     [IsLocalRing c.pt] (d : WithBot ℕ∞)
     (hbound : ∀ i, ringKrullDim
-      (Localization.AtPrime ((IsLocalRing.maximalIdeal c.pt).comap (c.ι.app i).hom)) ≤ d) :
+      (Localization.AtPrime ((IsLocalRing.maximalIdeal c.pt).comap
+        (CommRingCat.Hom.hom (S := c.pt) (c.ι.app i)))) ≤ d) :
     ringKrullDim c.pt ≤ d := by
   classical
   let e := (colimit.isColimit D).coconePointUniqueUpToIso hc
@@ -70,7 +71,7 @@ private theorem local_colimit_dimension_bound
   obtain ⟨i, hprime, hstrict⟩ :=
     (CommRingCat.filteredColimit_prime_chain_and_dimension D).1 p.length P
       (fun j ↦ (p j).isPrime.comap e.hom.hom) hP
-  let q := (IsLocalRing.maximalIdeal c.pt).comap (c.ι.app i).hom
+  let q := (IsLocalRing.maximalIdeal c.pt).comap (CommRingCat.Hom.hom (S := c.pt) (c.ι.app i))
   let Q : Fin (p.length + 1) → Set.Iic (⟨q, inferInstance⟩ : PrimeSpectrum (D.obj i)) :=
     fun j ↦ ⟨⟨(P j).comap (colimit.ι D i).hom, hprime j⟩, by
       change (P j).comap (colimit.ι D i).hom ≤ q
@@ -91,27 +92,24 @@ private theorem local_colimit_dimension_bound
 
 namespace AlgebraicGeometry.Scheme
 
-/-- Forget the étale structure morphism, retaining its ring. -/
-private noncomputable def dimensionAffineEtaleRings (R : CommRingCat.{u}) :
-    (Spec R).AffineEtaleᵒᵖ ⥤ CommRingCat.{u} where
-  obj t := t.unop.left.unop
-  map f := f.unop.left.unop
+/-- The underlying ring of an étale `R`-algebra. -/
+private noncomputable def dimensionEtaleRings (R : CommRingCat.{u}) :
+    MorphismProperty.Under CommRingCat.etale ⊤ R ⥤ CommRingCat.{u} :=
+  MorphismProperty.Under.forget _ _ R ⋙ Under.forget R
 
-/-- Regard a pointed ring as an arrow from an affine étale ring to `K`. -/
+/-- Regard a pointed ring as an arrow from an étale `R`-algebra to `K`. -/
 private noncomputable def dimensionTriplesToPointedRings (R : CommRingCat.{u}) (p : Spec R)
     (K : Type u) [Field K] (χ : (Spec R).residueField p ⟶ CommRingCat.of K) :
-    EtaleResidueTriples R p K χ ⥤ CostructuredArrow (dimensionAffineEtaleRings R) (.of K) where
-  obj t := CostructuredArrow.mk (Y := Opposite.op
-    (MorphismProperty.CostructuredArrow.mk ⊤ (Spec.map t.α) t.etale))
+    EtaleResidueTriples R p K χ ⥤ CostructuredArrow (dimensionEtaleRings R) (.of K) where
+  obj t := CostructuredArrow.mk (Y := MorphismProperty.Under.mk ⊤ t.α
+    ((HasRingHomProperty.Spec_iff (P := @Etale)).mp t.etale))
     ((ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ)
   map {t s} f := CostructuredArrow.homMk
-    (Quiver.Hom.op (MorphismProperty.CostructuredArrow.homMk
-      f.hom.right.left.op trivial (by
-        have h := congrArg Over.Hom.left (Under.w f.hom)
-        simp only [EtaleResidueTriple.factorization, Under.mk_hom, Over.homMk_left,
-          Over.comp_left] at h
-        change Spec.map f.hom.right.left ≫ Spec.map t.α = Spec.map s.α
-        rw [← Spec.map_comp, h]))) (by
+    (MorphismProperty.Under.homMk f.hom.right.left (by
+      have h := congrArg Over.Hom.left (Under.w f.hom)
+      simp only [EtaleResidueTriple.factorization, Under.mk_hom, Over.homMk_left,
+        Over.comp_left] at h
+      exact h)) (by
       change f.hom.right.left ≫
         ((ΓSpecIso s.B).inv ≫ (Spec s.B).Γevaluation s.q ≫ s.φ) =
         (ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ
@@ -126,18 +124,15 @@ private noncomputable def dimensionTriplesToPointedRingsFullyFaithful
     (χ : (Spec R).residueField p ⟶ CommRingCat.of K) :
     (dimensionTriplesToPointedRings R p K χ).FullyFaithful where
   preimage {t s} f := InducedCategory.homMk
-    (Under.homMk (Over.homMk f.left.unop.left.unop (by
+    (Under.homMk (Over.homMk f.left.right (by
       have h := CostructuredArrow.w f
-      change f.left.unop.left.unop ≫
+      change f.left.right ≫
         ((ΓSpecIso s.B).inv ≫ (Spec s.B).Γevaluation s.q ≫ s.φ) =
         (ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ at h
-      simpa only [EtaleResidueTriple.factorization, Under.mk_right, Over.mk_hom,
-        Category.assoc] using h)) (by
+      exact h)) (by
       apply Over.OverMorphism.ext
-      change t.α ≫ f.left.unop.left.unop = s.α
-      apply Spec.map_injective
-      rw [Spec.map_comp]
-      exact f.left.unop.w))
+      change t.α ≫ f.left.right = s.α
+      exact MorphismProperty.Under.w f.left))
   map_preimage f := by ext; rfl
   preimage_map f := by ext; rfl
 
@@ -155,8 +150,10 @@ private theorem dimension_triples_stage
       ((ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ).hom)
     (t : EtaleResidueTriples R p K χ) :
     ringKrullDim (Localization.AtPrime
-      ((IsLocalRing.maximalIdeal c.pt).comap (c.ι.app t).hom)) ≤ ringKrullDim R := by
-  have hq : (IsLocalRing.maximalIdeal c.pt).comap (c.ι.app t).hom = t.q.asIdeal := by
+      ((IsLocalRing.maximalIdeal c.pt).comap (CommRingCat.Hom.hom (S := c.pt) (c.ι.app t))))
+        ≤ ringKrullDim R := by
+  have hq : (IsLocalRing.maximalIdeal c.pt).comap (CommRingCat.Hom.hom (S := c.pt) (c.ι.app t)) =
+      t.q.asIdeal := by
     rw [hm]
     ext x
     change (ψ.comp (c.ι.app t).hom) x = 0 ↔ x ∈ t.q.asIdeal
@@ -213,7 +210,8 @@ theorem ringKrullDim_eq_of_isStrictHenselization
     (CommRingCat.of R) p K χ
   obtain ⟨hfiltered, c₀, ⟨hc₀⟩, hlocal, ρ₀, ψ₀, hρ₀, hψ₀, _, hm₀, _, hcontract, _⟩ :=
     AlgebraicGeometry.Scheme.strictHenselization_triples (CommRingCat.of R) p K
-  have := hfiltered
+  have : IsFiltered
+      (AlgebraicGeometry.Scheme.EtaleResidueTriples (CommRingCat.of R) p K χ) := hfiltered
   have := hlocal
   let e := hc.coconePointUniqueUpToIso hc₀
   rw [e.commRingCatIsoToRingEquiv.ringKrullDim]

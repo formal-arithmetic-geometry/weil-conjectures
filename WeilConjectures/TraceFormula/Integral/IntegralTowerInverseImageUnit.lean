@@ -159,7 +159,9 @@ private theorem towerSequenceDirectImage_equivalence :
         _ = φ ≫ 𝟙 _ ≫ inv φ := congrArg (fun h ↦ φ ≫ h ≫ inv φ) ht
         _ = _ := by simp
     exact congrArg (fun f ↦ f.hom) hh
-  exact (SheafOfModules.pushforwardPushforwardEquivalence eqv φ ψ H₁ H₂).isEquivalence_functor
+  exact (SheafOfModules.pushforwardPushforwardEquivalence eqv φ ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)).isEquivalence_functor
 
 private abbrev towerQuotientRing (W : Scheme.{t}) (n : ℕ) :=
   integralCoefficientSheaf l E W n
@@ -601,7 +603,7 @@ private def towerGenericCommaIso :
         SheafOfModules.pushforward φ ≅ SheafOfModules.pushforward ρ :=
   isoWhiskerLeft (SheafOfModules.pushforward χ) (SheafOfModules.pushforwardComp φ ψ) ≪≫
     SheafOfModules.pushforwardComp _ χ ≪≫
-    SheafOfModules.pushforwardCongr (Category.assoc _ _ _) ≪≫
+    SheafOfModules.pushforwardCongr (by ext U x; rfl) ≪≫
     SheafOfModules.pushforwardNatIso _ α ≪≫ SheafOfModules.pushforwardCongr hρ
 
 private theorem towerGenericCommaIso_apply (M : SheafOfModules.{w} R₃) (U : C₀ᵒᵖ)

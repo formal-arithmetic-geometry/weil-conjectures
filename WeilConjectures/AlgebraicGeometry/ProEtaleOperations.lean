@@ -59,8 +59,8 @@ private noncomputable def proEtaleModuleModelEquivalence (X : Scheme.{u})
     infer_instance
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 A) (𝟙 B)
-    (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [A.obj.map_id]; rfl)
+    (by ext U x; exact ConcreteCategory.congr_hom (A.obj.map_id _) x)
+    (by ext U x; exact ConcreteCategory.congr_hom (A.obj.map_id _) x)
 
 private noncomputable def proEtaleScalarEquivalence (X : Scheme.{u})
     {A B : Sheaf (ProEt.topology X) RingCat.{u + 1}} (rc : A ≅ B) :
@@ -77,17 +77,29 @@ private noncomputable def proEtaleScalarEquivalence (X : Scheme.{u})
     (J := ProEt.topology X) (K := ProEt.topology X) (S := A) (R := B)
     (CategoryTheory.Equivalence.refl (C := X.ProEt)) rc.hom rc.inv
     (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [B.obj.map_id]
-      exact congrArg (fun q ↦ q.hom.app U) rc.inv_hom_id.symm)
+      ext U x
+      simp only [Equivalence.refl_inverse, Equivalence.refl_functor,
+        ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardIdHom_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj,
+        NatTrans.comp_app, PresheafOfModules.pushforwardIdHom_app, Functor.whiskerRight_app,
+        Functor.op_obj, Functor.id_obj, Opposite.op_unop, Functor.comp_obj, NatTrans.op_app,
+        Category.id_comp, SheafOfModules.pushforwardCompHom_hom,
+        PresheafOfModules.pushforwardCompHom_app, RingCat.hom_comp, RingHom.coe_comp,
+        Function.comp_apply]
+      exact (ConcreteCategory.congr_hom (B.obj.map_id _) x).trans
+        (ConcreteCategory.congr_hom (congrArg (fun q ↦ q.hom.app U) rc.inv_hom_id) x).symm)
     (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [A.obj.map_id, Category.comp_id]
-      exact congrArg (fun q ↦ q.hom.app U) rc.hom_inv_id)
+      ext U x
+      simp only [Equivalence.refl_functor, Equivalence.refl_inverse,
+        ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        NatTrans.comp_app, PresheafOfModules.pushforwardCompHom_app, Functor.comp_obj,
+        Functor.op_obj, Functor.id_obj, Opposite.op_unop, Functor.whiskerRight_app,
+        NatTrans.op_app, Category.assoc, RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
+        SheafOfModules.pushforwardIdHom_hom, PresheafOfModules.pushforwardIdHom_app,
+        RingCat.hom_id]
+      exact (ConcreteCategory.congr_hom (A.obj.map_id _) _).trans
+        (ConcreteCategory.congr_hom (congrArg (fun q ↦ q.hom.app U) rc.hom_inv_id) x))
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
   (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})

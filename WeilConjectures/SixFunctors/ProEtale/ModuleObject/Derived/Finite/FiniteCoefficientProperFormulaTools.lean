@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.ModuleObjectProjectionMap
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import WeilConjectures.AlgebraicGeometry.FiniteDiscreteOrdinary.FiniteDiscreteOrdinaryEncodingSupplement
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalDerivedScalarComparisons
+public import WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotientExchangeComparison
 import Mathlib.Logic.Function.Basic
 import Mathlib.Lean.Meta.CongrTheorems
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteProperBaseChange
@@ -319,7 +320,8 @@ private theorem finite_formulas
     refine Eq.mp ?_ hf
     run_tac coefficientCongrGoal
 
-private theorem quotient_ambient_eq
+/-- The scalar presentation of ambient exchange agrees with the module-object exchange. -/
+theorem quotient_ambient_eq
     (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj R] [IsCommMonObj R]
     {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {p' : X' ⟶ Y'}

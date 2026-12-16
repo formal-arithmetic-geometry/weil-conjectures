@@ -335,7 +335,8 @@ private def smallModulesEquiv (T : Scheme.{t})
     rw [show R.obj.map (e.unit.app U.unop).op = 𝟙 _ from R.obj.map_id _]
     erw [Category.comp_id]
     exact congrArg (fun k ↦ k.hom.app (e.functor.op.obj U)) β.hom_inv_id
-  exact (SheafOfModules.pushforwardPushforwardEquivalence.{t + 1} e φ ψ h₁ h₂).symm
+  exact (SheafOfModules.pushforwardPushforwardEquivalence.{t + 1} e φ ψ
+    (by ext1; exact h₁) (by ext1; exact h₂)).symm
 
 private def smallRestrictionComparison (T : Scheme.{t})
     {R S : Sheaf (ProEt.topology T) CommRingCat.{t + 1}}

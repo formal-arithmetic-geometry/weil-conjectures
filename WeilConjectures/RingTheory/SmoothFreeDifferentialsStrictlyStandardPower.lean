@@ -130,7 +130,7 @@ theorem smooth_free_differentials_strictly_standard_power
         have h := J.mul_mem_left ((P.σ a) ^ (e - k)) hmem
         simpa only [← mul_assoc, ← pow_add, Nat.sub_add_cancel he] using h
       have hdiff : P.σ (a ^ e) - (P.σ a) ^ e ∈ P.ker := by
-        rw [P.ker_eq_ker_aeval_val, RingHom.mem_ker, map_sub, map_pow]
+        rw [P.ker_eq_ker_aeval_val, RingHom.mem_ker, RingHom.coe_coe, map_sub, map_pow]
         simp only [P.aeval_val_σ, sub_self]
       have hsq : (P.σ (a ^ e) - (P.σ a) ^ e) * P.relation j ∈ J := by
         apply Ideal.mem_sup_right

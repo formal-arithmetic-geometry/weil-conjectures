@@ -45,7 +45,7 @@ private theorem affine_formal_equivalence (Y : Scheme.{u}) [IsNoetherian Y]
     apply Scheme.IdealSheafData.ext_of_isAffine
     simp only [Scheme.IdealSheafData.ofIdealTop_ideal, L, Ideal.map_map]
     rw [← CommRingCat.hom_comp, Iso.hom_inv_id, CommRingCat.hom_id]
-    simp
+    exact (Ideal.map_id _).symm
   obtain ⟨E₁⟩ := coherentFormalModules_iso_equivalence J e
   obtain ⟨E₂, _⟩ := coherentFormalModules_affine A L K hK
   exact ⟨L, ⟨E₁.trans E₂⟩⟩

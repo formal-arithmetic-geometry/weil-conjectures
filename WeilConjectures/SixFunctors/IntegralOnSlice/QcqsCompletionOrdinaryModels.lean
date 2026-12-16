@@ -496,11 +496,11 @@ private def moduleEquivalence (X : Scheme.{t}) :
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (J := top X) (K := ProEt.topology X) e φ ψ
     (by
-      ext U : 2
+      ext U : 3
       change R.obj.map (𝟙 _) = 𝟙 _ ≫ 𝟙 _
       simp)
     (by
-      ext U : 2
+      ext U : 3
       change 𝟙 _ ≫ 𝟙 _ ≫ R.obj.map (𝟙 _) = 𝟙 _
       simp)
 

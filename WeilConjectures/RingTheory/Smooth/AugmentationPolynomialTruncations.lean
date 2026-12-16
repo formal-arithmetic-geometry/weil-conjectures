@@ -40,10 +40,10 @@ theorem bijective_augmented_polynomial_truncations
       (RingHom.ker ε.toRingHom).comap f.toRingHom)
     (h₂ : Function.Bijective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ 2) f
-        ((pow_le_pow_left' hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)))) :
+        ((pow_le_pow_left hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)))) :
     ∀ k : ℕ, Function.Bijective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ k) f
-        ((pow_le_pow_left' hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
+        ((pow_le_pow_left hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
   intro k
   exact ⟨bijective_augmented_polynomial_truncations_injective B C ε n f hf h₂ k,
     bijective_augmented_polynomial_truncations_surjective B C ε n f hf h₂.2 k⟩

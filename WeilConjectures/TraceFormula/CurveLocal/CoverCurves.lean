@@ -160,8 +160,11 @@ theorem isRegularLocalRing_strictHenselization_of_smoothOfRelativeDimension {k :
     have h1 : (maximalIdeal (strictHenselization t)).comap b.hom = x.asIdeal := by
       have : Spec.map b (closedPoint (strictHenselization t)) = x := by
         rw [hb, ← spec_map_strictHenselizationEval_apply t (closedPoint k),
-          ← Scheme.Hom.comp_apply, spec_map_strictHenselizationEval_comp_strictLocalizationToBase]
-      rw [← this, Spec.map_apply, PrimeSpectrum.comap_asIdeal]
+          ← Scheme.Hom.comp_apply (Spec.map (strictHenselizationEval t))
+            (strictLocalizationToBase t) (closedPoint k),
+          spec_map_strictHenselizationEval_comp_strictLocalizationToBase]
+      rw [← this, Spec.map_apply b (closedPoint (strictHenselization t)),
+        PrimeSpectrum.comap_asIdeal]
       rfl
     have h2 : (maximalIdeal (strictHenselization t)).comap
         (algebraMap (Localization.AtPrime q) (strictHenselization t)) =
@@ -198,11 +201,13 @@ theorem exists_affineChart_ker_eq_span_singleton {k : Type u} [Field k] {C : Sch
     ∃ (A : Type u) (_ : CommRing A) (_ : Algebra k A) (i : Spec (.of A) ⟶ C)
       (_ : IsOpenImmersion i) (_ : i ≫ f = Spec.map (CommRingCat.ofHom (algebraMap k A)))
       (φ : A →ₐ[k] k) (ξ : A),
-      RingHom.ker φ = Ideal.span {ξ} ∧ c = Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ i := by
+      RingHom.ker φ.toRingHom = Ideal.span {ξ} ∧
+        c = Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ i := by
   have : IsClosedImmersion c := isClosedImmersion_of_comp_eq_id f c hc
   have hcl : IsClosed ({c (closedPoint k)} : Set C) := by
-    simpa using c.isClosedEmbedding.isClosedMap _
-      (isClosed_discrete _ : IsClosed ({closedPoint k} : Set (Spec (.of k))))
+    convert c.isClosedEmbedding.isClosedMap _
+      (isClosed_discrete _ : IsClosed ({closedPoint k} : Set (Spec (.of k)))) using 1
+    exact Set.image_singleton.symm
   obtain ⟨R, a, ha, ⟨z, hz⟩, -⟩ := exists_affine_mem_range_and_range_subset
     (show c (closedPoint k) ∈ (⊤ : C.Opens) from trivial)
   have hsub : Set.range c ⊆ Set.range a := by
@@ -215,8 +220,9 @@ theorem exists_affineChart_ker_eq_span_singleton {k : Type u} [Field k] {C : Sch
   -- the local ring at the point is a discrete valuation ring
   set x := Spec.map ψ₀ (closedPoint k) with hx
   set q := x.asIdeal with hqx
+  have : q.IsPrime := x.isPrime
   have hq : q = RingHom.ker ψ₀.hom := by
-    rw [hqx, hx, Spec.map_apply, PrimeSpectrum.comap_asIdeal]
+    rw [hqx, hx, Spec.map_apply ψ₀ (closedPoint k), PrimeSpectrum.comap_asIdeal]
     exact Spec_map_closedPoint_asIdeal (R := R) (K := k) ψ₀.hom
   have : SmoothOfRelativeDimension 1 (a ≫ f) := by
     have := smoothOfRelativeDimension_comp (n := 0) (m := 1) a f
@@ -224,7 +230,7 @@ theorem exists_affineChart_ker_eq_span_singleton {k : Type u} [Field k] {C : Sch
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsLocallyNoetherian (Spec R) := LocallyOfFiniteType.isLocallyNoetherian (a ≫ f)
   have : IsNoetherianRing R := isLocallyNoetherian_Spec.mp this
-  rw [Scheme.Hom.comp_apply] at hcl
+  rw [Scheme.Hom.comp_apply (Spec.map ψ₀) a (closedPoint k)] at hcl
   let e : Localization.AtPrime q ≃+* C.presheaf.stalk (a x) :=
     ((Spec.stalkIso R x).symm ≪≫ (asIso (a.stalkMap x)).symm).commRingCatIsoToRingEquiv
   have := Smooth.isRegularLocalRing_stalk f (a x)
@@ -262,11 +268,11 @@ theorem exists_affineChart_ker_eq_span_singleton {k : Type u} [Field k] {C : Sch
   refine ⟨A, inferInstance, inferInstance, Spec.map ι ≫ a, inferInstance, hχ.symm, φ,
     algebraMap R A π, ?_, hc'.symm⟩
   -- the kernel
-  have hcomap : (RingHom.ker φ).under R = q := by
+  have hcomap : (RingHom.ker φ.toRingHom).under R = q := by
     ext r
     rw [Ideal.under, Ideal.mem_comap, RingHom.mem_ker, hq, RingHom.mem_ker]
     exact iff_of_eq (congrArg (· = 0) (congrArg (fun φ : R →+* k ↦ φ r) hψι))
-  rw [← IsLocalization.map_under (Submonoid.powers g) A (RingHom.ker φ), hcomap]
+  rw [← IsLocalization.map_under (Submonoid.powers g) A (RingHom.ker φ.toRingHom), hcomap]
   refine le_antisymm (Ideal.map_le_iff_le_comap.mpr fun r hr ↦ ?_)
     (Ideal.span_le.mpr (by simpa using Ideal.mem_map_of_mem _ hπq))
   obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp (hgπ r hr)
@@ -278,19 +284,21 @@ theorem exists_affineChart_ker_eq_span_singleton {k : Type u} [Field k] {C : Sch
 `(ξ)` factors, a point of the chart lies over the image of `φ` iff it lies on `ξ = 0`. -/
 lemma chart_apply_eq_iff {k : Type u} [Field k] {C : Scheme.{u}} {A : Type u} [CommRing A]
     [Algebra k A] (i : Spec (.of A) ⟶ C) [IsOpenImmersion i] (φ : A →ₐ[k] k) {ξ : A}
-    (hξ : RingHom.ker φ = Ideal.span {ξ}) (w : Spec (.of A)) :
+    (hξ : RingHom.ker φ.toRingHom = Ideal.span {ξ}) (w : Spec (.of A)) :
     i w = i (Spec.map (CommRingCat.ofHom φ.toRingHom) (closedPoint k)) ↔ ξ ∈ w.asIdeal := by
-  have hmax : (RingHom.ker φ).IsMaximal :=
-    RingHom.ker_isMaximal_of_surjective φ fun r ↦ ⟨algebraMap k A r, φ.commutes r⟩
+  have hmax : (RingHom.ker φ.toRingHom).IsMaximal :=
+    RingHom.ker_isMaximal_of_surjective φ.toRingHom fun r ↦ ⟨algebraMap k A r, φ.commutes r⟩
   have hξ' : RingHom.ker φ.toRingHom = Ideal.span {ξ} := hξ
   have hpt : (Spec.map (CommRingCat.ofHom φ.toRingHom) (closedPoint k)).asIdeal =
       RingHom.ker φ.toRingHom :=
     Spec_map_closedPoint_asIdeal (F := A →ₐ[k] k) φ
-  rw [i.isOpenEmbedding.injective.eq_iff, PrimeSpectrum.ext_iff, hpt]
+  rw [i.isOpenEmbedding.injective.eq_iff]
+  refine PrimeSpectrum.ext_iff.trans ?_
+  rw [hpt]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [h, hξ']
     exact Ideal.mem_span_singleton_self ξ
-  · refine (hmax.eq_of_le Ideal.IsPrime.ne_top' ?_).symm
+  · refine (hmax.eq_of_le w.isPrime.ne_top ?_).symm
     rw [hξ, Ideal.span_le, Set.singleton_subset_iff]
     exact h
 
@@ -348,9 +356,12 @@ theorem eq_closedPoint_of_strictLocalizationToBase_eq_of_smooth {k : Type u} [Fi
   obtain ⟨A, _, _, i, _, -, φ, ξ, hξ, rfl⟩ := exists_affineChart_ker_eq_span_singleton f c hc
   obtain ⟨_, ρ, hρ, hm⟩ := strictHenselization_chart_maximalIdeal (.of A) i
     (Spec.map (CommRingCat.ofHom φ.toRingHom))
-  rw [← hρ, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, i.isOpenEmbedding.injective.eq_iff,
-    PrimeSpectrum.ext_iff, Spec.map_apply, PrimeSpectrum.comap_asIdeal] at hz
-  refine PrimeSpectrum.ext ((le_maximalIdeal Ideal.IsPrime.ne_top').antisymm ?_)
+  rw [← hρ, Scheme.Hom.comp_apply (Spec.map ρ) i z,
+    Scheme.Hom.comp_apply (Spec.map (CommRingCat.ofHom φ.toRingHom)) i (closedPoint k),
+    i.isOpenEmbedding.injective.eq_iff] at hz
+  replace hz := PrimeSpectrum.ext_iff.mp hz
+  rw [Spec.map_apply ρ z, PrimeSpectrum.comap_asIdeal ρ.hom z] at hz
+  refine PrimeSpectrum.ext ((le_maximalIdeal z.isPrime.ne_top).antisymm ?_)
   rw [hm, Ideal.map_le_iff_le_comap, ← hz]
 
 end AlgebraicGeometry.Scheme
@@ -438,7 +449,7 @@ lemma snd_g_apply (w : D.S') :
   simp [g]
 
 lemma p_c : D.p (D.c (closedPoint k)) = M.y (closedPoint k) := by
-  rw [← Scheme.Hom.comp_apply, D.c_comp]
+  rw [← Scheme.Hom.comp_apply D.c D.p (closedPoint k), D.c_comp]
 
 /-- A point of `C` over `y` specializing to `c` is `c`: the fibre of the quasi-finite `p` over
 `y` is discrete. -/
@@ -464,7 +475,8 @@ lemma fst_eq_c {z : D.T'}
   refine D.eq_c_of_specializes hz ?_
   have := ((specializes_closedPoint z).map (strictLocalizationToBase D.s').continuous).map
     (pullback.fst D.fC D.fC).continuous
-  rwa [D.τ'_closedPoint, ← Scheme.Hom.comp_apply D.s', D.s'_fst] at this
+  rwa [D.τ'_closedPoint, ← Scheme.Hom.comp_apply D.s' (pullback.fst D.fC D.fC) (closedPoint k),
+    D.s'_fst] at this
 
 lemma snd_eq_c {z : D.T'}
     (hz : D.p (pullback.snd D.fC D.fC (strictLocalizationToBase D.s' z)) =
@@ -473,7 +485,8 @@ lemma snd_eq_c {z : D.T'}
   refine D.eq_c_of_specializes hz ?_
   have := ((specializes_closedPoint z).map (strictLocalizationToBase D.s').continuous).map
     (pullback.snd D.fC D.fC).continuous
-  rwa [D.τ'_closedPoint, ← Scheme.Hom.comp_apply D.s', D.s'_snd] at this
+  rwa [D.τ'_closedPoint, ← Scheme.Hom.comp_apply D.s' (pullback.snd D.fC D.fC) (closedPoint k),
+    D.s'_snd] at this
 
 /-- **Regular parameters of `T'`**: the maximal ideal of the strict local ring of `T'` is
 generated by `ξ` and `η`, the uniformizers at `c` of the two factors. -/
@@ -505,7 +518,7 @@ lemma eq_closedPoint {z : D.T'}
     (h₂ : D.p (pullback.snd D.fC D.fC (strictLocalizationToBase D.s' z)) = M.y (closedPoint k)) :
     z = closedPoint (strictHenselization D.s') := by
   obtain ⟨ξ, η, hm, hξ, hη⟩ := D.exists_parameters
-  refine PrimeSpectrum.ext ((le_maximalIdeal Ideal.IsPrime.ne_top').antisymm ?_)
+  refine PrimeSpectrum.ext ((le_maximalIdeal z.isPrime.ne_top).antisymm ?_)
   rw [hm, Ideal.span_le]
   rintro _ (rfl | rfl)
   exacts [(hξ z).mp (D.fst_eq_c h₁), (hη z).mp (D.snd_eq_c h₂)]
@@ -519,7 +532,8 @@ lemma π_mem_range_iff {Z : Scheme.{u}} (ι : Z ⟶ pullback M.f M.f) (z : D.T')
 lemma π_closedPoint_mem {Z : Scheme.{u}} (ι : Z ⟶ pullback M.f M.f)
     (t : Spec (.of k) ⟶ Z) (hι : t ≫ ι = M.diagPoint) :
     D.π (closedPoint (strictHenselization D.s')) ∈ Set.range (pullback.snd ι M.τ) := by
-  rw [D.π_mem_range_iff, D.τ'_closedPoint, ← Scheme.Hom.comp_apply, s'_comp_g, ← hι]
+  rw [D.π_mem_range_iff ι (closedPoint (strictHenselization D.s')), D.τ'_closedPoint,
+    ← Scheme.Hom.comp_apply D.s' D.g (closedPoint k), s'_comp_g, ← hι]
   exact ⟨_, rfl⟩
 
 lemma p_snd_of_mem_hH {z : D.T'} (hz : D.π z ∈ Set.range M.hH) :
@@ -538,7 +552,7 @@ lemma p_fst_of_mem_a {z : D.T'} (hz : D.π z ∈ Set.range M.a)
   have hw' : w = M.y (closedPoint k) := by
     rw [← h₂, ← D.snd_g_apply, ← hw, e]
   rw [← D.fst_g_apply, ← hw, ← Scheme.Hom.comp_apply, graph, pullback.lift_fst, hw',
-    ← Scheme.Hom.comp_apply, M.y_comp_h]
+    ← Scheme.Hom.comp_apply M.y M.h (closedPoint k), M.y_comp_h]
 
 lemma p_fst_of_mem_v {z : D.T'} (hz : D.π z ∈ Set.range M.v) :
     D.p (pullback.fst D.fC D.fC (strictLocalizationToBase D.s' z)) = M.y (closedPoint k) := by
@@ -592,17 +606,21 @@ lemma exists_mem_b_ne_closedPoint : ∃ P : D.T', D.π P ∈ Set.range M.b ∧
   have hΔg : pullback.diagonal D.fC ≫ D.g = D.p ≫ pullback.diagonal M.f :=
     pullback.hom_ext (by simp [g]) (by simp [g])
   refine ⟨ψ γ, ?_, fun h ↦ hγ ?_⟩
-  · rw [D.π_mem_range_iff, ← Scheme.Hom.comp_apply ψ (strictLocalizationToBase D.s'), hψ,
-      ← Scheme.Hom.comp_apply, Category.assoc, hΔg, ← Category.assoc, Scheme.Hom.comp_apply]
+  · rw [D.π_mem_range_iff, ← Scheme.Hom.comp_apply ψ (strictLocalizationToBase D.s') γ, hψ,
+      ← Scheme.Hom.comp_apply (strictLocalizationToBase D.c ≫ pullback.diagonal D.fC) D.g γ,
+      Category.assoc, hΔg, ← Category.assoc,
+      Scheme.Hom.comp_apply (strictLocalizationToBase D.c ≫ D.p) (pullback.diagonal M.f) γ]
     exact ⟨_, rfl⟩
   · refine eq_closedPoint_of_strictLocalizationToBase_eq_of_smooth D.fC D.c D.c_comp_fC γ ?_
     have h1 := congrArg (strictLocalizationToBase D.s') h
-    rw [← Scheme.Hom.comp_apply, hψ, D.τ'_closedPoint, Scheme.Hom.comp_apply] at h1
+    rw [← Scheme.Hom.comp_apply ψ (strictLocalizationToBase D.s') γ, hψ, D.τ'_closedPoint,
+      Scheme.Hom.comp_apply (strictLocalizationToBase D.c) (pullback.diagonal D.fC) γ] at h1
     have h2 := congrArg (pullback.fst D.fC D.fC) h1
     have e : ∀ x, pullback.fst D.fC D.fC (pullback.diagonal D.fC x) = x := fun x ↦ by
       rw [← Scheme.Hom.comp_apply, pullback.diagonal_fst]
       rfl
-    rwa [e, ← Scheme.Hom.comp_apply D.s', D.s'_fst] at h2
+    rwa [e, ← Scheme.Hom.comp_apply D.s' (pullback.fst D.fC D.fC) (closedPoint k),
+    D.s'_fst] at h2
 
 
 /-- The curves `D'`, `H'`, `B'` pass through the closed point of `T'`. -/
@@ -671,18 +689,21 @@ theorem ringKrullDim_D'_B'' : ringKrullDim Γ(D.D', ⊤) = 1 ∧ ringKrullDim Γ
       (hP : P ≠ closedPoint _) :
       ringKrullDim Γ(reducedClosed (strictHenselization D.s') Z, ⊤) = 1 := by
     rw [ringKrullDim_eq_of_ringEquiv (Scheme.ΓSpecIso _).commRingCatIsoToRingEquiv]
+    have := P.isPrime
     refine ringKrullDim_quotient_eq_one_of_dim_two hdim ?_ P.asIdeal
       (PrimeSpectrum.vanishingIdeal_le_asIdeal hPZ) fun h ↦ hP (PrimeSpectrum.ext h)
     intro h0
     apply hηZ
-    rw [← hZ.closure_eq, ← PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, h0]
-    simp
+    have h1 : Pη ∈ PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Z : Set _) := by
+      rw [h0]
+      exact (congrArg (Pη ∈ ·) PrimeSpectrum.zeroLocus_bot).mpr trivial
+    exact hZ.closure_subset ((PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure Z).le h1)
   obtain ⟨PB, hPB, hPBne⟩ := D.exists_mem_b_ne_closedPoint
   refine ⟨key _ ?_ ?_ Pξ (Or.inr (D.mem_v_of_fst ((hξ Pξ).mpr (Ideal.mem_span_singleton_self ξ))))
     (fun h ↦ hne ξ hdimq' (congrArg PrimeSpectrum.asIdeal h)),
     key _ (D.isClosed_preimage_range M.b) ?_ PB hPB hPBne⟩
-  · rw [Set.preimage_union]
-    exact (D.isClosed_preimage_range M.a).union (D.isClosed_preimage_range M.v)
+  · have := (D.isClosed_preimage_range M.a).union (D.isClosed_preimage_range M.v)
+    rwa [← Set.preimage_union] at this
   · rintro (h | h)
     · exact hPηne (D.eq_closedPoint (D.p_fst_of_mem_a h (D.p_snd_of_mem_hH hPηH))
         (D.p_snd_of_mem_hH hPηH))

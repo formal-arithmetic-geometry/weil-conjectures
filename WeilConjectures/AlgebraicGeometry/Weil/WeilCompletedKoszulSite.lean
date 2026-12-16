@@ -132,7 +132,15 @@ def completedCechModulesEquiv :
       (𝟙 _ ≫ R.obj.map (e.unit.app U.unop).op) = 𝟙 _
     rw [Category.id_comp, ← R.obj.map_comp, ← op_comp, e.unitIso.hom_inv_id_app]
     exact R.obj.map_id _
-  exact (SheafOfModules.pushforwardPushforwardEquivalence.{u + 1} e φ ψ h₁ h₂).symm
+  refine (SheafOfModules.pushforwardPushforwardEquivalence.{u + 1} e φ ψ ?_ ?_).symm
+  · ext1
+    apply NatTrans.ext
+    funext U
+    exact (Category.id_comp _).trans (NatTrans.congr_app h₁ U)
+  · ext1
+    apply NatTrans.ext
+    funext U
+    exact (Category.assoc _ _ _).trans (NatTrans.congr_app h₂ U)
 
 /-- The standard derived category in the original ambient derived universe. -/
 instance : HasDerivedCategory.{u + 2} (ringedSiteModules.{u + 1, u + 1, u + 1, u + 1}

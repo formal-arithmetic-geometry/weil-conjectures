@@ -204,7 +204,7 @@ theorem exists_comparison_tensor_local_system
   have hc := DFunLike.congr_fun (hcE j)
     ((α.app j).hom ((d j).symm (1 ⊗ₜ[P] q)))
   simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hc
+    AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hc
   dsimp only
   erw [hc, hQ j q]
   clear hc

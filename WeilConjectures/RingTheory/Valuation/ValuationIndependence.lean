@@ -421,7 +421,7 @@ theorem exists_eq_sum_smul [IsDomain R] [IsDiscreteValuationRing R]
        zero_mem' := ⟨V.zero_mem, by simp⟩
        smul_mem' := fun r y hy => ⟨V.smul_of_tower_mem r hy.1, by
          rw [Algebra.smul_def, map_mul]
-         exact mul_le_one' (valuation_algebraMap_le_one hO r) hy.2⟩ }, fun y => Iff.rfl⟩
+         exact mul_le_one (valuation_algebraMap_le_one hO r) hy.2⟩ }, fun y => Iff.rfl⟩
   have hstep (y : F) (hy : y ∈ M) : ∃ a : Fin k → R, ∃ y' ∈ M, y = ∑ j, a j • m j + ϖ • y' := by
     rw [hM] at hy
     obtain ⟨a, ha, hlt⟩ := happrox y hy.1 hy.2

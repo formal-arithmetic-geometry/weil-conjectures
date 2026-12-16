@@ -148,7 +148,7 @@ private theorem finiteType_of_cover (M : SheafOfModules.{u} R) {I : Type v}
       generators i := by
         let e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv ((D i.1).X i.2))
           (S := (R.over _).over _) (R := R.over _) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
+          (by ext : 3; exact R.obj.map_id _) (by ext : 3; exact R.obj.map_id _)
         exact (((D i.1).generators i.2).map e.inverse (.refl _)).ofEpi
           (e.fullyFaithfulFunctor.preimageIso
             (by exact e.counitIso.app ((M.over (X i.1)).over ((D i.1).X i.2)))).hom }

@@ -92,7 +92,7 @@ defines a homeomorphism `T × Spec R ≃ₜ Spec (LocallyConstant T R)`, see
 `LocallyConstant.homeomorphPrimeSpectrum`. -/
 def toPrimeSpectrum (tp : T × PrimeSpectrum R) :
     PrimeSpectrum (LocallyConstant T R) :=
-  PrimeSpectrum.comap (evalRingHom tp.1) tp.2
+  PrimeSpectrum.comap (FunLike.evalRingHom (LocallyConstant T R) tp.1) tp.2
 
 lemma mem_toPrimeSpectrum_asIdeal {tp : T × PrimeSpectrum R} {f : LocallyConstant T R} :
     f ∈ (toPrimeSpectrum tp).asIdeal ↔ f tp.1 ∈ tp.2.asIdeal :=
@@ -467,9 +467,9 @@ lemma exists_finite_partition [CompactSpace T] {ι : Type*} [Finite ι]
   · ext t'
     by_cases h : j = j'
     · subst h
-      simp only [ite_true, coe_mul, Pi.mul_apply, hχ]
+      simp only [ite_true, FunLike.coe_mul, Pi.mul_apply, hχ]
       split_ifs <;> simp
-    · simp only [h, ite_false, coe_mul, Pi.mul_apply, hχ, coe_zero, Pi.zero_apply]
+    · simp only [h, ite_false, FunLike.coe_mul, Pi.mul_apply, hχ, FunLike.coe_zero, Pi.zero_apply]
       split_ifs with h₁ h₂
       · exact absurd (h₁.trans h₂.symm) h
       all_goals simp

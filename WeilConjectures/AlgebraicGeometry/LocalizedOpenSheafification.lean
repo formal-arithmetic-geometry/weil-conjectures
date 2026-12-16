@@ -59,7 +59,9 @@ private noncomputable def presheafTransportAdjunction
     ⟨fun _ ↦ Presieve.isSheaf_bot⟩
   let φb : Sb ⟶ (F.sheafPushforwardContinuous RingCat _ _).obj Rb := ⟨φ⟩
   let ψb : Rb ⟶ (G.sheafPushforwardContinuous RingCat _ _).obj Sb := ⟨ψ⟩
-  exact (SheafOfModules.pushforwardPushforwardAdj adj φb ψb h₁ h₂).restrictFullyFaithful
+  exact (SheafOfModules.pushforwardPushforwardAdj adj φb ψb
+    (by ext : 3; simpa using NatTrans.congr_app h₁ _)
+    (by ext : 3; simpa using NatTrans.congr_app h₂ _)).restrictFullyFaithful
     (botModuleLiftFullyFaithful R) (botModuleLiftFullyFaithful S)
     (Iso.refl _) (Iso.refl _)
 
@@ -84,7 +86,9 @@ private noncomputable def sheafificationTransportIso
         PresheafOfModules.sheafification.{u} (𝟙 S.obj) :=
   Adjunction.leftAdjointUniq
     ((PresheafOfModules.sheafificationAdjunction.{u} (𝟙 R.obj)).comp
-      (SheafOfModules.pushforwardPushforwardAdj adj φ ψ h₁ h₂))
+      (SheafOfModules.pushforwardPushforwardAdj adj φ ψ
+        (by ext : 3; simpa using NatTrans.congr_app h₁ _)
+        (by ext : 3; simpa using NatTrans.congr_app h₂ _)))
     ((presheafTransportAdjunction adj φ.hom ψ.hom h₁ h₂).comp
       (PresheafOfModules.sheafificationAdjunction.{u} (𝟙 S.obj)))
 

@@ -258,10 +258,8 @@ theorem Scheme.Hom.degree_tensorPow (f : X ⟶ Spec (.of K)) [IsProper f] (M : X
     | monomial m a =>
       simp only [Polynomial.monomial_comp, mul_pow, ← Polynomial.C_pow, ← mul_assoc,
         ← Polynomial.C_mul, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_monomial_apply]
-      split_ifs with h₁ h₂ h₂
+      split_ifs with h₁
       · subst h₁; ring
-      · exact absurd h₁.symm h₂
-      · exact absurd h₂.symm h₁
       · simp
   obtain ⟨P, hP, hPM, hdeg⟩ := f.exists_polynomial_degree_eq_factorial_mul_coeff M hM
   set g := ((topologicalKrullDim X).unbotD 0).toNat

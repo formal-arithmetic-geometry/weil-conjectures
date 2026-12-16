@@ -48,8 +48,7 @@ private theorem exists_presentation_lift
   classical
   let ev := MvPolynomial.eval₂Hom f.toRingHom v
   have hker : RingHom.ker (MvPolynomial.aeval (R := A) P.val).toRingHom ≤ RingHom.ker ev := by
-    change RingHom.ker (MvPolynomial.aeval P.val) ≤ RingHom.ker ev
-    rw [← P.ker_eq_ker_aeval_val, ← P.span_range_relation_eq_ker]
+    rw [AlgHom.toRingHom_eq_coe, ← P.ker_eq_ker_aeval_val, ← P.span_range_relation_eq_ker]
     apply Ideal.span_le.mpr
     rintro _ ⟨i, rfl⟩
     exact hv i

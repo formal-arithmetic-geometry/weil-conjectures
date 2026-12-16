@@ -100,9 +100,9 @@ private theorem paired_monomials
     ⟨(q.2 : I →₀ ℕ) + d q.1, by
       intro i
       by_cases hi : i ∈ J
-      · simp only [Finsupp.add_apply, q.2.property.2 i hi, zero_add, hd, dite_eq_left hi]
+      · simp only [add_apply, q.2.property.2 i hi, zero_add, hd, dite_eq_left hi]
         exact (q.1 ⟨i, hi⟩).isLt
-      · simpa only [Finsupp.add_apply, hd, dite_eq_right hi, add_zero] using q.2.property.1 i⟩
+      · simpa only [add_apply, hd, dite_eq_right hi, add_zero] using q.2.property.1 i⟩
   have hinj : Function.Injective merge := by
     intro q r h
     have heq (i : I) := congrArg (fun E : {E : I →₀ ℕ // ∀ i, E i < p} ↦
@@ -110,13 +110,13 @@ private theorem paired_monomials
     have hleft : q.1 = r.1 := by
       funext i
       apply Fin.ext
-      simpa only [merge, Finsupp.add_apply, q.2.property.2 i i.property,
+      simpa only [merge, add_apply, q.2.property.2 i i.property,
         r.2.property.2 i i.property, zero_add, hd, dite_eq_left i.property] using heq i
     have hright : q.2 = r.2 := by
       apply Subtype.ext
       ext i
       have hdi : d q.1 i = d r.1 i := congrArg (fun E ↦ d E i) hleft
-      exact Nat.add_right_cancel (by simpa only [merge, Finsupp.add_apply, hdi] using heq i)
+      exact Nat.add_right_cancel (by simpa only [merge, add_apply, hdi] using heq i)
     exact Prod.ext hleft hright
   have hprod (E : J → Fin p) :
       (d E).prod (fun i e ↦ t i ^ e) = ∏ i : J, t i ^ (E i : ℕ) := by

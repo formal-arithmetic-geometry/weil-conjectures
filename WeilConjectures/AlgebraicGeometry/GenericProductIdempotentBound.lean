@@ -100,7 +100,7 @@ theorem exists_generic_product_idempotent_bound
   let g : B → (∀ j, L j) := fun b ↦ q (((1 : K) ⊗ₜ[A] b) ⊗ₜ[K] (1 : K'))
   have hspan (z : ∀ j, L j) : z ∈ Submodule.span K' (Set.range g) := by
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective (e.symm z)
-    have hqw : q w = z := by simp [q, Ideal.Quotient.mkₐ_eq_mk, hw]
+    have hqw : q w = z := by simp [q, hw]
     rw [← hqw]
     clear hw hqw
     induction w using TensorProduct.inductionOn with

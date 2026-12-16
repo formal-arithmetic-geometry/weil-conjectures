@@ -278,8 +278,14 @@ theorem affineLine_condensedQbar_cohomology
         ((MonObj.Γ.mapFunctor (upperStarFromPoint X)).comp
           (Profinite.PadicAlgCl.constRingHom ℓ))
         (condensedQbar_constants_bijective X ℓ)).toAddEquiv
+    let g : MonObj.Γ R ≃+ (MonoidalCategory.tensorUnit _ ⟶ R) :=
+      { toFun := MonObj.Γ.hom
+        invFun := MonObj.Γ.ofHom
+        left_inv _ := rfl
+        right_inv _ := rfl
+        map_add' := MonObj.Γ.add_hom }
     let s : MonObj.Γ R ≃+ R.obj.obj (op (Scheme.ProEt.mk (𝟙 X))) :=
-      ((constantSheafAdj (Scheme.ProEt.topology X) AddCommGrpCat.{v + 1}
+      g.trans <| ((constantSheafAdj (Scheme.ProEt.topology X) AddCommGrpCat.{v + 1}
         (Scheme.ProEt.isTerminalMkId X)).homAddEquiv _ R).trans
           (AddCommGrpCat.uliftZMultiplesAddEquiv _)
     let d := (asIso ((Sheaf.sectionsFunctorAt (Scheme.ProEt.topology X)

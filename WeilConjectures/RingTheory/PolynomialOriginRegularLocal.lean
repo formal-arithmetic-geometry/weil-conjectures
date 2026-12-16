@@ -39,7 +39,7 @@ namespace MvPolynomial
 /-- Evaluation at zero has the variable ideal as kernel. -/
 private theorem origin_ker (k : Type u) [Field k] (σ : Type*) :
     Ideal.span (Set.range (X : σ → MvPolynomial σ k)) =
-      RingHom.ker (aeval (fun _ : σ ↦ (0 : k))) := by
+      RingHom.ker (RingHomClass.toRingHom (aeval (R := k) fun _ : σ ↦ (0 : k))) := by
   let p := Ideal.span (Set.range (X : σ → MvPolynomial σ k))
   let f := aeval (R := k) (fun _ : σ ↦ (0 : k))
   apply le_antisymm
@@ -55,7 +55,8 @@ private theorem origin_ker (k : Type u) [Field k] (σ : Type*) :
         simpa [map_add, sub_add_sub_comm] using p.add_mem ha hb
       | mul_X a i ha =>
         simpa [f] using p.mul_mem_left a (Ideal.subset_span (Set.mem_range_self i))
-    simpa [f, RingHom.mem_ker.mp hq] using h
+    have hq' : f q = 0 := RingHom.mem_ker.mp hq
+    rwa [hq', map_zero, sub_zero] at h
 
 /-- The origin is maximal because evaluation at zero surjects onto the field. -/
 private theorem origin_maximal (k : Type u) [Field k] (σ : Type*) :

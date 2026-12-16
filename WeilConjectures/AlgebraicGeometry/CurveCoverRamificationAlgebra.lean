@@ -76,7 +76,6 @@ theorem ramificationIdx_eq_length_of_isLocalization {R S : Type*} [CommRing R] [
       ext x
       simp [e', IsScalarTower.algebraMap_apply R S Sq, IsScalarTower.algebraMap_apply R S T, e]
     rw [← h, ← Ideal.map_map]
-    rfl
   rw [(Ideal.quotientEquivAlg _ _ e' hI).toLinearEquiv.length_eq,
     Module.length_eq_of_surjective e'.surjective]
 

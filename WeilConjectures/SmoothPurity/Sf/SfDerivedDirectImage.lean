@@ -276,8 +276,26 @@ private theorem moduleToModel_isEquivalence (T : AlgebraicGeometry.Scheme.{u})
     infer_instance
   let e := SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := T.ProEt)) (𝟙 R) (𝟙 S)
-    (by ext U; dsimp [AsSmall.equiv]; erw [S.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [R.obj.map_id]; rfl)
+    (by
+      ext U
+      dsimp [AsSmall.equiv]
+      simp only [Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj,
+        Functor.whiskerRight_app, Functor.op_obj, Functor.id_obj, op_unop, Functor.comp_obj,
+        NatTrans.op_app, NatIso.ofComponents_hom_app, Iso.refl_hom, op_id,
+        PresheafOfModules.pushforwardIdHom_app, RingCat.hom_id, RingHomCompTriple.comp_apply,
+        PresheafOfModules.pushforwardCompHom_app, NatTrans.id_app, Category.comp_id]
+      erw [S.obj.map_id]
+      rfl)
+    (by
+      ext U
+      dsimp [AsSmall.equiv]
+      simp only [Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj,
+        Functor.whiskerRight_app, Functor.op_obj, Functor.comp_obj, Functor.id_obj, op_unop,
+        NatTrans.op_app, NatIso.ofComponents_hom_app, Iso.refl_hom, op_id,
+        PresheafOfModules.pushforwardCompHom_app, NatTrans.id_app, Category.comp_id,
+        RingCat.hom_id, RingHomCompTriple.comp_apply, PresheafOfModules.pushforwardIdHom_app]
+      erw [R.obj.map_id]
+      rfl)
   exact inferInstanceAs e.inverse.IsEquivalence
 
 section ModelTransport

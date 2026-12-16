@@ -66,6 +66,7 @@ theorem exterior_dual_pairing_app_bijective (X : Scheme.{u}) (M : X.Modules) (n 
           rw [exteriorPower.basis_coord, exteriorPower.basis_apply]
         _ = _ := by
           rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
+          exact if_congr eq_comm rfl rfl
     calc
       c (f.val.app (op V) (b s)) (d t) =
           (Matrix.of fun i j ↦

@@ -60,18 +60,19 @@ lemma comp_sectionMul (σ : C →ₐ[B] B) :
 the kernel of the multiplication map of `C ⊗[B] C`. -/
 lemma ker_eq_span_sectionMul (σ : C →ₐ[B] B) (e : C ⊗[B] C)
     (he : KaehlerDifferential.ideal B C = Ideal.span {e}) :
-    RingHom.ker σ = Ideal.span {sectionMul σ e} := by
+    RingHom.ker (σ : C →+* B) = Ideal.span {sectionMul σ e} := by
   apply le_antisymm
   · intro x hx
     have hmem : (1 : C) ⊗ₜ[B] x - x ⊗ₜ[B] 1 ∈ KaehlerDifferential.ideal B C :=
       KaehlerDifferential.one_smul_sub_smul_one_mem_ideal B x
     rw [he] at hmem
     have hx' : x = sectionMul σ ((1 : C) ⊗ₜ[B] x - x ⊗ₜ[B] 1) := by
-      simp [RingHom.mem_ker.mp hx]
+      simp [show σ x = 0 from RingHom.mem_ker.mp hx]
     rw [hx']
     have := Ideal.mem_map_of_mem (sectionMul σ).toRingHom hmem
     rwa [Ideal.map_span, Set.image_singleton] at this
-  · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker]
+  · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker,
+      RingHom.coe_coe]
     have h₁ : σ (sectionMul σ e) = σ (Algebra.TensorProduct.lmul' B e) :=
       congr($(comp_sectionMul σ) e)
     have h₂ : Algebra.TensorProduct.lmul' B e = 0 := by
@@ -90,7 +91,7 @@ theorem exists_algEquiv_prod_of_algHom [Algebra.Etale B C] (σ : C →ₐ[B] B) 
       (Ideal.cotangent_subsingleton_iff _).mp <| inferInstanceAs <| Subsingleton Ω[C⁄B]
   set ε := sectionMul σ e with hε_def
   have hε : IsIdempotentElem ε := he.map (sectionMul σ)
-  have hker : RingHom.ker σ = Ideal.span {ε} := ker_eq_span_sectionMul σ e hsp
+  have hker : RingHom.ker (σ : C →+* B) = Ideal.span {ε} := ker_eq_span_sectionMul σ e hsp
   have hσ : Function.Surjective σ := fun b ↦ ⟨algebraMap B C b, by simp⟩
   -- The decomposition `C ≅ C ⧸ (ε) × C ⧸ (1 - ε)`.
   let e₁ : C ≃ₐ[B] (C ⧸ Ideal.span {ε}) × (C ⧸ Ideal.span {1 - ε}) :=

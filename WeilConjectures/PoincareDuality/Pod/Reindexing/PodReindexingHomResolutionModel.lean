@@ -851,7 +851,8 @@ private theorem podReindexingModuleRoundTrip {X Y : Scheme.{u}}
     rw [hx]
     exact congrArg (fun f ↦ f.hom) τX.inv_hom_id
   let e : SheafOfModules.{u + 1} RY ≌ SheafOfModules.{u + 1} RX :=
-    SheafOfModules.pushforwardPushforwardEquivalence E₀ (S := RX) (R := RY) φ ψ H₁ H₂
+    SheafOfModules.pushforwardPushforwardEquivalence E₀ (S := RX) (R := RY) φ ψ
+      (Sheaf.hom_ext H₁) (Sheaf.hom_ext H₂)
   refine ⟨e, ?_, ?_, ?_, ?_⟩
   · rfl
   · rfl

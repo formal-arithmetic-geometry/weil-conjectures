@@ -71,7 +71,7 @@ theorem exists_unique_adic_evaluation {C : Type u} {T : Type v}
       rw [hX]
       exact hb i
     intro F hF
-    exact ((pow_le_pow_left' hvars N).trans (Ideal.le_comap_pow E N)) hF
+    exact ((pow_le_pow_left hvars N).trans (Ideal.le_comap_pow E N)) hF
   · intro E' hC' hX' _
     exact huniq E' hC' hX'
 

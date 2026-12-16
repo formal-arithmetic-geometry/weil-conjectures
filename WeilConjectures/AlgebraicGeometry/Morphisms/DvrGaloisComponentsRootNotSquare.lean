@@ -99,6 +99,7 @@ private theorem generator_not_mem_square_of_equiv
   have hspan : IsLocalRing.maximalIdeal C = Ideal.span {epsilon t} := by
     rw [← IsLocalRing.map_ringEquiv_maximalIdeal epsilon, hm, Ideal.map_span,
       Set.image_singleton]
+    rfl
   have htau : epsilon t ≠ 0 := by simpa using ht
   have : IsDomain C := epsilon.toMulEquiv.isDomain_iff.mp inferInstance
   intro h

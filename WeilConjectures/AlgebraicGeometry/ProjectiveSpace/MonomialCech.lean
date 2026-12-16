@@ -171,7 +171,7 @@ lemma monomialCechComplex_d_apply (p : ℕ) (c : MonomialCechCochain n A m p)
   change ((∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) •
     (monomialCechCosimplicialObject n A m).δ i).hom c σ : (n → ℤ) →₀ A) e = _
   rw [ModuleCat.hom_sum, LinearMap.sum_apply, Finset.sum_apply,
-    Submodule.coe_sum, Finsupp.finsetSum_apply]
+    Submodule.coe_sum, sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [ModuleCat.hom_zsmul, LinearMap.smul_apply, Pi.smul_apply]
   rfl
@@ -932,7 +932,7 @@ def monomialCechMulCochain (F : AddMonoidAlgebra A (n → ℤ))
     change (F * AddMonoidAlgebra.ofCoeff ((x σ : (n → ℤ) →₀ A) + (y σ : (n → ℤ) →₀ A))).coeff e =
       (F * AddMonoidAlgebra.ofCoeff (x σ : (n → ℤ) →₀ A)).coeff e +
         (F * AddMonoidAlgebra.ofCoeff (y σ : (n → ℤ) →₀ A)).coeff e
-    rw [AddMonoidAlgebra.ofCoeff_add, mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+    rw [AddMonoidAlgebra.ofCoeff_add, mul_add, AddMonoidAlgebra.coeff_add, add_apply]
   map_smul' r x := MonomialCechCochain.ext_coeff fun σ e ↦ by
     change (F * AddMonoidAlgebra.ofCoeff (r • (x σ : (n → ℤ) →₀ A))).coeff e =
       r * (F * AddMonoidAlgebra.ofCoeff (x σ : (n → ℤ) →₀ A)).coeff e
@@ -1037,7 +1037,7 @@ def coeffNegOneMul {D : ℕ} (G : AddMonoidAlgebra A (n → ℤ)) :
   toFun f := (toLaurent n A f * G).coeff fun _ ↦ -1
   map_add' f g := by
     simp only [Submodule.coe_add, map_add, add_mul, AddMonoidAlgebra.coeff_add,
-      Finsupp.add_apply]
+      add_apply]
   map_smul' r f := by
     simp only [Submodule.coe_smul, toLaurent_smul, smul_mul_assoc,
       AddMonoidAlgebra.coeff_smul_apply, RingHom.id_apply]
