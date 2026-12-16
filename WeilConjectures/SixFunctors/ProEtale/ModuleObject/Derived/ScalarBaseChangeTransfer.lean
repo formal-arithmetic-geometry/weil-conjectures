@@ -122,18 +122,9 @@ lemma isIso_rho_app_of_isIso_scalarProjection {X Y : Scheme.{u}} (f : X ⟶ Y)
 lemma isIso_rho_app_of_isIso_projectionMap {X Y : Scheme.{u}} (f : X ⟶ Y)
     (K : DerivedCategory (Modules Λ X))
     (hK : IsIso (((projectionMap Λ f).app K).app (B φ Y))) :
-    IsIso ((rho φ f (pullComparison φ f)).app K) := by
-  refine isIso_rho_app_of_isIso_scalarProjection φ f K ?_
-  unfold scalarProjection CondensedRing.moduleObjectProjectionMap
-    CondensedRing.moduleObjectProjectionData
-  dsimp only
-  unfold F CondensedRing.moduleObjectDerivedPushforward
-  apply IsIso.comp_isIso'
-  · exact hK
-  · have : IsIso (((CondensedRing.derivedTensor Λ X).obj K).map
-        (scalarCoefficientPull φ f).hom) := Functor.map_isIso _ _
-    unfold L at this
-    exact @Functor.map_isIso _ _ _ _ _ _ _ _ this
+    IsIso ((rho φ f (pullComparison φ f)).app K) :=
+  isIso_rho_app_of_isIso_scalarProjection φ f K
+    (isIso_scalarProjection_of_isIso_projectionMap φ f K hK)
 
 /-- The direct-image edge of the scalar rectangle is invertible when `B` is dualizable. -/
 lemma isIso_rho_app_of_isDualizable {X Y : Scheme.{u}} (f : X ⟶ Y)

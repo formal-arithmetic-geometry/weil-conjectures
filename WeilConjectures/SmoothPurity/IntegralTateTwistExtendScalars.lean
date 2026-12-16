@@ -12,7 +12,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.ToPadicA
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructibleTriangulated
 public import WeilConjectures.SmoothPurity.TateTwistBoundedConstructible
 public import WeilConjectures.TateTwist.IntegralLocallyFree
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PadicAlgClLocalizing
+public import WeilConjectures.TateTwist.IntegralSubfieldInclusion
 
 /-!
 # Extension of scalars of the integral Tate twists

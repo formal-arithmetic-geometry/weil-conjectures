@@ -8,7 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.InternalDerivedScalarComparisons
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Localizing
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushIntegralAcyclic
-import WeilConjectures.CategoryTheory.SmoothPurity.ComplexColimitHomotopyColimit
+import WeilConjectures.CategoryTheory.DerivedCategory.LocalizingSingle
 
 /-!
 # `E` lies in the localizing closure of `Dᵇc(-, 𝒪_E)`
@@ -21,43 +21,11 @@ lies in `Loc(Dᵇc(Y, 𝒪_E))` (`localizingBoundedConstructible_padicSubfieldCo
 
 @[expose] public section
 
-universe u u' v w
+universe u
 
 open CategoryTheory Limits MonoidalCategory MonObj
 
 open scoped CategoryTheory.Obj
-
-namespace DerivedCategory
-
-/-- Let `A` be an abelian category with countable coproducts and exact sequential colimits. If a
-localizing property `P` of `D(A)` contains every term of a sequence `G₀ ⟶ G₁ ⟶ ⋯` in `A`, placed in
-degree `0`, then it contains its colimit, placed in degree `0` (Stacks Project, Tag 0949). -/
-theorem prop_singleFunctor_of_isColimit {A : Type u'} [Category.{v} A] [Abelian A]
-    [HasDerivedCategory.{w} A] [HasCountableCoproducts A]
-    [HasFilteredColimitsOfSize.{0, 0} A] [AB5OfSize.{0, 0} A]
-    (P : ObjectProperty (DerivedCategory A)) [P.IsLocalizing]
-    {G : ℕ ⥤ A} {c : Cocone G} (hc : IsColimit c)
-    (hG : ∀ n, P ((singleFunctor A 0).obj (G.obj n))) :
-    P ((singleFunctor A 0).obj c.pt) := by
-  let S := G ⋙ CochainComplex.singleFunctor A 0
-  let b : Cofan (fun n : ℕ ↦ S.obj n) :=
-    HomologicalComplex.coconeOfHasColimitEval (Discrete.functor (fun n : ℕ ↦ S.obj n))
-  have hb : IsColimit b := HomologicalComplex.isColimitCoconeOfHasColimitEval _
-  let s : b.pt ⟶ b.pt := hb.desc (Cofan.mk b.pt
-    (fun n : ℕ ↦ S.map (homOfLE (Nat.le_succ n)) ≫ b.inj (n + 1)))
-  let L := (CochainComplex.singleFunctor A 0).mapCocone c
-  obtain ⟨-, -, -, -, ⟨hQB⟩, e, -, -, hT, -⟩ :=
-    complex_colimit_homotopyColimit S b hb L
-      (isColimitOfPreserves (CochainComplex.singleFunctor A 0) hc) (𝟙 b.pt - s)
-      (fun n ↦ by
-        rw [Preadditive.comp_sub, Category.comp_id]
-        exact congrArg (b.inj n - ·) (hb.fac _ ⟨n⟩))
-      (hb.desc (Cofan.mk L.pt L.ι.app)) (fun n ↦ hb.fac _ ⟨n⟩)
-  have hB : P (Q.obj b.pt) := P.prop_of_isColimit
-    (hQB.whiskerEquivalence (Discrete.equivalence Equiv.ulift.{w, 0})) (fun j ↦ hG j.as.down)
-  exact P.ext_of_isTriangulatedClosed₃ _ hT hB hB
-
-end DerivedCategory
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 

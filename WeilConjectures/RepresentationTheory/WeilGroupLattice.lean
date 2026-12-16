@@ -51,6 +51,8 @@ discrete valuation ring.
 * `PadicAlgCl.exists_monotone_finiteDimensional_cover`: `ℚ̄_ℓ` is a countable increasing union
   of finite extensions of `ℚ_ℓ` (every `x` lies in `ℚ_ℓ(y)` with `y` algebraic over `ℚ`, by
   continuity of roots and Krasner's lemma).
+* `PadicAlgCl.exists_monotone_cofinal_finiteDimensional`: such a sequence can be chosen above a
+  given finite subextension, and is then cofinal among all finite subextensions.
 * `LinearEquiv.exists_isDefinedOver_of_compactSpace`: a compact group of automorphisms with
   continuous matrix coefficients is defined over one member of such a cover (Baire category).
 * `MonoidHom.exists_lattice_of_isWeaklyBounded_of_compactSpace` and
@@ -638,6 +640,22 @@ theorem exists_monotone_finiteDimensional_cover :
     obtain ⟨m, rfl⟩ : y ∈ Set.range e := he ▸ ⟨g, hg, hy⟩
     exact ⟨m, adjoin_simple_le_iff.2 (subset_adjoin ℚ_[ℓ] (e '' Set.Iic m)
       (Set.mem_image_of_mem e (Set.mem_Iic.2 le_rfl))) hxy⟩
+
+/-- Every finite subextension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ` lies below a monotone sequence of finite
+subextensions which is cofinal among all finite subextensions. -/
+theorem exists_monotone_cofinal_finiteDimensional (E : IntermediateField ℚ_[ℓ] (PadicAlgCl ℓ))
+    [FiniteDimensional ℚ_[ℓ] E] :
+    ∃ F : ℕ → IntermediateField ℚ_[ℓ] (PadicAlgCl ℓ), Monotone F ∧
+      (∀ m, FiniteDimensional ℚ_[ℓ] (F m)) ∧ (∀ m, E ≤ F m) ∧
+      ∀ K : IntermediateField ℚ_[ℓ] (PadicAlgCl ℓ), FiniteDimensional ℚ_[ℓ] K → ∃ m, K ≤ F m := by
+  obtain ⟨E', hmono, hfin, hcov⟩ := exists_monotone_finiteDimensional_cover (ℓ := ℓ)
+  refine ⟨fun m ↦ E ⊔ E' m, fun a b h ↦ sup_le_sup_left (hmono h) E,
+    fun m ↦ have := hfin m; inferInstance, fun m ↦ le_sup_left, fun K hK ↦ ?_⟩
+  obtain ⟨t, ht⟩ := IntermediateField.essFiniteType_iff.1
+    (inferInstance : Algebra.EssFiniteType ℚ_[ℓ] K)
+  choose n hn using hcov
+  exact ⟨t.sup n, ht ▸ IntermediateField.adjoin_le_iff.2 fun x hx ↦
+    le_sup_right (a := E) (hmono (Finset.le_sup hx) (hn x))⟩
 
 end PadicAlgCl
 

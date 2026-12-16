@@ -10,7 +10,9 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Localizi
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.Compatibility
 public import WeilConjectures.TateTwist.Integral
 public import WeilConjectures.CategoryTheory.ModuleObjects.EllAdicRationalization
+public import WeilConjectures.TateTwist.IntegralSubfieldInclusion
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PadicSubfieldLocalizing
+import WeilConjectures.CategoryTheory.DerivedCategory.LocalizingSingle
 import WeilConjectures.AlgebraicGeometry.Cartesian.CartesianCoefficientsFiniteFree
 import WeilConjectures.RepresentationTheory.WeilGroupLattice
 
@@ -19,7 +21,7 @@ import WeilConjectures.RepresentationTheory.WeilGroupLattice
 
 For a finite subextension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ` and a scheme `Y`, the `𝒪_{E,Y}`-module `ℚ̄_{ℓ,Y}` is
 the sequential colimit of the modules `F_{m,Y}` along a monotone cofinal sequence `(F_m)` of finite
-subextensions containing `E` (`PadicAlgCl.exists_monotone_cofinal_finiteIntermediateField`). Each
+subextensions containing `E` (`PadicAlgCl.exists_monotone_cofinal_finiteDimensional`). Each
 `F_{m,Y}` is a finite direct sum of copies of `E_Y`, which lies in `Loc(Dᵇc(Y, 𝒪_E))`
 (`localizingBoundedConstructible_padicSubfieldCoefficient`), and a sequential colimit is a
 homotopy colimit (`DerivedCategory.prop_singleFunctor_of_isColimit`), so `ℚ̄_{ℓ,Y}` lies in
@@ -28,62 +30,11 @@ homotopy colimit (`DerivedCategory.prop_singleFunctor_of_isColimit`), so `ℚ̄_
 
 @[expose] public section
 
-universe u w
+universe u
 
 open CategoryTheory Limits MonoidalCategory MonObj
 
 open scoped CategoryTheory.Obj
-
-namespace PadicAlgCl
-
-variable {ℓ : ℕ} [Fact ℓ.Prime]
-
-/-- Every finite subextension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ` lies below a monotone sequence of finite
-subextensions which is cofinal among all finite subextensions. -/
-theorem exists_monotone_cofinal_finiteIntermediateField (E : FiniteIntermediateField ℓ) :
-    ∃ F : ℕ → FiniteIntermediateField ℓ, Monotone F ∧ (∀ m, E ≤ F m) ∧
-      ∀ K : FiniteIntermediateField ℓ, ∃ m, K ≤ F m := by
-  obtain ⟨E', hmono, hfin, hcov⟩ := exists_monotone_finiteDimensional_cover (ℓ := ℓ)
-  have := hfin
-  refine ⟨fun m ↦ ⟨E.val ⊔ E' m, inferInstance⟩,
-    fun a b h ↦ sup_le_sup_left (hmono h) E.val, fun m ↦ le_sup_left (a := E.val), fun K ↦ ?_⟩
-  obtain ⟨t, ht⟩ := IntermediateField.essFiniteType_iff.1
-    (inferInstance : Algebra.EssFiniteType ℚ_[ℓ] K.val)
-  choose n hn using hcov
-  exact ⟨t.sup n, Subtype.coe_le_coe.1 (ht ▸ IntermediateField.adjoin_le_iff.2 fun x hx ↦
-    le_sup_right (a := E.val) (hmono (Finset.le_sup hx) (hn x)))⟩
-
-end PadicAlgCl
-
-namespace Profinite
-
-variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-
-/-- The inclusions `𝒪̲_E ⟶ E̲ ⟶ ℚ̲̄_ℓ` compose to the inclusion `𝒪̲_E ⟶ ℚ̲̄_ℓ`. -/
-lemma padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl :
-    AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E ≫
-        padicSubfieldRingObjToPadicAlgCl ℓ E =
-      padicIntegersRingObjToPadicAlgCl ℓ E.val := by
-  rw [AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj,
-    padicSubfieldRingObjToPadicAlgCl, padicIntegersRingObjToPadicAlgCl, ← Functor.map_comp]
-  rfl
-
-end Profinite
-
-namespace DerivedCategory
-
-/-- A localizing property of `D(A)` containing an object `X` of `A` placed in degree `0` contains
-the finite direct sums `Xⁿ`, placed in degree `0`. -/
-lemma prop_singleFunctor_biproduct {A : Type*} [Category A] [Abelian A] [HasFiniteBiproducts A]
-    [HasDerivedCategory.{w} A] (P : ObjectProperty (DerivedCategory A)) [P.IsLocalizing]
-    {X : A} (hX : P ((singleFunctor A 0).obj X)) (n : ℕ) :
-    P ((singleFunctor A 0).obj (⨁ fun _ : Fin n ↦ X)) :=
-  P.prop_of_iso ((singleFunctor A 0).mapBiproduct _).symm
-    (P.prop_of_isColimit ((biproduct.isColimit fun _ : Fin n ↦
-      (singleFunctor A 0).obj X).whiskerEquivalence (Discrete.equivalence Equiv.ulift.{w, 0}))
-        fun _ ↦ hX)
-
-end DerivedCategory
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 
@@ -109,18 +60,19 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 
 /-- A monotone sequence `F_m ⊇ E` of finite subextensions, cofinal among all finite
 subextensions. -/
-private noncomputable def stageField : ℕ → PadicAlgCl.FiniteIntermediateField ℓ :=
-  (PadicAlgCl.exists_monotone_cofinal_finiteIntermediateField E).choose
+private noncomputable def stageField : ℕ → PadicAlgCl.FiniteIntermediateField ℓ := fun m ↦
+  ⟨(PadicAlgCl.exists_monotone_cofinal_finiteDimensional E.val).choose m,
+    (PadicAlgCl.exists_monotone_cofinal_finiteDimensional E.val).choose_spec.2.1 m⟩
 
-private lemma monotone_stageField : Monotone (stageField ℓ E) :=
-  (PadicAlgCl.exists_monotone_cofinal_finiteIntermediateField E).choose_spec.1
+private lemma monotone_stageField : Monotone (stageField ℓ E) := fun _ _ h ↦
+  (PadicAlgCl.exists_monotone_cofinal_finiteDimensional E.val).choose_spec.1 h
 
 private lemma le_stageField (m : ℕ) : E ≤ stageField ℓ E m :=
-  (PadicAlgCl.exists_monotone_cofinal_finiteIntermediateField E).choose_spec.2.1 m
+  (PadicAlgCl.exists_monotone_cofinal_finiteDimensional E.val).choose_spec.2.2.1 m
 
 private lemma exists_le_stageField (K : PadicAlgCl.FiniteIntermediateField ℓ) :
     ∃ m, K ≤ stageField ℓ E m :=
-  (PadicAlgCl.exists_monotone_cofinal_finiteIntermediateField E).choose_spec.2.2 K
+  (PadicAlgCl.exists_monotone_cofinal_finiteDimensional E.val).choose_spec.2.2.2 K.val K.property
 
 /-- The sequence `m ↦ F_m` as a functor. -/
 private noncomputable abbrev stageFieldFunctor : ℕ ⥤ PadicAlgCl.FiniteIntermediateField ℓ :=
