@@ -65,7 +65,7 @@ jobs:
   bump:
     needs: gate
     if: needs.gate.outputs.run == 'true'
-    runs-on: [self-hosted, big-server]
+    runs-on: ubuntu-latest
     timeout-minutes: 1440
     permissions:
       contents: write
@@ -79,6 +79,13 @@ jobs:
       previous-pin: ${{ steps.hs.outputs.previous-pin }}
       new-pin: ${{ steps.hs.outputs.new-pin }}
     steps:
+      - name: Free disk space
+        # Hosted runners: Mathlib's unpacked build plus the project's outputs need ~25 GB.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
       - uses: actions/checkout@v6
         with:
           ref: master
@@ -101,7 +108,7 @@ jobs:
   fix:
     needs: bump
     if: needs.bump.outputs.outcome == 'incompatible' && needs.bump.outputs.culprit != ''
-    runs-on: [self-hosted, big-server]
+    runs-on: ubuntu-latest
     timeout-minutes: 720
     permissions:
       contents: write
@@ -114,6 +121,13 @@ jobs:
         run: |
           if [ "$MOVED" = true ]; then echo "ref=hopscotch/bump" >> "$GITHUB_OUTPUT"
           else echo "ref=master" >> "$GITHUB_OUTPUT"; fi
+      - name: Free disk space
+        # Hosted runners: Mathlib's unpacked build plus the project's outputs need ~25 GB.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
       - uses: actions/checkout@v6
         with:
           ref: ${{ steps.base.outputs.ref }}
