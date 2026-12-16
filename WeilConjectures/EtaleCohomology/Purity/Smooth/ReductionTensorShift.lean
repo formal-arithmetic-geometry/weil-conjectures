@@ -227,8 +227,8 @@ theorem reductionSupportedCoefficientChange_mapSupportedClass_cupWithSupportsTat
   exact Φ.mapSupportedClass_cupWithSupportsTateObject i₁ i₂ i h
     (Φ.map_constantComplexDiagonal_comp_tensorMap U) m m'
     (Φ.map_shiftTateObjectAddIso_hom_comp_tateShiftIso U (derivedExtendScalarsTateObjectIso hρ ha U)
-      (hτ U) (reductionMonoidalSupportedCoefficientChangeOfTensorMap_tensorIsoCommShift hρ ha τ hT U)
-      m m'
+      (hτ U)
+      (reductionMonoidalSupportedCoefficientChangeOfTensorMap_tensorIsoCommShift hρ ha τ hT U) m m'
       (map_twistObjectAddIso_hom_comp_derivedExtendScalarsTateObjectIso_hom hρ ha τ hT U m m')) α β
 
 /-- **The reduction of coefficients preserves the Kummer boundaries**, hence carries frame classes
