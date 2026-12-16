@@ -89,7 +89,7 @@ towers whose levels are given by étale diagonal classes
 
 ## TODO
 
-Prove `isEtaleClassLevelKernel_levelClassKernel`, see
+Prove the second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine`, see
 `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly`.
 -/
 
