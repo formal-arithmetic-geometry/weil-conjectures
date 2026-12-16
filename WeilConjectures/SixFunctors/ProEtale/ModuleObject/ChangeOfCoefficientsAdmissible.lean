@@ -40,10 +40,14 @@ Here `Dᵇctf` is the class of bounded constructible complexes of finite Tor amp
 statements hold for each elementary map, and pass to composites through the transitivity of
 derived extension of scalars (`Mod.derivedExtendScalarsCompIso`) and of the comparison
 (`ProEtale.CondensedRing.isIso_derivedUpperStarExtendScalarsPushHom_app_of_coefficient_comp`).
-For finite rings, preservation of `Dᵇctf` is read on pro-étale sheaves of modules through
-`ProEtale.finiteCoefficientDerivedEquivalence`; for the `ℓ`-adic maps, finite Tor amplitude is
-preserved by any derived extension of scalars
-(`ProEtale.finiteTorAmplitude_leftDerivedExtendScalars_obj`).
+For finite rings, preservation of `Dᵇctf` is read on pro-étale sheaves of modules: under
+`ProEtale.finiteCoefficientDerivedEquivalence`, the derived extension of scalars along `T̲ ⟶ T̲'`
+is the derived extension of scalars of pro-étale sheaves of modules
+(`constructibleFiniteTor_extendScalars_finiteCoefficient`). For the `ℓ`-adic maps, finite Tor
+amplitude is preserved by any derived extension of scalars
+(`ProEtale.finiteTorAmplitude_leftDerivedExtendScalars_obj`). (Push) for a coefficient map is
+transported to the corresponding morphism of `CommMon` by
+`ProEtale.CondensedRing.isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq`.
 -/
 
 @[expose] public section
@@ -112,9 +116,7 @@ variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
 
 /-- Let `ρ : T →+* T'` be a homomorphism of finite discrete rings and `X` a scheme of finite type
 over a field `k` on which the exponent of `T` is invertible. The derived extension of scalars along
-`T̲ ⟶ T̲'` sends `Dᵇctf(X, T̲)` into `Dᵇctf(X, T̲')`: under
-`ProEtale.finiteCoefficientDerivedEquivalence` it is the derived extension of scalars of
-pro-étale sheaves of modules. -/
+`T̲ ⟶ T̲'` sends `Dᵇctf(X, T̲)` into `Dᵇctf(X, T̲')`. -/
 theorem constructibleFiniteTor_extendScalars_finiteCoefficient {k : Type u} [Field k]
     {X : Scheme.{u}} (aX : X ⟶ Spec (.of k)) [LocallyOfFiniteType aX] [QuasiCompact aX]
     [HasInvertibleExponent (ULift.{u + 1} T) X]
@@ -133,29 +135,6 @@ theorem constructibleFiniteTor_extendScalars_finiteCoefficient {k : Type u} [Fie
     (constructibleFiniteTor_leftDerivedSheafExtendScalars aX hK)
 
 end Finite
-
-/-- If (Push) for `a` is invertible on `Dᵇctf`, so is (Push) for a morphism `b` of `CommMon` equal
-to `toCommMonHom a`. The two comparisons are identified as natural transformations, before
-evaluating at an object: comparing the components directly makes the kernel unfold the
-comparison. -/
-lemma isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq_of_constructibleFiniteTor
-    {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}} [MonObj Λ] [IsCommMonObj Λ]
-    [MonObj Λ'] [IsCommMonObj Λ'] (a : Λ ⟶ Λ') [IsMonHom a] {X Y : Scheme.{u}} (f : X ⟶ Y)
-    {A B : CommMon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})} (b : A ⟶ B)
-    (hA : A = CommMon.mk Λ) (hB : B = CommMon.mk Λ') (hb : HEq b (toCommMonHom a))
-    (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
-    (hK : (boundedConstructible (condensedRingObj A.X X) ⊓
-      _root_.DerivedCategory.finiteTorAmplitude _) K)
-    (h : ∀ K' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)),
-      (boundedConstructible (condensedRingObj Λ X) ⊓ _root_.DerivedCategory.finiteTorAmplitude _)
-        K' → IsIso ((derivedUpperStarExtendScalarsPushHom a f).app K')) :
-    IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom b) f).app K) := by
-  subst hA hB
-  cases hb
-  have e : derivedUpperStarExtendScalarsPushHom (ofCommMonHom (toCommMonHom a)) f =
-      derivedUpperStarExtendScalarsPushHom a f := rfl
-  rw [e]
-  exact h K hK
 
 namespace admissibleCoefficientChange
 
@@ -212,12 +191,14 @@ theorem isIso_derivedUpperStarExtendScalarsPushHom_app (ha : admissibleCoefficie
     exact (ellAdicCoefficientChangeComposite.of a ha).isIso_derivedUpperStarExtendScalarsPushHom_app
       f K hK.1
   | finite hT ρ =>
-    exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq_of_constructibleFiniteTor _ f _
-      rfl rfl HEq.rfl K hK fun K' hK' ↦
+    exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq _ f _ rfl rfl HEq.rfl K
+      (fun _ _ _ ↦ boundedConstructible _ ⊓ _root_.DerivedCategory.finiteTorAmplitude _) hK
+      fun K' hK' ↦
         isIso_derivedUpperStarExtendScalarsPushHom_app_finiteCoefficient ρ f aX aY hf hK'
   | padicIntegersToFinite E n ψ c hc =>
-    exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq_of_constructibleFiniteTor c f _
-      rfl rfl HEq.rfl K hK fun K' hK' ↦
+    exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq c f _ rfl rfl HEq.rfl K
+      (fun _ _ _ ↦ boundedConstructible _ ⊓ _root_.DerivedCategory.finiteTorAmplitude _) hK
+      fun K' hK' ↦
         isIso_derivedUpperStarExtendScalarsPushHom_app_padicIntegersToFinite f aX aY hf n ψ c hc
           hK'.1
 
