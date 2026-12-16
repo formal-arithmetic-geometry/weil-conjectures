@@ -7,16 +7,26 @@ module
 
 public import WeilConjectures.SmoothPurity.IntegralAffineLineTrace
 public import WeilConjectures.SmoothPurity.RationalPurityIso
+public import WeilConjectures.SmoothPurity.AffineSpaceTrace
 
 /-!
-# The trace map of the affine line with coefficients in `E`
+# The trace map of the affine line with coefficients in `E` and `ℚ̄_ℓ`
 
-Let `Y` be a separated `k`-scheme of finite type, `p : 𝔸¹_Y ⟶ Y` the affine line, `E ⊆ ℚ̄_ℓ` a
-finite extension of `ℚ_ℓ` and `T` the extension of scalars along `𝒪_E ⟶ E`. The trace map of the
-affine line with coefficients in `E` is obtained from the one with coefficients in `𝒪_E` by
-extension of scalars (`ProEtale.CondensedRing.ContinuousMapRingObj.affineLineTrace`), and the
-standard purity isomorphism with coefficients in `E` is normalized by it
-(`ProEtale.CondensedRing.ContinuousMapRingObj.smoothPurityTrace_standardSmoothPurityIso_affineLine`).
+Let `Y` be a separated `k`-scheme of finite type, `p : 𝔸¹_Y ⟶ Y` the affine line and `E ⊆ ℚ̄_ℓ` a
+finite extension of `ℚ_ℓ`. The trace maps of the affine line with coefficients in `E` and in
+`ℚ̄_ℓ` are obtained from the one with coefficients in `𝒪_E` by extension of scalars, and the
+standard purity isomorphism with coefficients in `E` is normalized by its trace map.
+
+## Main definitions
+
+- `ProEtale.CondensedRing.ContinuousMapRingObj.affineLineTrace`: the trace map with coefficients
+  in `E`.
+- `ProEtale.CondensedRing.affineLineTrace`: the trace map with coefficients in `ℚ̄_ℓ`.
+
+## Main statements
+
+- `ContinuousMapRingObj.smoothPurityTrace_standardSmoothPurityIso_affineLine`:
+  `ε_p ∘ Rp_!(γ^std_p) = Tr_p` with coefficients in `E`.
 -/
 
 @[expose] public section
@@ -110,7 +120,8 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine
     infer_instance
   have hL : (boundedConstructibleLowerShriek ℓ E (affineLineProj Y)).Additive :=
     additive_boundedConstructibleLowerShriek ℓ E _
-  have : (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).Additive :=
+  have :
+      (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (affineLineProj Y)).Additive :=
     PadicIntegersRingObj.additive_boundedConstructibleLowerShriek ℓ E.val _
   have h6 := PadicIntegersRingObj.smoothTrace_standardSmoothPurityIso_affineLine ℓ Y E h
   rw [PadicIntegersRingObj.smoothTrace, Iso.app_hom,
@@ -147,3 +158,36 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine
   simp only [neg_neg, affineLineTrace]
 
 end AlgebraicGeometry.ProEtale.CondensedRing.ContinuousMapRingObj
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)] [NeZero (ℓ : k)]
+  (Y : Over (Spec (.of k))) [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+
+/-- The trace map `Rp_! ℚ̄_ℓ(1)[2] ⟶ ℚ̄_ℓ` of the affine line obtained from the trace map with
+coefficients in `𝒪_E` (`PadicIntegersRingObj.affineLineTrace`) by extension of scalars along
+`𝒪_E ⟶ ℚ̄_ℓ`, read through the comparisons for `Rp_!`, for the Tate twist and for the unit. -/
+noncomputable def affineLineTraceOfIntegers (E : PadicAlgCl.FiniteIntermediateField ℓ) :
+    (boundedConstructibleLowerShriek ℓ (affineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
+  (boundedConstructibleLowerShriek ℓ (affineLineProj Y)).map
+      (extendScalarsIntegralTateTwistBoundedConstructibleIso ℓ E (affineLineOver Y) 1
+        (2 * (1 : ℕ))).inv ≫
+    (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E (affineLineProj Y)).hom.app _ ≫
+    (boundedConstructibleToPadicAlgCl Y.left ℓ E).map
+      ((boundedConstructibleExtendScalars Y.left ℓ E).map
+        (PadicIntegersRingObj.affineLineTrace ℓ Y E)) ≫
+    (boundedConstructibleToPadicAlgCl Y.left ℓ E).map
+      (Functor.Monoidal.εIso (boundedConstructibleExtendScalars Y.left ℓ E)).inv ≫
+    (Functor.Monoidal.εIso (constructibleToPadicAlgCl Y.left ℓ E)).inv
+
+/-- The **trace map of the affine line** `Tr_p : Rp_! ℚ̄_ℓ(1)[2] ⟶ ℚ̄_ℓ` with coefficients in
+`ℚ̄_ℓ`: the extension of scalars along `ℤ_ℓ ⟶ ℚ̄_ℓ` of the trace map with coefficients in `ℤ_ℓ`
+(`affineLineTraceOfIntegers`). -/
+noncomputable def affineLineTrace :
+    (boundedConstructibleLowerShriek ℓ (affineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ (affineLineOver Y) 1 (2 * (1 : ℕ))) ⟶ 𝟙_ _ :=
+  affineLineTraceOfIntegers ℓ Y ⟨⊥, inferInstance⟩
+
+end AlgebraicGeometry.ProEtale.CondensedRing

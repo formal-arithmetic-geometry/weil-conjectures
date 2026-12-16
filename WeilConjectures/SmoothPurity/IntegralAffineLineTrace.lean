@@ -19,7 +19,29 @@ public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Additive
 # The trace map of the affine line with coefficients in `𝒪_E`
 
 Let `Y` be a separated `k`-scheme of finite type, `p : 𝔸¹_Y ⟶ Y` the affine line and
-`E ⊆ ℚ̄_ℓ` a finite extension of `ℚ_ℓ`.
+`E ⊆ ℚ̄_ℓ` a finite extension of `ℚ_ℓ`. The trace map of the affine line
+`Tr_p : Rp_! 𝒪_E(1)[2] ⟶ 𝒪_E` is the morphism whose reductions modulo `ℓⁿ`, read on the étale
+site, are the trace maps of the affine line with coefficients `𝒪_E ⧸ ℓⁿ`
+(`AlgebraicGeometry.Etale.affineLineTrace`). Such a lift is unique, since the obstruction
+`Hom(Λ[1], Λ)` vanishes.
+
+The canonical purity isomorphism of `p` is oriented by the Kummer classes, whose trace is
+`-Tr_p` already with finite coefficients; the standard purity isomorphism `γ^std = (-1)^d • γ`
+is normalized by `Tr_p`, as soon as the canonical finite orientations of `p` are compatible with
+the change of level (`ProEtale.CondensedRing.CanonicalIntegralOrientationCompatible`).
+
+## Main definitions
+
+- `ProEtale.CondensedRing.PadicIntegersRingObj.affineLineTrace`: the trace map `Tr_p`.
+- `ProEtale.CondensedRing.PadicIntegersRingObj.standardSmoothPurityIso`: the standard purity
+  isomorphism `γ^std_f`.
+
+## Main statements
+
+- `ProEtale.CondensedRing.PadicIntegersRingObj.eq_affineLineTrace_of_isAffineLineTrace`: a lift
+  of the finite trace maps is `Tr_p`.
+- `ProEtale.CondensedRing.PadicIntegersRingObj.smoothTrace_standardSmoothPurityIso_affineLine`:
+  `ε_p ∘ Rp_!(γ^std_p) = Tr_p`.
 -/
 
 @[expose] public section
@@ -57,7 +79,8 @@ theorem lowerShriek_map_dualizingComplexTwistShiftIso_inv_comp_counit_affineLine
       (rightDerivedUpperShriekAdjunction Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)).counit.app
         (constantComplex Λ Y) = -affineLineTrace Λ Y := by
   rw [← smoothPurityTrace_standardSmoothPurityIso_affineLine Λ Y aY,
-    smoothPurityTrace_standardSmoothPurityIso, ← affineLineTwistShiftIso_inv_comp_canonicalSmoothPurityIso Λ Y aY]
+    smoothPurityTrace_standardSmoothPurityIso,
+    ← affineLineTwistShiftIso_inv_comp_canonicalSmoothPurityIso Λ Y aY]
   simp [smoothPurityTrace]
 
 /-- The smooth trace of the canonical orientation `θ_p` of the affine line, read through the left
@@ -229,7 +252,8 @@ theorem eq_of_isAffineLineTrace
   have := fun n : ℕ ↦ finite_shift_hom_affineLineTrace_reduction ℓ Y E (n + 1)
   apply (ObjectProperty.fullyFaithfulι _).map_injective
   refine eq_of_derivedReduction_map_eq (K := ((boundedConstructibleLowerShriek ℓ E.val
-    (affineLineProj Y)).obj (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ)))).obj)
+    (affineLineProj Y)).obj
+      (boundedConstructibleTateTwist ℓ E (affineLineOver Y) 1 (2 * (1 : ℕ)))).obj)
     (L := (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj) hL fun n ↦ ?_
   have hred : (boundedConstructibleIntegersModPowReduction Y.left ℓ E.val (n + 1)).map φ =
       (boundedConstructibleIntegersModPowReduction Y.left ℓ E.val (n + 1)).map ψ :=
@@ -260,6 +284,7 @@ noncomputable abbrev upperStarUnitIso (f : X ⟶ Z) :
   Functor.Monoidal.εIso _
 
 
+omit [NeZero (ℓ : k)] in
 attribute [local instance] boundedConstructibleBraiding in
 /-- At the unit, the purity map `Lf^* 𝒪_E ⊗ Rf^! 𝒪_E ⟶ Rf^! 𝒪_E` is the unit isomorphism
 `Lf^* 𝒪_E ≅ 𝒪_E` followed by the left unitor. -/
@@ -284,7 +309,8 @@ lemma upperShriekUnitTensorMap_tensorUnit (f : X ⟶ Z) :
   rw [hinv]
   simp only [Category.assoc, Functor.id_obj]
   rw [← rightUnitor_inv_naturality_assoc, ← unitors_inv_equal,
-    Iso.inv_hom_id, Category.comp_id, ← Functor.map_comp_assoc, ← BraidedCategory.braiding_naturality_left_assoc,
+    Iso.inv_hom_id, Category.comp_id, ← Functor.map_comp_assoc,
+    ← BraidedCategory.braiding_naturality_left_assoc,
     braiding_rightUnitor]
 
 variable (f : X ⟶ Z) (d : ℕ) [SmoothOfRelativeDimension d f.left]
@@ -360,7 +386,8 @@ lemma etaleReductionSmoothOrientationIso_hom_comp_etaleReductionUpperShriekIso_h
         (Etale.dualizingComplexTwistShiftIso _ f.left d Z.hom).inv ≫
         (Etale.rightDerivedUpperShriek _ f.left).map (etaleReductionUnitIso ℓ E.val n Z).inv := by
   intro _ _ _
-  have h := etaleReductionSmoothOrientationIso_hom_comp_etaleReductionUpperShriekIso_hom_app ℓ E f d n
+  have h :=
+    etaleReductionSmoothOrientationIso_hom_comp_etaleReductionUpperShriekIso_hom_app ℓ E f d n
   dsimp only at h
   rw [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom] at h
   rw [← reassoc_of% h, ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id,
@@ -395,6 +422,7 @@ lemma lowerShriek_map_twistedUpperStarUnitIso_inv_comp_smoothTrace_standardSmoot
     Preadditive.neg_comp, Preadditive.comp_neg, ← Functor.map_comp_assoc,
     twistedUpperStarUnitIso_inv_comp_smoothPurityIso_hom_app, Adjunction.homEquiv_counit]
 
+omit [NeZero (ℓ : k)] in
 /-- The finite sign lemma `Etale.lowerShriek_map_leftUnitor_inv_comp_counit_affineLine` for the
 coefficients `𝒪_E ⧸ ℓⁿ`. -/
 lemma lowerShriek_map_leftUnitor_inv_comp_counit_affineLine (n : ℕ) :
@@ -416,6 +444,7 @@ lemma lowerShriek_map_leftUnitor_inv_comp_counit_affineLine (n : ℕ) :
     HasCompactification.of_comp_eq _ _ Y.hom rfl
   exact Etale.lowerShriek_map_leftUnitor_inv_comp_counit_affineLine _ Y.left Y.hom
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [NeZero (ℓ : k)] in
 /-- The étale reduction modulo `ℓⁿ` is additive. -/
 lemma etaleReduction_additive {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ) :
@@ -452,7 +481,7 @@ theorem isAffineLineTrace_neg_homEquiv_symm_smoothOrientation
       {AffineSpace.coord Y.left (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y.left) ↘ Y.left)) :=
     HasCompactification.of_comp_eq _ _ Y.hom rfl
   have := etaleReduction_additive ℓ E (X := Y) (n + 1)
-  haveI := commShift_finiteEtaleReading ℓ E.val (n + 1) (affineLineOver Y)
+  have := commShift_finiteEtaleReading ℓ E.val (n + 1) (affineLineOver Y)
   have ho := isIntegralSmoothOrientation_smoothOrientation ℓ E (affineLineProj Y) 1 h n
   have hG := etaleReductionSmoothOrientationIso_hom_comp_etaleReductionUpperShriekIso_hom_app' ℓ E
     (affineLineProj Y) 1 (n + 1)
@@ -472,7 +501,7 @@ theorem isAffineLineTrace_neg_homEquiv_symm_smoothOrientation
     (etaleReductionUpperShriekIso_hom ℓ E.val (n + 1) (affineLineProj Y)).symm
   rw [Functor.map_neg, key]
   unfold etaleReductionAffineLineTateTwistIso
-  simp only [Functor.map_comp, Category.assoc, Adjunction.counit_naturality, Iso.trans_hom,
+  simp only [Functor.map_comp, Category.assoc, Iso.trans_hom,
     Functor.mapIso_hom, Iso.symm_hom, eqToIso.hom, Iso.app_hom]
   have hfin := neg_eq_iff_eq_neg.mp
     (lowerShriek_map_leftUnitor_inv_comp_counit_affineLine ℓ Y E (n + 1)).symm
