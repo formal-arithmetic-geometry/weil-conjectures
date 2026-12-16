@@ -17879,6 +17879,7 @@ public import WeilConjectures.EtaleCohomology.TateTwist.FrobeniusNormalization
 public import WeilConjectures.EtaleCohomology.TateTwist.FrobeniusScalar
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.Basic
+public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.ConstantComplexIsoUnfold
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.ConstantSheafExtendScalarsInt
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.KummerDeltaPullback
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.TwistPullback

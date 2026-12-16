@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.Basic
+public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.ConstantComplexIsoUnfold
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteConstantUnitSquare
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekProjectionMonoidal
 
@@ -95,11 +96,12 @@ from the constant sheaf `Λ` in degree zero, is `constantSheafIsoExtendScalarsIn
 theorem singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom :
     (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) X).hom ≫
         (constantComplexIsoSingleFunctorExtendScalarsInt X Λ).hom =
-      (DerivedCategory.singleFunctor _ 0).map (constantSheafIsoExtendScalarsInt Λ X).hom :=
-  hom_comp_trans_hom_eq_map_constantSheafIsoExtendScalarsInt_hom Λ X _ _ _
-    (singleFunctorCompLeftDerivedUpperStarIso _ _) _ _ _ _
-    (Iso.ext (leftDerivedUpperStarOplaxMonoidal_η _ _)) _
-    (constantSinglePullbackIso_hom _ _ _)
-    (ordinaryFiniteConstantUnit_square Λ (toInvertibleExponentBase (Λ := Λ) X))
+      (DerivedCategory.singleFunctor _ 0).map (constantSheafIsoExtendScalarsInt Λ X).hom := by
+  rw [constantComplexIsoSingleFunctorExtendScalarsInt_eq]
+  exact hom_comp_trans_hom_eq_map_constantSheafIsoExtendScalarsInt_hom Λ X _ _ _
+      (singleFunctorCompLeftDerivedUpperStarIso _ _) _ _ _ _
+      (Iso.ext (leftDerivedUpperStarOplaxMonoidal_η _ _)) _
+      (constantSinglePullbackIso_hom _ _ _)
+      (ordinaryFiniteConstantUnit_square Λ (toInvertibleExponentBase (Λ := Λ) X))
 
 end AlgebraicGeometry.Etale
