@@ -48,7 +48,7 @@ theorem exists_monotone_cofinal_finiteIntermediateField (E : FiniteIntermediateF
   refine ⟨fun m ↦ ⟨E.val ⊔ E' m, inferInstance⟩,
     fun a b h ↦ sup_le_sup_left (hmono h) E.val, fun m ↦ le_sup_left (a := E.val), fun K ↦ ?_⟩
   obtain ⟨t, ht⟩ := IntermediateField.essFiniteType_iff.1
-    (inferInstance : Algebra.EssFiniteType ℚ_[ℓ] K.1)
+    (inferInstance : Algebra.EssFiniteType ℚ_[ℓ] K.val)
   choose n hn using hcov
   exact ⟨t.sup n, Subtype.coe_le_coe.1 (ht ▸ IntermediateField.adjoin_le_iff.2 fun x hx ↦
     le_sup_right (a := E.val) (hmono (Finset.le_sup hx) (hn x)))⟩
@@ -157,8 +157,7 @@ private noncomputable def stageCocone : Cocone (stageDiagram ℓ E Y) :=
       naturality _ _ _ := (Mod.forget _).map_injective
         ((padicSubfieldRingObjMap_comp_toPadicAlgCl Y ℓ _).trans (Category.comp_id _).symm) }
 
-/-- `ℚ̄_{ℓ,Y} = colim_m F_{m,Y}` as `E_Y`-modules: the restriction of `ℚ̄_{ℓ,Y} = colim_F F_Y`
-along the final functor `m ↦ F_m`, reflected by the forgetful functor. -/
+/-- `ℚ̄_{ℓ,Y} = colim_m F_{m,Y}` as `E_Y`-modules. -/
 private noncomputable def isColimitStageCocone : IsColimit (stageCocone ℓ E Y) :=
   isColimitOfReflects (Mod.forget _) (((IsColimit.precomposeHomEquiv
     (NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦ by simp) _).symm
@@ -191,7 +190,7 @@ theorem localizingBoundedConstructible_padicIntegersPadicAlgClCoefficient :
   exact (localizingBoundedConstructible _ Y).prop_of_iso
     ((DerivedCategory.singleFunctor _ 0).mapIso ((Mod.comap _).mapBiproduct _).symm ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso ((Mod.comap _).mapIso (e Y)))
-    (DerivedCategory.prop_singleFunctor_biproduct _
+    (DerivedCategory.prop_singleFunctor_biproduct (localizingBoundedConstructible _ Y)
       (localizingBoundedConstructible_padicSubfieldCoefficient ℓ E Y) _)
 
 end AlgebraicGeometry.ProEtale.CondensedRing

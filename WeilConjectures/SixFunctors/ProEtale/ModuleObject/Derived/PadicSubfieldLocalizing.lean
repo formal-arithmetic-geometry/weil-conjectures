@@ -63,8 +63,7 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) (Y : Scheme.{u})
 
-/-- The leg `p_Y^*(ℓ⁻ᵏ φ) : 𝒪_{E,Y} ⟶ E_Y` as a map of `𝒪_{E,Y}`-modules; it is linear by
-`Mod.linear_of_isColimit` and the commutativity of `E_Y`. -/
+/-- The leg `p_Y^*(ℓ⁻ᵏ φ) : 𝒪_{E,Y} ⟶ E_Y` as a map of `𝒪_{E,Y}`-modules. -/
 private noncomputable def coeffLeg (k : ℕ) :
     Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y) ⟶
       QuotientChange.B₀ (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y :=
@@ -86,9 +85,7 @@ private lemma nsmul_coeffLeg_succ (k : ℕ) :
     rw [Functor.map_nsmul]
     exact nsmul_padicIntegersToPadicSubfieldInvPow_succ ℓ E Y k)
 
-/-- `E_Y = colim(𝒪_{E,Y} --ℓ--> 𝒪_{E,Y} --ℓ--> ⋯)` as `𝒪_{E,Y}`-modules: the colimit
-`isColimitPadicIntegersToPadicSubfieldSmulSequenceCocone` of abelian sheaves, reflected by the
-forgetful functor. -/
+/-- `E_Y = colim(𝒪_{E,Y} --ℓ--> 𝒪_{E,Y} --ℓ--> ⋯)` as `𝒪_{E,Y}`-modules. -/
 private noncomputable def isColimitCoeffLegCocone :
     IsColimit (Mod.smulSequenceCocone ℓ (coeffLeg ℓ E Y) (nsmul_coeffLeg_succ ℓ E Y)) := by
   let F := Mod.forget (D := Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})

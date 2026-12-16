@@ -28,6 +28,8 @@ are invertible, then the base change morphism with coefficients `Λ'` is inverti
 `Λ' ⊗ᴸ_Λ K`
 (`AlgebraicGeometry.ProEtale.QuotientChange.isIso_baseChangeMap_app_derivedExtendScalars`).
 
+## Implementation details
+
 The proof runs through the normalized scalar exchange rectangle
 (`AlgebraicGeometry.ProEtale.QuotientChange.scalar_geometric_exchange_rectangle_eq`): its
 direct-image edges are invertible exactly when the projection maps are
