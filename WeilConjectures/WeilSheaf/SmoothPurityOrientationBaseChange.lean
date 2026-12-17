@@ -46,7 +46,8 @@ is the compatibility of the canonical finite orientations with the exceptional b
 
 The statements elaborated here and those of the reduction lemmas carry different proofs of
 `Precoherent Profinite` inside the `MonObj` instances of the condensed rings; they are identified
-by `normalize_precoherent` before rewriting, otherwise the kernel times out. The unit of
+by `normalize_precoherent` (run in the local context of the goal, `normalize_precoherent'`)
+before rewriting, otherwise the kernel times out. The unit of
 `Dᵇc(Y)⟦𝒪̲_E⟧` found by instance search and the one in the type of `η` of the pullback differ in
 their monoidal structure instances, so the morphism `Rf'^!(η)` is stated with the source and
 target given by the synthesized unit.
@@ -148,6 +149,11 @@ theorem etaleReduction_map_upperStarIntegralTateTwistShiftIso (g : X' ⟶ X) (d 
     reassoc_of% hU]
   erw [← reassoc_of% hL]
   simp only [Functor.map_comp, Category.assoc]
+
+/-- `normalize_precoherent`, run in the local context of the main goal, so that it can be used
+after hypotheses have been introduced. -/
+local elab "normalize_precoherent'" : tactic => Lean.Elab.Tactic.withMainContext do
+  Lean.Elab.Tactic.evalTactic (← `(tactic| normalize_precoherent))
 
 section BaseChange
 
@@ -251,7 +257,7 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
       change (finiteEtaleReading ℓ F.val (n + 1) X).map
         ((boundedConstructibleIntegersModPowReduction X.left ℓ F.val (n + 1)).map φ) ≫ _ = _
       revert F3 hE
-      normalize_precoherent
+      normalize_precoherent'
       intro F3 hE
       rw [F3, Category.assoc, Category.assoc, hE, Functor.map_comp]
     have hE0' : (etaleReductionSmoothOrientationIso ℓ F f' d (n + 1)).hom ≫
@@ -273,11 +279,11 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
     rw [← Functor.mapIso_inv, ← Functor.mapIso_inv, Iso.inv_comp_eq]
     simp only [Functor.mapIso_hom, Iso.symm_hom]
     revert F1
-    normalize_precoherent
+    normalize_precoherent'
     intro F1
     rw [reassoc_of% F1, ← etaleReduction_map, ← etaleReduction_map, ← etaleReduction_map]
     revert F2 F4 F5 F6' F7 F8 F9 hL
-    normalize_precoherent
+    normalize_precoherent'
     intro F2 F4 F5 F7 F8 F9 F6' hL
     rw [reassoc_of% F5, ← Functor.map_comp_assoc (Etale.rightDerivedUpperShriek _ f'.left), F6',
       Functor.map_comp (Etale.rightDerivedUpperShriek _ f'.left),
