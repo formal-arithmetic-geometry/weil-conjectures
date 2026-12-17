@@ -27874,3 +27874,5 @@ public import WeilConjectures.ZetaWeil.FiniteRegularCoefficientComparisons
 public import WeilConjectures.ZetaWeil.FrobeniusPointTransport
 public import WeilConjectures.ZetaWeil.SpecifiedHomScalarRationalNaturality
 public import WeilConjectures.ZetaWeil.SpecifiedHomScalarTower
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ComparisonBaseChangeSingle
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarTensor
