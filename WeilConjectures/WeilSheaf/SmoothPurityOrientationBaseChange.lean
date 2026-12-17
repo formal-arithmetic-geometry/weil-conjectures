@@ -38,6 +38,14 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [NeZero (ℓ : k)] 
   [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
   [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
 
+omit [NeZero (ℓ : k)] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- The étale reading of the reduction, as the reading of the reduction of the morphism. -/
+lemma etaleReduction_map {K L : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧} (φ : K ⟶ L) :
+    (etaleReduction ℓ E n X).map φ =
+      (finiteEtaleReading ℓ E n X).map ((boundedConstructibleIntegersModPowReduction X.left ℓ E
+        n).map φ) :=
+  rfl
+
 /-- The canonical pullback identification `g^* 𝒪_{E,X}(d)[m] ≅ 𝒪_{E,X'}(d)[m]` of the shifted
 integral Tate twists: the commutation of the pullback with the shift, followed by the shift of
 `upperStarIntegralTateTwistBoundedConstructibleIso`. -/
@@ -130,7 +138,7 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
         (PadicIntegersRingObj.upperShriekBaseChange ℓ F.val sq).app (𝟙_ _) ≫
         (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f').map
             (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-            (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) =
+            (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) =
       (upperStarIntegralTateTwistShiftIso ℓ F.val g' d (2 * d)).hom ≫ ψ := by
   have key : IsIntegralSmoothOrientation ℓ F f' d
       ((upperStarIntegralTateTwistShiftIso ℓ F.val g' d (2 * d)).inv ≫
@@ -138,7 +146,7 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
         (PadicIntegersRingObj.upperShriekBaseChange ℓ F.val sq).app (𝟙_ _) ≫
         (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f').map
             (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-            (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))) := by
+            (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))) := by
     intro n
     have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ F.val (n + 1)) X.left :=
       HasInvertibleExponent.of_hom X.hom
@@ -156,7 +164,7 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
         (n + 1) sq _ _) (𝟙_ _)
     have F5 := (etaleReductionUpperShriekIso ℓ F.val (n + 1) f').hom.naturality
       (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-      (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))
+      (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))
     have F6 := etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom ℓ F.val (n + 1) g
     have F7 := (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ F.val (n + 1))
       sq.overLeft).naturality (etaleReductionUnitIso ℓ F.val (n + 1) Y).hom
@@ -170,7 +178,7 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
     simp only [Functor.comp_map] at F2 F5 F7
     have F6' : (etaleReduction ℓ F.val (n + 1) Y').map
           (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-          (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) ≫
+          (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) ≫
         (etaleReductionUnitIso ℓ F.val (n + 1) Y').hom = _ := F6
     have hE0 : (etaleReductionSmoothOrientationIso ℓ F f d (n + 1)).hom ≫
         ((etaleReductionUpperShriekIso ℓ F.val (n + 1) f).app (𝟙_ _) ≪≫
@@ -201,58 +209,46 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
       normalize_precoherent
       intro F3 hE
       rw [F3, Category.assoc, Category.assoc, hE, Functor.map_comp]
-    have main : (etaleReduction ℓ F.val (n + 1) X').map
-          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g').map φ) ≫
-        (etaleReduction ℓ F.val (n + 1) X').map
-          ((PadicIntegersRingObj.upperShriekBaseChange ℓ F.val sq).app (𝟙_ _)) ≫
-        (etaleReduction ℓ F.val (n + 1) X').map
-          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f').map
-              (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-              (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))) ≫
-        (etaleReductionUpperShriekIso ℓ F.val (n + 1) f').hom.app _ ≫
-        (Etale.rightDerivedUpperShriek _ f'.left).map
-          (etaleReductionUnitIso ℓ F.val (n + 1) Y').hom ≫
-        (Etale.dualizingComplexTwistShiftIso _ f'.left d Y'.hom).hom =
-      (finiteEtaleReading ℓ F.val (n + 1) X').map ((boundedConstructibleIntegersModPowReduction
-          X'.left ℓ F.val (n + 1)).map (upperStarIntegralTateTwistShiftIso ℓ F.val g' d (2 * d)).hom) ≫
-        (finiteEtaleReading ℓ F.val (n + 1) X').map
-          (boundedConstructibleIntegersModPowReductionShiftIso ℓ F.val (n + 1) X'.left
-            (integralTateTwistBoundedConstructible ℓ F.val X'.hom d) (2 * d)).hom ≫
-        ((finiteEtaleReading ℓ F.val (n + 1) X').commShiftIso (2 * (d : ℤ))).hom.app _ ≫
-        (etaleReductionIntegralTateTwistIso ℓ F.val (n + 1) X' d).hom⟦2 * (d : ℤ)⟧' ≫
-        (λ_ (Etale.tateObject (integersModPowCoeff.{u} ℓ F.val (n + 1)) X'.left d)).inv⟦2 * (d : ℤ)⟧' := by
-      rw [reassoc_of% F5, ← Functor.map_comp_assoc (Etale.rightDerivedUpperShriek _ f'.left), F6']
-      rw [Functor.map_comp (Etale.rightDerivedUpperShriek _ f'.left),
-        Functor.map_comp (Etale.rightDerivedUpperShriek _ f'.left), Category.assoc, Category.assoc]
-      have F4r := reassoc_of% F4
-      revert F4r
-      normalize_precoherent
-      intro F4r
-      rw [F4r, ← reassoc_of% F7, F8]
-      have F2r := reassoc_of% F2
-      revert F2r
-      normalize_precoherent
-      intro F2r
-      rw [F2r]
-      rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
-      simp only [Category.assoc]
-      revert hL
-      normalize_precoherent
-      intro hL
-      rw [hL]
-      unfold Etale.constantComplex at F9
-      rw [← F9]
-      simp only [Etale.twistShiftConstantComplexBaseChangeIso, Iso.trans_hom, Functor.mapIso_hom,
-        Iso.symm_hom, Etale.twistShiftConstantComplexIso, Etale.leftDerivedUpperStarTateShiftIso,
-        Iso.app_hom, Etale.derivedTensorLeftUnitor, Functor.mapIso_inv, Functor.map_comp,
-        Category.assoc]
-      revert F1
-      normalize_precoherent
-      intro F1
-      rw [reassoc_of% F1]
-      simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id,
-        CategoryTheory.Functor.map_id, Category.id_comp]
-    sorry
+    have hE0' : (etaleReductionSmoothOrientationIso ℓ F f' d (n + 1)).hom ≫
+        ((etaleReductionUpperShriekIso ℓ F.val (n + 1) f').app (𝟙_ _) ≪≫
+          (Etale.rightDerivedUpperShriek _ f'.left).mapIso
+            (etaleReductionUnitIso ℓ F.val (n + 1) Y')).hom =
+        ((shiftFunctor _ (2 * (d : ℤ))).mapIso
+          (etaleReductionIntegralTateTwistIso ℓ F.val (n + 1) X' d ≪≫ (λ_ _).symm)).hom ≫
+        (Etale.dualizingComplexTwistShiftIso _ f'.left d Y'.hom).inv := by
+      unfold etaleReductionSmoothOrientationIso
+      rw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.symm_hom, Category.assoc, Category.assoc,
+        Iso.inv_hom_id, Category.comp_id]
+    rw [← cancel_mono ((etaleReductionUpperShriekIso ℓ F.val (n + 1) f').app (𝟙_ _) ≪≫
+          (Etale.rightDerivedUpperShriek _ f'.left).mapIso
+            (etaleReductionUnitIso ℓ F.val (n + 1) Y')).hom, Category.assoc, Category.assoc, hE0']
+    simp only [← Category.assoc]
+    rw [Iso.eq_comp_inv]
+    simp only [Category.assoc, Functor.map_comp, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+    rw [← Functor.mapIso_inv, ← Functor.mapIso_inv, Iso.inv_comp_eq]
+    simp only [Functor.mapIso_hom, Iso.symm_hom]
+    revert F1
+    normalize_precoherent
+    intro F1
+    rw [reassoc_of% F1, ← etaleReduction_map, ← etaleReduction_map, ← etaleReduction_map]
+    revert F2 F4 F5 F6' F7 F8 F9 hL
+    normalize_precoherent
+    intro F2 F4 F5 F7 F8 F9 F6' hL
+    rw [reassoc_of% F5, ← Functor.map_comp_assoc (Etale.rightDerivedUpperShriek _ f'.left), F6',
+      Functor.map_comp (Etale.rightDerivedUpperShriek _ f'.left),
+      Functor.map_comp (Etale.rightDerivedUpperShriek _ f'.left), Category.assoc, Category.assoc,
+      reassoc_of% F4, ← reassoc_of% F7, F8, reassoc_of% F2, ← Functor.map_comp_assoc,
+      ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+    simp only [Category.assoc]
+    rw [hL]
+    unfold Etale.constantComplex at F9
+    rw [← F9]
+    simp only [Etale.twistShiftConstantComplexBaseChangeIso, Iso.trans_hom, Functor.mapIso_hom,
+      Iso.symm_hom, Etale.twistShiftConstantComplexIso, Etale.leftDerivedUpperStarTateShiftIso,
+      Iso.app_hom, Etale.derivedTensorLeftUnitor, Functor.mapIso_inv, Functor.map_comp,
+      Category.assoc]
+    simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+      CategoryTheory.Functor.map_id, Category.id_comp]
   rw [← eq_of_isIntegralSmoothOrientation ℓ F f' d key hψ, Iso.hom_inv_id_assoc]
 
 end BaseChange
