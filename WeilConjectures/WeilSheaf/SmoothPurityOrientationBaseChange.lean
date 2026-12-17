@@ -16,8 +16,37 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBaseChangeMap
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperStarUnit
 
 /-!
-# Base change of the canonical integral orientation
+# Base change of the integral orientations
+
+For a cartesian square `g' ≫ f = f' ≫ g` of separated `k`-schemes of finite type, with `f`, `f'`
+smooth of pure relative dimension `d`, this file shows that the integral orientations
+`𝒪_{E,X}(d)[2d] ⟶ Rf^! 𝒪_{E,Y}` lifting the canonical finite orientations
+(`IsIntegralSmoothOrientation`) are compatible with base change, for the canonical pullback
+identification `g'^* 𝒪_{E,X}(d)[2d] ≅ 𝒪_{E,X'}(d)[2d]`
+(`ProEtale.CondensedRing.upperStarIntegralTateTwistShiftIso`):
+`ProEtale.CondensedRing.upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation`.
+
+By the uniqueness of the lifts (`eq_of_isIntegralSmoothOrientation`), it suffices to show that
+the base change of a lift for `f` is a lift for `f'`. Modulo `ℓⁿ`, read on the étale site, this
+is the compatibility of the canonical finite orientations with the exceptional base change
+(`Etale.dualizingComplexTwistShiftIso_baseChange`), through:
+* the reduction of the canonical pullback of the shifted integral Tate twists
+  (`ProEtale.CondensedRing.etaleReduction_map_upperStarIntegralTateTwistShiftIso`);
+* the reduction of the exceptional base change map
+  (`etaleReduction_map_upperShriekBaseChange_app_comp_etaleReductionUpperShriekIso`);
+* the reduction of the unit comparison of the pullback
+  (`etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom`).
+
+## Implementation notes
+
+The statements elaborated here and those of the reduction lemmas carry different proofs of
+`Precoherent Profinite` inside the `MonObj` instances of the condensed rings; they are identified
+by `normalize_precoherent` before rewriting, otherwise the kernel times out. The unit of
+`Dᵇc(Y)⟦𝒪̲_E⟧` found by instance search and the one in the type of `η` of the pullback differ in
+their monoidal structure instances, so the morphism `Rf'^!(η)` is stated with the source and
+target given by the synthesized unit.
 -/
+
 
 @[expose] public section
 
@@ -126,6 +155,13 @@ variable {ℓ} {Y Y' : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCo
   [SmoothOfRelativeDimension d f.left] [SmoothOfRelativeDimension d f'.left]
 
 open Functor.OplaxMonoidal in
+/-- **Base change of the integral orientations lifting the canonical finite orientations**: for a
+cartesian square `g' ≫ f = f' ≫ g` with `f`, `f'` smooth of pure relative dimension `d` and
+orientations `φ : 𝒪_{E,X}(d)[2d] ⟶ Rf^! 𝒪_{E,Y}`, `ψ : 𝒪_{E,X'}(d)[2d] ⟶ Rf'^! 𝒪_{E,Y'}`
+lifting the canonical finite orientations (`IsIntegralSmoothOrientation`), the pullback of `φ`
+followed by the exceptional base change map `Lg'^* Rf^! ⟶ Rf'^! Lg^*` at the unit and by
+`Rf'^!(Lg^* 𝒪_{E,Y} ⟶ 𝒪_{E,Y'})` is `ψ` precomposed with the canonical pullback identification
+`g'^* 𝒪_{E,X}(d)[2d] ≅ 𝒪_{E,X'}(d)[2d]` (`upperStarIntegralTateTwistShiftIso`). -/
 theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
     {φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ F.val⟧) (2 * d : ℤ)).obj
         (integralTateTwistBoundedConstructible ℓ F.val X.hom d) ⟶
@@ -137,16 +173,18 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
     (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g').map φ ≫
         (PadicIntegersRingObj.upperShriekBaseChange ℓ F.val sq).app (𝟙_ _) ≫
         (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f').map
-            (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-            (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) =
+            (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj
+              (𝟙_ _)) (Y := 𝟙_ _)
+            (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) =
       (upperStarIntegralTateTwistShiftIso ℓ F.val g' d (2 * d)).hom ≫ ψ := by
   have key : IsIntegralSmoothOrientation ℓ F f' d
       ((upperStarIntegralTateTwistShiftIso ℓ F.val g' d (2 * d)).inv ≫
         (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g').map φ ≫
         (PadicIntegersRingObj.upperShriekBaseChange ℓ F.val sq).app (𝟙_ _) ≫
         (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f').map
-            (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-            (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))) := by
+            (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj
+              (𝟙_ _)) (Y := 𝟙_ _)
+            (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))) := by
     intro n
     have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ F.val (n + 1)) X.left :=
       HasInvertibleExponent.of_hom X.hom
@@ -163,8 +201,9 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
       F.val (n + 1) sq (etaleReductionLowerShriekBaseChangeCompatible_ofCompactification ℓ F
         (n + 1) sq _ _) (𝟙_ _)
     have F5 := (etaleReductionUpperShriekIso ℓ F.val (n + 1) f').hom.naturality
-      (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-      (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))
+      (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj
+        (𝟙_ _)) (Y := 𝟙_ _)
+      (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g))
     have F6 := etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom ℓ F.val (n + 1) g
     have F7 := (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ F.val (n + 1))
       sq.overLeft).naturality (etaleReductionUnitIso ℓ F.val (n + 1) Y).hom
@@ -177,8 +216,9 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
     unfold Etale.constantComplex at F8
     simp only [Functor.comp_map] at F2 F5 F7
     have F6' : (etaleReduction ℓ F.val (n + 1) Y').map
-          (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj (𝟙_ _))
-          (Y := 𝟙_ _) (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) ≫
+          (X := (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g).obj
+            (𝟙_ _)) (Y := 𝟙_ _)
+          (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ g)) ≫
         (etaleReductionUnitIso ℓ F.val (n + 1) Y').hom = _ := F6
     have hE0 : (etaleReductionSmoothOrientationIso ℓ F f d (n + 1)).hom ≫
         ((etaleReductionUpperShriekIso ℓ F.val (n + 1) f).app (𝟙_ _) ≪≫
