@@ -245,10 +245,13 @@ jobs:
           success() && ((github.ref == 'refs/heads/master' &&
           (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
           (github.ref == 'refs/heads/ci/resumable-master-build' && github.event_name == 'workflow_dispatch'))
+        env:
+          PARTIAL: ${{ steps.build.outputs.partial }}
         run: |
           set -euo pipefail
+          keep=""; [ "$PARTIAL" = true ] && keep="--keep-downloaded"
           python3 scripts/ci/stage_lake_cache.py stage . "$RUNNER_TEMP/lake-map.jsonl" \
-            "$RUNNER_TEMP/lake-snapshot.json" "$RUNNER_TEMP/lake-stage"
+            "$RUNNER_TEMP/lake-snapshot.json" "$RUNNER_TEMP/lake-stage" $keep
           cat lean-toolchain > "$RUNNER_TEMP/lake-stage/lean-toolchain"
           echo "staged=true" >> "$GITHUB_OUTPUT"
 
