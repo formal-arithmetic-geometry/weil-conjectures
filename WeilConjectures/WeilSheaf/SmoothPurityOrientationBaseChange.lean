@@ -26,8 +26,7 @@ smooth of pure relative dimension `d`, this file shows that the integral orienta
 identification `g'^* 𝒪_{E,X}(d)[2d] ≅ 𝒪_{E,X'}(d)[2d]`
 (`ProEtale.CondensedRing.upperStarIntegralTateTwistShiftIso`):
 `ProEtale.CondensedRing.upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation`.
-As a consequence, when the canonical finite orientations are compatible with the reduction
-transitions, the smooth purity isomorphisms `γ_f` are compatible with base change for the
+As a consequence, the smooth purity isomorphisms `γ_f` are compatible with base change for the
 canonical identification of the Tate twists
 (`PadicIntegersRingObj.smoothPurityIso_baseChange_upperStarIntegralTateTwistShiftIso`).
 
@@ -326,16 +325,13 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- **Compatibility of smooth purity with base change, for the canonical identification of the
 Tate twists**, with coefficients in `𝒪_E`: for a cartesian square with `f`, `f'` smooth of pure
-relative dimension `d` whose canonical finite orientations are compatible with the reduction
-transitions (`CanonicalIntegralOrientationCompatible`), the exceptional base change map `β`
-satisfies `β ∘ g'^* γ_f(K) = γ_{f'}(g^* K)`, the sources being identified by the tensor structure
-of `g'^*`, the comparison `g'^* f^* ≅ f'^* g^*` and the canonical pullback identification
+relative dimension `d`, the exceptional base change map `β` satisfies
+`β ∘ g'^* γ_f(K) = γ_{f'}(g^* K)`, the sources being identified by the tensor structure of `g'^*`,
+the comparison `g'^* f^* ≅ f'^* g^*` and the canonical pullback identification
 `g'^* 𝒪_{E,X}(d)[2d] ≅ 𝒪_{E,X'}(d)[2d]` (`upperStarIntegralTateTwistShiftIso`). This makes the
 isomorphism `τ` of `smoothPurityIso_baseChange` explicit. -/
 theorem smoothPurityIso_baseChange_upperStarIntegralTateTwistShiftIso (sq : IsPullback g' f' f g)
     (d : ℕ) [SmoothOfRelativeDimension d f.left] [SmoothOfRelativeDimension d f'.left]
-    (hf : CanonicalIntegralOrientationCompatible ℓ E f d)
-    (hf' : CanonicalIntegralOrientationCompatible ℓ E f' d)
     (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g').map
         ((smoothPurityIso ℓ E f d).hom.app K) ≫
@@ -357,7 +353,6 @@ theorem smoothPurityIso_baseChange_upperStarIntegralTateTwistShiftIso (sq : IsPu
     ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g).obj K)
   refine map_whiskerLeft_comp_comp_eq _ _ _ _ _ _ _ _ _ h₂ h₃ h₁ ?_
   exact (upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation sq d
-    (isIntegralSmoothOrientation_smoothOrientation ℓ E f d hf)
-    (isIntegralSmoothOrientation_smoothOrientation ℓ E f' d hf')).symm
+    (smoothOrientation_spec ℓ E f d) (smoothOrientation_spec ℓ E f' d)).symm
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj
