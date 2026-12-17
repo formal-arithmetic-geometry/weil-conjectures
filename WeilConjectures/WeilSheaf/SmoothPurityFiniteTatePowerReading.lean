@@ -12,7 +12,7 @@ public import WeilConjectures.TateTwist.EtaleTateSheafPowPullback
 public import WeilConjectures.TateTwist.IntegralReduction
 public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTateLineReading
 public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTatePowers
-import WeilConjectures.Tactic.ExactModProofs
+public import WeilConjectures.CategoryTheory.Monoidal.EqToHomTransport
 
 /-!
 # Reading the finite Tate powers with their geometric pullback datum
@@ -79,54 +79,6 @@ lemma finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistNatIso_eq
       Iso.trans_hom, Functor.mapIso_hom, tensorIso_hom, Functor.map_comp, Category.assoc,
       finiteCoefficientModEquivalenceTensorIso_hom_naturality_assoc,
       MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-
-section Transport
-
-variable {C D E' : Type*} [Category* C] [Category* D] [Category* E'] [MonoidalCategory C]
-  [MonoidalCategory D]
-
-/-- Transport of the unit comparison along an equality of oplax monoidal functors. -/
-private lemma η_eq_eqToHom_comp_of_eq {F G : C ⥤ D} [iF : F.OplaxMonoidal]
-    [iG : G.OplaxMonoidal] (h : F = G) (hm : h ▸ iF = iG) :
-    η F = eqToHom (by rw [h]) ≫ η G := by
-  subst h hm
-  simp
-
-/-- Transport of the tensor comparison along an equality of oplax monoidal functors. -/
-private lemma δ_eq_eqToHom_comp_of_eq {F G : C ⥤ D} [iF : F.OplaxMonoidal]
-    [iG : G.OplaxMonoidal] (h : F = G) (hm : h ▸ iF = iG) (A B : C) :
-    δ F A B = eqToHom (by rw [h]) ≫ δ G A B ≫ eqToHom (by rw [h]) := by
-  subst h hm
-  simp
-
-omit [MonoidalCategory C] [MonoidalCategory D] in
-/-- Transport of the components of a natural isomorphism `A ≅ B ⋙ F` along an equality
-`F = G`. -/
-private lemma hom_app_eq_comp_eqToHom_of_eq {A : E' ⥤ D} {B : E' ⥤ C} {F G : C ⥤ D}
-    (e₁ : A ≅ B ⋙ F) (e₂ : A ≅ B ⋙ G) (h : F = G) (he : h ▸ e₁ = e₂) (Z : E') :
-    e₁.hom.app Z = e₂.hom.app Z ≫ eqToHom (by rw [h]) := by
-  subst h he
-  simp
-
-omit [MonoidalCategory C] [MonoidalCategory D] in
-/-- Transport of the components of a natural isomorphism `B ⋙ F ≅ A` along equalities of the
-functors. -/
-private lemma hom_app_eq_eqToHom_comp_of_heq {E'' : Type*} [Category* E'']
-    {A A' : E' ⥤ E''} {B B' : E' ⥤ C} {F G : C ⥤ E''}
-    (e₁ : B ⋙ F ≅ A) (e₂ : B' ⋙ G ≅ A') (hB : B = B') (hF : F = G) (hA : A = A')
-    (he : HEq e₁ e₂) (Z : E') :
-    e₁.hom.app Z = eqToHom (by rw [hB, hF]) ≫ e₂.hom.app Z ≫ eqToHom (by rw [hA]) := by
-  subst hB hF hA
-  cases eq_of_heq he
-  simp
-
-/-- The tensor product of two `eqToHom`s is an `eqToHom`. -/
-private lemma eqToHom_tensorHom_eqToHom {A A' B B' : C} (h : A = A') (h' : B = B') :
-    eqToHom h ⊗ₘ eqToHom h' = eqToHom (by rw [h, h']) := by
-  subst h h'
-  simp
-
-end Transport
 
 /-- The pullback of module objects over `(𝒪_E ⧸ ℓⁿ)̲`, written with the condensed ring
 `C(-, 𝒪_E ⧸ ℓⁿ)` of the finite-coefficient comparison `finiteCoefficientModEquivalence`, so that
@@ -205,13 +157,13 @@ lemma purityFiniteUpperStarIso_hom_app_tensor (g : X' ⟶ X)
 lemma η_purityFinitePullback (g : X' ⟶ X) :
     η (g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧ =
       eqToHom (by rw [purityFinitePullback_eq]) ≫ η (purityFinitePullback ℓ E n g) :=
-  η_eq_eqToHom_comp_of_eq (purityFinitePullback_eq ℓ E n g) rfl
+  Functor.OplaxMonoidal.η_eq_eqToHom_comp_of_eq (purityFinitePullback_eq ℓ E n g) rfl
 
 lemma δ_purityFinitePullback (g : X' ⟶ X) (M N) :
     δ (g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧ M N =
       eqToHom (by rw [purityFinitePullback_eq]) ≫ δ (purityFinitePullback ℓ E n g) M N ≫
         eqToHom (by rw [purityFinitePullback_eq]) :=
-  δ_eq_eqToHom_comp_of_eq (purityFinitePullback_eq ℓ E n g) rfl M N
+  Functor.OplaxMonoidal.δ_eq_eqToHom_comp_of_eq (purityFinitePullback_eq ℓ E n g) rfl M N
 
 /-- The finite Tate line read through the finite-coefficient comparison
 (`purityFiniteRootTateReadingIso`), for the roots of unity of order `ℓⁿ`. -/
@@ -258,7 +210,8 @@ noncomputable def purityFiniteTatePowerPullbackIso' (g : X' ⟶ X) (f : X ⟶ Sp
 
 lemma purityFiniteTatePowerPullbackIso_hom_eq (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) (d : ℕ) :
     (purityFiniteTatePowerPullbackIso ℓ E n g f d).hom =
-      eqToHom (by rw [purityFinitePullback_eq]) ≫
+      eqToHom (congrArg (fun F ↦ F.obj (purityFiniteTatePower ℓ E n X d))
+          (purityFinitePullback_eq ℓ E n g)) ≫
         (purityFiniteTatePowerPullbackIso' ℓ E n g f d).hom := by
   induction d with
   | zero =>
@@ -266,9 +219,9 @@ lemma purityFiniteTatePowerPullbackIso_hom_eq (g : X' ⟶ X) (f : X ⟶ Spec (.o
       Iso.symm_hom, Functor.Monoidal.εIso_inv]
     exact η_purityFinitePullback ℓ E n g
   | succ d ih =>
-    have hl := hom_app_eq_eqToHom_comp_of_heq
+    have hl := Iso.hom_app_eq_eqToHom_comp_of_heq
       (freeFunctorCompUpperStarIso (Profinite.integersModPowRingObj ℓ E n) g)
-      (purityFiniteFreeUpperStarIso ℓ E n g) rfl (purityFinitePullback_eq ℓ E n g) rfl HEq.rfl
+      (purityFiniteFreeUpperStarIso ℓ E n g) rfl rfl HEq.rfl
       (rootsOfUnitySheaf X (ℓ ^ n))
     simp only [purityFiniteTatePowerPullbackIso, purityFiniteTatePowerPullbackIso',
       Iso.trans_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv, tensorIso_hom, Iso.app_hom,
