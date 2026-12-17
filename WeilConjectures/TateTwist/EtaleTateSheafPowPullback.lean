@@ -70,11 +70,6 @@ private lemma app_unit_comp_η : τ.app (𝟙_ C) ≫ η G = η F := by
   rw [← cancel_epi (Functor.LaxMonoidal.ε F), Functor.Monoidal.ε_η,
     NatTrans.IsMonoidal.unit_assoc, Functor.Monoidal.ε_η]
 
-private lemma app_tensor_comp_δ (A B : C) :
-    τ.app (A ⊗ B) ≫ δ G A B = δ F A B ≫ (τ.app A ⊗ₘ τ.app B) := by
-  rw [← cancel_epi (Functor.LaxMonoidal.μ F A B), NatTrans.IsMonoidal.tensor_assoc,
-    Functor.Monoidal.μ_δ, Category.comp_id, Functor.Monoidal.μ_δ_assoc]
-
 end
 
 variable [NeZero (ringChar Λ)]
@@ -96,8 +91,8 @@ lemma upperStarComp_inv_app_comp_tateTwistSheafNatIso_hom {X Y : Scheme.{u}} (g 
     have h := app_unit_comp_η c.inv
     simpa [tateTwistSheafNatIso, upperStarTateSheafPowMap, c] using h
   | succ d ih =>
-    have h := app_tensor_comp_δ c.inv (tateSheaf Λ (invertibleExponentBase.{u} Λ))
-      ((tateSheafTensorInverse Λ).zpow d)
+    have h := (NatTrans.IsMonoidal.δ_comp_tensorHom c.inv
+      (tateSheaf Λ (invertibleExponentBase.{u} Λ)) ((tateSheafTensorInverse Λ).zpow d)).symm
     have hT : c.inv.app (tateSheaf Λ (invertibleExponentBase.{u} Λ)) ≫
         upperStarTateSheafToTateSheaf Λ (toInvertibleExponentBase (Λ := Λ) X) =
         (g)^*[ModuleCat.{u + 1} Λ].map
