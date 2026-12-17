@@ -11,7 +11,22 @@ public import WeilConjectures.WeilSheaf.SmoothPurityCoefficientPullShift
 
 /-!
 # The reduction comparison of the pullbacks commutes with the shifts
+
+For a morphism `g : Z ⟶ Y` of schemes of finite type over a field, the isomorphism
+`(g^* K)_{𝒪_E ⧸ ℓⁿ} ≅ g^* (K_{𝒪_E ⧸ ℓⁿ})` of the étale readings of the reductions modulo `ℓⁿ`
+(`ProEtale.CondensedRing.etaleReductionUpperStarIso`) commutes with the shifts
+(`ProEtale.CondensedRing.etaleReductionUpperStarIso_hom_app_shift`), for the commutations of the
+pullbacks, of the reductions (`boundedConstructibleIntegersModPowReductionShiftIso`) and of the
+étale readings with the shifts.
+
+## Implementation details
+
+`ProEtale.CondensedRing.finiteEtaleReadingUpperStarHom'` and
+`ProEtale.CondensedRing.etaleReductionUpperStarMap'` restate the comparisons with the associators
+made explicit, so that the shift structures of the composite functors match those of their
+constituents.
 -/
+
 
 @[expose] public section
 
@@ -144,6 +159,82 @@ instance commShift_finiteEtaleReadingUpperStarIso_hom :
     NatTrans.CommShift (finiteEtaleReadingUpperStarIso ℓ E n g).hom ℤ := by
   rw [← finiteEtaleReadingUpperStarHom'_eq]
   infer_instance
+
+instance commShift_boundedConstructibleUpperStarIntegersModPowReductionIso_hom :
+    NatTrans.CommShift (boundedConstructibleUpperStarIntegersModPowReductionIso ℓ E n g).hom ℤ := by
+  dsimp only [boundedConstructibleUpperStarIntegersModPowReductionIso,
+    integersModPowReductionUpperStarIso]
+  refine @NatTrans.CommShift.preimageIso_whiskeringRight _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_
+  have := NatTrans.CommShift.of_iso_inv (boundedConstructibleIntegersModPowReductionCompatibility
+    Y.left ℓ E n) ℤ
+  have := NatTrans.CommShift.of_iso_inv (boundedConstructibleUpperStarCompatibility
+    (Profinite.integersModPowRingObj ℓ E n) ℓ g) ℤ
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
+  repeat' refine @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ ?_ ?_
+  all_goals infer_instance
+
+/-- `etaleReductionUpperStarIso`, as a natural transformation between the composites
+`f^* ⋙ red ⋙ ρ` and `(red ⋙ ρ) ⋙ Lf^*`, with the associators made explicit. -/
+noncomputable def etaleReductionUpperStarMap' :
+    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g ⋙
+        (boundedConstructibleIntegersModPowReduction Z.left ℓ E n ⋙ finiteEtaleReading ℓ E n Z) ⟶
+      (boundedConstructibleIntegersModPowReduction Y.left ℓ E n ⋙ finiteEtaleReading ℓ E n Y) ⋙
+        L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left) :=
+  (Functor.associator _ _ _).inv ≫
+    Functor.whiskerRight (boundedConstructibleUpperStarIntegersModPowReductionIso ℓ E n g).hom
+      (finiteEtaleReading ℓ E n Z) ≫
+    (Functor.associator _ _ _).hom ≫
+    Functor.whiskerLeft (boundedConstructibleIntegersModPowReduction Y.left ℓ E n)
+      (finiteEtaleReadingUpperStarIso ℓ E n g).hom ≫
+    (Functor.associator _ _ _).inv
+
+instance commShift_etaleReductionUpperStarMap' :
+    NatTrans.CommShift (etaleReductionUpperStarMap' ℓ E n g) ℤ := by
+  dsimp only [etaleReductionUpperStarMap']
+  infer_instance
+
+lemma etaleReductionUpperStarMap'_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReductionUpperStarMap' ℓ E n g).app K =
+      (etaleReductionUpperStarIso ℓ E n g).hom.app K := by
+  rw [etaleReductionUpperStarIso_eq]
+  simp [etaleReductionUpperStarMap']
+
+/-- **The reduction comparison of the pullbacks commutes with the shifts**: through the
+commutations of the pullbacks, of the reductions
+(`boundedConstructibleIntegersModPowReductionShiftIso`) and of the étale readings with the shifts,
+the isomorphism `(f^* K)_{𝒪_E ⧸ ℓⁿ} ≅ f^* (K_{𝒪_E ⧸ ℓⁿ})` at `K⟦q⟧` is the one at `K` shifted
+by `q`. -/
+theorem etaleReductionUpperStarIso_hom_app_shift
+    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) (q : ℤ) :
+    (finiteEtaleReading ℓ E n Z).map
+        ((boundedConstructibleIntegersModPowReduction Z.left ℓ E n).map
+          (((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).commShiftIso
+            q).hom.app K) ≫
+        (boundedConstructibleIntegersModPowReductionShiftIso ℓ E n Z.left
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj K) q).hom) ≫
+      ((finiteEtaleReading ℓ E n Z).commShiftIso q).hom.app
+        ((boundedConstructibleIntegersModPowReduction Z.left ℓ E n).obj
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj K)) ≫
+      (etaleReductionUpperStarIso ℓ E n g).hom.app K⟦q⟧' =
+    (etaleReductionUpperStarIso ℓ E n g).hom.app (K⟦q⟧) ≫
+      L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left).map
+        ((finiteEtaleReading ℓ E n Y).map
+            (boundedConstructibleIntegersModPowReductionShiftIso ℓ E n Y.left K q).hom ≫
+          ((finiteEtaleReading ℓ E n Y).commShiftIso q).hom.app
+            ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj K)) ≫
+      (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        g.left).commShiftIso q).hom.app
+          ((finiteEtaleReading ℓ E n Y).obj ((boundedConstructibleIntegersModPowReduction Y.left
+            ℓ E n).obj K)) := by
+  have h := NatTrans.shift_app_comm (etaleReductionUpperStarMap' ℓ E n g) q K
+  simp only [Functor.commShiftIso_comp_hom_app,
+    boundedConstructibleIntegersModPowReduction_commShiftIso_hom_app,
+    etaleReductionUpperStarMap'_app, Functor.map_comp, Category.assoc] at h
+  rw [Functor.comp_map] at h
+  simp only [Functor.map_comp, Category.assoc]
+  convert h using 3
+  on_goal 8 => congr 1
+  all_goals rfl
 
 end CondensedRing
 
