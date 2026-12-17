@@ -37,21 +37,6 @@ open Scheme
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
 
-/-- The pullback `g^*` of étale sheaves of `Λ`-modules is compatible with the braidings: its
-comparison maps `δ` are the mates of the comparison maps `μ` of the lax braided pushforward `g_*`
-(`AlgebraicGeometry.Etale.upperStar_δ`). -/
-lemma upperStar_map_braiding_comp_δ {Z Y : Scheme.{u}} (g : Z ⟶ Y)
-    (F G : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
-    (g)^*[ModuleCat.{u + 1} Λ].map (β_ F G).hom ≫ δ (g)^*[ModuleCat.{u + 1} Λ] G F =
-      δ (g)^*[ModuleCat.{u + 1} Λ] F G ≫ (β_ _ _).hom := by
-  have hn := (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g).counit.naturality
-    (β_ ((g)^*[ModuleCat.{u + 1} Λ].obj F) ((g)^*[ModuleCat.{u + 1} Λ].obj G)).hom
-  simp only [Functor.comp_map, Functor.id_map] at hn
-  rw [upperStar_δ, upperStar_δ, Category.assoc, ← hn, ← Functor.map_comp_assoc,
-    ← Functor.map_comp_assoc, Category.assoc, Functor.LaxBraided.braided]
-  congr 2
-  exact (BraidedCategory.braiding_naturality_assoc _ _ _).symm
-
 /-- The pullback maps `g^* Λ_Y(1)^{⊗ d} ⟶ Λ_X(1)^{⊗ d}` of the tensor powers of the Tate sheaves,
 built from the comparisons `g^* Λ_Y(1) ⟶ Λ_X(1)` (`upperStarTateSheafToTateSheaf`) and the
 comparison maps of the oplax monoidal pullback. -/
@@ -89,7 +74,9 @@ lemma upperStarComp_inv_app_comp_tateTwistSheafNatIso_hom {X Y : Scheme.{u}} (g 
         upperStarTateSheafToTateSheaf Λ g := by
       rw [← upperStarTateSheafToTateSheaf_comp Λ g (toInvertibleExponentBase (Λ := Λ) Y) _
         (comp_toInvertibleExponentBase g).symm, Iso.inv_hom_id_app_assoc]
-    have hb := upperStar_map_braiding_comp_δ Λ g (tateSheaf Λ Y) (tateSheafPow Λ Y d)
+    have hb := Adjunction.map_braiding_comp_δ
+      (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g) (tateSheaf Λ Y)
+      (tateSheafPow Λ Y d)
     simp only [tateTwistSheafNatIso, upperStarTateSheafPowMap, Iso.trans_hom, Iso.symm_hom,
       tensorIso_hom, Functor.Monoidal.μIso_inv, Functor.map_comp, Category.assoc,
       upperStarTateSheafIso, asIso_hom]
