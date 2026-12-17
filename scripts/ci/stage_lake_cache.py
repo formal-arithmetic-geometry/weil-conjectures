@@ -6,7 +6,7 @@
       downloaded output record, input hash -> archive name. These are the modules whose
       outputs are already in the remote cache.
 
-  stage_lake_cache.py stage <project> <map.jsonl> <snapshot.json> <outdir>
+  stage_lake_cache.py stage <project> <map.jsonl> <snapshot.json> <outdir> [--keep-downloaded]
       After `lake build -o <map.jsonl>`: write <outdir>/map.jsonl, the upload map, and copy
       into <outdir>/artifacts/ only the archives that are not in the remote cache yet.
       An entry whose input hash was downloaded keeps the archive it was downloaded as (same
@@ -48,7 +48,8 @@ def snapshot(project: Path, out: Path) -> None:
     print(f"stage-lake-cache: {len(snap)} downloaded module archives recorded")
 
 
-def stage(project: Path, map_path: Path, snap_path: Path, outdir: Path) -> None:
+def stage(project: Path, map_path: Path, snap_path: Path, outdir: Path,
+          keep_downloaded: bool = False) -> None:
     snap = json.loads(snap_path.read_text())
     lines = map_path.read_text().splitlines()
     if not lines:
@@ -57,6 +58,7 @@ def stage(project: Path, map_path: Path, snap_path: Path, outdir: Path) -> None:
     store = project / ".lake/cache/artifacts"
     (outdir / "artifacts").mkdir(parents=True, exist_ok=True)
     out_lines, staged, reused = [header], 0, 0
+    seen = set()
     for line in entries:
         if not line.strip():
             continue
@@ -77,6 +79,15 @@ def stage(project: Path, map_path: Path, snap_path: Path, outdir: Path) -> None:
         else:
             raise SystemExit(f"entry {key} is neither downloaded nor an archive: {value!r}")
         out_lines.append(json.dumps([key, value], separators=(",", ":")))
+        seen.add(key)
+    if keep_downloaded:
+        # A partial build (see the workflow) collects its mappings with `lake build --no-build`,
+        # which does not reach every module that is up to date. Keep every mapping that was
+        # downloaded, so that a later pass never publishes less than an earlier one.
+        for key, value in sorted(snap.items()):
+            if key not in seen:
+                out_lines.append(json.dumps([key, value], separators=(",", ":")))
+                reused += 1
     (outdir / "map.jsonl").write_text("\n".join(out_lines) + "\n")
     print(f"stage-lake-cache: {len(out_lines) - 1} mappings, {reused} reused, "
           f"{staged} new archives staged")
@@ -87,6 +98,7 @@ if __name__ == "__main__":
     if cmd == "snapshot":
         snapshot(Path(args[0]).resolve(), Path(args[1]))
     elif cmd == "stage":
-        stage(Path(args[0]).resolve(), Path(args[1]), Path(args[2]), Path(args[3]))
+        stage(Path(args[0]).resolve(), Path(args[1]), Path(args[2]), Path(args[3]),
+              keep_downloaded="--keep-downloaded" in args[4:])
     else:
         raise SystemExit(f"unknown command {cmd}")

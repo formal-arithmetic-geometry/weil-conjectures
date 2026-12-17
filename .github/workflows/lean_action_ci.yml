@@ -86,6 +86,8 @@ jobs:
     timeout-minutes: 360
     outputs:
       staged: ${{ steps.stage.outputs.staged }}
+      partial: ${{ steps.build.outputs.partial }}
+      failed: ${{ steps.build.outputs.failed }}
 
     steps:
       # The packages (Mathlib's unpacked build) and the project's outputs need ~25 GB; the
@@ -169,21 +171,63 @@ jobs:
       # A self-hosted runner whose host is not the 64-thread default (e.g. a 16-vCPU build
       # server, or one of two runners sharing a machine) sets WEIL_CI_THREADS in its runner `.env`
       # file; that value then overrides pick-runner's share.
+      #
+      # Resumable master builds. A build that has to recompile most of the project (a Mathlib
+      # bump changes every module's inputs) does not fit into one hosted job. A master build
+      # therefore stops `lake build` after BUILD_BUDGET minutes, well inside the job timeout, and
+      # collects the input-to-output mappings of every module that is up to date by then with
+      # `lake build --no-build -o` (Lake writes `-o` even when the build fails, and `--no-build`
+      # compiles nothing). That partial map is staged and published like a full one, under the
+      # same commit, and the `continue-build` job starts the workflow on master again. The next
+      # pass fetches the partial map through the usual `lake cache get`, restores those modules,
+      # and compiles the rest. Only the pass that completes the build is green.
       - name: Build
+        id: build
         env:
           LEAN_NUM_THREADS: ${{ needs.pick-runner.outputs.threads }}
           HOSTED: ${{ needs.pick-runner.outputs.hosted }}
           LAKE_NO_CACHE: "true"
           UPLOAD: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+          # Leaves an hour of the job's 360 minutes for collecting, staging and handing over.
+          BUILD_BUDGET: "300"
         run: |
           if [ "$HOSTED" != true ]; then
             case "${WEIL_CI_THREADS:-}" in ""|*[!0-9]*|0) ;; *) export LEAN_NUM_THREADS=$WEIL_CI_THREADS;; esac
           fi
           echo "LEAN_NUM_THREADS=$LEAN_NUM_THREADS"
-          if [ "$UPLOAD" = true ]; then
-            lake build --wfail -o "$RUNNER_TEMP/lake-map.jsonl"
-          else
+          if [ "$UPLOAD" != true ]; then
             LAKE_ARTIFACT_CACHE=false lake build --wfail
+            exit
+          fi
+          map="$RUNNER_TEMP/lake-map.jsonl"
+          log="$RUNNER_TEMP/lake-build.log"
+          set +e
+          timeout --signal=KILL "${BUILD_BUDGET}m" \
+            lake build --wfail -o "$map" 2>&1 | tee "$log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          # 137 (128 + SIGKILL), or 124: the budget ran out. KILL, so that Lake reports nothing for
+          # the jobs it was running when it stopped (those would look like failures below).
+          if [ "$rc" != 124 ] && [ "$rc" != 137 ]; then
+            exit "$rc"
+          fi
+          echo "::warning::build budget of ${BUILD_BUDGET} min reached; publishing the modules built so far"
+          # Lean processes outlive Lake when it is killed; let none of them hold the CPU or
+          # write outputs while the finished modules are collected.
+          pkill -KILL -x lean || true
+          sleep 5
+          rm -f "$map"
+          # Exit code 3 ("needs a rebuild") is expected: only the mappings are wanted.
+          lake build --no-build -o "$map" > "$RUNNER_TEMP/lake-collect.log" 2>&1 || true
+          [ -s "$map" ] || { echo "::error::no mappings collected"; tail -50 "$RUNNER_TEMP/lake-collect.log"; exit 1; }
+          echo "collected $(( $(wc -l < "$map") - 1 )) mappings"
+          echo "partial=true" >> "$GITHUB_OUTPUT"
+          # A module that failed before the budget ran out is not in the map, so later passes
+          # would retry it forever: publish what was built, but do not continue.
+          if grep -q '^✖' "$log"; then
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+            echo "::error::modules failed before the budget ran out:"
+            grep '^✖' "$log" | head -20
           fi
 
       # Same check as `.orchestra/validation.sh`: every tracked `.lean` file under
@@ -200,10 +244,13 @@ jobs:
         if: >-
           success() && github.ref == 'refs/heads/master' &&
           (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          PARTIAL: ${{ steps.build.outputs.partial }}
         run: |
           set -euo pipefail
+          keep=""; [ "$PARTIAL" = true ] && keep="--keep-downloaded"
           python3 scripts/ci/stage_lake_cache.py stage . "$RUNNER_TEMP/lake-map.jsonl" \
-            "$RUNNER_TEMP/lake-snapshot.json" "$RUNNER_TEMP/lake-stage"
+            "$RUNNER_TEMP/lake-snapshot.json" "$RUNNER_TEMP/lake-stage" $keep
           cat lean-toolchain > "$RUNNER_TEMP/lake-stage/lean-toolchain"
           echo "staged=true" >> "$GITHUB_OUTPUT"
 
@@ -302,3 +349,40 @@ jobs:
             curl -sS --fail -o /tmp/map "$LAKE_CACHE_ENDPOINT/r/$LAKE_CACHE_REPO/pt/x86_64-unknown-linux-gnu/tc/$tc/$REV.jsonl"
             cmp /tmp/map stage/map.jsonl && echo "map readable and identical under $tc"
           done
+
+  # Hands a partial master build over to the next pass (see the Build step). Runs no project
+  # code: it only checks that the commit is still the head of its branch (master) (a newer push starts its own
+  # build) and dispatches this workflow on master. A dispatch made with GITHUB_TOKEN does start
+  # a run. This job fails on purpose, so that a partial build is never shown as green.
+  continue-build:
+    needs: [build, publish-cache]
+    if: always() && needs.build.outputs.partial == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Start the next pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ needs.build.outputs.failed }}
+          PUBLISHED: ${{ needs.publish-cache.result }}
+        run: |
+          set -euo pipefail
+          if [ "$FAILED" = true ]; then
+            echo "::error::modules failed during this pass; fix them before the build continues"
+            exit 1
+          fi
+          if [ "$PUBLISHED" != success ]; then
+            echo "::error::the partial build was not published (publish-cache: $PUBLISHED); not continuing"
+            exit 1
+          fi
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::$GITHUB_REF_NAME moved on to $head, whose own build continues from here"
+          else
+            gh workflow run lean_action_ci.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+            echo "::notice::started the next pass for $GITHUB_SHA"
+          fi
+          echo "::error::partial build: only part of the project was built in this run"
+          exit 1
