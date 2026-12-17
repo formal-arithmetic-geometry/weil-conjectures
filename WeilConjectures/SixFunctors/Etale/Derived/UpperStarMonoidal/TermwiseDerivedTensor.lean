@@ -74,13 +74,7 @@ private lemma tensorRightSingleFunctorIso_hom_app_Qh_obj_comp_factorsh (M : C)
         ((curriedTensor _).flip.obj M).mapDerivedCategoryFactors.inv.app L := by
     simp [_root_.DerivedCategory.tensorRightSingleFunctorIso, Localization.liftNatIso,
       Localization.liftNatTrans_app]
-  have h₂ : (tensorRight M).mapDerivedCategoryFactorsh.hom.app
-      ((HomotopyCategory.quotient _ (.up ℤ)).obj L) =
-      (tensorRight M).mapDerivedCategoryFactors.hom.app L := by
-    rw [Functor.mapDerivedCategoryFactorsh_hom_app]
-    erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
-      CategoryTheory.Functor.map_id, Category.comp_id]
-  erw [h₁, h₂]
+  erw [h₁, eq_of_heq ((tensorRight M).mapDerivedCategoryFactorsh_hom_app_quotient_obj L)]
   rw [Category.assoc]
   erw [Iso.inv_hom_id_app, Category.comp_id]
   have he (K : CochainComplex C ℤ) :
@@ -139,9 +133,8 @@ private lemma leftDerivedUpperStarDerivedSingleMap_id [(g)^*[A].PreservesFlat]
       (singleFunctorCompLeftDerivedUpperStarIso A g).hom.app c := by
   rw [leftDerivedUpperStarDerivedSingleMap,
     ← Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_app_comp_factorsh,
-    Functor.mapDerivedCategoryFactorsh_hom_app]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
-    CategoryTheory.Functor.map_id, Category.comp_id]
+    eq_of_heq ((g)^*[A].mapDerivedCategoryFactorsh_hom_app_quotient_obj
+      ((single _ (.up ℤ) 0).obj c))]
   simp only [singleFunctorCompLeftDerivedUpperStarIso,
     Functor.singleFunctorCompLeftDerivedFunctorIso,
     Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app,
