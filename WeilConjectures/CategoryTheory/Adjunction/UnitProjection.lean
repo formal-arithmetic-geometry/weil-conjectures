@@ -186,6 +186,14 @@ open MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal
 variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] [MonoidalCategory D]
 
 /-- A monoidal natural transformation between strong monoidal functors is compatible with the
+comparisons `η` of the oplax monoidal structures. -/
+@[reassoc]
+lemma app_unit_comp_η {F₁ F₂ : C ⥤ D} [F₁.Monoidal] [F₂.Monoidal] (τ : F₁ ⟶ F₂)
+    [NatTrans.IsMonoidal τ] : τ.app (𝟙_ C) ≫ η F₂ = η F₁ := by
+  rw [← cancel_epi (ε F₁), Functor.Monoidal.ε_η, NatTrans.IsMonoidal.unit_assoc,
+    Functor.Monoidal.ε_η]
+
+/-- A monoidal natural transformation between strong monoidal functors is compatible with the
 comparisons `δ` of the oplax monoidal structures. -/
 @[reassoc]
 lemma δ_comp_tensorHom {F₁ F₂ : C ⥤ D} [F₁.Monoidal] [F₂.Monoidal] (τ : F₁ ⟶ F₂)
