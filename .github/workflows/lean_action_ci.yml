@@ -36,10 +36,11 @@ env:
   LAKE_CACHE_REPO: formal-arithmetic-geometry/weil-conjectures
 
 jobs:
-  # Where to build: always the self-hosted `big-server` runners (Bin Wu's servers). When they
-  # are all busy, the build queues for the next free one instead of falling back to GitHub's
-  # hosted runners: a hosted runner (4 cores, 2 Lean threads) needs hours for a pull request that
-  # touches widely imported files, where big-server takes minutes.
+  # Where to build: GitHub's hosted runners by default. Bin Wu's self-hosted `big-server`
+  # runners are being retired (2026-12-15), and we have no replacement hardware, so builds rely on
+  # the Lake cache: a pull request compiles only the modules its changes touch. Set the repository
+  # variable `USE_BIG_SERVER` to `true` to route non-fork builds to self-hosted `big-server`
+  # runners again, if any are registered (without one, such builds would queue indefinitely).
   # Pull requests from forks are the one exception and build on GitHub's runners: the
   # repository is public, and a self-hosted runner would execute an outsider's code (Lean runs
   # code while compiling).
@@ -57,14 +58,17 @@ jobs:
           # How many self-hosted runners carry the big-server label (repository variable, default 1).
           # Each build gets an equal share of the machine's 64 threads.
           SLOTS: ${{ vars.BIG_SERVER_SLOTS || '1' }}
+          USE_BIG: ${{ vars.USE_BIG_SERVER || 'false' }}
         run: |
           set -uo pipefail
           case "$SLOTS" in ""|*[!0-9]*|0) SLOTS=1;; esac
           big='["self-hosted","big-server"]'; gh='"ubuntu-latest"'
           if [ "$FORK" = true ]; then
             choice=gh why="pull request from a fork"
+          elif [ "$USE_BIG" = true ]; then
+            choice=big why="USE_BIG_SERVER=true (queues while all big-server runners are busy)"
           else
-            choice=big why="always big-server (queues while all big-server runners are busy)"
+            choice=gh why="hosted runner (default; set USE_BIG_SERVER=true for self-hosted big-server)"
           fi
           if [ "$choice" = big ]; then
             { echo "runner=$big"; echo "threads=$((64 / SLOTS))"; echo "hosted=false"; } >> "$GITHUB_OUTPUT"

@@ -8,8 +8,8 @@ name: Bump Blueprint
 # (master), but each run updates every branch in the matrix.
 
 on:
-  schedule:
-    - cron: "17 */6 * * *" # Every 6 hours
+  # (Schedule removed 2026-12-12: the blueprint is no longer a submodule, and the job would
+  # otherwise wait every 6 hours for a self-hosted runner that no longer exists.)
   # Lets the blueprint repo trigger an immediate bump after a push, via
   # `POST /repos/formal-arithmetic-geometry/weil-conjectures/dispatches`
   # with `{"event_type": "blueprint-updated"}`.
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   bump:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       max-parallel: 1
       fail-fast: false
