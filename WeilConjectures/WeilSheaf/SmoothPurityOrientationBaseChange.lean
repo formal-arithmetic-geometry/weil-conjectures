@@ -234,8 +234,24 @@ theorem upperStar_map_comp_upperShriekBaseChange_of_isIntegralSmoothOrientation
       normalize_precoherent
       intro F2r
       rw [F2r]
-      trace_state
-      sorry
+      rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+      simp only [Category.assoc]
+      revert hL
+      normalize_precoherent
+      intro hL
+      rw [hL]
+      unfold Etale.constantComplex at F9
+      rw [← F9]
+      simp only [Etale.twistShiftConstantComplexBaseChangeIso, Iso.trans_hom, Functor.mapIso_hom,
+        Iso.symm_hom, Etale.twistShiftConstantComplexIso, Etale.leftDerivedUpperStarTateShiftIso,
+        Iso.app_hom, Etale.derivedTensorLeftUnitor, Functor.mapIso_inv, Functor.map_comp,
+        Category.assoc]
+      revert F1
+      normalize_precoherent
+      intro F1
+      rw [reassoc_of% F1]
+      simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+        CategoryTheory.Functor.map_id, Category.id_comp]
     sorry
   rw [← eq_of_isIntegralSmoothOrientation ℓ F f' d key hψ, Iso.hom_inv_id_assoc]
 
