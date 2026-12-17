@@ -93,8 +93,7 @@ lemma finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistNatIso_eq
       MonoidalCategory.tensorHom_comp_tensorHom_assoc]
 
 /-- The pullback of module objects over `(𝒪_E ⧸ ℓⁿ)̲`, written with the condensed ring
-`C(-, 𝒪_E ⧸ ℓⁿ)` of the finite-coefficient comparison `finiteCoefficientModEquivalence`, so that
-the statements about the latter apply to it syntactically. It is
+`C(-, 𝒪_E ⧸ ℓⁿ)` of the finite-coefficient comparison `finiteCoefficientModEquivalence`. It is
 `(g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧`. -/
 noncomputable abbrev purityFinitePullback (g : X' ⟶ X) :
     Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})

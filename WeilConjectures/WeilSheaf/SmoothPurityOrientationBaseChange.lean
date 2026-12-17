@@ -149,8 +149,7 @@ theorem etaleReduction_map_upperStarIntegralTateTwistShiftIso (g : X' ⟶ X) (d 
   erw [← reassoc_of% hL]
   simp only [Functor.map_comp, Category.assoc]
 
-/-- `normalize_precoherent`, run in the local context of the main goal, so that it can be used
-after hypotheses have been introduced. -/
+/-- `normalize_precoherent`, run in the local context of the main goal. -/
 local elab "normalize_precoherent'" : tactic => Lean.Elab.Tactic.withMainContext do
   Lean.Elab.Tactic.evalTactic (← `(tactic| normalize_precoherent))
 
