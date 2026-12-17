@@ -61,17 +61,6 @@ noncomputable def upperStarTateSheafPowMap {X Y : Scheme.{u}} (g : X ⟶ Y) :
   | d + 1 => δ (g)^*[ModuleCat.{u + 1} Λ] _ _ ≫
       (upperStarTateSheafPowMap g d ⊗ₘ upperStarTateSheafToTateSheaf Λ g)
 
-section
-
-variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] [MonoidalCategory D]
-  {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (τ : F ⟶ G) [NatTrans.IsMonoidal τ]
-
-private lemma app_unit_comp_η : τ.app (𝟙_ C) ≫ η G = η F := by
-  rw [← cancel_epi (Functor.LaxMonoidal.ε F), Functor.Monoidal.ε_η,
-    NatTrans.IsMonoidal.unit_assoc, Functor.Monoidal.ε_η]
-
-end
-
 variable [NeZero (ringChar Λ)]
 
 /-- Through the identifications `Λ_X(d) ≅ Λ_X(1)^{⊗ d}` of the sheaves underlying the Tate twists
@@ -88,7 +77,7 @@ lemma upperStarComp_inv_app_comp_tateTwistSheafNatIso_hom {X Y : Scheme.{u}} (g 
     (comp_toInvertibleExponentBase g).symm
   induction d with
   | zero =>
-    have h := app_unit_comp_η c.inv
+    have h := NatTrans.IsMonoidal.app_unit_comp_η c.inv
     simpa [tateTwistSheafNatIso, upperStarTateSheafPowMap, c] using h
   | succ d ih =>
     have h := (NatTrans.IsMonoidal.δ_comp_tensorHom c.inv
