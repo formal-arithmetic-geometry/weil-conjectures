@@ -27879,3 +27879,5 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTatePowerReading
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerivedSingle
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ComparisonUpperStarTensor
+public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTateDerivedReading
+public import WeilConjectures.CategoryTheory.Monoidal.EqToHomTransport
