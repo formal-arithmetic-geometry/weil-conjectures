@@ -68,7 +68,7 @@ variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] [Monoida
 /-- Base change of a twisted map: let `γ = (A ◁ o) ≫ θ` and `γ' = (A' ◁ o') ≫ θ'`. If
 `G(θ) ≫ β = δ ≫ (c ▷ _) ≫ (_ ◁ b) ≫ θ'` and `τ ≫ o' = G(o) ≫ b`, then
 `G(γ) ≫ β = δ ≫ (c ▷ _) ≫ (_ ◁ τ) ≫ γ'`. -/
-private lemma map_whiskerLeft_comp_comp_eq {A T W S : C} {A' T' W' S' : D} (o : T ⟶ W)
+lemma map_whiskerLeft_comp_comp_eq {A T W S : C} {A' T' W' S' : D} (o : T ⟶ W)
     (θ : A ⊗ W ⟶ S) (β : G.obj S ⟶ S') (c : G.obj A ⟶ A') (b : G.obj W ⟶ W') (θ' : A' ⊗ W' ⟶ S')
     (o' : T' ⟶ W') (τ : G.obj T ⟶ T') {γ : A ⊗ T ⟶ S} {γ' : A' ⊗ T' ⟶ S'}
     (hγ : γ = A ◁ o ≫ θ) (hγ' : γ' = A' ◁ o' ≫ θ')
