@@ -23,6 +23,18 @@ objects (`ProEtale.purityFiniteTatePower`) is `ν^*` of the tensor power of the 
 the finite Tate powers (`ProEtale.purityFiniteTatePowerPullbackIso`) to the pullback maps of the
 étale Tate powers (`Etale.upperStarTateSheafPowMap`):
 `ProEtale.purityFiniteTatePowerReadingIso_pullback`.
+
+## Implementation details
+
+The finite Tate powers are module objects over `Profinite.integersModPowRingObj ℓ E n`, while the
+statements about the finite-coefficient comparison are about module objects over
+`Profinite.continuousMapRingObj T`. The two condensed rings are definitionally equal, and so are
+the two pullback functors, but the kernel times out when comparing the two pullbacks once they are
+applied to objects. We therefore work with `ProEtale.purityFinitePullback`, the pullback over
+`Profinite.continuousMapRingObj T` with the categories written over
+`Profinite.integersModPowRingObj ℓ E n`, to which the statements about the finite-coefficient
+comparison apply syntactically, and relate it to the actual pullback by `eqToHom`
+(`ProEtale.purityFiniteTatePowerPullbackIso_hom_eq`).
 -/
 
 @[expose] public section
@@ -91,6 +103,7 @@ noncomputable abbrev purityFinitePullback (g : X' ⟶ X) :
         (condensedRingObj (Profinite.integersModPowRingObj ℓ E n) X') :=
   CondensedRing.upperStar (Profinite.continuousMapRingObj (PadicAlgCl.integersModPow ℓ E n)) g
 
+omit [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] in
 lemma purityFinitePullback_eq (g : X' ⟶ X) :
     (g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧ = purityFinitePullback ℓ E n g :=
   rfl
@@ -115,7 +128,8 @@ noncomputable abbrev purityFiniteFree (X : Scheme.{u}) :
 
 omit [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] in
 lemma purityFiniteTateLine_eq (X : Scheme.{u}) :
-    purityFiniteTateLine ℓ E n X = (purityFiniteFree ℓ E n X).obj (rootsOfUnitySheaf X (ℓ ^ n)) := by
+    purityFiniteTateLine ℓ E n X =
+      (purityFiniteFree ℓ E n X).obj (rootsOfUnitySheaf X (ℓ ^ n)) := by
   unfold purityFiniteTateLine
   exact congrArg (fun F ↦ F.obj (rootsOfUnitySheaf X (ℓ ^ n)))
     (rfl : Mod.freeFunctor (condensedRingObj (Profinite.integersModPowRingObj ℓ E n) X) =
@@ -154,11 +168,13 @@ lemma purityFiniteUpperStarIso_hom_app_tensor (g : X' ⟶ X)
       δ (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g) _ _ :=
   upperStarFiniteCoefficientModEquivalenceIso_hom_app_tensor _ _ g M N
 
+omit [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] in
 lemma η_purityFinitePullback (g : X' ⟶ X) :
     η (g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧ =
       eqToHom (by rw [purityFinitePullback_eq]) ≫ η (purityFinitePullback ℓ E n g) :=
   Functor.OplaxMonoidal.η_eq_eqToHom_comp_of_eq (purityFinitePullback_eq ℓ E n g) rfl
 
+omit [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] in
 lemma δ_purityFinitePullback (g : X' ⟶ X) (M N) :
     δ (g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧ M N =
       eqToHom (by rw [purityFinitePullback_eq]) ≫ δ (purityFinitePullback ℓ E n g) M N ≫
@@ -208,6 +224,7 @@ noncomputable def purityFiniteTatePowerPullbackIso' (g : X' ⟶ X) (f : X ⟶ Sp
               Mod.freeFunctor (condensedRingObj (Profinite.integersModPowRingObj ℓ E n) X'))) ≪≫
           (Mod.freeFunctor _).mapIso (purityTateRootPullbackIso ℓ g f n)))
 
+omit [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] in
 lemma purityFiniteTatePowerPullbackIso_hom_eq (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) (d : ℕ) :
     (purityFiniteTatePowerPullbackIso ℓ E n g f d).hom =
       eqToHom (congrArg (fun F ↦ F.obj (purityFiniteTatePower ℓ E n X d))
@@ -254,8 +271,13 @@ lemma purityFiniteTateLinePullback_reading (g : X' ⟶ X) (f : X ⟶ Spec (.of k
   erw [hL]
   simp only [CategoryTheory.Functor.map_id, Category.id_comp]
   rfl
-/-- `purityFiniteTatePowerReadingIso_pullback` for `purityFiniteTatePowerPullbackIso'`. -/
-lemma purityFiniteTatePowerReadingIso_pullback' (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) (d : ℕ) :
+/-- **The finite Tate powers and their pullback datum, read through the finite-coefficient
+comparison**: `purityFiniteTatePowerReadingIso` carries the pullback datum of the finite Tate
+powers (`purityFiniteTatePowerPullbackIso'`, equal to `purityFiniteTatePowerPullbackIso` up to
+`purityFiniteTatePowerPullbackIso_hom_eq`) to the pullback maps of the tensor powers of the étale
+Tate sheaves (`Etale.upperStarTateSheafPowMap`), through the commutations of the
+finite-coefficient comparison and of `ν^*` with the pullbacks. -/
+lemma purityFiniteTatePowerReadingIso_pullback (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) (d : ℕ) :
     (finiteCoefficientModEquivalence X' (PadicAlgCl.integersModPow ℓ E n)).functor.map
         (purityFiniteTatePowerPullbackIso' ℓ E n g f d).hom ≫
       (purityFiniteTatePowerReadingIso ℓ E n (g ≫ f) d).hom =

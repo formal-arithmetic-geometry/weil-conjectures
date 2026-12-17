@@ -69,7 +69,8 @@ lemma purityFiniteTateDerivedPullbackIso_reading (g : X' ⟶ X) (f : X ⟶ Spec 
         (purityFiniteTateDerivedPullbackIso ℓ E n g f d).hom ≫
       ((finiteCoefficientModEquivalence X'
         (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.app _ ≫
-      (DerivedCategory.singleFunctor _ 0).map (purityFiniteTatePowerReadingIso ℓ E n (g ≫ f) d).hom =
+      (DerivedCategory.singleFunctor _ 0).map
+        (purityFiniteTatePowerReadingIso ℓ E n (g ≫ f) d).hom =
     L(ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
         (((finiteCoefficientModEquivalence X
           (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.app
@@ -83,7 +84,7 @@ lemma purityFiniteTateDerivedPullbackIso_reading (g : X' ⟶ X) (f : X ⟶ Spec 
           (Etale.upperStarTateSheafPowMap (integersModPowCoeff.{u} ℓ E n) g d)) := by
   have hA1 := leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_purityFinite ℓ E n
     g (purityFiniteTatePower ℓ E n X d)
-  have hA2 := purityFiniteTatePowerReadingIso_pullback' ℓ E n g f d
+  have hA2 := purityFiniteTatePowerReadingIso_pullback ℓ E n g f d
   have hbr := purityFiniteTatePowerPullbackIso_hom_eq ℓ E n g f d
   have hsc := Iso.hom_app_eq_eqToHom_comp_of_heq
     ((g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧.singleFunctorCompLeftDerivedFunctorIso)
