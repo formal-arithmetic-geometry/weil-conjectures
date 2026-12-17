@@ -25,6 +25,14 @@ pullbacks, of the reductions (`boundedConstructibleIntegersModPowReductionShiftI
 `ProEtale.CondensedRing.etaleReductionUpperStarMap'` restate the comparisons with the associators
 made explicit, so that the shift structures of the composite functors match those of their
 constituents.
+
+The proofs equip the derived pullback of pro-étale sheaves with the shift structure transported
+from the functor induced by the exact pullback
+(`ProEtale.commShiftLeftDerivedUpperStarOfIso`), for which
+`ProEtale.leftDerivedUpperStarIsoMapDerivedCategory` commutes with the shifts. This is not
+definitionally the global instance `ProEtale.commShiftLeftDerivedUpperStar`, so it and the
+compatibilities depending on it are only local instances of this file; the statements of the
+file do not involve them.
 -/
 
 
@@ -41,40 +49,48 @@ namespace AlgebraicGeometry.ProEtale
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (T : Type) [TopologicalSpace T] [CommRing T]
   [IsTopologicalRing T] [DiscreteTopology T] [Finite T]
 
-section Generic
-
 variable (A : Type*) [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
   [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
   [Abelian.HasFunctorialFlatResolution A]
 
-/-- The derived pullback of pro-étale sheaves commutes with the shifts, being isomorphic to the
-functor induced by the exact pullback. -/
-noncomputable instance commShift_leftDerivedUpperStar : L(ProEtale.upperStar A f).CommShift ℤ :=
+/-- The shift structure on the derived pullback of pro-étale sheaves transported from the functor
+induced by the exact pullback, to which it is isomorphic. It is only used locally in this file
+(see the implementation details). -/
+@[instance_reducible]
+noncomputable def commShiftLeftDerivedUpperStarOfIso : L(ProEtale.upperStar A f).CommShift ℤ :=
   Functor.CommShift.ofIso (leftDerivedUpperStarIsoMapDerivedCategory A f).symm ℤ
 
-instance commShift_leftDerivedUpperStarIsoMapDerivedCategory_hom :
+attribute [local instance] commShiftLeftDerivedUpperStarOfIso
+
+lemma commShift_leftDerivedUpperStarIsoMapDerivedCategory_hom :
     NatTrans.CommShift (leftDerivedUpperStarIsoMapDerivedCategory A f).hom ℤ := by
   have : NatTrans.CommShift (leftDerivedUpperStarIsoMapDerivedCategory A f).symm.hom ℤ :=
     Functor.CommShift.ofIso_compatibility _ ℤ
   exact NatTrans.CommShift.of_iso_inv (leftDerivedUpperStarIsoMapDerivedCategory A f).symm ℤ
 
-instance commShift_derivedComparisonUpperStarUpperStarIso_hom :
+attribute [local instance] commShift_leftDerivedUpperStarIsoMapDerivedCategory_hom
+
+lemma commShift_derivedComparisonUpperStarUpperStarIso_hom :
     NatTrans.CommShift (derivedComparisonUpperStarUpperStarIso A f).hom ℤ := by
   dsimp only [derivedComparisonUpperStarUpperStarIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom,
     Functor.isoWhiskerRight_hom, Iso.symm_hom]
   infer_instance
 
-instance commShift_rightDerivedComparisonBaseChange :
+attribute [local instance] commShift_derivedComparisonUpperStarUpperStarIso_hom
+
+lemma commShift_rightDerivedComparisonBaseChange :
     NatTrans.CommShift (rightDerivedComparisonBaseChange A f) ℤ :=
   NatTrans.CommShift.mateEquiv _ _ _
 
-end Generic
+attribute [local instance] commShift_rightDerivedComparisonBaseChange
 
-instance commShift_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom :
+lemma commShift_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom :
     NatTrans.CommShift (leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f T).hom ℤ := by
   dsimp only [leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso, Iso.trans_hom,
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom]
   infer_instance
+
+attribute [local instance] commShift_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom
 
 namespace CondensedRing
 
