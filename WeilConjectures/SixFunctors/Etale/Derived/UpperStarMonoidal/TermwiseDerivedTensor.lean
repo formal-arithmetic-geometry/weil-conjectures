@@ -131,18 +131,6 @@ section Pullback
 
 variable {Y Z : Scheme.{u}} (g : Z ⟶ Y)
 
-/-- The factorization `Functor.mapDerivedCategoryFactorsh` on the image of a complex is the
-factorization `Functor.mapDerivedCategoryFactors`. -/
-private lemma mapDerivedCategoryFactorsh_hom_app_quotient_obj {C D : Type*} [Category* C]
-    [Category* D] [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    (K : CochainComplex C ℤ) :
-    F.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient C (.up ℤ)).obj K) =
-      F.mapDerivedCategoryFactors.hom.app K := by
-  rw [Functor.mapDerivedCategoryFactorsh_hom_app]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
-    CategoryTheory.Functor.map_id, Category.comp_id]
-
 /-- The morphism `Lg^*(c[0]) ⟶ (g^* c)[0]` induced by the identity is
 `singleFunctorCompLeftDerivedUpperStarIso`. -/
 private lemma leftDerivedUpperStarDerivedSingleMap_id [(g)^*[A].PreservesFlat]
@@ -151,7 +139,9 @@ private lemma leftDerivedUpperStarDerivedSingleMap_id [(g)^*[A].PreservesFlat]
       (singleFunctorCompLeftDerivedUpperStarIso A g).hom.app c := by
   rw [leftDerivedUpperStarDerivedSingleMap,
     ← Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_app_comp_factorsh,
-    mapDerivedCategoryFactorsh_hom_app_quotient_obj]
+    Functor.mapDerivedCategoryFactorsh_hom_app]
+  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
+    CategoryTheory.Functor.map_id, Category.comp_id]
   simp only [singleFunctorCompLeftDerivedUpperStarIso,
     Functor.singleFunctorCompLeftDerivedFunctorIso,
     Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app,

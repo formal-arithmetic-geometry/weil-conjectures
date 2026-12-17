@@ -21,6 +21,13 @@ datum for the Tate twist `μₙ ⊗ Λ`.
 
 - `AlgebraicGeometry.Etale.hasKummerClass`: the Kummer class datum of the Tate twist `μₙ ⊗ Λ`,
   natural under pullback (`AlgebraicGeometry.Etale.leftDerivedUpperStar_map_kummerClassOf`).
+
+## Implementation details
+
+In `AlgebraicGeometry.Etale.leftDerivedUpperStar_map_singleδ_comp`, the end terms, the connecting
+morphisms and the components of the morphism of short exact sequences are given up to equality.
+Instances at a concrete coefficient category then only have to match them up to these equalities,
+which the kernel checks on the sheaves themselves, instead of under the derived pullback.
 -/
 
 @[expose] public section
@@ -148,9 +155,7 @@ variable (A : Type*) [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u 
   [Abelian.HasFunctorialFlatResolution A]
 
 /-- `leftDerivedUpperStar_map_singleδ` followed by a morphism `σ` of short exact sequences, with
-the end terms, the connecting morphisms and the components of `σ` given up to equality. Instances
-at a concrete coefficient category only have to match the latter up to these equalities, which
-the kernel checks on the sheaves themselves, instead of under the derived pullback. -/
+the end terms, the connecting morphisms and the components of `σ` given up to equality. -/
 lemma leftDerivedUpperStar_map_singleδ_comp {X Y : Scheme.{u}} (f : X ⟶ Y)
     {S : ShortComplex (Sheaf Y.smallEtaleTopology A)} (hS : S.ShortExact)
     {S' : ShortComplex (Sheaf X.smallEtaleTopology A)} (hS' : S'.ShortExact)
