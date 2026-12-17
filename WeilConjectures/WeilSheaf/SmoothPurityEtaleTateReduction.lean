@@ -109,4 +109,75 @@ lemma finiteCoefficientDerivedEquivalence_map_upperStarIntegralTateTwistDerivedI
   erw [← reassoc_of% hn, hc]
   simp only [Functor.map_comp, Category.assoc]
 
+variable [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+
+/-- The canonical pullback identification `g^* 𝒪_{E,X}(d) ≅ 𝒪_{E,X'}(d)` of the integral Tate
+twists (`upperStarIntegralTateTwistDerivedIso`), in the bounded constructible derived
+categories. -/
+noncomputable def integralTateTwistBoundedConstructibleUpperStarIso (g : X' ⟶ X) (d : ℕ) :
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj
+        (integralTateTwistBoundedConstructible ℓ E X.hom d) ≅
+      integralTateTwistBoundedConstructible ℓ E X'.hom d :=
+  ObjectProperty.isoMk _ (upperStarIntegralTateTwistDerivedIso ℓ E g.left X.hom d)
+
+/-- **The reduction modulo `ℓⁿ` of the canonical pullback of the integral Tate twists**: through
+the reductions of the integral Tate twists `red(𝒪_{E,X}(d)) ≅ Λ_X(d)`
+(`etaleReductionIntegralTateTwistIso`) and the commutation of the reduction with pullback
+(`etaleReductionUpperStarIso`), the reduction of the canonical pullback identification
+`g^* 𝒪_{E,X}(d) ≅ 𝒪_{E,X'}(d)` (`integralTateTwistBoundedConstructibleUpperStarIso`) is the
+pullback identification `Lg^* Λ_X(d) ≅ Λ_{X'}(d)` of the étale Tate twists. -/
+theorem etaleReductionUpperStarIso_inv_app_comp_map_integralTateTwistBoundedConstructibleUpperStarIso
+    (g : X' ⟶ X) (d : ℕ) :
+    haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E n) X.left :=
+      HasInvertibleExponent.of_hom X.hom
+    haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E n) X'.left :=
+      HasInvertibleExponent.of_hom X'.hom
+    (etaleReductionUpperStarIso ℓ E n g).inv.app
+        (integralTateTwistBoundedConstructible ℓ E X.hom d) ≫
+      (etaleReduction ℓ E n X').map (integralTateTwistBoundedConstructibleUpperStarIso ℓ E g d).hom ≫
+      (etaleReductionIntegralTateTwistIso ℓ E n X' d).hom =
+    L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left).map
+        (etaleReductionIntegralTateTwistIso ℓ E n X d).hom ≫
+      (Etale.leftDerivedUpperStarTateObjectIso g.left d).hom := by
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E n) X.left :=
+    HasInvertibleExponent.of_hom X.hom
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E n) X'.left :=
+    HasInvertibleExponent.of_hom X'.hom
+  have hP := finiteCoefficientDerivedEquivalence_map_upperStarIntegralTateTwistDerivedIso ℓ E n g d
+  have hC := Etale.leftDerivedUpperStarTateObjectIso_hom_comp_tateObjectNatIsoSingleFunctor_hom
+    (integersModPowCoeff.{u} ℓ E n) g.left d
+  have hB := rightDerivedComparisonBaseChange_app_singleFunctor (integersModPowCoeff.{u} ℓ E n)
+    g.left (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X.left d)
+  rw [← cancel_mono (Etale.tateObjectNatIsoSingleFunctor (integersModPowCoeff.{u} ℓ E n)
+    X'.left d).hom]
+  have hAX : (etaleReductionIntegralTateTwistIso ℓ E n X d).hom ≫
+      (Etale.tateObjectNatIsoSingleFunctor (integersModPowCoeff.{u} ℓ E n) X.left d).hom =
+      R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map
+          (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X d).hom ≫
+        (rightDerivedComparisonLowerStarSingleFunctorIso (integersModPowCoeff.{u} ℓ E n) X.left
+          (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X.left d)).hom := by
+    rw [etaleReductionIntegralTateTwistIso_hom_eq]
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  simp only [Category.assoc]
+  rw [hC, ← Functor.map_comp_assoc, hAX, etaleReductionUpperStarIso_inv_app,
+    finiteEtaleReadingUpperStarIso_inv_app, etaleReductionIntegralTateTwistIso_hom_eq]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Functor.map_comp]
+  have hN := (rightDerivedComparisonBaseChange (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+    g.left).naturality (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X d).hom
+  have hc' := rightDerivedComparisonLowerStarSingleFunctorIso_hom_comp_map X'.left
+    (Etale.upperStarTateSheafPowMap (integersModPowCoeff.{u} ℓ E n) g.left d)
+  simp only [Functor.comp_map] at hN
+  rw [← reassoc_of% hB]
+  erw [hc']
+  rw [reassoc_of% hN]
+  congr 1
+  simp only [etaleReduction, finiteEtaleReading, Functor.comp_map, ObjectProperty.ι_map]
+  have hP' := congrArg (fun φ ↦ R(ν_*(X'.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map φ ≫
+    (rightDerivedComparisonLowerStarSingleFunctorIso (integersModPowCoeff.{u} ℓ E n) X'.left
+      (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X'.left d)).hom) hP
+  simp only [Functor.map_comp, Category.assoc] at hP' ⊢
+  rw [boundedConstructibleUpperStarIntegersModPowReductionIso_inv_app_hom]
+  erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  exact hP'
+
 end AlgebraicGeometry.ProEtale.CondensedRing
