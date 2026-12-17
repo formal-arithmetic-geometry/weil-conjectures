@@ -278,5 +278,98 @@ lemma purityFiniteTatePowerPullbackIso_hom_eq (g : X' ⟶ X) (f : X ⟶ Spec (.o
     rw [← MonoidalCategory.tensorHom_comp_tensorHom, eqToHom_tensorHom_eqToHom,
       eqToHom_trans_assoc]
     congr 2
+/-- The reading of the pullback datum of the finite Tate line. -/
+lemma purityFiniteTateLinePullback_reading (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) :
+    (finiteCoefficientModEquivalence X' (PadicAlgCl.integersModPow ℓ E n)).functor.map
+        ((purityFinitePullback ℓ E n g).map (eqToHom (purityFiniteTateLine_eq ℓ E n X)) ≫
+          (purityFiniteFreeUpperStarIso ℓ E n g).hom.app _ ≫
+          eqToHom (congrArg (fun F ↦ F.obj ((g)^*[Ab.{u + 1}].obj (rootsOfUnitySheaf X (ℓ ^ n))))
+            (rfl : purityFiniteFree ℓ E n X' =
+              Mod.freeFunctor (condensedRingObj (Profinite.integersModPowRingObj ℓ E n) X'))) ≫
+          (Mod.freeFunctor (condensedRingObj (Profinite.integersModPowRingObj ℓ E n) X')).map
+            (purityTateRootPullbackIso ℓ g f n).hom) ≫
+      (purityFiniteTateLineReadingIso ℓ E n (g ≫ f)).hom =
+    (purityFiniteUpperStarIso ℓ E n g).hom.app (purityFiniteTateLine ℓ E n X) ≫
+      (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+        (purityFiniteTateLineReadingIso ℓ E n f).hom ≫
+      (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        g).hom.app (Etale.tateSheaf (integersModPowCoeff.{u} ℓ E n) X) ≫
+      ν^*(X')[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)].map
+        (Etale.upperStarTateSheafToTateSheaf (integersModPowCoeff.{u} ℓ E n) g) := by
+  have hL := purityFiniteTateLineReadingIso_pullback ℓ E n g f
+  simp only [Functor.map_comp, Category.assoc, eqToHom_refl, Category.id_comp]
+  erw [hL]
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp]
+  rfl
+/-- `purityFiniteTatePowerReadingIso_pullback` for `purityFiniteTatePowerPullbackIso'`. -/
+lemma purityFiniteTatePowerReadingIso_pullback' (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) (d : ℕ) :
+    (finiteCoefficientModEquivalence X' (PadicAlgCl.integersModPow ℓ E n)).functor.map
+        (purityFiniteTatePowerPullbackIso' ℓ E n g f d).hom ≫
+      (purityFiniteTatePowerReadingIso ℓ E n (g ≫ f) d).hom =
+    (purityFiniteUpperStarIso ℓ E n g).hom.app (purityFiniteTatePower ℓ E n X d) ≫
+      (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+        (purityFiniteTatePowerReadingIso ℓ E n f d).hom ≫
+      (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        g).hom.app _ ≫
+      ν^*(X')[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)].map
+        (Etale.upperStarTateSheafPowMap (integersModPowCoeff.{u} ℓ E n) g d) := by
+  induction d with
+  | zero =>
+    have h₁ := purityFiniteUpperStarIso_hom_app_unit ℓ E n g
+    have h₂ := comparisonUpperStarUpperStarIso_hom_app_unit_comp_η
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g
+    simp only [purityFiniteTatePowerPullbackIso', purityFiniteTatePowerReadingIso,
+      Etale.upperStarTateSheafPowMap, Iso.trans_hom, Iso.symm_hom, Functor.map_comp,
+      Category.assoc] at h₁ ⊢
+    have h₃ : (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        g).hom.app (𝟙_ _) ≫ ν^*(X')[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)].map
+          (η (Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g)) =
+        (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+          (η ν^*(X)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]) ≫
+        η (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g) ≫
+        Functor.LaxMonoidal.ε ν^*(X')[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)] := by
+      simpa only [Category.assoc, Functor.Monoidal.η_ε, Category.comp_id] using
+        h₂ =≫ Functor.LaxMonoidal.ε ν^*(X')[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]
+    erw [h₃]
+    have hε : (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+        (Functor.LaxMonoidal.ε ν^*(X)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]) ≫
+        (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+          (η ν^*(X)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]) = 𝟙 _ := by
+      rw [← Functor.map_comp, Functor.Monoidal.ε_η, CategoryTheory.Functor.map_id]
+    simp only [Functor.Monoidal.εIso_hom, Functor.Monoidal.εIso_inv] at h₁ ⊢
+    dsimp only [purityFiniteTatePower]
+    rw [reassoc_of% hε, reassoc_of% h₁]
+  | succ d ih =>
+    have hT := purityFiniteUpperStarIso_hom_app_tensor ℓ E n g (purityFiniteTatePower ℓ E n X d)
+      (purityFiniteTateLine ℓ E n X)
+    have hL := purityFiniteTateLinePullback_reading ℓ E n g f
+    have hC := comparisonUpperStarUpperStarIso_hom_app_tensor_comp_δ
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g
+      (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X d)
+      (Etale.tateSheaf (integersModPowCoeff.{u} ℓ E n) X)
+    simp only [purityFiniteTatePowerPullbackIso', purityFiniteTatePowerReadingIso,
+      Etale.upperStarTateSheafPowMap, Iso.trans_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
+      Functor.Monoidal.μIso_hom, tensorIso_hom, Iso.app_hom, Functor.mapIso_hom, eqToIso.hom,
+      Functor.map_comp, Category.assoc,
+      finiteCoefficientModEquivalenceTensorIso_hom_naturality_assoc]
+    simp only [Functor.map_comp, Category.assoc] at hL
+    have hC' := hC =≫ μ ν^*(X')[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)] _ _
+    simp only [Category.assoc, Functor.Monoidal.δ_μ, Category.comp_id] at hC'
+    rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+    simp only [Category.assoc]
+    rw [ih, hL, ← MonoidalCategory.tensorHom_comp_tensorHom]
+    simp only [Category.assoc]
+    rw [reassoc_of% hT]
+    dsimp only [Etale.tateSheafPow, purityFiniteTatePower]
+    have hμδ : ∀ A B, (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+        (μ ν^*(X)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)] A B) ≫
+        (ProEtale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g).map
+          (δ ν^*(X)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)] A B) = 𝟙 _ := fun A B ↦ by
+      rw [← Functor.map_comp, Functor.Monoidal.μ_δ, CategoryTheory.Functor.map_id]
+    rw [reassoc_of% hC', reassoc_of% (hμδ _ _),
+      ← Functor.OplaxMonoidal.δ_natural_assoc,
+      ← Functor.LaxMonoidal.μ_natural, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
+      MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+    simp only [Category.assoc]
 
 end AlgebraicGeometry.ProEtale
