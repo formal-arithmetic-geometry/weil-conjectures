@@ -213,11 +213,14 @@ def Family.IsCanonical (Y : Scheme.{u}) [IsNoetherian Y] (family : Family l Y) :
     let := aY
     let := aP
     let := aW
+    -- The `HasExt` instances are passed as `aW.ext`: instance synthesis would produce the
+    -- eta-expanded `fun X Y a b ↦ aW.ext X Y a b`, which is very slow to check in the kernel.
     ∃ D : DiagonalDerivedReduction l (diagonalScalarExtension l (diagonalSurface Y)),
-      DiagonalCompletionSpec l (diagonalSurface Y) D ∧ DiagonalCycleSystemSpec l Y hY D ∧
-      ∃ δ : diagonalCompletedDomain l Y ⟶ diagonalCompletedCodomain l Y,
-        DiagonalTrace.IsDiagonalLimit l Y hY D δ ∧ Nonempty (Reference l Y δ family) ∧
-          FiniteReductions l Y family
+      DiagonalCompletionSpec l (diagonalSurface Y) D ∧
+        @DiagonalCycleSystemSpec l _ Y hY _ _ aW.ext D ∧
+        ∃ δ : diagonalCompletedDomain l Y ⟶ diagonalCompletedCodomain l Y,
+          @DiagonalTrace.IsDiagonalLimit l _ Y hY _ _ _ _ _ _ aW.ext D δ ∧
+            Nonempty (Reference l Y δ family) ∧ FiniteReductions l Y family
 
 /-- Let `k` be a field of characteristic `p ≠ ℓ` and `Y` a separated `k`-scheme of finite type.
 There is a canonical family of diagonal classes `δ_Λ : Δ_* Λ ⟶ Λ(1)[2]` on
