@@ -12,6 +12,7 @@ import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Finite.FiniteBoundaryFor
 import all WeilConjectures.AlgebraicGeometry.SpTowerClasses.Line.TowerLinePullbackLowerTensor
 import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
 import WeilConjectures.CategoryTheory.DerivedCategory.Shift.ExactFunctor
+import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoCommShift
 
 /-! # Root cone in the horizontal completed Chern square -/
 
@@ -721,25 +722,6 @@ private theorem shift_endpoint
   simp only [Functor.map_comp, Category.assoc]
   rw [F'.commShiftIso_hom_naturality_assoc cu j]
 
-private theorem exactSquare_commShift
-    {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
-    [Abelian A] [Abelian B] [Abelian C] [Abelian D]
-    [HasDerivedCategory A] [HasDerivedCategory B]
-    [HasDerivedCategory C] [HasDerivedCategory D]
-    (U : A ⥤ B) (P : B ⥤ D) (H : A ⥤ C) (V : C ⥤ D)
-    [U.Additive] [P.Additive] [H.Additive] [V.Additive]
-    [CategoryTheory.Limits.PreservesFiniteLimits U]
-    [CategoryTheory.Limits.PreservesFiniteColimits U]
-    [CategoryTheory.Limits.PreservesFiniteLimits P]
-    [CategoryTheory.Limits.PreservesFiniteColimits P]
-    [CategoryTheory.Limits.PreservesFiniteLimits H]
-    [CategoryTheory.Limits.PreservesFiniteColimits H]
-    [CategoryTheory.Limits.PreservesFiniteLimits V]
-    [CategoryTheory.Limits.PreservesFiniteColimits V]
-    (s : U ⋙ P ≅ H ⋙ V) :
-    NatTrans.CommShift (Functor.mapDerivedCategorySquareIso s).hom ℤ := by
-  dsimp only [Functor.mapDerivedCategorySquareIso, Iso.trans_hom, Iso.symm_hom]
-  infer_instance
 private theorem comparison_commShift
     {A A' B C D E : Type*}
     [Category A] [Category A'] [Category B] [Category C] [Category D] [Category E]
@@ -816,8 +798,8 @@ theorem diagonalLocalChern_root_pullback (l : ℕ) [Fact l.Prime]
   let : NatTrans.CommShift d.limitMate ℤ := d.mateShifts
   let : NatTrans.CommShift
       (Functor.mapDerivedCategorySquareIso d.varyingOrdinary).hom ℤ :=
-    exactSquare_commShift p.restrictionX.F _ d.geometry.pull p'.restrictionX.F
-      d.varyingOrdinary
+    Functor.commShift_mapDerivedCategorySquareIso_hom p.restrictionX.F _ d.geometry.pull
+      p'.restrictionX.F d.varyingOrdinary
   let : NatTrans.CommShift M ℤ := by
     dsimp only [M, LocalChernPullbackData.comparison]
     exact comparison_commShift p.restrictionX.F.mapDerivedCategory p.LX.R

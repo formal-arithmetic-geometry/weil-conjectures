@@ -63,18 +63,6 @@ private lemma μ_Q_eq_μ_Qh (P T : CochainComplex C ℤ) : LaxMonoidal.μ Q P T 
   rw [this, LaxMonoidal.comp_μ]
   erw [Functor.map_id, Category.comp_id, Category.comp_id, id_tensorHom_id, Category.id_comp]
 
-omit [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalClosed C] [BraidedCategory C]
-  [HasFunctorialFlatResolution C] [MonoidalCategory D] [MonoidalPreadditive D]
-  [MonoidalClosed D] [BraidedCategory D] [HasFunctorialFlatResolution D]
-  [F.PreservesFlat] [F.IsLeftAdjoint] [F.Monoidal] in
-/-- On complexes, the factorization isomorphism of `D(F)` through the homotopy category is
-the one through cochain complexes. -/
-private lemma mapDerivedCategoryFactorsh_hom_app_quotient_obj (P : CochainComplex C ℤ) :
-    F.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient C (.up ℤ)).obj P) =
-      F.mapDerivedCategoryFactors.hom.app P := by
-  rw [mapDerivedCategoryFactorsh_hom_app]
-  erw [Functor.map_id, Category.id_comp, Category.id_comp, Functor.map_id, Category.comp_id]
-
 /-- On objects `Q P`, `Q T`, the tensor comparison of `D(F)` is induced by the inverse
 tensorator `F(P ⊗ T) ≅ F P ⊗ F T` of complexes:
 ```
@@ -93,9 +81,9 @@ lemma mapDerivedCategoryTensorComparison_app_app_Q_comp (P T : CochainComplex C 
           Q.map (F.mapCochainComplexμIso P T).inv := by
   have h := F.mapDerivedCategoryTensorComparison_app_app_comp
     ((HomotopyCategory.quotient _ _).obj P) ((HomotopyCategory.quotient _ _).obj T)
-  rw [mapDerivedCategoryFactorsh_hom_app_quotient_obj,
-    mapDerivedCategoryFactorsh_hom_app_quotient_obj] at h
-  erw [mapDerivedCategoryFactorsh_hom_app_quotient_obj] at h
+  rw [eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj P),
+    eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj T)] at h
+  erw [eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj (P ⊗ T))] at h
   rw [μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
   exact h
 
