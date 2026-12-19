@@ -19,6 +19,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.TStructur
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Plus
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.TStructure.SpectralObject
 public import WeilConjectures.Mathlib.CategoryTheory.Shift.Adjunction
+import all Mathlib.Algebra.Homology.Localization
 
 /-!
 # Functoriality of `mapDerivedCategory`
@@ -108,6 +109,20 @@ variable {C D E : Type*} [Category C] [Category D] [Category E]
 
 @[inherit_doc mapDerivedCategory]
 scoped notation "D(" F ")" => mapDerivedCategory F
+
+/-- On the image of a cochain complex, the factorization isomorphism of `F.mapDerivedCategory`
+through the homotopy category is the one through cochain complexes.
+
+The types of the two morphisms agree only after unfolding `DerivedCategory.Qh`, which is not
+exposed, so the statement is a heterogeneous equality. Where `DerivedCategory.Qh` can be unfolded
+(after `import all Mathlib.Algebra.Homology.Localization`), use it as `eq_of_heq`. -/
+lemma mapDerivedCategoryFactorsh_hom_app_quotient_obj (F : C ⥤ D) [F.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] (K : CochainComplex C ℤ) :
+    F.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient C (.up ℤ)).obj K) ≍
+      F.mapDerivedCategoryFactors.hom.app K := by
+  apply heq_of_eq
+  rw [mapDerivedCategoryFactorsh_hom_app]
+  erw [Functor.map_id, Category.id_comp, Category.id_comp, Functor.map_id, Category.comp_id]
 
 /-- An isomorphism `F ≅ G` of exact functors between abelian categories induces an
 isomorphism `F.mapDerivedCategory ≅ G.mapDerivedCategory` of the functors induced on
