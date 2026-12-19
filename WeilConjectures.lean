@@ -25710,6 +25710,7 @@ public import WeilConjectures.SmoothPurity.Sf.SfCommonStageDirectImage
 public import WeilConjectures.SmoothPurity.Sf.SfCommonStageWeilCohomology
 public import WeilConjectures.SmoothPurity.Sf.SfCompactSupportTowerPresentation
 public import WeilConjectures.SmoothPurity.Sf.SfCompleteDirectImageReduction
+public import WeilConjectures.SmoothPurity.Sf.SfCondensedComparison
 public import WeilConjectures.SmoothPurity.Sf.SfConstructibleHeart
 public import WeilConjectures.SmoothPurity.Sf.SfDerivedComplete
 public import WeilConjectures.SmoothPurity.Sf.SfDerivedCompleteLegacyComparison
