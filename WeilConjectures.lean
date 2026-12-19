@@ -14620,6 +14620,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMate
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMateArrow
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMateReflect
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMateUnitor
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMonoidal
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapReflect
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapShift
