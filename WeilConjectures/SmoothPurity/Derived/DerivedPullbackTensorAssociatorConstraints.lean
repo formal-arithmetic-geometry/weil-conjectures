@@ -660,16 +660,17 @@ private theorem ca_hAS (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFie
         (caT l Ω W j).map (Prod.mkHom ((cac l Ω W h).hom.app (X, Y)) (𝟙 _)) ≫
         (caα l Ω W j (((stageSystem l Ω W).T h).obj X) (((stageSystem l Ω W).T h).obj Y)
           (((stageSystem l Ω W).T h).obj Z)).hom :=
-  fun {i j} h X Y Z ↦ scalarAssoc_square_of_eq (caT l Ω W i) (caT l Ω W j)
-    ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
-    (rationalTensorScalarComparison l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
-      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
-    (cac l Ω W h) rfl (caα l Ω W i) (caα l Ω W j)
-    (fun X Y Z ↦ rationalScalarAssociatorSquare l
+  fun {i j} h X Y Z ↦
+    have hsq := rationalScalarAssociatorSquare l
       (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
       (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
-      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W X Y Z) X Y Z
+      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W
+    scalarAssoc_square_of_eq (caT l Ω W i) (caT l Ω W j)
+      ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
+      (rationalTensorScalarComparison l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
+        (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
+        (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
+      (cac l Ω W h) rfl (caα l Ω W i) (caα l Ω W j) hsq X Y Z
 
 -- assembling the common-stage associator unfolds long composites of stage comparisons
 set_option backward.isDefEq.respectTransparency false in
