@@ -70,10 +70,9 @@ lemma modulesPseudofunctor_pullHom_eq_pullbackCompOfEq {X₁ X₂ Y Y' : Scheme.
     pullHom (F := modulesPseudofunctor) φ g gf₁ gf₂ hgf₁ hgf₂ =
       (pullbackCompOfEq g f₁ gf₁ hgf₁ M₁).inv ≫ (pullback g).map φ ≫
         (pullbackCompOfEq g f₂ gf₂ hgf₂ M₂).hom := by
-  dsimp only [pullHom]
-  rw [modulesPseudofunctor_mapComp'_hom_app_eq f₁ g gf₁ hgf₁,
-    modulesPseudofunctor_mapComp'_inv_app_eq f₂ g gf₂ hgf₂]
-  rfl
+  subst hgf₁ hgf₂
+  rw [modulesPseudofunctor_pullHom_eq]
+  simp [pullbackCompOfEq, pullbackCongr]
 
 /-- `pullHom` for `modulesPseudofunctor` on global sections in the image of the unit. -/
 lemma modulesPseudofunctor_pullHom_app_pullbackΓ {X₁ X₂ Y Y' : Scheme.{u}}
@@ -107,8 +106,9 @@ lemma descentData_hom_app_pullbackΓ {ι : Type*} {S : Scheme.{u}} {X : ι → S
         (pullbackΓ g _ (Hom.app (D.hom q f₁ f₂ hf₁ hf₂ :
           (pullback f₁).obj (D.obj i₁) ⟶ (pullback f₂).obj (D.obj i₂)) ⊤
             (pullbackΓ f₁ _ m))) := by
-  rw [← D.pullHom_hom g q q' hq f₁ f₂ hf₁ hf₂ gf₁ gf₂ hgf₁ hgf₂]
-  exact modulesPseudofunctor_pullHom_app_pullbackΓ _ g gf₁ gf₂ hgf₁ hgf₂ m
+  subst hq hgf₁ hgf₂
+  rw [← D.pullHom_hom g q _ rfl f₁ f₂ hf₁ hf₂ _ _ rfl rfl]
+  exact modulesPseudofunctor_pullHom_app_pullbackΓ _ g _ _ rfl rfl m
 
 /-- A morphism of quasi-coherent modules on an affine scheme which is bijective on global
 sections is an isomorphism. -/
