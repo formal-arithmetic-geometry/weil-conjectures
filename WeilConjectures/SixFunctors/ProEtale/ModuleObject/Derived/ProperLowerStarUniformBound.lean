@@ -101,12 +101,11 @@ lemma isLE_rightDerivedLowerStar_singleFunctor_finiteIntermediateField
   have : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType (p ≫ aY)
   obtain ⟨K₀, ⟨e⟩⟩ := exists_boundedConstructibleExtendScalars_obj_iso Z ℓ E
     ⟨_, boundedConstructible_singleFunctor_obj _ Z 0 N hN⟩
-  have (X : Scheme.{u}) : PreservesFiniteLimits (Mod.extendScalars
-      (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E) X)) :=
-    preservesFiniteLimits_extendScalars_padicIntegersToPadicSubfield ℓ E X
-  exact isLE_rightDerivedLowerStar_singleFunctor_of_extendScalars
-    (padicIntegersRingObjToContinuousMapRingObj ℓ E) p _
-    (fun K n _ ↦ isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E p K n)
+  -- instantiating the coefficient change first synthesizes its instances, so that the (Push)
+  -- hypothesis is checked against a closed type
+  have h := isLE_rightDerivedLowerStar_singleFunctor_of_extendScalars
+    (padicIntegersRingObjToContinuousMapRingObj ℓ E) p (2 * d : ℤ)
+  exact h (fun K n _ ↦ isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E p K n)
     (fun N₀ hN₀ ↦ by
       have := isLE_rightDerivedLowerStar_singleFunctor_padicIntegers_of_isProper ℓ E p d hd
         (residueFieldFiniteness_of_isNoetherian ℓ p aY E) N₀ hN₀
@@ -140,11 +139,11 @@ lemma isLE_rightDerivedLowerStar_singleFunctor_padicAlgClRingObj
   have : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType (p ≫ aY)
   obtain ⟨E, K_E, ⟨e⟩⟩ := constructibleCocone_essSurjObj Z ℓ
     ⟨_, boundedConstructible_singleFunctor_obj _ Z 0 N hN⟩
-  have (X : Scheme.{u}) : PreservesFiniteLimits (Mod.extendScalars
-      (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)) :=
-    preservesFiniteLimits_extendScalars_padicSubfieldRingObjToPadicAlgCl ℓ X E
-  exact isLE_rightDerivedLowerStar_singleFunctor_of_extendScalars
-    (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) p _
+  -- instantiating the coefficient change first synthesizes its instances, so that the (Push)
+  -- hypothesis is checked against a closed type
+  have h := isLE_rightDerivedLowerStar_singleFunctor_of_extendScalars
+    (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) p (2 * d : ℤ)
+  exact h
     (fun K n _ ↦ isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p K n)
     (isLE_rightDerivedLowerStar_singleFunctor_finiteIntermediateField ℓ aY p d hd E)
     K_E.obj K_E.property ((boundedConstructible _).ι.mapIso e)
