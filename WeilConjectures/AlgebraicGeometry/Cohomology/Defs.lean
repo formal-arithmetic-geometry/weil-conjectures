@@ -74,6 +74,19 @@ namespace AlgebraicGeometry.Scheme
 
 variable {X : Scheme.{u}}
 
+/-- Sheafification of abelian presheaves on the Zariski site of a scheme, as a named instance.
+Terms mentioning `Sheaf.H` on `X` then share this constant instead of each carrying its own
+copy of the instance term, which the kernel would otherwise have to compare. -/
+instance instHasSheafifyAddCommGrpCat :
+    HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- `Ext`-groups of abelian sheaves on the Zariski site of a scheme, as a named instance; see
+`AlgebraicGeometry.Scheme.instHasSheafifyAddCommGrpCat`. -/
+instance instHasExtSheafAddCommGrpCat :
+    HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :=
+  inferInstance
+
 namespace Modules
 
 /-- The `n`-th sheaf cohomology of a sheaf of modules on a scheme, as the `Ext`-group from
