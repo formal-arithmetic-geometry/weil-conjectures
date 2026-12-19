@@ -79,6 +79,24 @@ theorem exists_natTrans_comp_app_eq_of_isIso_unit {S₁ S₂ : T ⥤ T'} (κ : S
   rw [hκ₀, ← nb, reassoc_of% nκ', na']
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc, reassoc_of% hs, Iso.hom_inv_id_app_assoc]
 
+/-- The natural transformation `κ₀` of `exists_natTrans_comp_app_eq_of_isIso_unit` is unique: if
+`ev` has a left adjoint with invertible unit, then `κ₀` is determined by its components at the
+objects `ev N`. -/
+theorem natTrans_ext_of_isIso_unit {S₁ S₂ : T ⥤ T'} (κ : S₁ ⟶ S₂)
+    {ev : T ⥤ C} {ev' : T' ⥤ C'} {s₁ s₂ : C ⥤ C'} (a : S₁ ⋙ ev' ≅ ev ⋙ s₁)
+    (b : S₂ ⋙ ev' ≅ ev ⋙ s₂) {L : C ⥤ T} (adj : L ⊣ ev) [IsIso adj.unit] {κ₀ κ₀' : s₁ ⟶ s₂}
+    (h : ∀ N : T, ev'.map (κ.app N) ≫ b.hom.app N = a.hom.app N ≫ κ₀.app (ev.obj N))
+    (h' : ∀ N : T, ev'.map (κ.app N) ≫ b.hom.app N = a.hom.app N ≫ κ₀'.app (ev.obj N)) :
+    κ₀ = κ₀' := by
+  ext M
+  have e : ∀ N : T, κ₀.app (ev.obj N) = κ₀'.app (ev.obj N) := fun N ↦ by
+    rw [← cancel_epi (a.hom.app N), ← h, ← h']
+  have hM := κ₀.naturality (adj.unit.app M)
+  have hM' := κ₀'.naturality (adj.unit.app M)
+  dsimp only [Functor.id_obj, Functor.comp_obj] at hM hM'
+  rw [e, hM'] at hM
+  exact ((cancel_mono (s₂.map (adj.unit.app M))).1 hM).symm
+
 end Adjunction
 
 namespace ObjectProperty
@@ -148,5 +166,70 @@ theorem exists_iso_unit_eq_of_bijective {Fd : DP ⥤ DS} {Gd : DS ⥤ DP}
   rw [← reassoc_of% h₁, hr' ⟨K, hK⟩, Category.comp_id]
 
 end ObjectProperty
+
+namespace Adjunction
+
+variable {A₁ : Type u₁} [Category.{v₁} A₁] {A₂ : Type u₂} [Category.{v₂} A₂]
+  {B₁ : Type u₃} [Category.{v₃} B₁] {B₂ : Type u₄} [Category.{v₄} B₂]
+
+/-- Universal arrows along comparison functors. Let `F ⊣ G` be an adjunction, let
+`C₁ : A₁ ⥤ B₁` and `C₂ : A₂ ⥤ B₂` be functors and `G' : B₂ ⥤ B₁` a functor with
+`ψ : C₂ ⋙ G' ≅ G ⋙ C₁`. Let `Q` and `Q'` be classes of objects of `A₂` and `B₂` such that every
+object of `Q'` is isomorphic to `C₂ N` for some `N` in `Q`, and such that `C₁` is bijective on
+maps `M ⟶ G N` and `C₂` on maps `F M ⟶ N` for `N` in `Q`. Then for isomorphisms `ω : K ≅ C₁ M`
+and `χ : C₂ (F M) ≅ X`, a map `u₁ ≫ u₂ : K ⟶ G' X` equal to `ω ≫ C₁ η_M ≫ ψ⁻¹ ≫ G' χ`, with
+`η_M` the unit written as the transpose of `𝟙 (F M)`, is a universal arrow from `K` to `G'` at
+every object of `Q'`. -/
+theorem bijective_comp_map_of_comparison {F : A₁ ⥤ A₂} {G : A₂ ⥤ A₁} (adj : F ⊣ G)
+    {C₁ : A₁ ⥤ B₁} {C₂ : A₂ ⥤ B₂} {G' : B₂ ⥤ B₁} (ψ : C₂ ⋙ G' ≅ G ⋙ C₁)
+    {Q : ObjectProperty A₂} {Q' : ObjectProperty B₂} {M : A₁} {K : B₁} {X : B₂}
+    (ω : K ≅ C₁.obj M) (χ : C₂.obj (F.obj M) ≅ X)
+    (h₁ : ∀ N, Q N → Function.Bijective (C₁.map : (M ⟶ G.obj N) → _))
+    (h₂ : ∀ N, Q N → Function.Bijective (C₂.map : (F.obj M ⟶ N) → _))
+    (hQ : ∀ N', Q' N' → ∃ N, Q N ∧ Nonempty (C₂.obj N ≅ N')) {Y : B₁} {u₁ : K ⟶ Y}
+    {u₂ : Y ⟶ G'.obj X}
+    (hu : u₁ ≫ u₂ = ω.hom ≫ C₁.map (adj.homEquiv M _ (𝟙 (F.obj M))) ≫ ψ.inv.app (F.obj M) ≫
+      G'.map χ.hom)
+    (N' : B₂) (hN' : Q' N') :
+    Function.Bijective fun β : X ⟶ N' ↦ u₁ ≫ u₂ ≫ G'.map β := by
+  have e₀ : (fun β : X ⟶ N' ↦ u₁ ≫ u₂ ≫ G'.map β) = fun β ↦ (u₁ ≫ u₂) ≫ G'.map β := by
+    funext β
+    rw [Category.assoc]
+  rw [e₀]
+  generalize u₁ ≫ u₂ = u at hu ⊢
+  rw [homEquiv_id] at hu
+  obtain ⟨N, hN, ⟨e⟩⟩ := hQ N' hN'
+  let R : (F.obj M ⟶ N) → (X ⟶ N') := fun x ↦ χ.inv ≫ C₂.map x ≫ e.hom
+  have hR : Function.Bijective R := by
+    let r : (C₂.obj (F.obj M) ⟶ C₂.obj N) ≃ (X ⟶ N') :=
+      { toFun z := χ.inv ≫ z ≫ e.hom
+        invFun w := χ.hom ≫ w ≫ e.inv
+        left_inv z := by simp
+        right_inv w := by simp }
+    exact r.bijective.comp (h₂ N hN)
+  let s : (K ⟶ G'.obj (C₂.obj N)) ≃ (K ⟶ G'.obj N') :=
+    { toFun z := z ≫ G'.map e.hom
+      invFun w := w ≫ G'.map e.inv
+      left_inv z := by simp [← G'.map_comp]
+      right_inv w := by simp [← G'.map_comp] }
+  let t : (C₁.obj M ⟶ C₁.obj (G.obj N)) ≃ (K ⟶ G'.obj (C₂.obj N)) :=
+    { toFun z := ω.hom ≫ z ≫ ψ.inv.app N
+      invFun w := ω.inv ≫ w ≫ ψ.hom.app N
+      left_inv z := by simp
+      right_inv w := by simp }
+  have hP : Function.Bijective ((fun β : X ⟶ N' ↦ u ≫ G'.map β) ∘ R) := by
+    have key : (fun β : X ⟶ N' ↦ u ≫ G'.map β) ∘ R =
+        s ∘ t ∘ C₁.map ∘ adj.homEquiv M N := by
+      funext x
+      have hn := ψ.inv.naturality x
+      dsimp at hn
+      simp only [Function.comp_apply, R, s, t, Equiv.coe_fn_mk, hu, homEquiv_unit,
+        Functor.map_comp, Category.assoc]
+      rw [reassoc_of% hn, ← G'.map_comp_assoc, Iso.hom_inv_id, G'.map_id, Category.id_comp]
+    rw [key]
+    exact s.bijective.comp (t.bijective.comp ((h₁ N hN).comp (adj.homEquiv M N).bijective))
+  exact (Function.Bijective.of_comp_iff _ hR).1 hP
+
+end Adjunction
 
 end CategoryTheory
