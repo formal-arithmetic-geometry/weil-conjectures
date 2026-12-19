@@ -16,6 +16,10 @@ public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerTraceModel
   variables: instance search through `DiagonalTraceLocalizations.ext` at `diagonalSurface Y`
   would produce an auxiliary proof that the kernel only matches against `HasExt` by
   unfolding derived categories, in every declaration generated for the structure.
+- The fields `c` and `finite_normalization` pass `diagonalSurfaceSystemsHasExt l Y` explicitly.
+  Instance search goes under the binders of the reducible `HasExt` and returns its eta-expansion,
+  whose type the kernel matches against `HasExt (ℕᵒᵖ ⥤ DiagonalMod l (diagonalSurface Y))` only
+  by unfolding single complexes, again in every declaration generated for the structure.
 -/
 
 @[expose] public noncomputable section
@@ -52,12 +56,14 @@ structure ClassLimitPresentation (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
   b : D.T.obj (((DerivedCategory.singleFunctor _ 0).obj
     (diagonalComparisonUnits Y))⟦(1 : ℤ)⟧) ≅
     ((DerivedCategory.singleFunctor _ 0).obj H)⟦(2 : ℤ)⟧
-  c : Ext (D.ordinary.E.obj (diagonalIntegralSource Y)) H 2
+  c : @Ext (ℕᵒᵖ ⥤ DiagonalMod l (diagonalSurface Y)) _ _ (diagonalSurfaceSystemsHasExt l Y)
+    (D.ordinary.E.obj (diagonalIntegralSource Y)) H 2
   a_normalization : a.hom = diagonalDerivedSingleCounit l
     (diagonalScalarExtension l (diagonalSurface Y)) D (diagonalIntegralSource Y)
   boundary_normalization : c.hom =
     a.inv ≫ D.T.map (diagonalIntegralBoundary Y).hom ≫ b.hom
-  finite_normalization : FiniteCartierNormalization l Y hY D.ordinary H roots c
+  finite_normalization : @FiniteCartierNormalization l _ Y hY (diagonalSurfaceSystemsHasExt l Y)
+    D.ordinary H roots c
   L : DiagonalRlim (DiagonalMod l (diagonalSurface Y))
   s₀ : (diagonalCompletedRestriction l (diagonalSurface Y)).obj
       (diagonalCompletedSource l Y) ≅
