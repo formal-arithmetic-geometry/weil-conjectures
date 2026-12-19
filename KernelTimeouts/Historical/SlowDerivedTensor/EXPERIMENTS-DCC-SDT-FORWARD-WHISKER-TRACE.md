@@ -1,0 +1,16 @@
+# DCC and SDT forward whisker trace
+
+The trace starts at the selected `CategoryStruct.comp` boundary in each map field. Complete, separately marked `factor.right = (F.map f₁).app X₂` and `factor.left = (F.obj Y₁).map f₂` operands are archived on both comparison sides. None has an exact named `whiskerRight` or `whiskerLeft` application at that boundary. Later named applications in selected descendants are distinguished from the boundary factors and from sibling branches. `Functor.whiskeringRight` is a different declaration.
+
+| Lane and factor | Last named occurrence | Unfolding or next event | Immediate replacement head | Onward route | Class |
+|---|---|---|---|---|---|
+| DCC right | `1766459.2/BEFORE`, `MonoidalCategoryStruct.whiskerRight` at `root` | `1766459.2`, `delta` of that declaration | applied lambda projecting `MonoidalCategoryStruct.2`; no listed map or quotient form | structural `1766459.3 NatTrans.app` → `1766460 NatTrans.proj` → `1766461 Quot.lift`; no replacement origin edge | `expanded-and-disappeared` locally |
+| DCC left | `1766346.28/AFTER`, two `whiskerLeft` applications in the right-route context; no attribution to boundary L | next `.29`, `NatTrans` projection; no left name | no established replacement | no demonstrated left-factor lift route | `unresolved` |
+| M0 right | `224336.6/AFTER`, `MonoidalCategoryStruct.whiskerRight` at `root/body` | next `.7`, `MonoidalCategoryStruct` projection field 2; no origin edge | no established replacement; next expression has lambda head | structural `224449 NatTrans.app` → `224450 NatTrans.proj` → `224451 Quot.lift` | `unresolved` |
+| M0 left | `224336.5/AFTER`, two `whiskerLeft` applications in the right-route context; no attribution to L | next `.6`, `NatTrans` projection; no left name | no established replacement | no demonstrated left-factor lift route | `unresolved` |
+| Tensor right | `224474.8/AFTER`, `MonoidalCategoryStruct.whiskerRight` at `root/body` | next `.9`, `MonoidalCategoryStruct` projection field 2; no origin edge | no established replacement; next expression has lambda head | structural `224590 NatTrans.app` → `224591 NatTrans.proj` → `224592 Quot.lift` | `unresolved` |
+| Tensor left | `224474.7/AFTER`, two `whiskerLeft` applications in the right-route context; no attribution to L | next `.8`, `NatTrans` projection; no left name | no established replacement | no demonstrated left-factor lift route | `unresolved` |
+
+The DCC right transition is the sole captured last-named delta with its complete immediate replacement. Its replacement has a projection head and does not carry a marked origin edge to the selected lift. The M0 and Tensor captures show names in surrounding projection inputs, followed by unnamed expressions, but do not establish a name-to-replacement event. Those are unresolved rather than inferred expansions. No conclusion about the cause of divergence or computation cost follows.
+
+The complete last-named and immediate next expressions, including the DCC replacement, are printed in `../DerivedCompletionCone/EXPERIMENTS-DCC-FORWARD-WHISKER-TRACE.md` and `EXPERIMENTS-SDT-FORWARD-WHISKER-TRACE.md`. Each case's `fwtr/` directory has a complete forward-event ledger, boundary index, and archive checksum manifest. The full raw blocks and complete compact renderings are in the checksummed `fwtr-archive/` captures.
