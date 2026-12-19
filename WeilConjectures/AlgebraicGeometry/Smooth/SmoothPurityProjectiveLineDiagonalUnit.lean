@@ -6,18 +6,11 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineBaseChange
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevelAdjunction
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnitLevels
-public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
-public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginPullbackComparison
-public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginLineTensorComparison
-public import WeilConjectures.AlgebraicGeometry.SpTowerP1.FiniteP1CoefficientExistence
-public import WeilConjectures.AlgebraicGeometry.FiniteP1ArbitraryBaseIntegrals
-public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1CoordinateKernel
-public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1AdjunctionOfIntegrals
-public import WeilConjectures.AlgebraicGeometry.Normalized.NormalizedTateLineComparison
-public import WeilConjectures.EtaleCohomology.TateTwist.Normalized
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly
 
 /-!
 # The diagonal unit of the projective line on towers
@@ -31,8 +24,6 @@ adjunctions, as the kernel unit of a diagonal kernel on towers, whose existence 
 
 ## Main statements
 
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelAdjunctionProjectiveLine`: the level `n`
-  adjunction.
 * `SpTowerCalculus.exists_towerDiagonalKernel_projectiveLine_of_bijective`: a diagonal kernel on
   towers whose level `n` kernel units are universal arrows is the diagonal kernel relative to
   given level adjunctions.
@@ -45,15 +36,8 @@ adjunctions, as the kernel unit of a diagonal kernel on towers, whose existence 
 
 ## Implementation details
 
-The level `n` adjunction is the étale adjunction `Rq_* ⊣ Lq^*(- ⊗ᴸ Λ_N(1))[2]` of
-`AlgebraicGeometry.Etale.finiteP1AdjunctionOfIntegrals` for `Λ = O_E/ℓ^{n+1}` and
-`N = ℓ^{n+1}`, restricted to constructible complexes of finite Tor dimension and transported
-along the comparison from étale to pro-étale constant coefficients, which is an equivalence on
-them (`AlgebraicGeometry.ProEtale.finiteTorComparison`). Under this comparison the étale direct
-image is compact support, the étale pullback is the pro-étale pullback, and the tensor product
-with the finite root-of-unity line `Λ_N(1)` is the tensor product with the level `n` Tate line
-(`AlgebraicGeometry.ProEtale.SpTowerP1.CoefficientCoordinates.line` and
-`AlgebraicGeometry.ProEtale.SpTowerClasses.lineEvaluation`).
+The level `n` adjunctions `levelAdjunctionProjectiveLine` are constructed in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevelAdjunction`.
 
 Any two adjunctions between the same functors differ by an automorphism of the left adjoint
 (`CategoryTheory.Adjunction.ofNatIsoLeft`), so the diagonal unit only has to be the unit of the
@@ -78,17 +62,18 @@ given level adjunction up to an automorphism as soon as its components are unive
 (`CategoryTheory.ObjectProperty.exists_iso_unit_eq_of_bijective`). Base change is invertible on
 level `n` extensions by zero of constructible complexes of finite Tor dimension, because these are
 levels of the constructible towers `L_n K` (`isIso_levelBaseChange_app_levelOpen_projectiveLine`).
-The remaining input is `exists_towerDiagonalKernel_universal_projectiveLine`: a diagonal kernel on
-towers whose level `n` kernel units are universal arrows.
+The remaining input, `exists_towerDiagonalKernel_universal_projectiveLine`, is a diagonal kernel
+on towers whose level `n` kernel units are universal arrows. It follows from a diagonal kernel on
+towers whose levels are given by étale diagonal classes
+(`exists_towerDiagonalKernel_etaleClass_projectiveLine` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly`), by
+`bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale`.
 
 ## TODO
 
-Prove `exists_towerDiagonalKernel_universal_projectiveLine`. The intended kernel is the action of
-the tower diagonal class `Δ_* O_E ⟶ O_E(1)[2]` (`SpTowerClasses.Diagonal`, not yet instantiated)
-followed by the projection formula. Its level `n` kernel unit is then the kernel unit of the finite
-diagonal class, an adjunction unit by
-`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class` transported along
-`AlgebraicGeometry.ProEtale.finiteTorComparison`.
+Prove the second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine`, see
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelAssembly`.
 -/
 
 @[expose] public noncomputable section
@@ -111,104 +96,6 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 section ProjectiveLine
 
 variable (S : Scheme.{u})
-
-/-- Level `n` compact support for the projective line is left adjoint to the level `n` twisted
-pullback on constructible complexes of finite Tor dimension. -/
-def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
-    (b : SpTowerShriek.Base l E) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
-    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (n : ℕ) :
-    projectiveLineLevelSupport l E S k b n ⊣
-      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n := by
-  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
-  let A := SpTowerShriek.R l E n
-  let Λ := ULift.{u + 1, u} A
-  let N := l ^ (n + 1)
-  have hN : 0 < N := pow_pos (Fact.out : l.Prime).pos _
-  have hΛ : (N : Λ) = 0 := SpTowerP1.levelAnnihilates l E n
-  have hSl : IsUnit (l : Γ(S, ⊤)) := by
-    simpa only [map_natCast] using (isUnit_iff_ne_zero.2 (NeZero.ne (l : k))).map
-      ((S ↘ Spec (.of k)).appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom)
-  have hS : IsUnit (N : Γ(S, ⊤)) := by simpa [N] using hSl.pow (n + 1)
-  have hPN : IsUnit (N : Γ(P, ⊤)) := by simpa [N] using hP.pow (n + 1)
-  have : HasInvertibleExponent Λ S := .of_hom (S ↘ Spec (.of k))
-  have : HasInvertibleExponent Λ P := .of_hom (P ↘ S)
-  have hInt := Etale.exists_arbitraryBaseFiniteP1Integrals N hN Λ hΛ
-  let t := hInt.choose
-  let d := hInt.choose_spec.choose
-  let adj :=
-    Etale.finiteP1AdjunctionOfIntegrals Λ N hN hΛ t d hInt.choose_spec.choose_spec.1 S hS _
-      (Etale.finiteP1DiagonalClass_integral Λ N hΛ t d S hS (hInt.choose_spec.choose_spec.2 S hS))
-  let T := Scheme.finiteEtaleTateLine P N Λ hΛ
-  let DP := Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) P
-  let DS := Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) S
-  have hL : DP ((DerivedCategory.singleFunctor _ 0).obj T) := by
-    have : NeZero (ringChar Λ) := ⟨CharP.ringChar_ne_zero_of_finite Λ⟩
-    let : Etale.HasTateTwist Λ := (Etale.hasKummerClass Λ).toHasTateTwist
-    have : Etale.HasTateTwist.IsNormalized Λ :=
-      ⟨⟨Etale.hasKummerClass Λ, rfl, Etale.hasKummerClass_isNormalized Λ⟩⟩
-    obtain ⟨e⟩ := Etale.nonempty_normalizedTateLineComparison Λ N hN hΛ P hPN
-    exact DP.prop_of_iso e (Etale.boundedConstructibleFiniteTor_tateObject Λ P 1)
-  have hF (K) (hK : DP K) :
-      DS ((Etale.lowerStar (ModuleCat.{u + 1} Λ) (P ↘ S)).rightDerivedFunctor.obj K) :=
-    Etale.constructibleFiniteTor_rightDerivedLowerStar_of_isProper (k := k) Λ
-      (P ↘ S ≫ S ↘ Spec (.of k)) (S ↘ Spec (.of k)) (P ↘ S) rfl hK
-  have hG (K) (hK : DS K) : DP ((L(Etale.upperStar (ModuleCat.{u + 1} Λ) (P ↘ S)) ⋙
-      ((Etale.derivedTensor (ModuleCat.{u + 1} Λ) P).flip.obj
-        ((DerivedCategory.singleFunctor _ 0).obj T) ⋙ shiftFunctor _ (2 : ℤ))).obj K) :=
-    Etale.DerivedCategory.boundedConstructibleFiniteTor.shift
-      (Etale.constructibleFiniteTor_tensor Λ P
-        (Etale.constructibleFiniteTor_leftDerivedUpperStar _ (P ↘ S) hK) hL) 2
-  let Fet :=
-    DS.lift (DP.ι ⋙ (Etale.lowerStar (ModuleCat.{u + 1} Λ) (P ↘ S)).rightDerivedFunctor)
-      fun K ↦ hF _ K.property
-  let Get := DP.lift (DS.ι ⋙ L(Etale.upperStar (ModuleCat.{u + 1} Λ) (P ↘ S)) ⋙
-      ((Etale.derivedTensor (ModuleCat.{u + 1} Λ) P).flip.obj
-        ((DerivedCategory.singleFunctor _ 0).obj T) ⋙ shiftFunctor _ (2 : ℤ)))
-    fun K ↦ hG _ K.property
-  let adjCtf : Fet ⊣ Get :=
-    adj.restrictFullyFaithful DP.fullyFaithfulι DS.fullyFaithfulι (Iso.refl _) (Iso.refl _)
-  let JP := finiteTorComparison P A
-  let JS := finiteTorComparison S A
-  let βL : JP ⋙ projectiveLineLevelSupport l E S k b n ≅ Fet ⋙ JS :=
-    ((spFiniteConstructibleTor S A).fullyFaithfulι.whiskeringRight _).preimageIso
-      (finiteTorComparisonDirectImageIso A (P ↘ S))
-  let := (levelTwist_exact l E hP c n).1
-  let := (levelTwist_exact l E hP c n).2.1
-  let := (levelTwist_exact l E hP c n).2.2
-  have := lineModule_evaluation_isFiniteLocallyFreeOfRank_one l E hP c n
-  let eT := finiteCoefficientIntrinsicDerivedComparisonTensorIso P A T
-    (Etale.isLisseRankOneSheaf_finiteEtaleTateLine Λ N hN hΛ P hPN)
-    ((SpTowerShriek.ev l E P n).obj (lineModule l E c))
-    ((SpTowerP1.finiteP1CoefficientCoordinates l E n P hPN).line ≪≫
-      (lineEvaluation l E c n).symm)
-  let Lq := L(Etale.upperStar (ModuleCat.{u + 1} Λ) (P ↘ S))
-  let Tq := (Etale.derivedTensor (ModuleCat.{u + 1} Λ) P).flip.obj
-    ((DerivedCategory.singleFunctor _ 0).obj T)
-  let CP := finiteCoefficientIntrinsicDerivedComparison P A
-  let CS := finiteCoefficientIntrinsicDerivedComparison S A
-  let lD := (levelTwist l E c n).mapDerivedCategory
-  let sh := shiftFunctor (proEtaleDerivedCategory P A) (2 : ℤ)
-  let e₁ : CS ⋙ levelTwistedPullback l E (P ↘ S) hP c n ≅ (Lq ⋙ CP) ⋙ (lD ⋙ sh) :=
-    Functor.isoWhiskerRight
-      (finiteCoefficientIntrinsicDerivedComparisonPullbackIso A (P ↘ S)).symm (lD ⋙ sh)
-  let e₂ : (Lq ⋙ CP) ⋙ (lD ⋙ sh) ≅ Lq ⋙ ((Tq ⋙ CP) ⋙ sh) :=
-    Functor.isoWhiskerLeft Lq (Functor.isoWhiskerRight eT.symm sh)
-  let e₃ : Lq ⋙ ((Tq ⋙ CP) ⋙ sh) ≅ Lq ⋙ (Tq ⋙ (shiftFunctor _ (2 : ℤ) ⋙ CP)) :=
-    Functor.isoWhiskerLeft Lq (Functor.isoWhiskerLeft Tq
-      ((finiteCoefficientIntrinsicComparison P A).mapDerivedCategory.commShiftIso (2 : ℤ)).symm)
-  let βG : JS ⋙ levelTwistedPullbackCtf l E (P ↘ S) hP c n ≅ Get ⋙ JP :=
-    ((spFiniteConstructibleTor P A).fullyFaithfulι.whiskeringRight _).preimageIso
-      (Functor.isoWhiskerLeft DS.ι (e₁ ≪≫ e₂ ≪≫ e₃))
-  let eP := JP.asEquivalence
-  let eS := JS.asEquivalence
-  let adj₁ := (eP.symm.toAdjunction.comp adjCtf).comp eS.toAdjunction
-  let isoL : projectiveLineLevelSupport l E S k b n ≅ eP.inverse ⋙ Fet ⋙ JS :=
-    (eP.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft eP.inverse βL
-  let isoG : levelTwistedPullbackCtf l E (P ↘ S) hP c n ≅ eS.inverse ⋙ Get ⋙ JP :=
-    (eS.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft eS.inverse βG
-  exact (adj₁.ofNatIsoLeft isoL.symm).ofNatIsoRight isoG.symm
 
 section KernelUnit
 
@@ -446,7 +333,12 @@ theorem exists_towerDiagonalKernel_universal_projectiveLine
                   ((levelBaseChange l E _ (projectiveLineCompactification S) n).app
                     ((levelOpen l E (projectiveLineCompactification S) b n).obj K))) ≫
               (levelTwistedPullback l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map β := by
-  sorry
+  obtain ⟨κ, hκ⟩ :=
+    exists_towerDiagonalKernel_forall_etaleClass_projectiveLine l E S k b o q hP c hc t
+  refine ⟨κ, fun n κn hκn K hK N hN ↦ ?_⟩
+  have := isIso_levelBaseChange_app_levelOpen_projectiveLine l E S k b o q n hK
+  exact bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel l E S k b hP c n κn
+    (hκ n κn hκn) K hK N hN
 
 /-- **The diagonal kernel of the projective line on towers.** There is a diagonal kernel
 `κ_N : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `P ×_S P` which at every level `n` is given by a
