@@ -77,15 +77,10 @@ theorem map_kunnethVerdierMap_comp_homSpecialization
     (specializationProd k' x).map (kunnethVerdierMap ℓ K K) ≫ homSpecialization νp K =
       universalKernelSpecialization k' x D K ≫
         kunnethVerdierMap ℓ ((specialization k' x).obj K) ((specialization k' x).obj K) := by
-  have h𝔥 : MonoidalClosed.uncurry (homSpecialization νp K) =
-      (prodSndPullbackExchange (ℓ := ℓ) k' x).app K ▷ _ ≫
-        Functor.LaxMonoidal.μ (specializationProd k' x) _ _ ≫
-        (specializationProd k' x).map ((ihom.ev _).app _) ≫
-        (exceptionalExchange ℓ (prod.fst : X ⨯ X ⟶ X) prod.fst νp).app K := by
-    unfold homSpecialization
-    exact MonoidalClosed.uncurry_curry _
-  exact map_kunnethVerdierMap_comp_eq k' x D K (exceptionalExchange ℓ prod.fst prod.fst νp) hκ
-    (homSpecialization νp K) (by transport_exact h𝔥)
+  have h𝔥 := (congrArg MonoidalClosed.uncurry (homSpecialization.eq_1 νp K)).trans
+    (MonoidalClosed.uncurry_curry _)
+  exact map_kunnethVerdierMap_comp_eq k' x D K (exceptionalExchange ℓ prod.fst prod.fst νp)
+    (by transport_exact hκ) (homSpecialization νp K) (by transport_exact h𝔥)
 
 end
 
