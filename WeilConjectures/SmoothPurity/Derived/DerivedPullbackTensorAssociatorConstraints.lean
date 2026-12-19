@@ -564,41 +564,6 @@ private theorem scalarAssoc_square_of_eq {A B : Type*} [Category* A] [Category* 
   simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod,
     ← prod_id] using h X Y Z
 
-attribute [local semireducible] operationStageTransitionIso in
-private theorem commonScalarAssociator (W : Scheme.{u})
-    [hW : ∀ w : W, Invertible (l : W.residueField w)]
-    {i j : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j)
-    (X Y Z : Stage l Ω W i) :
-    ((stageSystem l Ω W).T h).map (pullbackTensorRationalAssociator l
-        (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W X Y Z).hom ≫
-      (rationalTensorStageComparison l Ω W h).hom.app (X,
-        (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W).obj
-          (Y, Z)) ≫
-      (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W).map
-        (Prod.mkHom (𝟙 _) ((rationalTensorStageComparison l Ω W h).hom.app (Y, Z))) =
-    (rationalTensorStageComparison l Ω W h).hom.app
-        ((rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W).obj
-          (X, Y), Z) ≫
-      (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W).map
-        (Prod.mkHom ((rationalTensorStageComparison l Ω W h).hom.app (X, Y)) (𝟙 _)) ≫
-      (pullbackTensorRationalAssociator l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W
-        (((stageSystem l Ω W).T h).obj X) (((stageSystem l Ω W).T h).obj Y)
-        (((stageSystem l Ω W).T h).obj Z)).hom :=
-  scalarAssoc_square_of_eq
-    (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
-    (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
-    ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
-    (rationalTensorScalarComparison l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
-      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
-    (rationalTensorStageComparison l Ω W h) rfl
-    (pullbackTensorRationalAssociator l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
-    (pullbackTensorRationalAssociator l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
-    (fun X Y Z ↦ rationalScalarAssociatorSquare l
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
-      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W X Y Z) X Y Z
-
 /-- Reassociate the two input corrections through the bifunctor. -/
 private theorem scalarAssoc_tensorStageComparison_endpoint
     {C D : Type*} [Category* C] [Category* D]
@@ -689,6 +654,7 @@ private theorem ca_hα (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFie
           ((caT l Ω W i).map (Prod.mkHom g h))) :=
   fun _ _ _ _ _ _ _ f g h ↦ scalarAssoc_rationalAssociator_natural l _ W f g h
 
+attribute [local semireducible] operationStageTransitionIso in
 private theorem ca_hAS (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)] :
     ∀ {i j : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j)
       (X Y Z : Stage l Ω W i),
@@ -699,7 +665,16 @@ private theorem ca_hAS (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFie
         (caT l Ω W j).map (Prod.mkHom ((cac l Ω W h).hom.app (X, Y)) (𝟙 _)) ≫
         (caα l Ω W j (((stageSystem l Ω W).T h).obj X) (((stageSystem l Ω W).T h).obj Y)
           (((stageSystem l Ω W).T h).obj Z)).hom :=
-  fun h X Y Z ↦ commonScalarAssociator l Ω W h X Y Z
+  fun {i j} h X Y Z ↦ scalarAssoc_square_of_eq (caT l Ω W i) (caT l Ω W j)
+    ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
+    (rationalTensorScalarComparison l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
+      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
+      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
+    (cac l Ω W h) rfl (caα l Ω W i) (caα l Ω W j)
+    (fun X Y Z ↦ rationalScalarAssociatorSquare l
+      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
+      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
+      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W X Y Z) X Y Z
 
 -- assembling the common-stage associator unfolds long composites of stage comparisons
 set_option backward.isDefEq.respectTransparency false in
