@@ -613,12 +613,7 @@ private theorem scalarAssoc_commonStageTensorComparison_endpoint (W : Scheme.{u}
       ((Padic.finiteCoefficientFields_properties l Ω).1 P.stage Q.stage).1 h).app P.obj)
     (((stageSystem l Ω W).assoc
       ((Padic.finiteCoefficientFields_properties l Ω).1 P.stage Q.stage).2 h).app Q.obj)
-  have hh' := congrArg Iso.hom hh
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.prod_hom, Iso.app_hom] at hh'
-  rw [show commonStageTensorComparison l Ω W P Q L h =
-      (operationStageTransitionIso l Ω W _ L h).app (commonStageTensorObject l Ω W P Q).obj ≪≫
-        _ ≪≫ _ from rfl]
-  exact hh'.symm
+  exact congrArg Iso.hom hh.symm
 
 /-- Cached stagewise tensor functors. -/
 private abbrev caT (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)]
