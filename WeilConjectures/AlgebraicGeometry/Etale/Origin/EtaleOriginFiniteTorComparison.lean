@@ -178,6 +178,32 @@ instance isEquivalence_finiteTorComparison (X : Scheme.{u}) (A : Type u) [CommRi
     exact ⟨⟨K, hK⟩, ⟨(spFiniteConstructibleTor X A).isoMk e⟩⟩⟩
   exact { }
 
+/-- The comparison `C` from étale to pro-étale constant coefficients is bijective on maps between
+constructible complexes of finite Tor dimension. -/
+theorem bijective_map_finiteCoefficientIntrinsicDerivedComparison (X : Scheme.{u}) (A : Type u)
+    [CommRing A] [Finite A]
+    {K M : FiniteCoefficientEtaleDerivedCategory X (ULift.{u + 1, u} A)}
+    (hK : Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
+      X K)
+    (hM : Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
+      X M) :
+    Function.Bijective ((finiteCoefficientIntrinsicDerivedComparison X A).map :
+      (K ⟶ M) → _) := by
+  have h := (Functor.FullyFaithful.ofFullyFaithful (finiteTorComparison X A)).map_bijective
+    ⟨K, hK⟩ ⟨M, hM⟩
+  have key : ((finiteCoefficientIntrinsicDerivedComparison X A).map : (K ⟶ M) → _) =
+      (fun g : (finiteTorComparison X A).obj ⟨K, hK⟩ ⟶ (finiteTorComparison X A).obj ⟨M, hM⟩ ↦
+        g.hom) ∘ (finiteTorComparison X A).map ∘
+        (fun f : K ⟶ M ↦ (ObjectProperty.homMk f :
+          (⟨K, hK⟩ : (Etale.DerivedCategory.constructibleFiniteTor
+            (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) X).FullSubcategory) ⟶ ⟨M, hM⟩)) := by
+    funext f
+    rfl
+  rw [key]
+  refine Function.Bijective.comp ?_ (h.comp ?_)
+  · exact ⟨fun g g' hg ↦ InducedCategory.hom_ext hg, fun g ↦ ⟨ObjectProperty.homMk g, rfl⟩⟩
+  · exact ⟨fun f f' hf ↦ congrArg InducedCategory.Hom.hom hf, fun g ↦ ⟨g.hom, rfl⟩⟩
+
 /-- On étale constructible complexes of finite Tor amplitude, the comparison to pro-étale constant
 coefficients intertwines the étale derived direct image along a quasi-compact quasi-separated
 morphism with compact support along its trivial compactification. -/
