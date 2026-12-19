@@ -687,8 +687,11 @@ theorem Etale.isLocallyBijective_derivedHomToHomology
   have : L.IsGE n := (L.isGE_ι_obj_iff n).1 hn
   obtain ⟨L', _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso L n
   let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L'
-  have : M.obj.IsKInjective := inferInstanceAs (CochainComplex.IsKInjective
-    (((InjectiveObject.ι _).mapHomologicalComplex (.up ℤ)).obj L'.obj))
+  -- Synthesize the instance at its own type first: elaborating it against `M.obj.IsKInjective`
+  -- with the category still a metavariable takes minutes.
+  have hL' : CochainComplex.IsKInjective
+    (((InjectiveObject.ι _).mapHomologicalComplex (.up ℤ)).obj L'.obj) := inferInstance
+  have : M.obj.IsKInjective := hL'
   have := Etale.isLocallyInjective_derivedHomToHomology M
   have := Etale.isLocallySurjective_derivedHomToHomology M
   have hw : Functor.whiskerLeft (Etale.freeSheaf Λ X).op
