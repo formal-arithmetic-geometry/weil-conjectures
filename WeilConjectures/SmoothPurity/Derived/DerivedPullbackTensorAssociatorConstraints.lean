@@ -564,41 +564,6 @@ private theorem scalarAssoc_square_of_eq {A B : Type*} [Category* A] [Category* 
   simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod,
     ← prod_id] using h X Y Z
 
-attribute [local semireducible] operationStageTransitionIso in
-private theorem commonScalarAssociator (W : Scheme.{u})
-    [hW : ∀ w : W, Invertible (l : W.residueField w)]
-    {i j : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j)
-    (X Y Z : Stage l Ω W i) :
-    ((stageSystem l Ω W).T h).map (pullbackTensorRationalAssociator l
-        (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W X Y Z).hom ≫
-      (rationalTensorStageComparison l Ω W h).hom.app (X,
-        (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W).obj
-          (Y, Z)) ≫
-      (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W).map
-        (Prod.mkHom (𝟙 _) ((rationalTensorStageComparison l Ω W h).hom.app (Y, Z))) =
-    (rationalTensorStageComparison l Ω W h).hom.app
-        ((rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W).obj
-          (X, Y), Z) ≫
-      (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W).map
-        (Prod.mkHom ((rationalTensorStageComparison l Ω W h).hom.app (X, Y)) (𝟙 _)) ≫
-      (pullbackTensorRationalAssociator l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W
-        (((stageSystem l Ω W).T h).obj X) (((stageSystem l Ω W).T h).obj Y)
-        (((stageSystem l Ω W).T h).obj Z)).hom :=
-  scalarAssoc_square_of_eq
-    (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
-    (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
-    ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
-    (rationalTensorScalarComparison l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
-      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
-    (rationalTensorStageComparison l Ω W h) rfl
-    (pullbackTensorRationalAssociator l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
-    (pullbackTensorRationalAssociator l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
-    (fun X Y Z ↦ rationalScalarAssociatorSquare l
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
-      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
-      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W X Y Z) X Y Z
-
 /-- Reassociate the two input corrections through the bifunctor. -/
 private theorem scalarAssoc_tensorStageComparison_endpoint
     {C D : Type*} [Category* C] [Category* D]
@@ -648,12 +613,7 @@ private theorem scalarAssoc_commonStageTensorComparison_endpoint (W : Scheme.{u}
       ((Padic.finiteCoefficientFields_properties l Ω).1 P.stage Q.stage).1 h).app P.obj)
     (((stageSystem l Ω W).assoc
       ((Padic.finiteCoefficientFields_properties l Ω).1 P.stage Q.stage).2 h).app Q.obj)
-  have hh' := congrArg Iso.hom hh
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.prod_hom, Iso.app_hom] at hh'
-  rw [show commonStageTensorComparison l Ω W P Q L h =
-      (operationStageTransitionIso l Ω W _ L h).app (commonStageTensorObject l Ω W P Q).obj ≪≫
-        _ ≪≫ _ from rfl]
-  exact hh'.symm
+  exact congrArg Iso.hom hh.symm
 
 /-- Cached stagewise tensor functors. -/
 private abbrev caT (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)]
@@ -689,6 +649,7 @@ private theorem ca_hα (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFie
           ((caT l Ω W i).map (Prod.mkHom g h))) :=
   fun _ _ _ _ _ _ _ f g h ↦ scalarAssoc_rationalAssociator_natural l _ W f g h
 
+attribute [local semireducible] operationStageTransitionIso in
 private theorem ca_hAS (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)] :
     ∀ {i j : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j)
       (X Y Z : Stage l Ω W i),
@@ -699,7 +660,17 @@ private theorem ca_hAS (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFie
         (caT l Ω W j).map (Prod.mkHom ((cac l Ω W h).hom.app (X, Y)) (𝟙 _)) ≫
         (caα l Ω W j (((stageSystem l Ω W).T h).obj X) (((stageSystem l Ω W).T h).obj Y)
           (((stageSystem l Ω W).T h).obj Z)).hom :=
-  fun h X Y Z ↦ commonScalarAssociator l Ω W h X Y Z
+  fun {i j} h X Y Z ↦
+    have hsq := rationalScalarAssociatorSquare l
+      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
+      (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
+      (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W
+    scalarAssoc_square_of_eq (caT l Ω W i) (caT l Ω W j)
+      ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
+      (rationalTensorScalarComparison l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
+        (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
+        (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
+      (cac l Ω W h) rfl (caα l Ω W i) (caα l Ω W j) hsq X Y Z
 
 -- assembling the common-stage associator unfolds long composites of stage comparisons
 set_option backward.isDefEq.respectTransparency false in
@@ -730,7 +701,6 @@ private theorem pullbackTensorCommonAssociator_exists_aux (W : Scheme.{u})
                 N).stage P.stage).2.trans hS))).hom ≫
             ((@pullbackTensorCommonRight l _ Ω _ _ _ W hW) M N P L hT).inv)) := by
   classical
-  let S := stageSystem l Ω W
   let MN := commonStageTensorObject l Ω W M N
   let NP := commonStageTensorObject l Ω W N P
   let A := commonStageTensorObject l Ω W MN P
@@ -743,10 +713,10 @@ private theorem pullbackTensorCommonAssociator_exists_aux (W : Scheme.{u})
   have f₃ := ((Padic.finiteCoefficientFields_properties l Ω).1 N.stage P.stage).2
   have f₁ := ((Padic.finiteCoefficientFields_properties l Ω).1 M.stage NP.stage).1
   have e₁ := ((Padic.finiteCoefficientFields_properties l Ω).1 M.stage NP.stage).2
-  obtain ⟨d, hd⟩ := pairCategory_exists_iso_of_tr₂ S (A := A) (B := B)
-    (fun hS hT ↦ stageAssociatorRep S (caT l Ω W) (fun h ↦ cac l Ω W h) (caα l Ω W)
-      h₁ h₂ g₁ g₃ f₂ f₃ f₁ e₁ M.obj N.obj P.obj hS hT)
-    (fun hS hT k ↦ stageAssociatorRep_tr S (caT l Ω W) (fun h ↦ cac l Ω W h)
+  obtain ⟨d, hd⟩ := pairCategory_exists_iso_of_tr₂ (stageSystem l Ω W) (A := A) (B := B)
+    (fun hS hT ↦ stageAssociatorRep (stageSystem l Ω W) (caT l Ω W) (fun h ↦ cac l Ω W h)
+      (caα l Ω W) h₁ h₂ g₁ g₃ f₂ f₃ f₁ e₁ M.obj N.obj P.obj hS hT)
+    (fun hS hT k ↦ stageAssociatorRep_tr (stageSystem l Ω W) (caT l Ω W) (fun h ↦ cac l Ω W h)
       (ca_tower l Ω W) (caα l Ω W) (ca_hα l Ω W) (ca_hAS l Ω W) h₁ h₂ g₁ g₃ f₂ f₃ f₁ e₁
       M.obj N.obj P.obj hS hT k)
   have hTc := scalarAssoc_chosen_spec (commonStageDerivedTensor_existsUnique l Ω W)
@@ -759,7 +729,7 @@ private theorem pullbackTensorCommonAssociator_exists_aux (W : Scheme.{u})
     rw [hTc.1 N P, hTc.1]
   have hL (L : AlgebraicallyClosedCoefficients.Index l Ω) (hS : A.stage ≤ L) :
       (pullbackTensorCommonLeft l Ω W M N P L hS).hom =
-        (stageLeftNested S (caT l Ω W) (fun h ↦ cac l Ω W h) h₁ h₂ g₁ g₃
+        (stageLeftNested (stageSystem l Ω W) (caT l Ω W) (fun h ↦ cac l Ω W h) h₁ h₂ g₁ g₃
           M.obj N.obj P.obj hS).hom := by
     have e₂ := scalarAssoc_commonStageTensorComparison_endpoint l Ω W MN P L hS
     have e₁ := scalarAssoc_commonStageTensorComparison_endpoint l Ω W M N L (g₁.trans hS)
@@ -768,7 +738,7 @@ private theorem pullbackTensorCommonAssociator_exists_aux (W : Scheme.{u})
       (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω L) W).map (Prod.mkHom b (𝟙 _))) e₂ e₁
   have hR (L : AlgebraicallyClosedCoefficients.Index l Ω) (hT : B.stage ≤ L) :
       (pullbackTensorCommonRight l Ω W M N P L hT).hom =
-        (stageRightNested S (caT l Ω W) (fun h ↦ cac l Ω W h) f₂ f₃ f₁ e₁
+        (stageRightNested (stageSystem l Ω W) (caT l Ω W) (fun h ↦ cac l Ω W h) f₂ f₃ f₁ e₁
           M.obj N.obj P.obj hT).hom := by
     have e₂ := scalarAssoc_commonStageTensorComparison_endpoint l Ω W M NP L hT
     have e₁ := scalarAssoc_commonStageTensorComparison_endpoint l Ω W N P L (e₁.trans hT)

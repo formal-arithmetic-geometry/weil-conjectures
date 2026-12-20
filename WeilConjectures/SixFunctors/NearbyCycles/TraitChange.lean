@@ -247,16 +247,8 @@ theorem isIso_map_exchangeRight_app_of_isIso_pullbackExchange_toGenericWithSpeci
   refine isIso_map_app_of_iso _ _ ((leftDerivedUpperStarId Λ N.generic).app K) ?_
   transport_exact h₁
 
-variable {ℓ : ℕ} [Fact ℓ.Prime]
-  {R₁ R₂ : Type u} [CommRing R₁] [IsDomain R₁] [IsDiscreteValuationRing R₁]
-  [IsStrictlyHenselianLocalRing R₁] [CommRing R₂] [IsDomain R₂] [IsDiscreteValuationRing R₂]
-  [IsStrictlyHenselianLocalRing R₂] {ι : R₁ →+* R₂}
-  {Ω₁ Ω₂ : Type u} [Field Ω₁] [IsAlgClosed Ω₁] [Field Ω₂] [IsAlgClosed Ω₂]
-  {a₁ : R₁ →+* Ω₁} {a₂ : R₂ →+* Ω₂} {c : Ω₁ →+* Ω₂}
-  {κ₁ κ₂ : Type u} [Field κ₁] [Field κ₂] [IsSepClosed κ₂]
-  {b₁ : R₁ →+* κ₁} {b₂ : R₂ →+* κ₂}
-  {X X' Y Y' : Scheme.{u}} {M : NearbyCyclesModel X X'} {N : NearbyCyclesModel Y Y'}
-  {f : X ⟶ Y} {f' : X' ⟶ Y'}
+-- The two theorems below take their binders explicitly, not from a `variable` block: the check for
+-- unused section variables would traverse their very large statements once per variable.
 
 -- the special fibre of `N` over `κ₁` (`_hNi`) does not enter the base change morphism; it is
 -- kept, with `κ₁` separably closed, for the uniformity of the statement with
@@ -274,7 +266,16 @@ points algebraic, as needed by Deligne's slicing argument.
 It is deduced from `NearbyCyclesModel.traitChangeInvariance`, with coefficients `𝔽_E` and the
 chart dimension of `N`, after replacing the special fibre of `N` by its fibre over `κ₂`, which
 does not affect the base change morphism. -/
-theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField [IsLocalHom ι]
+theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField {ℓ : ℕ} [Fact ℓ.Prime]
+    {R₁ R₂ : Type u} [CommRing R₁] [IsDomain R₁] [IsDiscreteValuationRing R₁]
+    [IsStrictlyHenselianLocalRing R₁] [CommRing R₂] [IsDomain R₂] [IsDiscreteValuationRing R₂]
+    [IsStrictlyHenselianLocalRing R₂] {ι : R₁ →+* R₂}
+    {Ω₁ Ω₂ : Type u} [Field Ω₁] [IsAlgClosed Ω₁] [Field Ω₂] [IsAlgClosed Ω₂]
+    {a₁ : R₁ →+* Ω₁} {a₂ : R₂ →+* Ω₂} {c : Ω₁ →+* Ω₂}
+    {κ₁ κ₂ : Type u} [Field κ₁] [Field κ₂] [IsSepClosed κ₂]
+    {b₁ : R₁ →+* κ₁} {b₂ : R₂ →+* κ₂}
+    {X X' Y Y' : Scheme.{u}} {M : NearbyCyclesModel X X'} {N : NearbyCyclesModel Y Y'}
+    {f : X ⟶ Y} {f' : X' ⟶ Y'} [IsLocalHom ι]
     (hι : Function.Injective ι) (hun : maximalIdeal R₂ = (maximalIdeal R₁).map ι)
     (ha₁ : Function.Injective a₁) (ha₂ : Function.Injective a₂)
     (halg₁ : letI := a₁.toAlgebra; Algebra.IsAlgebraic R₁ Ω₁)
@@ -355,7 +356,16 @@ an integral model `K₀` of `Lε^* B` reduces the question to `𝒪_E`-coefficie
 (`ProEtale.CondensedRing.isIso_map_baseChangeMap_app_padicAlgCl_of_integral`), and derived
 Nakayama, for the derived complete `K₀`, to `𝔽_E`-coefficients
 (`ProEtale.CondensedRing.isIso_map_baseChangeMap_app_padicIntegers_of_residueField`). -/
-theorem isIso_pullbackExchange_app_of_isPullback_trait [IsLocalHom ι]
+theorem isIso_pullbackExchange_app_of_isPullback_trait {ℓ : ℕ} [Fact ℓ.Prime]
+    {R₁ R₂ : Type u} [CommRing R₁] [IsDomain R₁] [IsDiscreteValuationRing R₁]
+    [IsStrictlyHenselianLocalRing R₁] [CommRing R₂] [IsDomain R₂] [IsDiscreteValuationRing R₂]
+    [IsStrictlyHenselianLocalRing R₂] {ι : R₁ →+* R₂}
+    {Ω₁ Ω₂ : Type u} [Field Ω₁] [IsAlgClosed Ω₁] [Field Ω₂] [IsAlgClosed Ω₂]
+    {a₁ : R₁ →+* Ω₁} {a₂ : R₂ →+* Ω₂} {c : Ω₁ →+* Ω₂}
+    {κ₁ κ₂ : Type u} [Field κ₁] [Field κ₂] [IsSepClosed κ₂]
+    {b₁ : R₁ →+* κ₁} {b₂ : R₂ →+* κ₂}
+    {X X' Y Y' : Scheme.{u}} {M : NearbyCyclesModel X X'} {N : NearbyCyclesModel Y Y'}
+    {f : X ⟶ Y} {f' : X' ⟶ Y'} [IsLocalHom ι]
     (hι : Function.Injective ι) (hun : maximalIdeal R₂ = (maximalIdeal R₁).map ι)
     (ha₁ : Function.Injective a₁) (ha₂ : Function.Injective a₂)
     (halg₁ : letI := a₁.toAlgebra; Algebra.IsAlgebraic R₁ Ω₁)
