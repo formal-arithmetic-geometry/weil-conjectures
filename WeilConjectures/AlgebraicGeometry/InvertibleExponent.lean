@@ -25,6 +25,7 @@ images, nor purity survives. This file records that hypothesis as a class.
 - `AlgebraicGeometry.HasInvertibleExponent.of_hom`: the hypothesis passes to `Y`-schemes.
 - `AlgebraicGeometry.HasInvertibleExponent.of_hom_of_nonempty`: it descends from a nonempty
   scheme over a field to the field.
+- `AlgebraicGeometry.HasInvertibleExponent.ulift`: it passes to `ULift Λ`.
 -/
 
 @[expose] public section
@@ -64,5 +65,11 @@ theorem HasInvertibleExponent.of_hom_of_nonempty {Λ : Type*} [CommRing Λ] {k :
     exact not_isUnit_zero (M₀ := X.presheaf.stalk x)
       (by simpa using hu.map (X.presheaf.germ ⊤ x trivial).hom)
   simpa using (Ne.isUnit hk).map (Scheme.ΓSpecIso (.of k)).inv.hom
+
+/-- If the exponent of `Λ` is invertible on `X`, so is that of `ULift Λ`. -/
+instance HasInvertibleExponent.ulift {Λ : Type*} [CommRing Λ] {X : Scheme.{u}}
+    [HasInvertibleExponent Λ X] : HasInvertibleExponent (ULift Λ) X := by
+  obtain ⟨n, hn, hΛ, hu⟩ := HasInvertibleExponent.exists_isUnit_natCast (Λ := Λ) (X := X)
+  exact ⟨n, hn, ULift.down_injective (by simpa using hΛ), hu⟩
 
 end AlgebraicGeometry
