@@ -51,7 +51,9 @@ def realizationUnitorChainOf
       ((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P :=
   (WeilConjectures.SemilinearSections.totalTensor.{u + 1, u, u + 1} (ProEt.topology T)
       (proEtaleConstantRing T A)).map (Prod.mkHom c.inv (𝟙 _)) ≫
-    (realizationTotalTensorIso T A).hom.app (𝟙_ _, P) ≫
+    (realizationTotalTensorIso T A).hom.app
+      (𝟙_ (CochainComplex (Sheaf (ProEt.topology T)
+        (ModuleCat.{u + 1} (ULift.{u + 1, u} A))) ℤ), P) ≫
     ((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).map (λ_ P).hom
 
 /-- Precomposing `realizationUnitorChainOf c` with `c ⊗ 1` gives the total tensor comparison of
@@ -66,7 +68,9 @@ theorem totalTensor_map_comp_realizationUnitorChainOf
     (WeilConjectures.SemilinearSections.totalTensor.{u + 1, u, u + 1} (ProEt.topology T)
         (proEtaleConstantRing T A)).map (Prod.mkHom c.hom (𝟙 _)) ≫
       realizationUnitorChainOf T A Y₀ c P =
-    (realizationTotalTensorIso T A).hom.app (𝟙_ _, P) ≫
+    (realizationTotalTensorIso T A).hom.app
+      (𝟙_ (CochainComplex (Sheaf (ProEt.topology T)
+        (ModuleCat.{u + 1} (ULift.{u + 1, u} A))) ℤ), P) ≫
       ((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).map
         (λ_ P).hom := by
   rw [realizationUnitorChainOf, ← Functor.map_comp_assoc, prod_comp, Iso.hom_inv_id,
