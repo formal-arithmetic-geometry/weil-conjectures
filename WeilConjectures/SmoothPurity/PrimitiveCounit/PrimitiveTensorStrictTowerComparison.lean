@@ -447,11 +447,25 @@ private theorem tensorLevel_naturality
   let e := NatIso.mapHomologicalComplex (eqToIso hu) (.up ℤ)
   let d := Functor.isoWhiskerRight (Functor.isoWhiskerRight
     (NatIso.prod e.symm e.symm) V) R
-  let c₁ := Functor.isoWhiskerLeft (M.complexes.prod M.complexes ⋙ T) a
+  -- `c₁` and `c₃` are restated with the source and target of their neighbours, so that the
+  -- kernel compares the composite functors objectwise instead of unfolding them.
+  let c₁ : (M.complexes.prod M.complexes ⋙ T) ⋙ (coefficientSequenceRestriction l E W ⋙
+        (evaluation ℕᵒᵖ (scalarReductionSource l E W)).obj (op n)).mapHomologicalComplex (.up ℤ) ≅
+      M.complexes.prod M.complexes ⋙
+      (T ⋙ (coefficientSequenceEvaluation l E W n).mapHomologicalComplex (.up ℤ)) ⋙ R :=
+    NatIso.ofComponents (fun X ↦ a.app (T.obj ((M.complexes.prod M.complexes).obj X)))
+      (fun f ↦ (Functor.isoWhiskerLeft (M.complexes.prod M.complexes ⋙ T) a).hom.naturality f)
   let c₂ := Functor.isoWhiskerLeft (M.complexes.prod M.complexes)
     (Functor.isoWhiskerRight b R)
-  let c₃ := Functor.isoWhiskerRight (Functor.isoWhiskerRight
-    (NatIso.prod (M.evaluation n) (M.evaluation n)) V) R
+  let c₃ : M.complexes.prod M.complexes ⋙
+        (((coefficientSequenceEvaluation l E W n).mapHomologicalComplex (.up ℤ)).prod
+          ((coefficientSequenceEvaluation l E W n).mapHomologicalComplex (.up ℤ)) ⋙ V) ⋙ R ≅
+      G.ι.prod G.ι ⋙ (((scalarReductionExtension l E W n).mapHomologicalComplex (.up ℤ)).prod
+          ((scalarReductionExtension l E W n).mapHomologicalComplex (.up ℤ)) ⋙ V) ⋙ R :=
+    NatIso.ofComponents
+      (fun X ↦ R.mapIso (V.mapIso (((M.evaluation n).app X.1).prod ((M.evaluation n).app X.2))))
+      (fun f ↦ (Functor.isoWhiskerRight (Functor.isoWhiskerRight
+        (NatIso.prod (M.evaluation n) (M.evaluation n)) V) R).hom.naturality f)
   let c₄ := Functor.isoWhiskerLeft (G.ι.prod G.ι) d
   let c := c₁ ≪≫ c₂ ≪≫ c₃ ≪≫ c₄
   have hc (X : G.FullSubcategory × G.FullSubcategory) :
