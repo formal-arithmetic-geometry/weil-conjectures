@@ -266,7 +266,8 @@ attribute [local irreducible] CategoryTheory.Functor.mapDerivedCategoryFactors
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.defeqAttrib.useBackward true in
-private theorem tensorModelIso_naturality (R : Sheaf J CommRingCat.{max c v r})
+/-- The comparison `tensorModelIso` of total-tensor models is natural in both K-flat complexes. -/
+theorem tensorModelIso_naturality (R : Sheaf J CommRingCat.{max c v r})
     (A : Closed.{c, v, r} J R) (T : Models.{c, v, r} J R A)
     (P P' Q Q' : CochainComplex (Mod.{c, v, max c v r} J R) ℤ)
     (hP : CochainComplex.IsKFlatIndependentCoefficients.{c, v, max c v r} (J := J) (R := R) P)
