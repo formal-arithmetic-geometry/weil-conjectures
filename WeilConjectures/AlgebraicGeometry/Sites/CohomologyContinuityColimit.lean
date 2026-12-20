@@ -60,6 +60,13 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 variable {Z : CategoryTheory.Over S}
 
+/-- Sheafification of sheaves of `Λ`-modules on small étale sites, with atomic arguments: the
+definitions of this file carry this proof instead of auxiliary proof constants, which the kernel
+can only compare with their statements by unfolding the derived categories. -/
+local instance (priority := high + 1) Etale.hasSheafify_moduleCat (Z : Scheme.{u}) :
+    HasSheafify Z.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
+  inferInstance
+
 /-- The étale `X`-scheme `X ×_S V`, for an étale `S`-scheme `V`. -/
 noncomputable abbrev Etale.baseChangeEtale (V : S.Etale) : X.Etale :=
   (MorphismProperty.Over.pullback @Etale ⊤ f).obj V
