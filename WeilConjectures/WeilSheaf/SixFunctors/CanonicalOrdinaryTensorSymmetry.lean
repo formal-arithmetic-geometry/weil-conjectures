@@ -43,39 +43,6 @@ set_option synthInstance.maxSize 4096
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite WeilConjectures
 
-set_option maxHeartbeats 2000000 in
--- The lifted pushforward presentation requires substantial definitional reduction.
-private theorem smallSite_counit
-    {C : Type (u + 1)} [Category.{u} C] (J : GrothendieckTopology C)
-    (R : Sheaf J CommRingCat.{u + 1})
-    (N : SheafOfModules.{u + 1}
-      ((sheafCompose J (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R)) :
-    (SheafOfModules.SmallSite.equivalence J R).counitIso.hom.app N = 𝟙 N := by
-  apply SheafOfModules.hom_ext
-  apply PresheafOfModules.hom_ext
-  intro U
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro m
-  change N.val.map (𝟙 U) m = m
-  exact ConcreteCategory.congr_hom (N.val.map_id U) m
-
-private theorem composite_counit_map
-    {B C D : Type*} [Category B] [Category C] [Category D]
-    (A : B ≌ D) (E : C ≌ D) (M : C) :
-    E.functor.map ((A.trans E.symm).counitIso.hom.app M) =
-      E.counitIso.hom.app (A.functor.obj (A.inverse.obj (E.functor.obj M))) ≫
-        A.counitIso.hom.app (E.functor.obj M) := by
-  simp only [CategoryTheory.Equivalence.trans, CategoryTheory.Equivalence.symm,
-    Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-    Functor.whiskerRight_app, NatTrans.comp_app, Functor.associator_inv_app,
-    Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app,
-    Functor.associator_hom_app, Functor.rightUnitor_hom_app,
-    Category.id_comp, Functor.map_comp]
-  rw [← E.counit_app_functor]
-  erw [E.inverse.map_id, E.functor.map_id, Category.comp_id]
-  exact E.counit_naturality (A.counitIso.hom.app (E.functor.obj M))
-
 section Ringed
 variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -247,70 +214,11 @@ private theorem pure_tensor_ext
   intro x y
   exact h V x y
 
--- Compare the explicit canonical functors and tensor instances.
-private theorem swap_square {l : ℕ} [Fact l.Prime] {Y : Scheme.{u}}
-    (H : AdicModuleHomComparisonCore l Y)
-    (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
-      (NativeFrobenius.ring Y l) (NativeFrobenius.equivalence Y l).symm
-      (kIso l Y H))
-    (P Q : AdicSheaf l Y)
-    (s : ((ordinaryTensorBifunctor l Y).obj Q).obj P ⟶
-      ((ordinaryTensorBifunctor l Y).obj P).obj Q)
-    (hs : Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P) :
-    letI := SheafOfModules.isMonoidal_W_independentCoefficients (NativeFrobenius.ring Y l)
-    letI := SheafOfModules.monoidalCategory (NativeFrobenius.ring Y l)
-    letI := SheafOfModules.symmetricCategory (NativeFrobenius.ring Y l)
-    (NativeFrobenius.equivalence Y l).inverse.map s ≫ (d.underived P Q).hom =
-      (d.underived Q P).hom ≫ (β_ ((NativeFrobenius.equivalence Y l).inverse.obj P)
-        ((NativeFrobenius.equivalence Y l).inverse.obj Q)).hom := by
-  let E := NativeFrobenius.equivalence Y l
-  let R := NativeFrobenius.ring Y l
-  let _ := SheafOfModules.isMonoidal_W_independentCoefficients R
-  let _ := SheafOfModules.monoidalCategory R
-  let _ := SheafOfModules.symmetricCategory R
-  have hsq : (d.underived Q P).inv ≫ E.inverse.map s =
-      (β_ (E.inverse.obj P) (E.inverse.obj Q)).hom ≫ (d.underived P Q).inv := by
-    apply pure_tensor_ext R (E.inverse.obj P) (E.inverse.obj Q) _
-    intro V x y
-    simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app,
-      ModuleCat.comp_apply]
-    let W := op (AsSmall.down.obj V.unop)
-    have h1 := canonical_inverse_tensor_pure H d Q P W x y
-    have h2 := canonical_inverse_tensor_pure H d P Q W y x
-    have hβ := CochainPullback.moduleTmul_braiding
-      (E.inverse.obj P) (E.inverse.obj Q) V x y
-    change s.hom.hom.app W
-      ((d.underived Q P).inv.val.app V
-        (CochainPullback.moduleTmul (E.inverse.obj P) (E.inverse.obj Q) V x y)) = _
-    calc
-      _ = s.hom.hom.app W (adicComparisonTmul P Q W x y) :=
-        congrArg (fun z ↦ s.hom.hom.app W z) h1
-      _ = adicComparisonTmul Q P W y x := native_swap_pure P Q s hs W x y
-      _ = (d.underived P Q).inv.val.app V
-          (CochainPullback.moduleTmul (E.inverse.obj Q) (E.inverse.obj P) V y x) := h2.symm
-      _ = _ := congrArg (fun z ↦ (d.underived P Q).inv.val.app V z) hβ.symm
-  apply (cancel_epi (d.underived Q P).inv).mp
-  simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  rw [hsq]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
-
--- The statement of `canonical_ordinary_tensor_symmetry` with its `let`s inlined. Stating `d`
--- over `kIso` keeps the kernel from unfolding the module categories to compare spellings.
-private theorem symmetry_aux {l : ℕ} [Fact l.Prime] {Y : Scheme.{u}}
-    (H : AdicModuleHomComparisonCore l Y)
-    (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
-      (NativeFrobenius.ring Y l) (NativeFrobenius.equivalence Y l).symm
-      (kIso l Y H))
+-- The balanced swap of the ordinary tensor products, through the relative tensor identification.
+private theorem exists_tensorπ_swap {l : ℕ} [Fact l.Prime] {Y : Scheme.{u}}
     (P Q : AdicSheaf l Y) :
     ∃ s : ((ordinaryTensorBifunctor l Y).obj Q).obj P ⟶
         ((ordinaryTensorBifunctor l Y).obj P).obj Q,
-      (letI := SheafOfModules.isMonoidal_W_independentCoefficients (NativeFrobenius.ring Y l)
-       letI := SheafOfModules.monoidalCategory (NativeFrobenius.ring Y l)
-       letI := SheafOfModules.symmetricCategory (NativeFrobenius.ring Y l)
-       (NativeFrobenius.equivalence Y l).inverse.map s ≫ (d.underived P Q).hom =
-         (d.underived Q P).hom ≫ (β_ ((NativeFrobenius.equivalence Y l).inverse.obj P)
-           ((NativeFrobenius.equivalence Y l).inverse.obj Q)).hom) ∧
       Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P := by
   obtain ⟨b, hb⟩ := ordinary_relative_tensor_identification l Y
   let s := (b Q P).hom ≫ (β_ P Q).hom ≫ (b P Q).inv
@@ -323,7 +231,7 @@ private theorem symmetry_aux {l : ℕ} [Fact l.Prime] {Y : Scheme.{u}}
     simp only [← Category.assoc, hb Q P, Mod.braiding_hom_hom,
       Mod.tensorObjπ_braidingHomX]
     rw [Category.assoc, hbinv]
-  exact ⟨s, swap_square H d P Q s hs, hs⟩
+  exact ⟨s, hs⟩
 
 /-- The normalized canonical inverse comparison preserves the actual balanced swap. -/
 theorem canonical_ordinary_tensor_symmetry
@@ -349,6 +257,41 @@ theorem canonical_ordinary_tensor_symmetry
          E.inverse.map s ≫ (d.underived P Q).hom =
            (d.underived Q P).hom ≫ (β_ (E.inverse.obj P) (E.inverse.obj Q)).hom) ∧
         Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P :=
-  fun d P Q ↦ symmetry_aux H d P Q
+  -- The swap square is proved here and not in a lemma about `d`: the kernel checks each statement
+  -- mentioning `d` by unfolding the concrete equivalence, so a second such statement is costly.
+  fun d P Q ↦ by
+    obtain ⟨s, hs⟩ := exists_tensorπ_swap P Q
+    refine ⟨s, ?_, hs⟩
+    let E := NativeFrobenius.equivalence Y l
+    let R := NativeFrobenius.ring Y l
+    let _ := SheafOfModules.isMonoidal_W_independentCoefficients R
+    let _ := SheafOfModules.monoidalCategory R
+    let _ := SheafOfModules.symmetricCategory R
+    have hsq : (d.underived Q P).inv ≫ E.inverse.map s =
+        (β_ (E.inverse.obj P) (E.inverse.obj Q)).hom ≫ (d.underived P Q).inv := by
+      apply pure_tensor_ext R (E.inverse.obj P) (E.inverse.obj Q) _
+      intro V x y
+      simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app,
+        ModuleCat.comp_apply]
+      let W := op (AsSmall.down.obj V.unop)
+      have h1 := canonical_inverse_tensor_pure H d Q P W x y
+      have h2 := canonical_inverse_tensor_pure H d P Q W y x
+      have hβ := CochainPullback.moduleTmul_braiding
+        (E.inverse.obj P) (E.inverse.obj Q) V x y
+      change s.hom.hom.app W
+        ((d.underived Q P).inv.val.app V
+          (CochainPullback.moduleTmul (E.inverse.obj P) (E.inverse.obj Q) V x y)) = _
+      calc
+        _ = s.hom.hom.app W (adicComparisonTmul P Q W x y) :=
+          congrArg (fun z ↦ s.hom.hom.app W z) h1
+        _ = adicComparisonTmul Q P W y x := native_swap_pure P Q s hs W x y
+        _ = (d.underived P Q).inv.val.app V
+            (CochainPullback.moduleTmul (E.inverse.obj Q) (E.inverse.obj P) V y x) := h2.symm
+        _ = _ := congrArg (fun z ↦ (d.underived P Q).inv.val.app V z) hβ.symm
+    apply (cancel_epi (d.underived Q P).inv).mp
+    simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+    rw [hsq]
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rfl
 
 end AlgebraicGeometry.ProEtaleWeilSheaf
