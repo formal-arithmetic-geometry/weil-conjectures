@@ -25989,6 +25989,7 @@ public import WeilConjectures.TateTwist.ComparisonSingleNaturality
 public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalars
 public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalarsHom
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
+public import WeilConjectures.TateTwist.EtaleTateSheafPowAdd
 public import WeilConjectures.TateTwist.EtaleTateSheafPowPullback
 public import WeilConjectures.TateTwist.FiniteRootsOfUnity
 public import WeilConjectures.TateTwist.FiniteRootsOfUnityExtendScalars
