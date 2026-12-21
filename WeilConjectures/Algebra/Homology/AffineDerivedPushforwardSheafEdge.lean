@@ -236,6 +236,9 @@ theorem exists_affineDerivedPushforwardSheafEdge
   simp only [Category.assoc, map_map_quotientCompQhIso_hom_comp,
     map_quotientCompQhIso_inv_comp] at hn
   apply (cancel_epi ((F ⋙ S).map (M.sc i).homologyData.left.π)).mp
+  have : Mono (γ.app ⟨_, hM⟩ ≫ δ.hom.app (DerivedCategory.Q.obj K)) :=
+    @mono_comp _ _ _ _ _ _ (@IsIso.mono_of_iso _ _ _ _ _ (NatIso.isIso_app_of_isIso γ _)) _
+      (IsIso.mono_of_iso (δ.app _).hom)
   apply (cancel_mono (γ.app ⟨_, hM⟩ ≫ δ.hom.app (DerivedCategory.Q.obj K))).mp
   simpa only [ε, NatTrans.comp_app, Functor.isoWhiskerLeft_inv,
     Functor.whiskerLeft_app, asIso_inv, NatIso.isIso_inv_app, Category.assoc,
