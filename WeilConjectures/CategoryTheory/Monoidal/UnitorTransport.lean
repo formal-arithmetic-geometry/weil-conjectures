@@ -6,7 +6,7 @@ Authors: Claude
 module
 
 public import Mathlib.CategoryTheory.Functor.Currying
-public import Mathlib.CategoryTheory.Monoidal.Category
+public import Mathlib.CategoryTheory.Monoidal.Functor
 
 /-!
 # Transport of a left unitor through tensor comparisons
@@ -58,6 +58,36 @@ lemma eq_comp_map_unitor_of_models {A A' GK G1 GX V V₀ W M M' : 𝒟'}
   rw [hl, hp, hr, ← Category.assoc t, ht]
   simp only [Category.assoc]
   rw [reassoc_of% hχ, ← hρ, reassoc_of% hw, reassoc_of% hT, reassoc_of% he]
+
+section LaxMonoidal
+
+open MonoidalCategory LaxMonoidal
+
+variable {C D C' D' : Type*} [Category* C] [Category* D] [Category* C'] [Category* D']
+  [MonoidalCategory C] [MonoidalCategory D]
+
+/-- Left unitality of a lax monoidal functor `Q`, transported along `φ : Q ⋙ G ≅ H ⋙ Q'`. -/
+lemma map_leftUnitor_hom_eq_of_laxMonoidal_iso (Q : C ⥤ D) [Q.LaxMonoidal] (G : D ⥤ D') (H : C ⥤ C')
+    (Q' : C' ⥤ D') (φ : Q ⋙ G ≅ H ⋙ Q') (P : C) :
+    G.map (λ_ (Q.obj P)).hom = G.map (ε Q ▷ Q.obj P) ≫
+      (G.map (μ Q (𝟙_ C) P) ≫ φ.hom.app (𝟙_ C ⊗ P) ≫ Q'.map (H.map (λ_ P).hom)) ≫
+        φ.inv.app P := by
+  have hn := φ.hom.naturality (λ_ P).hom
+  dsimp only [comp_map, comp_obj] at hn
+  rw [← hn]
+  simp only [Category.assoc, Iso.hom_inv_id_app]
+  erw [Category.comp_id]
+  rw [← G.map_comp, ← G.map_comp, left_unitality]
+
+/-- If `q ≫ a ≫ b ≫ t ≫ r = Φ` and `m ≫ q = 𝟙`, then `m ≫ Φ ≫ L = a ≫ b ≫ t ≫ r ≫ L`. -/
+lemma comp_comp_eq_of_hom_inv_id {𝒞 : Type*} [Category* 𝒞] {X Y X₁ X₂ X₃ Z W : 𝒞}
+    (m : X ⟶ Y) (q : Y ⟶ X) (hq : m ≫ q = 𝟙 X) (a : X ⟶ X₁) (b : X₁ ⟶ X₂) (t : X₂ ⟶ X₃)
+    (r : X₃ ⟶ Z) (Φ : Y ⟶ Z) (h : q ≫ a ≫ b ≫ t ≫ r = Φ) (L : Z ⟶ W) :
+    m ≫ Φ ≫ L = a ≫ b ≫ t ≫ r ≫ L := by
+  rw [← h]
+  simp only [Category.assoc, reassoc_of% hq]
+
+end LaxMonoidal
 
 end CategoryTheory.Functor
 

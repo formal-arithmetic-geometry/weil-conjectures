@@ -394,7 +394,8 @@ private theorem finitelyPresented_single_perfect
       (localSingleIso (s.immersion i) _ U ((integralConstantModule T d).obj N)).symm ≪≫
         localMapIso (s.immersion i) _ U c.symm
 
-private theorem finitelyPresented_iso (T : Scheme.{u})
+/-- Stratified finite presentation by constant models is invariant under isomorphism. -/
+theorem isIntegralStratifiedFinitelyPresented_of_iso (T : Scheme.{u})
     {A : Type (u + 1)} [CommRing A] (d : AdicCoefficientDatum A)
     {M N : pbcModules T (pbcAdicCompletion T d)} (e : M ≅ N)
     (hM : IsIntegralStratifiedFinitelyPresented T d M) :
@@ -605,7 +606,8 @@ theorem integralStratifiedPerfectCharacterization
     have hP := pbcIntegralUniformComplete_isTriangulated l E T _hdim hInv
     let : P.IsClosedUnderIsomorphisms := hP.1
     let : P.IsTriangulated := hP.2
-    let : Q.IsClosedUnderIsomorphisms := ⟨fun e h ↦ finitelyPresented_iso T d e h⟩
+    let : Q.IsClosedUnderIsomorphisms :=
+      ⟨fun e h ↦ isIntegralStratifiedFinitelyPresented_of_iso T d e h⟩
     apply (hc K).mp
     apply DerivedCategory.prop_of_bounded P Q
       (fun M hM ↦ (hc _).mpr (finitelyPresented_single_perfect T d M hM)) K

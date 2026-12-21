@@ -86,6 +86,16 @@ namespace Correspondence
 
 /-! ### Reduction to the open piece -/
 
+/-- The trace class with a coefficient whose pullback `Lc₂^* K'` vanishes is zero, as a Borel–Moore
+section of `F`. -/
+private lemma FixedLocus.traceClassWithCoeff_eq_zero_of_isZero {c : Correspondence ℓ K}
+    (F : c.FixedLocus) (K' : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
+    (u' : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ c.c₂).obj K' ⟶
+      (boundedConstructibleUpperShriek ℓ c.c₁).obj K')
+    (hK : IsZero ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ c.c₂).obj K')) :
+    F.traceClassWithCoeff K' u' = 0 :=
+  traceClass_eq_zero_of_isZero _ _ hK
+
 /-- **The local term at a fixed point modulo the open piece**: let `x` be a rational point fixed by
 `h` and `B` an open and closed subscheme of the fixed locus of the graph correspondence `(𝟙, h)`,
 proper over `s`, with underlying set `{x}`. If the trace class of the open piece
@@ -143,10 +153,7 @@ theorem localTerm_traceClass_ofGraph_eq_trace_of_subsingleton [Subsingleton X.le
       (pointOpenPiece K x)) :=
     isZero_boundedConstructibleUpperStar_obj_openImmersionLowerShriek _ ℓ (pointComplι x) h
       ((isCompl_range_pointComplι x).disjoint.mono_right (hx' ▸ Set.subset_univ _)) _
-  have h0 : F.traceClassWithCoeff _ (graphOpenPieceCoeff K v hx ≫
-      (boundedConstructibleUpperShriekId ℓ X).inv.app _) = 0 :=
-    traceClass_eq_zero_of_isZero _ _ hK
-  rw [h0]
+  rw [FixedLocus.traceClassWithCoeff_eq_zero_of_isZero F _ _ hK]
   simpa using BorelMooreSection.localTerm_add j 0 0
 
 /-! ### The curve case -/
