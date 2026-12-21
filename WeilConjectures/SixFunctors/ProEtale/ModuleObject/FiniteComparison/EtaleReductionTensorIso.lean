@@ -154,7 +154,7 @@ section Reduction
 variable {Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
   [IsSeparated Y.hom]
 
-omit [Fact (ringChar k ≠ ℓ)] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated Y.hom] in
 /-- Naturality of `boundedConstructibleIntegersModPowReductionTensorIso` in the first
 variable. -/
 @[reassoc]
@@ -169,12 +169,13 @@ lemma boundedConstructibleIntegersModPowReductionTensorIso_hom_natural_left
           ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).map f) ▷
         (boundedConstructible _).ι.obj
           ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj M) := by
-  letI := Mod.extendScalarsMonoidal (integersModPowReduction Y.left ℓ E n)
+  let := Mod.extendScalarsMonoidal (integersModPowReduction Y.left ℓ E n)
   have h₁ :=
     (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).hom.naturality (f ▷ M)
   have h₂ := NatTrans.congr_app ((Mod.extendScalars
       (integersModPowReduction Y.left ℓ E n)).leftDerivedTensorComparison.naturality f.hom) M.obj
-  have h₃ := (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).inv.naturality f
+  have h₃ :=
+    (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).inv.naturality f
   dsimp at h₁ h₂ h₃ ⊢
   simp only [boundedConstructibleIntegersModPowReductionTensorIso, Iso.trans_hom, Iso.app_hom,
     Iso.symm_hom, tensorIso_inv, Category.assoc]
@@ -183,7 +184,7 @@ lemma boundedConstructibleIntegersModPowReductionTensorIso_hom_natural_left
   simp only [Iso.app_inv, ← tensorHom_id, tensorHom_comp_tensorHom, h₃, Category.id_comp]
   erw [Category.comp_id]
 
-omit [Fact (ringChar k ≠ ℓ)] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated Y.hom] in
 /-- Naturality of `boundedConstructibleIntegersModPowReductionTensorIso` in the second
 variable. -/
 @[reassoc]
@@ -198,13 +199,14 @@ lemma boundedConstructibleIntegersModPowReductionTensorIso_hom_natural_right
           ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj K) ◁
         (boundedConstructible _).ι.map
           ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).map g) := by
-  letI := Mod.extendScalarsMonoidal (integersModPowReduction Y.left ℓ E n)
+  let := Mod.extendScalarsMonoidal (integersModPowReduction Y.left ℓ E n)
   have h₁ :=
     (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).hom.naturality (K ◁ g)
   have h₂ := ((Mod.extendScalars
       (integersModPowReduction Y.left ℓ E n)).leftDerivedTensorComparison.app K.obj).naturality
     g.hom
-  have h₃ := (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).inv.naturality g
+  have h₃ :=
+    (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).inv.naturality g
   dsimp at h₁ h₂ h₃ ⊢
   simp only [boundedConstructibleIntegersModPowReductionTensorIso, Iso.trans_hom, Iso.app_hom,
     Iso.symm_hom, tensorIso_inv, Category.assoc]
@@ -212,6 +214,98 @@ lemma boundedConstructibleIntegersModPowReductionTensorIso_hom_natural_right
   congr 2
   simp only [Iso.app_inv, ← id_tensorHom, tensorHom_comp_tensorHom, h₃, Category.id_comp]
   erw [Category.comp_id]
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- The tensor product of the reductions `K_{𝒪_E ⧸ ℓⁿ} ⊗ᴸ M_{𝒪_E ⧸ ℓⁿ}`, read on the étale
+site, is bounded below: it is isomorphic to the reduction of `K ⊗ᴸ M`, which is bounded. -/
+lemma plus_etaleReduction_tensor (K M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    DerivedCategory.TStructure.t.plus
+      ((etaleReduction ℓ E n Y).obj K ⊗ (etaleReduction ℓ E n Y).obj M) := by
+  obtain ⟨e⟩ := nonempty_etaleReductionTensorIso_of_components ℓ E n K M
+  exact DerivedCategory.TStructure.t.plus.prop_of_iso e
+    (boundedConstructibleFiniteTor_etaleReduction_of_components ℓ E n (K ⊗ M)).1.1.1
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- The comparison map `ρ A ⊗ ρ B ⟶ ρ (A ⊗ B)` of the étale reading is an isomorphism on
+reductions modulo `ℓⁿ` of bounded constructible `𝒪_E`-complexes. -/
+instance isIso_ambientEtaleReadingTensorMap_reduction
+    (K M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    IsIso (ambientEtaleReadingTensorMap ℓ E n Y
+      ((boundedConstructible _).ι.obj
+        ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj K))
+      ((boundedConstructible _).ι.obj
+        ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj M))) :=
+  isIso_ambientEtaleReadingTensorMap ℓ E n Y _ _ (plus_etaleReduction_tensor ℓ E n K M)
+
+/-- **The canonical isomorphism: reduction modulo `ℓⁿ` commutes with the tensor product**, read
+on the étale site: `(K ⊗ᴸ M)_{𝒪_E ⧸ ℓⁿ} ≅ K_{𝒪_E ⧸ ℓⁿ} ⊗ᴸ M_{𝒪_E ⧸ ℓⁿ}`, the image under the
+étale reading `ρ` of `boundedConstructibleIntegersModPowReductionTensorIso` followed by the
+inverse of the comparison map `ρ A ⊗ ρ B ⟶ ρ (A ⊗ B)` (`ambientEtaleReadingTensorMap`). -/
+noncomputable def etaleReductionTensorIso
+    (K M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReduction ℓ E n Y).obj (K ⊗ M) ≅
+      (etaleReduction ℓ E n Y).obj K ⊗ (etaleReduction ℓ E n Y).obj M :=
+  (ambientEtaleReading ℓ E n Y).mapIso
+      (boundedConstructibleIntegersModPowReductionTensorIso ℓ E n K M) ≪≫
+    (asIso (ambientEtaleReadingTensorMap ℓ E n Y _ _)).symm
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- `etaleReductionTensorIso` is the image under `ρ` of the reduction of the tensor product,
+followed by the inverse of the comparison map of `ρ`. -/
+lemma etaleReductionTensorIso_hom (K M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReductionTensorIso ℓ E n K M).hom =
+      (ambientEtaleReading ℓ E n Y).map
+          (boundedConstructibleIntegersModPowReductionTensorIso ℓ E n K M).hom ≫
+        inv (ambientEtaleReadingTensorMap ℓ E n Y
+          ((boundedConstructible _).ι.obj
+            ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj K))
+          ((boundedConstructible _).ι.obj
+            ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj M))) :=
+  rfl
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- Naturality of `etaleReductionTensorIso` in the first variable. -/
+@[reassoc]
+lemma etaleReductionTensorIso_hom_natural_left
+    {K K' : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧} (f : K ⟶ K')
+    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReduction ℓ E n Y).map (f ▷ M) ≫ (etaleReductionTensorIso ℓ E n K' M).hom =
+      (etaleReductionTensorIso ℓ E n K M).hom ≫
+        (etaleReduction ℓ E n Y).map f ▷ (etaleReduction ℓ E n Y).obj M := by
+  change (ambientEtaleReading ℓ E n Y).map ((boundedConstructible _).ι.map
+    ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).map (f ▷ M))) ≫ _ = _ ≫
+      (ambientEtaleReading ℓ E n Y).map ((boundedConstructible _).ι.map
+        ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).map f)) ▷
+        (ambientEtaleReading ℓ E n Y).obj ((boundedConstructible _).ι.obj
+          ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj M))
+  rw [etaleReductionTensorIso_hom, etaleReductionTensorIso_hom, ← Functor.map_comp_assoc,
+    boundedConstructibleIntegersModPowReductionTensorIso_hom_natural_left, Functor.map_comp]
+  simp only [Category.assoc]
+  refine congrArg ((ambientEtaleReading ℓ E n Y).map _ ≫ ·) ?_
+  rw [IsIso.comp_inv_eq, Category.assoc, ambientEtaleReadingTensorMap_natural_left,
+    IsIso.inv_hom_id_assoc]
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- Naturality of `etaleReductionTensorIso` in the second variable. -/
+@[reassoc]
+lemma etaleReductionTensorIso_hom_natural_right
+    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧)
+    {M M' : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧} (g : M ⟶ M') :
+    (etaleReduction ℓ E n Y).map (K ◁ g) ≫ (etaleReductionTensorIso ℓ E n K M').hom =
+      (etaleReductionTensorIso ℓ E n K M).hom ≫
+        (etaleReduction ℓ E n Y).obj K ◁ (etaleReduction ℓ E n Y).map g := by
+  change (ambientEtaleReading ℓ E n Y).map ((boundedConstructible _).ι.map
+    ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).map (K ◁ g))) ≫ _ = _ ≫
+      (ambientEtaleReading ℓ E n Y).obj ((boundedConstructible _).ι.obj
+          ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).obj K)) ◁
+        (ambientEtaleReading ℓ E n Y).map ((boundedConstructible _).ι.map
+          ((boundedConstructibleIntegersModPowReduction Y.left ℓ E n).map g))
+  rw [etaleReductionTensorIso_hom, etaleReductionTensorIso_hom, ← Functor.map_comp_assoc,
+    boundedConstructibleIntegersModPowReductionTensorIso_hom_natural_right, Functor.map_comp]
+  simp only [Category.assoc]
+  refine congrArg ((ambientEtaleReading ℓ E n Y).map _ ≫ ·) ?_
+  rw [IsIso.comp_inv_eq, Category.assoc, ambientEtaleReadingTensorMap_natural_right,
+    IsIso.inv_hom_id_assoc]
 
 end Reduction
 
