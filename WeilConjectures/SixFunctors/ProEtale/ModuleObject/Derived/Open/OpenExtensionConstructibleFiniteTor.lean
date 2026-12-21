@@ -172,6 +172,47 @@ private theorem finiteStratification_models {X : Scheme.{u}}
 
 attribute [local irreducible] derivedTensor
 
+/-- Extension by zero along an open immersion of separated `k`-schemes of finite type preserves
+Tor amplitude in `[a, b]`. -/
+theorem torAmplitudeIn_openImmersionLowerShriek_mapDerivedCategory_obj
+    (k : Type u) [Field k] (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj Λ] [IsCommMonObj Λ] {U X : Over (Spec (.of k))}
+    [LocallyOfFiniteType U.hom] [QuasiCompact U.hom] [IsSeparated U.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    (j : U ⟶ X) [IsOpenImmersion j.left] {a b : ℤ}
+    {K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology U.left) Ab.{u + 1})
+      (condensedRingObj Λ U.left))}
+    (htor : DerivedCategory.torAmplitudeIn _ a b K) :
+    DerivedCategory.torAmplitudeIn _ a b
+      ((openImmersionLowerShriek Λ j.left).mapDerivedCategory.obj K) := by
+  let : U.left.Over (Spec (.of k)) := ⟨U.hom⟩
+  let : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
+  have : LocallyOfFiniteType (U.left ↘ Spec (.of k)) := ‹LocallyOfFiniteType U.hom›
+  have : QuasiCompact (U.left ↘ Spec (.of k)) := ‹QuasiCompact U.hom›
+  have : IsSeparated (U.left ↘ Spec (.of k)) := ‹IsSeparated U.hom›
+  have : LocallyOfFiniteType (X.left ↘ Spec (.of k)) := ‹LocallyOfFiniteType X.hom›
+  have : QuasiCompact (X.left ↘ Spec (.of k)) := ‹QuasiCompact X.hom›
+  have : IsSeparated (X.left ↘ Spec (.of k)) := ‹IsSeparated X.hom›
+  have : j.left.IsOver (Spec (.of k)) := ⟨j.w⟩
+  let F := openImmersionLowerShriek Λ j.left
+  have hp := openImmersionTensorProjection (S := U.left) (X := X.left) Λ k j.left
+  let projection := Classical.choice hp
+  apply (torAmplitudeIn_iff_derivedTensor Λ X.left a b _).mpr
+  intro N
+  have eN := (projection.app K).app ((DerivedCategory.singleFunctor _ 0).obj N)
+  change ((derivedTensor Λ X.left).obj (F.mapDerivedCategory.obj K)).obj
+    ((DerivedCategory.singleFunctor _ 0).obj N) ≅
+    F.mapDerivedCategory.obj (((derivedTensor Λ U.left).obj K).obj
+      ((upperStar Λ j.left).mapDerivedCategory.obj
+        ((DerivedCategory.singleFunctor _ 0).obj N))) at eN
+  let es := ((upperStar Λ j.left).mapDerivedCategorySingleFunctor 0).app N
+  have h := F.homologyConcentratedIn_mapDerivedCategory_obj
+    ((torAmplitudeIn_iff_derivedTensor Λ U.left a b K).mp htor
+      ((upperStar Λ j.left).obj N))
+  exact (DerivedCategory.homologyConcentratedIn a b).prop_of_iso
+    (eN ≪≫ F.mapDerivedCategory.mapIso
+      (((derivedTensor Λ U.left).obj K).mapIso es)).symm h
+
 /-- Exact open extension preserves bounded constant-model constructibility, finite Tor
 amplitude, the supplied cohomological interval, and the supplied Tor interval. Its output
 is also bounded constructible in the general locally-finitely-presented ring-object sense.
@@ -241,24 +282,8 @@ theorem openExtension_constructible_finiteTor
     obtain ⟨P, hP, ⟨eP⟩⟩ := hC r
     exact ⟨P, hP, ⟨(upperStar Λ (C.f r)).mapIso
       ((upperStar Λ (S.immersion t)).mapIso e.symm) ≪≫ eP⟩⟩
-  have hp := openImmersionTensorProjection (S := U.left) (X := X.left) Λ k j.left
-  let projection := Classical.choice hp
-  have ht : DerivedCategory.torAmplitudeIn _ a b (F.mapDerivedCategory.obj A.obj) := by
-    apply (torAmplitudeIn_iff_derivedTensor Λ X.left a b _).mpr
-    intro N
-    have eN := (projection.app A.obj).app ((DerivedCategory.singleFunctor _ 0).obj N)
-    change ((derivedTensor Λ X.left).obj (F.mapDerivedCategory.obj A.obj)).obj
-      ((DerivedCategory.singleFunctor _ 0).obj N) ≅
-      F.mapDerivedCategory.obj (((derivedTensor Λ U.left).obj A.obj).obj
-        ((upperStar Λ j.left).mapDerivedCategory.obj
-          ((DerivedCategory.singleFunctor _ 0).obj N))) at eN
-    let es := ((upperStar Λ j.left).mapDerivedCategorySingleFunctor 0).app N
-    have h := F.homologyConcentratedIn_mapDerivedCategory_obj
-      ((torAmplitudeIn_iff_derivedTensor Λ U.left a b A.obj).mp htor
-        ((upperStar Λ j.left).obj N))
-    exact (DerivedCategory.homologyConcentratedIn a b).prop_of_iso
-      (eN ≪≫ F.mapDerivedCategory.mapIso
-        (((derivedTensor Λ U.left).obj A.obj).mapIso es)).symm h
+  have ht : DerivedCategory.torAmplitudeIn _ a b (F.mapDerivedCategory.obj A.obj) :=
+    torAmplitudeIn_openImmersionLowerShriek_mapDerivedCategory_obj k Λ j htor
   refine ⟨⟨hc, a, b, ht⟩,
     F.homologyConcentratedIn_mapDerivedCategory_obj hcoh, ht, hc.1, ?_⟩
   intro q
