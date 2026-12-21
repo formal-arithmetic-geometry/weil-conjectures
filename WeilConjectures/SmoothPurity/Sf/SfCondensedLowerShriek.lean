@@ -143,8 +143,7 @@ noncomputable def condensedIntegralModuleEquivalenceOpenExtensionIso (j : U ⟶ 
   asIso ((mateEquiv adj₁ adj₂).symm β.hom)
 
 /-- The base change morphism between the derived direct images of the condensed and the
-completed models is invertible: the identification of the two models preserves K-injective
-complexes. -/
+completed models is invertible. -/
 theorem isIso_rightDerivedFunctorBaseChange_condensedIntegralModuleEquivalenceLowerStarIso :
     IsIso (Functor.rightDerivedFunctorBaseChange
       (condensedIntegralModuleEquivalenceLowerStarIso ℓ E' g).hom) := by

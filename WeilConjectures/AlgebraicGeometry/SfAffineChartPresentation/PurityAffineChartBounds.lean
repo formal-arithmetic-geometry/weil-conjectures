@@ -18,6 +18,7 @@ public import Mathlib.Topology.KrullDimension
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.EquivFin
 public import WeilConjectures.Compactification.FiniteFieldDatum.FiniteFieldFiberSupplement
+import WeilConjectures.AlgebraicGeometry.FiniteFieldFiber.CharP
 import WeilConjectures.SmoothPurity.Supporting.ConstructibleIntervalsUnordered
 import WeilConjectures.SmoothPurity.Finite.FiniteTorAmplitudeSites
 import WeilConjectures.SixFunctors.Etale.Derived.Stability.UpperShriekConstructible
@@ -82,14 +83,6 @@ private theorem finite_dimension_bound {k : Type u} [Field k] {X : Scheme.{u}}
         (top_le_iff.mp (WithBot.coe_le_coe.mp hd)))
     | coe t => simp
 
-private theorem datum_charP (F : WeilConjectures.FiniteFieldDatum.{u}) : CharP F.k F.p := by
-  classical
-  let : Fintype F.k₀ := Fintype.ofFinite F.k₀
-  let : Fact F.p.Prime := ⟨F.prime⟩
-  let : CharP F.k₀ F.p := charP_of_card_eq_prime_pow (by
-    rw [← Nat.card_eq_fintype_card, F.card_base, F.cardinality_eq])
-  exact charP_of_injective_algebraMap (algebraMap F.k₀ F.k).injective F.p
-
 private theorem coefficient_invertible
     (F : WeilConjectures.FiniteFieldDatum.{u})
     (l : ℕ) [Fact l.Prime] (hl : l ≠ F.p)
@@ -98,7 +91,7 @@ private theorem coefficient_invertible
     (Y : Scheme.{u}) (aY : Y ⟶ Spec (.of F.k)) :
     HasInvertibleExponent
       (ULift.{u + 1, u} (Padic.coefficientExtensionRing l E n)) Y := by
-  let := datum_charP F
+  let := F.charP_k
   have hlk : (l : F.k) ≠ 0 := by
     intro h
     exact hl ((Nat.prime_dvd_prime_iff_eq F.prime (Fact.out : l.Prime)).mp

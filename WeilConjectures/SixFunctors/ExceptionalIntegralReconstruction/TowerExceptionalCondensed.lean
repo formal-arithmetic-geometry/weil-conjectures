@@ -10,7 +10,9 @@ public import WeilConjectures.SmoothPurity.Sf.SfCondensedLowerShriek
 public import WeilConjectures.SmoothPurity.Qcqs.QcqsCompactSupportRealization
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.UpperShriekLocalizingConstructibleAdjunction
 public import WeilConjectures.Mathlib.CategoryTheory.ObjectProperty.Equivalence
+import WeilConjectures.AlgebraicGeometry.FiniteFieldFiber.CharP
 import WeilConjectures.AlgebraicGeometry.DimensionFiniteTypeField
+import WeilConjectures.Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
 # The integral right adjoint built from towers is the exceptional inverse image
@@ -142,31 +144,17 @@ section FiniteFieldDatum
 
 variable (D : FiniteFieldDatum.{u})
 
-private theorem charP_k : CharP D.k D.p := by
-  let : Fintype D.k₀ := Fintype.ofFinite _
-  have : Fact D.p.Prime := ⟨D.prime⟩
-  have : CharP D.k₀ D.p := charP_of_card_eq_prime_pow (by
-    rw [← Nat.card_eq_fintype_card, D.card_base, D.cardinality_eq])
-  exact charP_of_injective_algebraMap' D.k₀ D.p
-
 private theorem fact_ringChar_prime : Fact (ringChar D.k).Prime :=
-  ⟨by have := charP_k D; rw [ringChar.eq D.k D.p]; exact D.prime⟩
+  ⟨by have := D.charP_k; rw [ringChar.eq D.k D.p]; exact D.prime⟩
 
 private theorem fact_ringChar_ne (ℓ : ℕ) (hl : ℓ ≠ D.p) : Fact (ringChar D.k ≠ ℓ) :=
-  ⟨by have := charP_k D; rw [ringChar.eq D.k D.p]; exact Ne.symm hl⟩
+  ⟨by have := D.charP_k; rw [ringChar.eq D.k D.p]; exact Ne.symm hl⟩
 
 private theorem isSepClosed_k : Finite D.k ∨ IsSepClosed D.k :=
   have := IsAlgClosure.isAlgClosed D.k₀ (K := D.k)
   Or.inr inferInstance
 
 variable (Z : Scheme.{u}) [Z.Over (Spec (.of D.k))]
-
-private theorem isNoetherian_of_over [LocallyOfFiniteType (Z ↘ Spec (.of D.k))]
-    [QuasiCompact (Z ↘ Spec (.of D.k))] : IsNoetherian Z := by
-  have : CompactSpace Z := QuasiCompact.compactSpace_of_compactSpace (Z ↘ Spec (.of D.k))
-  have : IsLocallyNoetherian Z :=
-    LocallyOfFiniteType.isLocallyNoetherian (Z ↘ Spec (.of D.k))
-  exact ⟨⟩
 
 private theorem exists_topologicalKrullDim_le [LocallyOfFiniteType (Z ↘ Spec (.of D.k))]
     [QuasiCompact (Z ↘ Spec (.of D.k))] : ∃ n : ℕ, topologicalKrullDim Z ≤ n := by
@@ -204,8 +192,8 @@ noncomputable def sfIntegralUpperShriek :
       sfIntegralConstructibleCategory ℓ (ULift.{u} E'.val) X :=
   haveI := fact_ringChar_prime D
   haveI := fact_ringChar_ne D ℓ hl
-  haveI := isNoetherian_of_over D X
-  haveI := isNoetherian_of_over D Y
+  haveI := isNoetherian_of_locallyOfFiniteType (X ↘ Spec (.of D.k))
+  haveI := isNoetherian_of_locallyOfFiniteType (Y ↘ Spec (.of D.k))
   haveI : IsSeparated (X ↘ Spec (.of D.k)) := by
     rw [← comp_over f (Spec (.of D.k))]; infer_instance
   let Λ := Profinite.padicIntegersRingObj.{u} ℓ E'.val
@@ -231,8 +219,8 @@ noncomputable def sfIntegralUpperShriekAdjunction :
         (ULift.{u} E'.val) ⊣ sfIntegralUpperShriek ℓ E' D hl f c :=
   haveI := fact_ringChar_prime D
   haveI := fact_ringChar_ne D ℓ hl
-  haveI := isNoetherian_of_over D X
-  haveI := isNoetherian_of_over D Y
+  haveI := isNoetherian_of_locallyOfFiniteType (X ↘ Spec (.of D.k))
+  haveI := isNoetherian_of_locallyOfFiniteType (Y ↘ Spec (.of D.k))
   haveI : IsSeparated (X ↘ Spec (.of D.k)) := by
     rw [← comp_over f (Spec (.of D.k))]; infer_instance
   let eX := condensedIntegralConstructibleEquivalence ℓ E' X (exists_topologicalKrullDim_le D X)

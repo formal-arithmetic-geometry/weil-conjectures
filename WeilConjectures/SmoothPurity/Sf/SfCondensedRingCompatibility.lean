@@ -91,8 +91,7 @@ private theorem proEtaleRingDirectImageMap_completed :
   rw [Adjunction.homEquiv_unit] at h
   exact h
 
-/-- A chain of elementwise equalities, stated for plain functions so that instantiating it with
-maps of condensed sheaves does not make the kernel unfold them. -/
+/-- A chain of elementwise equalities of plain functions. -/
 private theorem chain_apply {B Xc X Y Xu : Type*} (tsC : B → Xc) (fVh : Xc → X) (canV : B → X)
     (η cond : X → Y) (cdm : Xc → Xu) (tsU : B → Xu) (fUh : Xu → Y) (canU : B → Y)
     (h1 : ∀ a, fVh (tsC a) = canV a) (hη : ∀ x, η x = cond x)
@@ -178,7 +177,7 @@ private theorem sectionScalarMap_apply {C : Type (u + 1)} [Category.{u} C]
       (a.hom.app W).hom x :=
   rfl
 
-/-- A square of elementwise equalities, stated for plain functions (see `chain_apply`). -/
+/-- A square of elementwise equalities of plain functions. -/
 private theorem chain_naturality {X Y X' Y' : Type*} (c cond : X → Y) (c' cond' : X' → Y')
     (s q : Y → Y') (s' q' : X → X') (hc : ∀ x, c x = cond x) (hc' : ∀ x, c' x = cond' x)
     (hs : ∀ y, s y = q y) (hs' : ∀ x, s' x = q' x) (hn : ∀ x, q (cond x) = cond' (q' x))
