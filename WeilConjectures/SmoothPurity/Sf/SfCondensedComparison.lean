@@ -13,7 +13,7 @@ public import WeilConjectures.AlgebraicGeometry.IntegralConstantModelConstructib
 public import WeilConjectures.AlgebraicGeometry.IntegralCompletedConstantModelTransport
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-import all WeilConjectures.AlgebraicGeometry.IntegralConstantModelHeartClosure
+import WeilConjectures.AlgebraicGeometry.IntegralConstantModelHeartClosure
 
 /-!
 # The condensed and the completed models of integral `ℓ`-adic sheaves
