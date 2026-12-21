@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.BaseFieldFiniteCD.FiniteCohomolo
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.EllAdic.EllAdicProperLocalizingPushforward
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.EllAdic.EllAdicLocalizingBrownRepresentability
 import WeilConjectures.CategoryTheory.SixFunctors.LocalizingSubcategoryUniverse
+import WeilConjectures.AlgebraicGeometry.Integral.IntegralCoefficientExtComparison
 import all WeilConjectures.AlgebraicGeometry.Condensed.CondensedCoefficientIsoConstructible
 import all WeilConjectures.AlgebraicGeometry.CondensedConstructibleSerre
 import all WeilConjectures.ConstructibleSheaf.ProEtaleModule.Def
@@ -501,50 +502,18 @@ private theorem integral_coefficient_iso (ℓ : ℕ) [Fact ℓ.Prime]
     (show _ ≃ᵢ _ from ⟨t.toEquiv, ht⟩).symm.continuous
   exact ⟨F, ⟨coefficientMonIso t ht.continuous hti⟩⟩
 
--- The spectral and embedded valuations agree by uniqueness of the extended norm.
-private theorem spectral_embedded_norm
-    (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
-    [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
-    [FiniteDimensional ℚ_[ℓ] (ULift.{u} E)] (x : ULift.{u} E) :
-    Padic.coefficientExtensionAbsoluteValue ℓ (ULift.{u} E) x =
-      ‖(algebraMap E (PadicAlgCl ℓ) x.down)‖ := by
-  let f : ULift.{u} E →+* PadicAlgCl ℓ :=
-    (algebraMap E (PadicAlgCl ℓ)).comp ULift.ringEquiv.toRingHom
-  let a : AbsoluteValue (ULift.{u} E) ℝ :=
-    { toFun := fun x ↦ ‖f x‖
-      map_mul' := fun x y ↦ by rw [map_mul, norm_mul]
-      nonneg' := fun x ↦ norm_nonneg _
-      eq_zero' := fun x ↦ by simp only [norm_eq_zero, map_eq_zero_iff f f.injective]
-      add_le' := fun x y ↦ by rw [map_add]; exact norm_add_le _ _ }
-  have ha : ∀ y : ℚ_[ℓ], a (algebraMap ℚ_[ℓ] (ULift.{u} E) y) = ‖y‖ := by
-    intro y
-    change ‖algebraMap E (PadicAlgCl ℓ) (algebraMap ℚ_[ℓ] E y)‖ = ‖y‖
-    rw [← IsScalarTower.algebraMap_apply ℚ_[ℓ] E (PadicAlgCl ℓ)]
-    exact PadicAlgCl.norm_extends ℓ y
-  exact (spectralNorm_unique_field_norm_ext ha x).symm
 open CategoryTheory.Limits Opposite
 open scoped CategoryTheory.Obj
-private theorem mem_lift_integers
-    (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
-    [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
-    [FiniteDimensional ℚ_[ℓ] (ULift.{u} E)] (x : ULift.{u} E) :
-    x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E) ↔
-      x.down ∈ PadicAlgCl.integers ℓ E := by
-  have h := (Padic.coefficientExtensionIntegers_dvr ℓ (ULift.{u} E)).choose_spec.1 x
-  rw [spectral_embedded_norm ℓ E x] at h
-  exact h.trans (by
-    rw [PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe]
-    rfl)
 
 private noncomputable def latticeLiftEquiv
     (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
     [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] :
     PadicAlgCl.integers ℓ E ≃+* latticeCoefficientIntegers ℓ (ULift.{u} E) where
-  toFun x := ⟨WithAbs.toAbs _ (ULift.up x.val), (mem_lift_integers ℓ E _).mpr x.property⟩
-  invFun x := ⟨x.val.ofAbs.down, (mem_lift_integers ℓ E _).mp x.property⟩
+  toFun x := ⟨WithAbs.toAbs _ (ULift.up x.val),
+    (mem_coefficientExtensionIntegers_ulift_iff ℓ E _).mpr x.property⟩
+  invFun x :=
+    ⟨x.val.ofAbs.down, (mem_coefficientExtensionIntegers_ulift_iff ℓ E _).mp x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -564,7 +533,7 @@ private noncomputable def latticeLiftHomeo
     simp only [dist_eq_norm]
     change Padic.coefficientExtensionAbsoluteValue ℓ (ULift.{u} E)
       (ULift.up (x.val - y.val)) = ‖algebraMap E (PadicAlgCl ℓ) (x.val - y.val)‖
-    exact spectral_embedded_norm ℓ E _
+    exact coefficientExtensionAbsoluteValue_ulift_eq_norm ℓ E _
   exact { e.toEquiv with
     continuous_toFun := hi.continuous
     continuous_invFun := (hi.right_inv e.right_inv).continuous }
