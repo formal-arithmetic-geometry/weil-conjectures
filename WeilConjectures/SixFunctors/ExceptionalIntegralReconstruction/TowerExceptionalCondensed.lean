@@ -191,7 +191,6 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E' : PadicAlgCl.FiniteIntermediateField �
   (D : FiniteFieldDatum.{u}) (hl : ℓ ≠ D.p) {X Y : Scheme.{u}}
   [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
   [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
-  [IsSeparated (X ↘ Spec (.of D.k))]
   [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
   [IsSeparated (Y ↘ Spec (.of D.k))]
   (f : X ⟶ Y) [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f]
@@ -207,6 +206,8 @@ noncomputable def sfIntegralUpperShriek :
   haveI := fact_ringChar_ne D ℓ hl
   haveI := isNoetherian_of_over D X
   haveI := isNoetherian_of_over D Y
+  haveI : IsSeparated (X ↘ Spec (.of D.k)) := by
+    rw [← comp_over f (Spec (.of D.k))]; infer_instance
   let Λ := Profinite.padicIntegersRingObj.{u} ℓ E'.val
   have hG :=
     CondensedRing.boundedConstructible_rightDerivedUpperShriekLocalizing_padicIntegersRingObj_obj
@@ -232,6 +233,8 @@ noncomputable def sfIntegralUpperShriekAdjunction :
   haveI := fact_ringChar_ne D ℓ hl
   haveI := isNoetherian_of_over D X
   haveI := isNoetherian_of_over D Y
+  haveI : IsSeparated (X ↘ Spec (.of D.k)) := by
+    rw [← comp_over f (Spec (.of D.k))]; infer_instance
   let eX := condensedIntegralConstructibleEquivalence ℓ E' X (exists_topologicalKrullDim_le D X)
     (isUnit_ell D X ℓ hl)
   let eY := condensedIntegralConstructibleEquivalence ℓ E' Y (exists_topologicalKrullDim_le D Y)
