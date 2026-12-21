@@ -144,7 +144,9 @@ private lemma constructible_comap (X : Scheme.{u})
     exact stratified_iso ((pull_comap φ U.ι).app M).symm
       (stratified_comap φ _ _ (hM U hU))
 
-private theorem constantModel_comap_iff (X : Scheme.{u})
+/-- Constant-model constructibility is invariant under restriction of scalars along an
+isomorphism `φ : Λ ⟶ Λ'` of coefficient ring objects. -/
+theorem constantModel_comap_iff (X : Scheme.{u})
     (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ' X)) :
     IsConstantModelConstructible Λ X ((Mod.comap (coefficientMap φ X)).obj M) ↔
       IsConstantModelConstructible Λ' X M := by

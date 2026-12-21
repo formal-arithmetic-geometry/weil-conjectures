@@ -36,49 +36,62 @@ namespace AlgebraicGeometry.ProEtale
 
 section
 
-private theorem spectral_embedded_norm
+/-- The spectral absolute value of `ULift E` is the norm of `ℚ̄_ℓ`, for a finite extension
+`E` of `ℚ_ℓ` embedded in `ℚ̄_ℓ`. -/
+theorem coefficientExtensionAbsoluteValue_ulift_eq_norm
     (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : Padic.FiniteCoefficientFields ℓ (PadicAlgCl ℓ))
-    [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)] (x : ULift.{u} E.val) :
-    Padic.coefficientExtensionAbsoluteValue ℓ (ULift.{u} E.val) x =
-      ‖(x.down : PadicAlgCl ℓ)‖ := by
-  let f : ULift.{u} E.val →+* PadicAlgCl ℓ :=
-    E.val.val.toRingHom.comp ULift.ringEquiv.toRingHom
-  let a : AbsoluteValue (ULift.{u} E.val) ℝ :=
+    (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
+    [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
+    [FiniteDimensional ℚ_[ℓ] (ULift.{u} E)] (x : ULift.{u} E) :
+    Padic.coefficientExtensionAbsoluteValue ℓ (ULift.{u} E) x =
+      ‖algebraMap E (PadicAlgCl ℓ) x.down‖ := by
+  let f : ULift.{u} E →+* PadicAlgCl ℓ :=
+    (algebraMap E (PadicAlgCl ℓ)).comp ULift.ringEquiv.toRingHom
+  let a : AbsoluteValue (ULift.{u} E) ℝ :=
     { toFun := fun x ↦ ‖f x‖
       map_mul' := fun x y ↦ by rw [map_mul, norm_mul]
       nonneg' := fun x ↦ norm_nonneg _
       eq_zero' := fun x ↦ by simp only [norm_eq_zero, map_eq_zero_iff f f.injective]
       add_le' := fun x y ↦ by rw [map_add]; exact norm_add_le _ _ }
-  have ha : ∀ y : ℚ_[ℓ], a (algebraMap ℚ_[ℓ] (ULift.{u} E.val) y) = ‖y‖ := by
+  have ha : ∀ y : ℚ_[ℓ], a (algebraMap ℚ_[ℓ] (ULift.{u} E) y) = ‖y‖ := by
     intro y
-    change ‖algebraMap ℚ_[ℓ] (PadicAlgCl ℓ) y‖ = ‖y‖
+    change ‖algebraMap E (PadicAlgCl ℓ) (algebraMap ℚ_[ℓ] E y)‖ = ‖y‖
+    rw [← IsScalarTower.algebraMap_apply ℚ_[ℓ] E (PadicAlgCl ℓ)]
     exact PadicAlgCl.norm_extends ℓ y
   exact (spectralNorm_unique_field_norm_ext ha x).symm
-open CategoryTheory.Limits Opposite
-open scoped CategoryTheory.Obj
-private theorem mem_lift_integers
+
+/-- An element of `ULift E` is integral for the spectral absolute value iff it lies in the
+integers of `E`, for a finite extension `E` of `ℚ_ℓ` embedded in `ℚ̄_ℓ`. -/
+theorem mem_coefficientExtensionIntegers_ulift_iff
     (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : Padic.FiniteCoefficientFields ℓ (PadicAlgCl ℓ))
-    [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)] (x : ULift.{u} E.val) :
-    x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val) ↔
-      x.down ∈ PadicAlgCl.integers ℓ E.val := by
-  change Padic.coefficientExtensionAbsoluteValue ℓ (ULift.{u} E.val) x ≤ 1 ↔ _
-  rw [spectral_embedded_norm ℓ E x, PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe]
+    (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
+    [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
+    [FiniteDimensional ℚ_[ℓ] (ULift.{u} E)] (x : ULift.{u} E) :
+    x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E) ↔
+      x.down ∈ PadicAlgCl.integers ℓ E := by
+  change Padic.coefficientExtensionAbsoluteValue ℓ (ULift.{u} E) x ≤ 1 ↔ _
+  rw [coefficientExtensionAbsoluteValue_ulift_eq_norm ℓ E x, PadicAlgCl.mem_integers_iff,
+    ← NNReal.coe_le_coe]
   rfl
-private noncomputable def integerLiftEquiv
+
+/-- The ring of integers of a finite subextension `E ⊆ ℚ̄_ℓ` is the ring of integers of the lifted
+field `ULift E` (for its spectral absolute value). -/
+noncomputable def integerLiftEquiv
     (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Padic.FiniteCoefficientFields ℓ (PadicAlgCl ℓ))
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)] :
     PadicAlgCl.integers ℓ E.val ≃+*
       Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val) where
-  toFun x := ⟨ULift.up x.val, (mem_lift_integers ℓ E _).2 x.property⟩
-  invFun x := ⟨x.val.down, (mem_lift_integers ℓ E _).1 x.property⟩
+  toFun x :=
+    ⟨ULift.up x.val, (mem_coefficientExtensionIntegers_ulift_iff ℓ E.val _).2 x.property⟩
+  invFun x :=
+    ⟨x.val.down, (mem_coefficientExtensionIntegers_ulift_iff ℓ E.val _).1 x.property⟩
   left_inv _x := rfl
   right_inv _x := rfl
   map_mul' _x _y := rfl
   map_add' _x _y := rfl
-private noncomputable def integerLiftHomeo
+/-- `integerLiftEquiv` is a homeomorphism for the topologies of the two absolute values. -/
+noncomputable def integerLiftHomeo
     (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Padic.FiniteCoefficientFields ℓ (PadicAlgCl ℓ))
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)] :
@@ -110,7 +123,7 @@ private noncomputable def integerLiftHomeo
       (-ULift.up x.val + ULift.up y.val) = dist
         (algebraMap E.val (PadicAlgCl ℓ) x.val)
         (algebraMap E.val (PadicAlgCl ℓ) y.val)
-    rw [spectral_embedded_norm ℓ E]
+    rw [coefficientExtensionAbsoluteValue_ulift_eq_norm ℓ E.val]
     change ‖-(x.val : PadicAlgCl ℓ) + (y.val : PadicAlgCl ℓ)‖ =
       dist (x.val : PadicAlgCl ℓ) (y.val : PadicAlgCl ℓ)
     exact (dist_eq_norm_neg_add _ _).symm
@@ -120,7 +133,9 @@ private noncomputable def integerLiftHomeo
 
 open CategoryTheory.Limits Opposite
 open scoped CategoryTheory.Obj
-private noncomputable def integerRingSheafIso
+/-- The condensed ring `𝒪̲_E` of continuous maps into the integers of `E ⊆ ℚ̄_ℓ` is the condensed
+ring of continuous maps into the integers of `ULift E`. -/
+noncomputable def integerRingSheafIso
     (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Padic.FiniteCoefficientFields ℓ (PadicAlgCl ℓ))
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)] :
