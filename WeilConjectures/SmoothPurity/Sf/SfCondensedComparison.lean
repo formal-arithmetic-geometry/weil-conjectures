@@ -52,11 +52,20 @@ model with the derived complete complexes with constructible reductions of the c
 
 ## Main statements
 
-* `isConstructibleModuleObject_iff_isIntegralStratifiedFinitelyPresented`: a condensed
-  `𝒪_E`-module is constructible iff its completed model has finite constant stratified local
-  models.
+* `AlgebraicGeometry.ProEtale.isConstructibleModuleObject_iff_isIntegralStratifiedFinitelyPresented`
+  states that a condensed `𝒪_E`-module is constructible iff its completed model has finite
+  constant stratified local models.
 * `AlgebraicGeometry.ProEtale.boundedConstructible_iff_sfIntegralConstructible`: the derived
   equivalence identifies `Dᵇc(X, 𝒪_E)` with `sfIntegralConstructible`.
+
+## Implementation details
+
+The isomorphism `padicIntegersRingObjMonIso` is the image under `forget₂ RingCat Ab` of
+`integerRingSheafIso`, composed with `IntegralConstantModel.pointComparison`. The equivalence
+`condensedIntegralModuleEquivalence` is restriction of scalars along `p_X^*` of
+`padicIntegersRingObjMonIso`, then along `p_X^*` of `pointComparison`, followed by the
+section-action equivalence `integralSectionFunctor` onto modules over the completed ring
+`lim_n 𝒪_E/ϖ^{n+1}`.
 
 ## References
 
@@ -75,9 +84,8 @@ namespace AlgebraicGeometry.ProEtale
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
   [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
 
-/-- The condensed ring `𝒪̲_E` of continuous maps into the integers of `E ⊆ ℚ̄_ℓ` is, as a ring
-object of condensed abelian groups, the ring of continuous maps into the integers of the lifted
-field `ULift E` with its spectral absolute value. -/
+/-- The isomorphism of ring objects of condensed abelian groups between `𝒪̲_E` and the ring of
+continuous maps into the integers of `ULift E`. -/
 def padicIntegersRingObjMonIso :
     Mon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ≅
       sfbCondensedIntegers ℓ (ULift.{u} E.val) :=
@@ -94,10 +102,8 @@ instance isIso_padicIntegersRingObjMonIso_inv_hom :
 
 variable (X : Scheme.{u})
 
-/-- The condensed and the completed models of sheaves of `𝒪_E`-modules on `X_proét` agree:
-restriction of scalars along `p_X^*` of `padicIntegersRingObjMonIso`, followed by the
-section-action equivalence `integralSectionFunctor` onto modules over the completed ring
-`lim_n 𝒪_E/ϖ^{n+1}`. -/
+/-- The equivalence between condensed `𝒪_E`-modules on `X_proét` and modules over the completed
+ring `lim_n 𝒪_E/ϖ^{n+1}`. -/
 def condensedIntegralModuleEquivalence :
     Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) ≌
