@@ -25579,6 +25579,7 @@ public import WeilConjectures.SmoothPurity.IntegralOnSlice.IsomorphismOrdinaryFi
 public import WeilConjectures.SmoothPurity.IntegralOnSlice.IsomorphismOrdinaryModuleNormalization
 public import WeilConjectures.SmoothPurity.IntegralOnSlice.IsomorphismOrdinaryQuotientTowerNormalization
 public import WeilConjectures.SmoothPurity.IntegralPrincipalCone.IntegralPrincipalConeLocalCriterion
+public import WeilConjectures.SmoothPurity.IntegralPurityComposition
 public import WeilConjectures.SmoothPurity.IntegralPurityDevissage
 public import WeilConjectures.SmoothPurity.IntegralPurityIso
 public import WeilConjectures.SmoothPurity.IntegralScalarOperations.IntegralOperationsScalarExtension
@@ -25987,6 +25988,7 @@ public import WeilConjectures.TateTwist.FiniteRootsOfUnity
 public import WeilConjectures.TateTwist.FiniteRootsOfUnityExtendScalars
 public import WeilConjectures.TateTwist.FiniteRootsOfUnityPow
 public import WeilConjectures.TateTwist.Integral
+public import WeilConjectures.TateTwist.IntegralAdd
 public import WeilConjectures.TateTwist.IntegralLocallyFree
 public import WeilConjectures.TateTwist.IntegralReduction
 public import WeilConjectures.TateTwist.IntegralReductionSingle
