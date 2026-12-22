@@ -20,15 +20,13 @@ open CategoryTheory MonoidalCategory
 
 namespace AlgebraicGeometry.Etale
 
-attribute [local instance] SymmetricCategory.toBraidedCategory
-
 section Cochain
 
 variable {C D : Type*} [Category.{u + 1} C] [Abelian C]
   [IsGrothendieckAbelian.{u + 1} C] [MonoidalCategory C] [MonoidalPreadditive C]
-  [SymmetricCategory C] [MonoidalClosed C]
+  [BraidedCategory C] [MonoidalClosed C]
   [Category.{u + 1} D] [Abelian D] [IsGrothendieckAbelian.{u + 1} D]
-  [MonoidalCategory D] [MonoidalPreadditive D] [SymmetricCategory D] [MonoidalClosed D]
+  [MonoidalCategory D] [MonoidalPreadditive D] [BraidedCategory D] [MonoidalClosed D]
 
 private lemma singleTensorSingleIso_pullback
     (U : C ⥤ D) [U.Additive] [U.Monoidal] [U.IsLeftAdjoint]

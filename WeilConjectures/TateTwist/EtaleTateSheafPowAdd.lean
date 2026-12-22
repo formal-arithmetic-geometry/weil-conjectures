@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorAssociativi
 public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorNaturality
 public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorPullback
 public import WeilConjectures.CategoryTheory.Monoidal.BraidingSelfTrivial
+public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleSheafPowersProduct
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.Surjective
 public import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
@@ -33,7 +34,7 @@ trivial (`Etale.braiding_tateSheaf_self`): `Λ_X(1)` is trivialized on an étale
 (`Etale.map_addIso_hom_comp_tateTwistSheafNatIso_hom`). The rest of the comparison is formal:
 the products of the tensor powers of `L[0]` for a sheaf `L` with a tensor inverse are those of
 `L` placed in degree zero
-(`TensorInverse.singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom`),
+(`TensorInverse.addIso_hom_comp_zpowSingleFunctorIso_hom`),
 and the derived pullback is compatible with the comparisons `F[0] ⊗ᴸ G[0] ≅ (F ⊗ G)[0]`.
 -/
 
@@ -105,6 +106,30 @@ lemma map_comp_braiding_eq [BraidedCategory D] {ℓ M T MT : C} {L P : D} (f : M
   monoidal
 
 end CategoryTheory.Functor
+
+namespace CategoryTheory.MonoidalCategory.TensorInverse
+
+section SuccIso
+
+variable {C : Type*} [Category* C] [MonoidalCategory C] {L : C} (e : TensorInverse L)
+
+/-- For nonnegative indices, the successor isomorphism `L^{⊗ (k + 1)} ≅ L ⊗ L^{⊗ k}` is the
+identity. -/
+lemma succIso_natCast_hom (k : ℕ) (h : (k : ℤ) + 1 = (k + 1 : ℕ)) :
+    (e.succIso k (k + 1 : ℕ) h).hom = 𝟙 _ := by
+  simp only [succIso, succIso', Iso.trans_hom, eqToIso.hom, Iso.refl_hom]
+  exact (Category.comp_id _).trans (eqToHom_refl _ _)
+
+/-- For nonnegative indices, the successor isomorphism `L^{⊗ (k + 1)} ≅ L ⊗ L^{⊗ k}` is the
+identity; inverse version. -/
+lemma succIso_natCast_inv (k : ℕ) (h : (k : ℤ) + 1 = (k + 1 : ℕ)) :
+    (e.succIso k (k + 1 : ℕ) h).inv = 𝟙 _ := by
+  simp only [succIso, succIso', Iso.trans_inv, eqToIso.inv, Iso.refl_inv]
+  exact (Category.id_comp _).trans (eqToHom_refl _ _)
+
+end SuccIso
+
+end CategoryTheory.MonoidalCategory.TensorInverse
 
 namespace AlgebraicGeometry.Etale
 
@@ -197,14 +222,9 @@ theorem map_addIso_hom_comp_tateTwistSheafNatIso_hom (a b : ℕ) :
       congr 2
       monoidal
     | succ m ih =>
-      have hs : ∀ (k : ℕ) (h : (k : ℤ) + 1 = (k + 1 : ℕ)), (e.succIso k (k + 1 : ℕ) h).hom = 𝟙 _ :=
-        fun _ _ ↦ by simp only [TensorInverse.succIso, TensorInverse.succIso']; rfl
-      have hs' : ∀ (k : ℕ) (h : (k : ℤ) + 1 = (k + 1 : ℕ)),
-          (e.succIso k (k + 1 : ℕ) h).inv = 𝟙 _ :=
-        fun _ _ ↦ by simp only [TensorInverse.succIso, TensorInverse.succIso']; rfl
       rw [e.addIso_succ m (m + 1 : ℕ) 1 (m + 1 : ℕ) (m + 1 + 1 : ℕ) (Nat.cast_succ m).symm
-        (Nat.cast_add m 1).symm _ (Nat.cast_succ (m + 1)).symm, hs, hs', id_whiskerRight,
-        Category.id_comp, Category.comp_id]
+        (Nat.cast_add m 1).symm _ (Nat.cast_succ (m + 1)).symm, e.succIso_natCast_hom,
+        e.succIso_natCast_inv, id_whiskerRight, Category.id_comp, Category.comp_id]
       exact F.map_comp_braiding_eq (e.addIso m 1 (m + 1 : ℕ) (Nat.cast_add m 1).symm).hom
         (upperStarTateSheafIso Λ X).hom (T m).hom (T 1).hom (T (m + 1)).hom
         (braiding_tateSheaf_self Λ X) ih
@@ -219,102 +239,6 @@ theorem map_addIso_hom_comp_tateTwistSheafNatIso_hom (a b : ℕ) :
       (T (b + 1)).hom (T (a + b + 1)).hom ih (h₁ b) (h₁ (a + b))
 
 end AlgebraicGeometry.Etale
-
-namespace CategoryTheory.MonoidalCategory.TensorInverse
-
-section SuccIso
-
-variable {C : Type*} [Category* C] [MonoidalCategory C] {L : C} (e : TensorInverse L)
-
-/-- For nonnegative indices, the successor isomorphism `L^{⊗ (k + 1)} ≅ L ⊗ L^{⊗ k}` is the
-identity. -/
-lemma succIso_natCast_hom (k : ℕ) (h : (k : ℤ) + 1 = (k + 1 : ℕ)) :
-    (e.succIso k (k + 1 : ℕ) h).hom = 𝟙 _ := by
-  simp only [succIso, succIso', Iso.trans_hom, eqToIso.hom, Iso.refl_hom]
-  exact (Category.comp_id _).trans (eqToHom_refl _ _)
-
-/-- For nonnegative indices, the successor isomorphism `L^{⊗ (k + 1)} ≅ L ⊗ L^{⊗ k}` is the
-identity; inverse version. -/
-lemma succIso_natCast_inv (k : ℕ) (h : (k : ℤ) + 1 = (k + 1 : ℕ)) :
-    (e.succIso k (k + 1 : ℕ) h).inv = 𝟙 _ := by
-  simp only [succIso, succIso', Iso.trans_inv, eqToIso.inv, Iso.refl_inv]
-  exact (Category.id_comp _).trans (eqToHom_refl _ _)
-
-end SuccIso
-
-open AlgebraicGeometry Etale
-
-variable {A : Type u'} [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
-  [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
-  [Abelian.HasFunctorialFlatResolution A] {X : Scheme.{u}}
-  {L : Sheaf X.smallEtaleTopology A} (e : TensorInverse L)
-
-omit [MonoidalPreadditive A] [Abelian.HasFunctorialFlatResolution A] in
-/-- The nonnegative tensor powers of a sheaf with a tensor inverse are flat. -/
-lemma flat_zpow_natCast (n : ℕ) : ObjectProperty.flat (e.zpow n) := by
-  induction n with
-  | zero => exact ObjectProperty.prop_unit _
-  | succ n ih => exact ObjectProperty.prop_tensor e.flat ih
-
-/-- For `a, b ∈ ℕ`, the product `L[0]^{⊗ a} ⊗ L[0]^{⊗ b} ≅ L[0]^{⊗ (a + b)}` of the tensor powers
-of `L[0]` in `D(X_ét)` is, through the identifications `L[0]^{⊗ m} ≅ (L^{⊗ m})[0]`
-(`zpowSingleFunctorIso`), the product of the tensor powers of the sheaf `L` placed in degree
-zero. -/
-lemma singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom (a b c : ℕ) (h : a + b = c) :
-    (e.singleFunctor.addIso a b c (by omega)).hom ≫ (e.zpowSingleFunctorIso c).hom =
-      ((e.zpowSingleFunctorIso a).hom ⊗ₘ (e.zpowSingleFunctorIso b).hom) ≫
-        (singleFunctorObjTensorIso _ _ (e.flat_zpow_natCast a)).hom ≫
-        (DerivedCategory.singleFunctor _ 0).map (e.addIso a b c (by omega)).hom := by
-  induction a generalizing c with
-  | zero =>
-    obtain rfl : c = b := by omega
-    erw [e.singleFunctor.addIso_zero_left, e.addIso_zero_left]
-    simp only [eqToHom_refl, Category.comp_id]
-    erw [singleFunctorObjTensorIso_leftUnitor]
-    rw [← MonoidalCategory.tensorHom_id, MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-    have h₀ : (e.zpowSingleFunctorIso ((0 : ℕ) : ℤ)).hom ≫ (singleFunctorObjUnitIso A X).hom =
-        𝟙 _ := (singleFunctorObjUnitIso A X).inv_hom_id
-    rw [h₀, Category.comp_id, MonoidalCategory.id_tensorHom]
-    exact (leftUnitor_naturality _).symm
-  | succ a ih =>
-    obtain rfl : c = a + b + 1 := by omega
-    rw [e.singleFunctor.addIso_succ a (a + 1 : ℕ) b (a + b : ℕ) (a + b + 1 : ℕ) (by omega)
-        (by omega) _ (by omega), e.addIso_succ a (a + 1 : ℕ) b (a + b : ℕ) (a + b + 1 : ℕ)
-        (by omega) (by omega) _ (by omega), succIso_natCast_hom, succIso_natCast_inv,
-      succIso_natCast_hom, succIso_natCast_inv]
-    simp only [id_whiskerRight, Category.id_comp, Category.comp_id]
-    have hz : ∀ n : ℕ, (e.zpowSingleFunctorIso ((n + 1 : ℕ) : ℤ)).hom =
-        _ ◁ (e.zpowSingleFunctorIso n).hom ≫
-          (singleFunctorObjTensorIso L (e.zpow n) e.flat).hom := fun _ ↦ rfl
-    have hn := singleFunctorObjTensorIso_hom_naturality (𝟙 L)
-      (e.addIso a b (a + b : ℕ) (by omega)).hom e.flat e.flat
-    have hα := singleFunctorObjTensorIso_associativity L (e.zpow a) (e.zpow b) e.flat
-      (e.flat_zpow_natCast a)
-    rw [CategoryTheory.Functor.map_id, MonoidalCategory.id_tensorHom,
-      MonoidalCategory.id_tensorHom] at hn
-    rw [hz, hz, Category.assoc, ← MonoidalCategory.whiskerLeft_comp_assoc, ih (a + b) rfl,
-      MonoidalCategory.whiskerLeft_comp_assoc, MonoidalCategory.whiskerLeft_comp_assoc, hn,
-      Functor.map_comp]
-    have e₁ : ∀ {P Q R S T : DerivedCategory (Sheaf X.smallEtaleTopology A)} (f : P ⟶ Q)
-        (g : Q ⟶ R) (h : S ⟶ T), ((f ≫ g) ⊗ₘ h) = (f ⊗ₘ h) ≫ g ▷ T := by
-      intros
-      rw [← MonoidalCategory.tensorHom_id, MonoidalCategory.tensorHom_comp_tensorHom,
-        Category.comp_id]
-    rw [e₁, Category.assoc]
-    erw [reassoc_of% hα]
-    rw [derivedTensorAssociator_eq, ← MonoidalCategory.id_tensorHom,
-      ← associator_naturality_assoc, MonoidalCategory.id_tensorHom]
-
-/-- `singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom` for the product with target index
-`a + b`. -/
-lemma singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom_add (a b : ℕ) :
-    (e.singleFunctor.addIso a b (a + b) rfl).hom ≫ (e.zpowSingleFunctorIso (a + b : ℕ)).hom =
-      ((e.zpowSingleFunctorIso a).hom ⊗ₘ (e.zpowSingleFunctorIso b).hom) ≫
-        (singleFunctorObjTensorIso _ _ (e.flat_zpow_natCast a)).hom ≫
-        (DerivedCategory.singleFunctor _ 0).map (e.addIso a b (a + b : ℕ) (by omega)).hom :=
-  e.singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom a b (a + b) rfl
-
-end CategoryTheory.MonoidalCategory.TensorInverse
 
 namespace AlgebraicGeometry.Etale
 
@@ -371,13 +295,15 @@ lemma leftDerivedUpperStar_map_singleFunctor_addIso_hom_comp (d e : ℕ) :
   simp only [Functor.comp_obj, Functor.comp_map] at hc
   have hpb := singleFunctorObjTensorIso_pullback (toInvertibleExponentBase (Λ := Λ) X)
     ((tateSheafTensorInverse Λ).zpow d) ((tateSheafTensorInverse Λ).zpow e)
-    ((tateSheafTensorInverse Λ).flat_zpow_natCast d)
+    ((tateSheafTensorInverse Λ).flat_zpow d)
   have hn := singleFunctorObjTensorIso_hom_naturality (tateTwistSheafNatIso Λ X d).hom
     (tateTwistSheafNatIso Λ X e).hom
-    (Functor.PreservesFlat.flat_obj ((tateSheafTensorInverse Λ).flat_zpow_natCast d))
+    (Functor.PreservesFlat.flat_obj ((tateSheafTensorInverse Λ).flat_zpow d))
     (flat_tateSheafPow Λ X d)
-  rw [← Functor.map_comp_assoc,
-    (tateSheafTensorInverse Λ).singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom_add d e,
+  have hadd : ((tateSheafTensorInverse Λ).singleFunctor.addIso d e (d + e) rfl).hom ≫
+      ((tateSheafTensorInverse Λ).zpowSingleFunctorIso (d + e : ℕ)).hom = _ :=
+    (tateSheafTensorInverse Λ).addIso_hom_comp_zpowSingleFunctorIso_hom d e (d + e : ℕ) rfl
+  rw [← Functor.map_comp_assoc, hadd,
     Functor.map_comp_assoc, Functor.map_comp_assoc]
   erw [reassoc_of% hc]
   rw [← Functor.map_comp]

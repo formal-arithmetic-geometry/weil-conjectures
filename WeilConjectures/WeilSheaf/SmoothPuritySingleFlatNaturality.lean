@@ -54,14 +54,4 @@ lemma puritySingleComparison_app_eq_of_flat {P : C} (hP : ObjectProperty.flat P)
     NatTrans.comp_app, whiskerRight_app, whiskerLeft_app, asIso_hom, Functor.map_comp,
     Category.assoc, Functor.comp_obj]
 
-/-- The flat-object comparison is natural in maps between flat objects. -/
-lemma leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
-    {P Q : C} (hP : ObjectProperty.flat P) (hQ : ObjectProperty.flat Q) (s : P ⟶ Q) :
-    L(F).map ((DerivedCategory.singleFunctor C 0).map s) ≫
-        (F.leftDerivedFunctorSingleFunctorIsoOfFlat hQ).hom =
-      (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫
-        (DerivedCategory.singleFunctor D 0).map (F.map s) := by
-  simpa only [Functor.comp_map, puritySingleComparison_app_eq_of_flat F hP,
-    puritySingleComparison_app_eq_of_flat F hQ] using F.puritySingleComparison.naturality s
-
 end CategoryTheory.Functor

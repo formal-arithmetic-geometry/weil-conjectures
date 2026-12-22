@@ -53,14 +53,4 @@ lemma puritySingleComparison_app_eq_exact (P : C) :
     NatIso.cancel_natIso_hom_left]
   erw [Functor.map_id, Category.id_comp]
 
-
-/-- On a flat object, the two canonical identifications for an exact functor coincide. -/
-lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_eq_exact
-    {P : C} (hP : ObjectProperty.flat P) :
-    (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom =
-      F.leftDerivedFunctorIsoMapDerivedCategory.hom.app
-          ((DerivedCategory.singleFunctor C 0).obj P) ≫
-        (F.mapDerivedCategorySingleFunctor 0).hom.app P := by
-  rw [← puritySingleComparison_app_eq_of_flat, puritySingleComparison_app_eq_exact]
-
 end CategoryTheory.Functor

@@ -99,12 +99,12 @@ lemma boundedConstructibleIntegersModPowReductionTensorIso_inv_comp_map_addIso_h
           (Mod.extendScalars (integersModPowReduction X.left ℓ E n)).map
             (integralTateTwistNatAddIso X.left ℓ E d e).hom) := by
   let := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E n)
-  have h3 := Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality
+  have h3 := Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
     (Mod.extendScalars (integersModPowReduction X.left ℓ E n))
-    (integralTateTwistNatAddIso X.left ℓ E d e).hom
     (ObjectProperty.prop_tensor (isLocallyFree_integralTateTwistNat ℓ E X.hom d).flat
       (isLocallyFree_integralTateTwistNat ℓ E X.hom e).flat)
     (isLocallyFree_integralTateTwistNat ℓ E X.hom (d + e)).flat
+    (integralTateTwistNatAddIso X.left ℓ E d e).hom
   have h4 := Functor.leftDerivedTensorComparison_singleFunctor
     (Mod.extendScalars (integersModPowReduction X.left ℓ E n))
     (isLocallyFree_integralTateTwistNat ℓ E X.hom d).flat

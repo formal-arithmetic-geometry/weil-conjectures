@@ -57,7 +57,7 @@ namespace CategoryTheory.MonoidalCategory
 
 /-- Splitting a tensor product of composites through an isomorphism `e`. -/
 @[reassoc]
-lemma comp_tensorHom_comp_comp_of_iso {C : Type*} [Category C] [MonoidalCategory C]
+private lemma comp_tensorHom_comp_comp_of_iso {C : Type*} [Category C] [MonoidalCategory C]
     {X₁ Y₁ Z₁ X₂ A B W Z₂ : C} (a : X₁ ⟶ Y₁) (b : Y₁ ⟶ Z₁) (s : X₂ ⟶ A) (t : A ⟶ B)
     (m : B ⟶ Z₂) (e : B ≅ W) :
     (a ≫ b) ⊗ₘ (s ≫ t ≫ m) = (a ⊗ₘ (s ≫ t ≫ e.hom)) ≫ (b ⊗ₘ (e.inv ≫ m)) := by

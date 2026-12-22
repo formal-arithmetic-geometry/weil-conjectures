@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.Defs
+public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MapDerivedCategory
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Basic
 
 /-!
@@ -19,7 +20,9 @@ computed on it by applying `F`: `L(F)(P[0]) ≅ (F P)[0]`
 (`CategoryTheory.Functor.leftDerivedFunctorSingleFunctorIsoOfFlat`). This identification is
 induced by the counit of `L(F)` at the complex `P[0]`
 (`CategoryTheory.Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp`) and is natural in `P`
-(`CategoryTheory.Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality`).
+(`CategoryTheory.Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality`). For an exact `F`,
+it is the identification `L(F) ≅ D(F)` followed by `D(F)(P[0]) ≅ (F P)[0]`
+(`CategoryTheory.Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_hom_eq_exact`).
 -/
 
 @[expose] public section
@@ -81,8 +84,8 @@ lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp {P : C} (hP : ObjectProp
 open DerivedCategory in
 /-- Naturality of `leftDerivedFunctorSingleFunctorIsoOfFlat`. -/
 @[reassoc]
-lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality {P P' : C} (f : P ⟶ P')
-    (hP : ObjectProperty.flat P) (hP' : ObjectProperty.flat P') :
+lemma leftDerivedFunctorSingleFunctorIsoOfFlat_naturality {P P' : C} (hP : ObjectProperty.flat P)
+    (hP' : ObjectProperty.flat P') (f : P ⟶ P') :
     L(F).map ((singleFunctor C 0).map f) ≫ (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP').hom =
       (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫ (singleFunctor D 0).map (F.map f) := by
   rw [← cancel_mono (singleFunctorObjIsoQh (F.obj P')).hom, Category.assoc, Category.assoc,
@@ -96,5 +99,45 @@ lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality {P P' : C} (f : P 
     ((HomologicalComplex.single C _ 0).map f))) ≫ _ = _
   simp only [← Functor.map_comp]
   exact congrArg (fun x ↦ Qh.map ((HomotopyCategory.quotient D (.up ℤ)).map x)) h
+
+section Exact
+
+variable [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+
+open DerivedCategory in
+/-- On a flat object, the two canonical identifications for an exact functor coincide: the
+identification `L(F)(P[0]) ≅ (F P)[0]` is the identification `L(F) ≅ D(F)` followed by
+`D(F)(P[0]) ≅ (F P)[0]`. -/
+lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_eq_exact
+    {P : C} (hP : ObjectProperty.flat P) :
+    (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom =
+      F.leftDerivedFunctorIsoMapDerivedCategory.hom.app
+          ((DerivedCategory.singleFunctor C 0).obj P) ≫
+        (F.mapDerivedCategorySingleFunctor 0).hom.app P := by
+  symm
+  rw [← cancel_mono (singleFunctorObjIsoQh (F.obj P)).hom,
+    leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp,
+    ← F.leftDerivedFunctorIsoMapDerivedCategory_hom_fac]
+  dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app]
+  simp only [Category.assoc]
+  rw [NatTrans.naturality_assoc]
+  congr 1
+  simp only [Functor.comp_obj, singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom,
+    Iso.symm_hom, Functor.map_comp, Functor.mapHomotopyCategory_obj,
+    Functor.mapDerivedCategoryFactorsh_hom_app, Category.assoc,
+    Functor.mapDerivedCategorySingleFunctor,
+    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_inv,
+    NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+    Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp]
+  congr 1
+  erw [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.map_id]
+  simp only [singleFunctorIsoCompQ, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Category.id_comp]
+  refine congrArg (F.mapDerivedCategoryFactors.hom.app _ ≫ ·) ?_
+  simp only [Functor.mapHomotopyCategoryFactors, CategoryTheory.Quotient.lift.isLift_inv]
+  erw [Functor.map_id, Category.id_comp]
+  erw [Category.id_comp]
+  exact (quotientCompQhIso D).inv.naturality _
+
+end Exact
 
 end CategoryTheory.Functor

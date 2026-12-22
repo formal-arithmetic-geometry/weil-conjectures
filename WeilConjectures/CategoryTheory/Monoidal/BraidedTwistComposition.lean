@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import WeilConjectures.CategoryTheory.Monoidal.BraidedTwistTensor
 
 /-!
 # Composition of twisted purity maps
@@ -27,17 +27,6 @@ open MonoidalCategory Functor.LaxMonoidal
 
 variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] [BraidedCategory C]
   [MonoidalCategory D] [BraidedCategory D] (F : D ⥤ C) [F.Monoidal]
-
-omit [MonoidalCategory D] [BraidedCategory D] in
-/-- The Yang–Baxter equation, with one of the braidings of a tensor product. -/
-theorem whiskerLeft_braiding_comp_braiding_comp_associator (P W₂ W : C) :
-    P ◁ (β_ W₂ W).hom ≫ (β_ P (W ⊗ W₂)).hom ≫ (α_ _ _ _).hom =
-      (α_ _ _ _).inv ≫ (β_ P W₂).hom ▷ W ≫ (β_ (W₂ ⊗ P) W).hom := by
-  rw [braiding_tensor_right_hom, braiding_tensor_left_hom]
-  have := yang_baxter P W₂ W
-  rw [← cancel_epi (α_ P W₂ W).hom]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  rw [Iso.inv_hom_id, Category.comp_id, ← this, Iso.hom_inv_id_assoc]
 
 /-- **Twisted purity maps of a composite.** Let `γ_h = (A ◁ oₕ) ≫ β ≫ θₕ`,
 `γ_g = (K ◁ o_g) ≫ β ≫ θ_g` and `γ_f(V) = (F V ◁ o_f) ≫ β ≫ θ_f'`. Assume that `F` is compatible
@@ -82,7 +71,7 @@ theorem twistedMap_comp
     Category.assoc, Category.assoc, Category.assoc, ← comp_whiskerRight_assoc (μ F Wg K),
     ← whisker_exchange_assoc, braiding_naturality_left_assoc, ← whiskerLeft_comp_assoc,
     ← braiding_naturality, whiskerLeft_comp_assoc,
-    reassoc_of% (whiskerLeft_braiding_comp_braiding_comp_associator (F.obj K) (F.obj Wg) Wf),
+    ← yang_baxter_tensor_assoc (F.obj K) (F.obj Wg) Wf, Iso.inv_hom_id_assoc,
     tensorHom_def, whiskerLeft_comp_assoc, associator_inv_naturality_right_assoc,
     associator_inv_naturality_middle_assoc, whisker_exchange_assoc, whiskerLeft_comp,
     Category.assoc]
