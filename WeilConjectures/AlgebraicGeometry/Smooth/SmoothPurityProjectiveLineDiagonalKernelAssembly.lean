@@ -7,6 +7,8 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalEtaleClass
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelReduction
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTate
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerClassKernelTowerLevels
 public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekLevelExtensionReduction
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorGeometryExistence
@@ -30,15 +32,14 @@ diagonal class of `exists_towerClassData_isProjectiveLineDiagonalClass` at level
 
 ## TODO
 
-The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is open: the level
-kernel `levelClassKernel` of `δ` is given by the étale class `cl` (`IsEtaleClassLevelKernel`).
-The twist hypothesis `hα` of `levelKernelTargetComparison_app_eq_of_positivePullback` is proved
-(`map_δ_eq_of_projectiveLineLevelTensorTwistComparison`). Missing:
-* the comparison `C` of the étale left unitor with `levelTensorUnitIso`, in coefficient
-  coordinates;
-* the twist comparison `ζW` at the unit, in terms of `levelTateCoordinateIso`;
-* the identity on `W` between `levelClassKernelW` at `C N` and `C(kernelOfClass cl N) ≫ ζW`,
-  pushed along `a_*`.
+The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is reduced by
+`isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which is open: for
+every étale complex `N` on `W`, `levelClassKernelW` at `C N`, preceded by the commutations of `C`
+with `RΔ_*` and `LΔ^*`, is the comparison of the kernel of the étale class `cl` at `N` followed by
+the twist comparison `ζW` (`projectiveLinePullbackLevelTensorTwistComparison`). Missing:
+* the comparison `C` of the kernel of `cl` with `levelClassKernelW` through the tensor
+  isomorphism `m_W` of `C` and an identification `θ : C K ≅ L_{W,n}[2]`;
+* the twist comparison `ζW` in terms of `m_W`, `θ` and `levelTwistShiftIsoTensor`.
 -/
 
 @[expose] public noncomputable section
@@ -144,8 +145,13 @@ theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field
     rw [Nat.cast_pow]
     exact hW.pow _
   obtain ⟨cl, hcl, hclδ⟩ := hcl n hPn hWn
-  -- Remaining: `IsEtaleClassLevelKernel l E S n hP c
-  -- (levelClassKernel l E 𝐜 b o hP hW v δ n adjP adjW)` from `cl`, `hcl`, `hclδ`.
+  refine isEtaleClassLevelKernel_levelClassKernel_of_comparison l E S n b o hP hW v δ adjP adjW cl
+    hcl _ _ (map_δ_eq_of_projectiveLineLevelTensorTwistComparison l E S n hP c hW v adjP _
+      (flat_projectiveLineFiniteEtaleTateLine l E S n hPn)
+      (projectiveLineTateLineShiftIso l E S n) (projectiveLineTateLineCoordinateIso l E S n c hPn))
+    fun N ↦ ?_
+  -- Remaining: the identity on `W` between `levelClassKernelW` at `C N` and the comparison of
+  -- the kernel of `cl` followed by `ζW`, from `hclδ`.
   sorry
 
 /-- Every level `n` diagonal kernel realizing the diagonal kernel of

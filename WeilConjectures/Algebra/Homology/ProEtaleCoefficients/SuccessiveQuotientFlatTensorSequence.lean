@@ -518,16 +518,6 @@ private theorem restriction_exact {R S : Sheaf J RingCat.{r}} (a : R ⟶ S) :
   exact ⟨preservesFiniteLimits_of_reflects_of_preserves F (toSheaf R),
     preservesFiniteColimits_of_reflects_of_preserves F (toSheaf R)⟩
 
-omit [J.WEqualsLocallyBijective AddCommGrpCat.{r}]
-  [HasSheafify J AddCommGrpCat.{r}] in
-private theorem restriction_faithful {R S : Sheaf J RingCat.{r}} (a : R ⟶ S) :
-    (restrictScalars.{r} a).Faithful := by
-  let F := restrictScalars.{r} a
-  have : (F ⋙ toSheaf R).Faithful := by
-    change (toSheaf S).Faithful
-    infer_instance
-  exact Functor.Faithful.of_comp F (toSheaf R)
-
 private def liftRestrictedHom {R S : Sheaf J RingCat.{r}} (a : R ⟶ S)
     [Presheaf.IsLocallySurjective J a.hom] {M N : SheafOfModules.{r} S}
     (f : (restrictScalars a).obj M ⟶ (restrictScalars a).obj N) : M ⟶ N :=

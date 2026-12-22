@@ -70,10 +70,9 @@ lemma modulesPseudofunctor_pullHom_eq_pullbackCompOfEq {X₁ X₂ Y Y' : Scheme.
     pullHom (F := modulesPseudofunctor) φ g gf₁ gf₂ hgf₁ hgf₂ =
       (pullbackCompOfEq g f₁ gf₁ hgf₁ M₁).inv ≫ (pullback g).map φ ≫
         (pullbackCompOfEq g f₂ gf₂ hgf₂ M₂).hom := by
-  dsimp only [pullHom]
-  rw [modulesPseudofunctor_mapComp'_hom_app_eq f₁ g gf₁ hgf₁,
-    modulesPseudofunctor_mapComp'_inv_app_eq f₂ g gf₂ hgf₂]
-  rfl
+  subst hgf₁ hgf₂
+  rw [modulesPseudofunctor_pullHom_eq]
+  simp [pullbackCompOfEq, pullbackCongr]
 
 /-- `pullHom` for `modulesPseudofunctor` on global sections in the image of the unit. -/
 lemma modulesPseudofunctor_pullHom_app_pullbackΓ {X₁ X₂ Y Y' : Scheme.{u}}
@@ -107,8 +106,9 @@ lemma descentData_hom_app_pullbackΓ {ι : Type*} {S : Scheme.{u}} {X : ι → S
         (pullbackΓ g _ (Hom.app (D.hom q f₁ f₂ hf₁ hf₂ :
           (pullback f₁).obj (D.obj i₁) ⟶ (pullback f₂).obj (D.obj i₂)) ⊤
             (pullbackΓ f₁ _ m))) := by
-  rw [← D.pullHom_hom g q q' hq f₁ f₂ hf₁ hf₂ gf₁ gf₂ hgf₁ hgf₂]
-  exact modulesPseudofunctor_pullHom_app_pullbackΓ _ g gf₁ gf₂ hgf₁ hgf₂ m
+  subst hq hgf₁ hgf₂
+  rw [← D.pullHom_hom g q _ rfl f₁ f₂ hf₁ hf₂ _ _ rfl rfl]
+  exact modulesPseudofunctor_pullHom_app_pullbackΓ _ g _ _ rfl rfl m
 
 /-- A morphism of quasi-coherent modules on an affine scheme which is bijective on global
 sections is an isomorphism. -/
@@ -503,7 +503,18 @@ theorem exists_iso_toDescentData (S : AffineDescentData A B C T) [Finite J]
     exact ((TensorProduct.bijective_descentLift_of_flat (S.θ hD) (S.θ_unit hD)
       (S.θ_cocycle hD) j).comp (ψ.baseChange A (B j) _ _).bijective).comp e.symm.bijective
   choose κ hκiso hκ using hκ
-  refine ⟨P, hP, ⟨DescentData.isoMk (fun j ↦ @asIso _ _ _ _ (κ j) (hκiso j)) ?_⟩⟩
+  -- `DescentData.isoMk` is applied to an abstract descent datum `D₁`: with
+  -- `D₁ := (modulesPseudofunctor.toDescentData S.f).obj P` its compatibility condition is
+  -- expensive to check.
+  have isoMk (D₁ : modulesPseudofunctor.DescentData S.f) (e : ∀ j, D₁.obj j ≅ D.obj j)
+      (comm : ∀ ⦃Y : Scheme.{u}⦄ (q : Y ⟶ Spec (.of A)) ⦃i₁ i₂ : J⦄ (f₁ : Y ⟶ Spec (.of (B i₁)))
+        (f₂ : Y ⟶ Spec (.of (B i₂))) (hf₁ : f₁ ≫ S.f i₁ = q) (hf₂ : f₂ ≫ S.f i₂ = q),
+        (modulesPseudofunctor.map f₁.op.toLoc).toFunctor.map (e i₁).hom ≫ D.hom q f₁ f₂ hf₁ hf₂ =
+          D₁.hom q f₁ f₂ hf₁ hf₂ ≫
+            (modulesPseudofunctor.map f₂.op.toLoc).toFunctor.map (e i₂).hom) :
+      Nonempty (D₁ ≅ D) :=
+    ⟨DescentData.isoMk e comm⟩
+  refine ⟨P, hP, isoMk _ (fun j ↦ @asIso _ _ _ _ (κ j) (hκiso j)) ?_⟩
   intro Y q i₁ i₂ f₁ f₂ hf₁ hf₂
   obtain ⟨g, hg₁, hg₂⟩ := S.exists_lift i₁ i₂ f₁ f₂ (hf₁.trans hf₂.symm)
   refine DescentData.comm_of_factor (D₁ := (modulesPseudofunctor.toDescentData S.f).obj P)

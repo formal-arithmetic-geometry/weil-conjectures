@@ -43,6 +43,12 @@ adding one would make instance search look for a field `k` from `Γ(X, ⊤)` alo
 structures are not related by an `IsScalarTower`; their compatibility is the definitional
 lemma `AlgebraicGeometry.Scheme.Modules.smul_H_eq_globalSectionsRingHom_smul`.
 
+The `HasSheafify` and `HasExt` instances on the Zariski site are declared by name before `H`
+(`AlgebraicGeometry.Scheme.instHasSheafifyAddCommGrpCat`,
+`AlgebraicGeometry.Scheme.instHasExtSheafAddCommGrpCat`). Terms mentioning `Sheaf.H` on `X` then
+share these constants instead of each carrying its own copy of the instance term, which the kernel
+would otherwise have to compare.
+
 ## Main definitions
 
 - `AlgebraicGeometry.Scheme.Modules.H`: the sheaf cohomology of a sheaf of modules.
@@ -73,6 +79,16 @@ open CategoryTheory Limits
 namespace AlgebraicGeometry.Scheme
 
 variable {X : Scheme.{u}}
+
+/-- Sheafification of abelian presheaves on the Zariski site of a scheme. -/
+instance instHasSheafifyAddCommGrpCat :
+    HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- `Ext`-groups of abelian sheaves on the Zariski site of a scheme. -/
+instance instHasExtSheafAddCommGrpCat :
+    HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :=
+  inferInstance
 
 namespace Modules
 
