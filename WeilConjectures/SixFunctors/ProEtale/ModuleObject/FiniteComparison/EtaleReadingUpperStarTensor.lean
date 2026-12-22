@@ -5,15 +5,15 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.CanonicalFiniteCoefficientPullTensor
-public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginProjectionComparison
+import WeilConjectures.AlgebraicGeometry.CanonicalFiniteCoefficientPullTensor
+import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginProjectionComparison
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonCompatibleComp
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.TensorIsoOfMonoidal
 public import WeilConjectures.PoincareDuality.Biduality.TensorTransposeComp
-public import WeilConjectures.SixFunctors.ProEtale.Adic.AdicProjectionFormulaAux
+import WeilConjectures.SixFunctors.ProEtale.Adic.AdicProjectionFormulaAux
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ComparisonUpperStar
-public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerStarProjComparison
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.MonoidalLeftDerived
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerStarProjComparison
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.MonoidalLeftDerived
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorIso
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ModEquivalenceMonoidal
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerived
@@ -400,6 +400,9 @@ lemma comparisonCompatible_leftDerivedUpperStarFiniteCoefficientDerivedEquivalen
           (finiteCoefficientModEquivalenceTensorIso Y.left (PadicAlgCl.integersModPow ℓ E n))) :=
   comparisonCompatible_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f.left _
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType X.hom]
+  [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
+  [QuasiCompact Y.hom] [IsSeparated Y.hom] in
 /-- **The pullback comparison of the étale reading is monoidal**: it intertwines the lax tensor
 structure `ρ A ⊗ ρ B ⟶ ρ (A ⊗ B)` of the étale reading (`ambientEtaleReadingTensorMap`) with
 the tensor comparisons of the derived pullbacks of étale sheaves and of module objects. -/
