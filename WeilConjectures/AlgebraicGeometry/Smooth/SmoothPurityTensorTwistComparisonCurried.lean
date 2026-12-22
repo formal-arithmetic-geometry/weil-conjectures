@@ -34,14 +34,13 @@ sheaves.
 
 ## TODO
 
-The identity above is not proved yet; for the data of the twist comparison on
-`W = ℙ¹ ×_S ℙ¹` it is the last `sorry` of the project (in the kernel assembly). By naturality of
-`m` in its first variable it reduces to `K = L[2]`, `eK = 𝟙`; both
-sides are then natural in `N`, and on `N = Q X` they are
-localizations of chain maps `Φ(L[2] ⊗ X) ⟶ (Φ X ⊗ L_{T,n})[2]`, to be compared on pure tensors
-(through a realization representative resolution of `ν^* X` for `m`). The kernel checks of such
-chain-level arguments are much cheaper for a general finite coefficient ring, closed structure and
-models than for the tower rings, so the statement should be proved in that generality first.
+The identity above is `SpTowerCalculus.levelTensorTwistComparison_hom_app_eq_curriedTensorIso`,
+proved under the hypothesis `AlgebraicGeometry.ProEtale.RealizationTwistCompatible` (the
+compatibility of the pro-étale realization with the twist by `ν^* L`). For the data of the twist
+comparison on `W = ℙ¹ ×_S ℙ¹` this hypothesis is the last `sorry` of the project (in the kernel
+assembly). On `Y = Q P` for realization representatives `P`, both of its sides are localizations
+of chain maps, to be compared on pure tensors; this should be done for a general finite coefficient
+ring, where the kernel checks are cheaper.
 -/
 
 @[expose] public noncomputable section
