@@ -12,6 +12,9 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLin
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerClassKernelTowerLevels
 public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekLevelExtensionReduction
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorGeometryExistence
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelWClass
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorCompatible
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelPureModel
 
 /-!
 # The diagonal kernel of the projective line on towers through étale diagonal classes
@@ -33,13 +36,11 @@ diagonal class of `exists_towerClassData_isProjectiveLineDiagonalClass` at level
 ## TODO
 
 The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is reduced by
-`isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which is open: for
-every étale complex `N` on `W`, `levelClassKernelW` at `C N`, preceded by the commutations of `C`
-with `RΔ_*` and `LΔ^*`, is the comparison of the kernel of the étale class `cl` at `N` followed by
-the twist comparison `ζW` (`projectiveLinePullbackLevelTensorTwistComparison`). Missing:
-* the comparison `C` of the kernel of `cl` with `levelClassKernelW` through the tensor
-  isomorphism `m_W` of `C` and an identification `θ : C K ≅ L_{W,n}[2]`;
-* the twist comparison `ζW` in terms of `m_W`, `θ` and `levelTwistShiftIsoTensor`.
+`isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which follows from
+`map_kernelOfClass_app_comp_tensorIso_eq` once the twist comparison
+`ζW = projectiveLinePullbackLevelTensorTwistComparison` is known to be the tensor isomorphism
+`m_W(K, N)` of `C`, followed by `θ ⊗ 1` (`θ = comparisonTateTwoCoordinateIso`) and the inverse of
+`levelTwistShiftIsoTensor`. This last identity (`h4` in the proof) is open.
 -/
 
 @[expose] public noncomputable section
@@ -92,6 +93,10 @@ local notation "𝚲" => ULift.{u + 1, u} (SpTowerShriek.R l E n)
 set_option hygiene false in
 /-- The étale coefficient category of finite `O_E/ℓ^{n+1}`-modules. -/
 local notation "𝐌ₙ" => ModuleCat.{u + 1} 𝚲
+
+set_option hygiene false in
+/-- The projection `a : W ⟶ P`. -/
+local notation "𝐚" => pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)
 
 /-- **The diagonal kernel of the projective line on towers, through étale diagonal classes.**
 There is a diagonal kernel `κ : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `W = P ×_S P` which at
@@ -150,9 +155,30 @@ theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field
       (flat_projectiveLineFiniteEtaleTateLine l E S n hPn)
       (projectiveLineTateLineShiftIso l E S n) (projectiveLineTateLineCoordinateIso l E S n c hPn))
     fun N ↦ ?_
-  -- Remaining: the identity on `W` between `levelClassKernelW` at `C N` and the comparison of
-  -- the kernel of `cl` followed by `ζW`, from `hclδ`.
-  sorry
+  obtain ⟨aP, haP⟩ := exists_realizationTensorNormalized 𝐏 (SpTowerShriek.R l E n)
+    ((b.calculus 𝐏).levelClosed n) ((b.calculus 𝐏).levelTensorModels n)
+  obtain ⟨aW, haW⟩ := exists_realizationTensorNormalized 𝐖 (SpTowerShriek.R l E n)
+    ((b.calculus 𝐖).levelClosed n) ((b.calculus 𝐖).levelTensorModels n)
+  obtain ⟨M₀, hM₀⟩ := SpTowerProjection.exists_levelTensorPullbackIso_unitPureModel l E b
+    (o.geometry (𝐜).selfGraph) n
+  have H := SpTowerProjection.comparisonCompatible_realizationPullbackSquare
+    (SpTowerShriek.R l E n) (𝐜).selfGraph _ _ _ _ _ M₀ hM₀ aW haW aP haP
+  have h3 := map_kernelOfClass_app_comp_tensorIso_eq l E S n o cW δ
+    (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐏 hPn)
+    (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐖 hWn) cl hclδ adjP adjW aP haP aW H N
+  have h4 : (projectiveLinePullbackLevelTensorTwistComparison l E S n c o hW p _
+      (flat_projectiveLineFiniteEtaleTateLine l E S n hPn) (projectiveLineTateLineShiftIso l E S n)
+      (projectiveLineTateLineCoordinateIso l E S n c hPn)).hom.app N =
+      ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso (SpTowerShriek.R l E n) 𝐖
+          (curriedIsoOfUncurried aW)).hom.app _).app N ≫
+        ((Functor.curry.obj ((b.calculus 𝐖).levelClosed n).tensor).map
+          (comparisonTateTwoCoordinateIso l E n 𝐚 (𝐏 ↘ S) cW
+            (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐖 hWn)).hom).app
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) ≫
+        (levelTwistShiftIsoTensor l E b hW cW n).inv.app
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) := by
+    sorry
+  rw [levelClassKernelW_app, h4, reassoc_of% h3]
 
 /-- Every level `n` diagonal kernel realizing the diagonal kernel of
 `exists_towerDiagonalKernel_etaleClass_projectiveLine` is given by an étale diagonal class. -/
