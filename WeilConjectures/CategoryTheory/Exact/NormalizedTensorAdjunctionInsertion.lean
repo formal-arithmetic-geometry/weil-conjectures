@@ -125,37 +125,6 @@ variable {C : Type v} [Category.{u + 1} C] [Abelian C]
   [SymmetricCategory D] [MonoidalClosed D]
   (F : C ⥤ D) [F.Additive] [F.OplaxMonoidal] [F.IsLeftAdjoint]
 
-/- Local copies of the two private computation lemmas of
-`Sheaf.AlgebraicGeometry.EtaleSingleCochainMonoidal` (not visible from this module). -/
-private lemma singleCochainTensorIso_inv_f' (L M : C) :
-    (AlgebraicGeometry.Etale.singleCochainTensorIso L M).inv.f 0 =
-      HomologicalComplex.ιTensorObj
-        ((HomologicalComplex.single _ (.up ℤ) 0).obj L)
-        ((HomologicalComplex.single _ (.up ℤ) 0).obj M) 0 0 0 rfl := by
-  simp [AlgebraicGeometry.Etale.singleCochainTensorIso,
-    CochainComplex.mapBifunctorSingle₁Iso_inv_f,
-    HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
-    HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-    HomologicalComplex.single, whiskerLeft_id]
-
-private lemma singleCochainTensorIso_naturality'
-    {L L' M M' : C} (f : L ⟶ L') (g : M ⟶ M') :
-    ((HomologicalComplex.single _ (.up ℤ) 0).map f ⊗ₘ
-        (HomologicalComplex.single _ (.up ℤ) 0).map g) ≫
-      (AlgebraicGeometry.Etale.singleCochainTensorIso L' M').hom =
-    (AlgebraicGeometry.Etale.singleCochainTensorIso L M).hom ≫
-      (HomologicalComplex.single _ (.up ℤ) 0).map (f ⊗ₘ g) := by
-  apply (cancel_epi (AlgebraicGeometry.Etale.singleCochainTensorIso L M).inv).1
-  simp only [Iso.inv_hom_id_assoc]
-  apply (cancel_mono (AlgebraicGeometry.Etale.singleCochainTensorIso L' M').inv).1
-  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  apply HomologicalComplex.from_single_hom_ext
-  simp only [HomologicalComplex.comp_f, singleCochainTensorIso_inv_f']
-  simp only [tensorHom_def, HomologicalComplex.comp_f]
-  erw [CochainComplex.Monoidal.ι_whiskerRight_assoc,
-    CochainComplex.ιTensorObj_whiskerLeft_f]
-  simp [HomologicalComplex.single, Category.assoc]
-
 open AlgebraicGeometry.Etale in
 private theorem single_tensor_map (M N : C) :
     ((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ) F).app
@@ -163,19 +132,20 @@ private theorem single_tensor_map (M N : C) :
         ((HomologicalComplex.single C (.up ℤ) 0).obj N) ≫
       ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app M ⊗ₘ
         (HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app N) ≫
-      (singleCochainTensorIso (F.obj M) (F.obj N)).hom =
-    (F.mapHomologicalComplex (.up ℤ)).map (singleCochainTensorIso M N).hom ≫
+      (CochainComplex.singleTensorSingleIso (F.obj M) (F.obj N)).hom =
+    (F.mapHomologicalComplex (.up ℤ)).map (CochainComplex.singleTensorSingleIso M N).hom ≫
       (HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app (M ⊗ N) ≫
       (HomologicalComplex.single D (.up ℤ) 0).map (Functor.OplaxMonoidal.δ F M N) := by
   apply (cancel_epi
-    ((F.mapHomologicalComplex (.up ℤ)).mapIso (singleCochainTensorIso M N)).inv).1
+    ((F.mapHomologicalComplex (.up ℤ)).mapIso (CochainComplex.singleTensorSingleIso M N)).inv).1
   simp only [Functor.mapIso_inv, ← Functor.map_comp_assoc, Iso.inv_hom_id]
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
   apply (cancel_epi
     ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).inv.app (M ⊗ N))).1
   apply HomologicalComplex.from_single_hom_ext
   simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-    singleCochainTensorIso_inv_f', Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans_app_app,
+    CochainComplex.singleTensorSingleIso_inv_f,
+    Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans_app_app,
     HomologicalComplex.mapBifunctorComparison_f]
   erw [HomologicalComplex.map_ιMapBifunctor_mapBifunctorComparisonX_assoc]
   simp only [HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
@@ -193,13 +163,13 @@ private theorem single_tensor_map (M N : C) :
     HomologicalComplex.singleMapHomologicalComplex_hom_app_self, id_whiskerRight, whiskerLeft_id,
     Category.id_comp, ↓reduceDIte, eqToHom_refl, Category.comp_id]
   have hs := congrArg (fun f ↦ f.f (0 : ℤ))
-    (singleCochainTensorIso (F.obj M) (F.obj N)).inv_hom_id
-  simp only [HomologicalComplex.comp_f, singleCochainTensorIso_inv_f',
+    (CochainComplex.singleTensorSingleIso (F.obj M) (F.obj N)).inv_hom_id
+  simp only [HomologicalComplex.comp_f, CochainComplex.singleTensorSingleIso_inv_f,
     HomologicalComplex.id_f] at hs
   change HomologicalComplex.ιTensorObj
       ((HomologicalComplex.single D (.up ℤ) 0).obj (F.obj M))
       ((HomologicalComplex.single D (.up ℤ) 0).obj (F.obj N)) 0 0 0 rfl ≫
-      (singleCochainTensorIso (F.obj M) (F.obj N)).hom.f 0 =
+      (CochainComplex.singleTensorSingleIso (F.obj M) (F.obj N)).hom.f 0 =
     𝟙 (F.obj M ⊗ F.obj N) at hs
   exact (congrArg (fun t : F.obj M ⊗ F.obj N ⟶ F.obj M ⊗ F.obj N ↦
     Functor.OplaxMonoidal.δ F M N ≫ t) hs).trans (Category.comp_id _)
@@ -270,11 +240,11 @@ theorem normalizedTensor_adjointInsertion
         (Functor.LaxMonoidal.μ DerivedCategory.Q
           ((HomologicalComplex.single D (.up ℤ) 0).obj P)
           ((HomologicalComplex.single D (.up ℤ) 0).obj Q) ≫
-          DerivedCategory.Q.map (singleCochainTensorIso P Q).hom) =
+          DerivedCategory.Q.map (CochainComplex.singleTensorSingleIso P Q).hom) =
       E.map ((Functor.LaxMonoidal.μ DerivedCategory.Q
           ((HomologicalComplex.single C (.up ℤ) 0).obj M)
           ((HomologicalComplex.single C (.up ℤ) 0).obj N) ≫
-          DerivedCategory.Q.map (singleCochainTensorIso M N).hom)) ≫
+          DerivedCategory.Q.map (CochainComplex.singleTensorSingleIso M N).hom)) ≫
         adjointInsertion U ad ((f ⊗ₘ g) ≫ Functor.LaxMonoidal.μ U P Q) := by
   let sc := HomologicalComplex.single C (.up ℤ) 0
   let sd := HomologicalComplex.single D (.up ℤ) 0
@@ -291,12 +261,12 @@ theorem normalizedTensor_adjointInsertion
   have hk :
       ((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ) F).app
         (sc.obj M)).app (sc.obj N) ≫
-        (k M P f ⊗ₘ k N Q g) ≫ (singleCochainTensorIso P Q).hom =
-      fc.map (singleCochainTensorIso M N).hom ≫
+        (k M P f ⊗ₘ k N Q g) ≫ (CochainComplex.singleTensorSingleIso P Q).hom =
+      fc.map (CochainComplex.singleTensorSingleIso M N).hom ≫
         k (M ⊗ N) (P ⊗ Q) ((f ⊗ₘ g) ≫ Functor.LaxMonoidal.μ U P Q) := by
     dsimp only [k]
     rw [← tensorHom_comp_tensorHom_assoc,
-      singleCochainTensorIso_naturality',
+      CochainComplex.singleTensorSingleIso_hom_naturality,
       reassoc_of% single_tensor_map F M N,
       ← sd.map_comp, tensor_adjunct a f g]
   rw [hi M P f, hi N Q g,
@@ -306,20 +276,20 @@ theorem normalizedTensor_adjointInsertion
       ((r.app (sc.obj M) ≫ DerivedCategory.Q.map (k M P f)) ⊗ₘ
         (r.app (sc.obj N) ≫ DerivedCategory.Q.map (k N Q g))) ≫
       (Functor.LaxMonoidal.μ DerivedCategory.Q (sd.obj P) (sd.obj Q) ≫
-        DerivedCategory.Q.map (singleCochainTensorIso P Q).hom) =
+        DerivedCategory.Q.map (CochainComplex.singleTensorSingleIso P Q).hom) =
     E.map (Functor.LaxMonoidal.μ DerivedCategory.Q (sc.obj M) (sc.obj N) ≫
-      DerivedCategory.Q.map (singleCochainTensorIso M N).hom) ≫
+      DerivedCategory.Q.map (CochainComplex.singleTensorSingleIso M N).hom) ≫
       (r.app (sc.obj (M ⊗ N)) ≫ DerivedCategory.Q.map
         (k (M ⊗ N) (P ⊗ Q) ((f ⊗ₘ g) ≫ Functor.LaxMonoidal.μ U P Q)))
   rw [← tensorHom_comp_tensorHom_assoc]
   rw [Functor.LaxMonoidal.μ_natural_assoc, reassoc_of% ht]
   rw [← DerivedCategory.Q.map_comp_assoc, ← DerivedCategory.Q.map_comp, Category.assoc, hk,
     Functor.map_comp]
-  have hn : E.map (DerivedCategory.Q.map (singleCochainTensorIso M N).hom) ≫
+  have hn : E.map (DerivedCategory.Q.map (CochainComplex.singleTensorSingleIso M N).hom) ≫
         r.app (sc.obj (M ⊗ N)) =
       r.app (sc.obj M ⊗ sc.obj N) ≫
-        DerivedCategory.Q.map (fc.map (singleCochainTensorIso M N).hom) :=
-    r.naturality (singleCochainTensorIso M N).hom
+        DerivedCategory.Q.map (fc.map (CochainComplex.singleTensorSingleIso M N).hom) :=
+    r.naturality (CochainComplex.singleTensorSingleIso M N).hom
   rw [E.map_comp, Category.assoc, reassoc_of% hn]
 
 end Normalized

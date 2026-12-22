@@ -17,10 +17,6 @@ hypotheses.
 
 @[expose] public section
 
-namespace AlgebraicGeometry.ProEtale.CondensedRing
-
 /-- `normalize_precoherent`, run in the local context of the main goal. -/
 elab "normalize_precoherent'" : tactic => Lean.Elab.Tactic.withMainContext do
   Lean.Elab.Tactic.evalTactic (← `(tactic| normalize_precoherent))
-
-end AlgebraicGeometry.ProEtale.CondensedRing

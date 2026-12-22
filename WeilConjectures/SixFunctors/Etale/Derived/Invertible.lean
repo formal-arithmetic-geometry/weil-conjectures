@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.Abelian.Flat.Basic
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Unit
+public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import WeilConjectures.SixFunctors.Etale.Derived.TorAmplitude
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal
@@ -68,16 +69,6 @@ lemma isIso_μNatTrans_Qh_app_app_of_kFlat_left
       DerivedCategory.Qh).isIso_of_isLeftDerivabilityStructure (LF := -⊗ᴸ-(X)[A])
         (μNatTrans DerivedCategory.Qh) ⟨K, hK⟩ M
 
-/-- A sheaf `F` placed in degree zero in `D(X_ét)` is the image under `Qh : K(X_ét) ⥤ D(X_ét)`
-of the complex `F[0]`. -/
-noncomputable def singleFunctorObjIsoQh (F : Sheaf X.smallEtaleTopology A) :
-    (DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology A) 0).obj F ≅
-      DerivedCategory.Qh.obj ((HomotopyCategory.quotient (Sheaf X.smallEtaleTopology A)
-        (.up ℤ)).obj
-          ((HomologicalComplex.single (Sheaf X.smallEtaleTopology A) (.up ℤ) 0).obj F)) :=
-  (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A) 0).app F ≪≫
-    (DerivedCategory.quotientCompQhIso (Sheaf X.smallEtaleTopology A)).symm.app _
-
 variable (A X) in
 /-- The monoidal unit of `D(X_ét)` is the unit sheaf placed in degree zero: the unit of the
 derived monoidal structure is `Qh` of the unit complex `𝟙[0]`. -/
@@ -85,7 +76,7 @@ noncomputable def singleFunctorObjUnitIso :
     (DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology A) 0).obj (𝟙_ _) ≅
       𝟙_ (DerivedCategory (Sheaf X.smallEtaleTopology A)) :=
   have := DerivedCategory.isIso_ε_Qh (Sheaf X.smallEtaleTopology A)
-  singleFunctorObjIsoQh (𝟙_ _) ≪≫
+  DerivedCategory.singleFunctorObjIsoQh (𝟙_ _) ≪≫
     DerivedCategory.Qh.mapIso
       ((Functor.Monoidal.εIso (HomotopyCategory.quotient (Sheaf X.smallEtaleTopology A)
         (.up ℤ))).symm :
@@ -110,7 +101,8 @@ noncomputable def singleFunctorObjTensorIso (L F : Sheaf X.smallEtaleTopology A)
   have := isIso_μNatTrans_Qh_app_app_of_kFlat_left _
     ((HomotopyCategory.quotient (Sheaf X.smallEtaleTopology A) (.up ℤ)).obj
       ((HomologicalComplex.single (Sheaf X.smallEtaleTopology A) (.up ℤ) 0).obj F)) hK
-  tensorIso (singleFunctorObjIsoQh L) (singleFunctorObjIsoQh F) ≪≫
+  tensorIso (DerivedCategory.singleFunctorObjIsoQh L)
+      (DerivedCategory.singleFunctorObjIsoQh F) ≪≫
     asIso (((μNatTrans (DerivedCategory.Qh (C := Sheaf X.smallEtaleTopology A))).app
       ((HomotopyCategory.quotient (Sheaf X.smallEtaleTopology A) (.up ℤ)).obj
         ((HomologicalComplex.single (Sheaf X.smallEtaleTopology A) (.up ℤ) 0).obj L))).app
@@ -122,7 +114,7 @@ noncomputable def singleFunctorObjTensorIso (L F : Sheaf X.smallEtaleTopology A)
       (.up ℤ)).mapIso (((CochainComplex.map₂HomologicalComplexObjSingleIso
         (curriedTensor _) L).app _) ≪≫
       ((HomologicalComplex.singleMapHomologicalComplex (tensorLeft L) (.up ℤ) 0).app F))) ≪≫
-    (singleFunctorObjIsoQh (L ⊗ F)).symm
+    (DerivedCategory.singleFunctorObjIsoQh (L ⊗ F)).symm
 
 /-- A sheaf `L` with a tensor inverse `L'`, placed in degree zero, is dualizable in `D(X_ét)`:
 both are flat, so `L[0] ⊗ᴸ L'[0] ≅ (L ⊗ L')[0] ≅ 𝟙[0]`, and symmetrically using the braiding. -/

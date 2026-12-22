@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.AlgebraicGeometry.EtaleSingleCochainMonoidal
 public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorPullback
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MapDerivedCategoryMonoidal
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlat
@@ -35,69 +36,15 @@ open CategoryTheory Abelian Limits MonoidalCategory
 
 open scoped CategoryTheory.Functor
 
+open CochainComplex (singleTensorSingleIso singleTensorSingleIso_inv_f
+  singleTensorSingleIso_hom_naturality)
+
 namespace DerivedCategory
 
 variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian.{u + 1} C]
 
-/-- An object `P` placed in degree zero is the image under `Qh : K(C) ⥤ D(C)` of the complex
-`P[0]`. -/
-noncomputable def singleFunctorObjIsoQhObj (P : C) :
-    (singleFunctor C 0).obj P ≅
-      Qh.obj ((HomotopyCategory.quotient C (.up ℤ)).obj
-        ((HomologicalComplex.single C (.up ℤ) 0).obj P)) :=
-  (singleFunctorIsoCompQ C 0).app P ≪≫ (quotientCompQhIso C).symm.app _
-
-/-- Naturality of `singleFunctorObjIsoQhObj`. -/
-@[reassoc]
-lemma singleFunctorObjIsoQhObj_hom_naturality {P P' : C} (f : P ⟶ P') :
-    (singleFunctor C 0).map f ≫ (singleFunctorObjIsoQhObj P').hom =
-      (singleFunctorObjIsoQhObj P).hom ≫
-        Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map
-          ((HomologicalComplex.single C (.up ℤ) 0).map f)) :=
-  (singleFunctorIsoCompQ C 0 ≪≫
-    Functor.isoWhiskerLeft _ (quotientCompQhIso C).symm).hom.naturality f
-
 variable [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalClosed C] [BraidedCategory C]
   [HasFunctorialFlatResolution C]
-
-/-- The tensor product of the complexes `P[0]` and `Q[0]` is `(P ⊗ Q)[0]`. -/
-noncomputable def singleTensorSingleIso (P Q : C) :
-    (HomologicalComplex.single C (.up ℤ) 0).obj P ⊗
-        (HomologicalComplex.single C (.up ℤ) 0).obj Q ≅
-      (HomologicalComplex.single C (.up ℤ) 0).obj (P ⊗ Q) :=
-  (CochainComplex.map₂HomologicalComplexObjSingleIso (curriedTensor _) P).app
-      ((HomologicalComplex.single C (.up ℤ) 0).obj Q) ≪≫
-    (HomologicalComplex.singleMapHomologicalComplex (tensorLeft P) (.up ℤ) 0).app Q
-
-omit [HasFunctorialFlatResolution C] in
-/-- The degree `0` component of the inverse of `singleTensorSingleIso`. -/
-lemma singleTensorSingleIso_inv_f (P Q : C) :
-    (singleTensorSingleIso P Q).inv.f 0 =
-      HomologicalComplex.ιTensorObj
-        ((HomologicalComplex.single _ (.up ℤ) 0).obj P)
-        ((HomologicalComplex.single _ (.up ℤ) 0).obj Q) 0 0 0 rfl := by
-  simp [singleTensorSingleIso, CochainComplex.mapBifunctorSingle₁Iso_inv_f,
-    HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
-    HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-    HomologicalComplex.single, whiskerLeft_id]
-
-omit [HasFunctorialFlatResolution C] in
-/-- Naturality of `singleTensorSingleIso`. -/
-@[reassoc]
-lemma singleTensorSingleIso_hom_naturality {P P' Q Q' : C} (f : P ⟶ P') (g : Q ⟶ Q') :
-    ((HomologicalComplex.single _ (.up ℤ) 0).map f ⊗ₘ
-        (HomologicalComplex.single _ (.up ℤ) 0).map g) ≫ (singleTensorSingleIso P' Q').hom =
-      (singleTensorSingleIso P Q).hom ≫ (HomologicalComplex.single _ (.up ℤ) 0).map (f ⊗ₘ g) := by
-  apply (cancel_epi (singleTensorSingleIso P Q).inv).1
-  simp only [Iso.inv_hom_id_assoc]
-  apply (cancel_mono (singleTensorSingleIso P' Q').inv).1
-  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  apply HomologicalComplex.from_single_hom_ext
-  simp only [HomologicalComplex.comp_f, singleTensorSingleIso_inv_f]
-  simp only [tensorHom_def, HomologicalComplex.comp_f]
-  erw [CochainComplex.Monoidal.ι_whiskerRight_assoc,
-    CochainComplex.ιTensorObj_whiskerLeft_f]
-  simp [HomologicalComplex.single, Category.assoc]
 
 open Functor.LaxMonoidal in
 /-- For a flat object `Q`, the derived tensor product of `P` and `Q` placed in degree zero is
@@ -110,7 +57,7 @@ noncomputable def singleFunctorObjTensorIsoOfFlat (P Q : C) (hQ : ObjectProperty
     ((HomotopyCategory.quotient C (.up ℤ)).obj ((HomologicalComplex.single C (.up ℤ) 0).obj Q))
     ((HomotopyCategory.kFlat_quotient_obj_iff _).2
       ((CochainComplex.kFlat_single_obj_iff_flat Q 0).2 hQ))
-  tensorIso (singleFunctorObjIsoQhObj P) (singleFunctorObjIsoQhObj Q) ≪≫
+  tensorIso (singleFunctorObjIsoQh P) (singleFunctorObjIsoQh Q) ≪≫
     asIso (((μNatTrans (Qh (C := C))).app
       ((HomotopyCategory.quotient C (.up ℤ)).obj
         ((HomologicalComplex.single C (.up ℤ) 0).obj P))).app
@@ -118,16 +65,16 @@ noncomputable def singleFunctorObjTensorIsoOfFlat (P Q : C) (hQ : ObjectProperty
         ((HomologicalComplex.single C (.up ℤ) 0).obj Q))) ≪≫
     Qh.mapIso (Functor.Monoidal.μIso (HomotopyCategory.quotient C (.up ℤ)) _ _) ≪≫
     Qh.mapIso ((HomotopyCategory.quotient C (.up ℤ)).mapIso (singleTensorSingleIso P Q)) ≪≫
-    (singleFunctorObjIsoQhObj (P ⊗ Q)).symm
+    (singleFunctorObjIsoQh (P ⊗ Q)).symm
 
 /-- `singleFunctorObjTensorIsoOfFlat` through the homotopy category: the lax monoidal structure
 of `Qh` followed by the tensor product of complexes `P[0] ⊗ Q[0] ≅ (P ⊗ Q)[0]`. -/
 lemma singleFunctorObjTensorIsoOfFlat_hom (P Q : C) (hQ : ObjectProperty.flat Q) :
     (singleFunctorObjTensorIsoOfFlat P Q hQ).hom =
-      ((singleFunctorObjIsoQhObj P).hom ⊗ₘ (singleFunctorObjIsoQhObj Q).hom) ≫
+      ((singleFunctorObjIsoQh P).hom ⊗ₘ (singleFunctorObjIsoQh Q).hom) ≫
         Functor.LaxMonoidal.μ Qh _ _ ≫
         Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map (singleTensorSingleIso P Q).hom) ≫
-        (singleFunctorObjIsoQhObj (P ⊗ Q)).inv := by
+        (singleFunctorObjIsoQh (P ⊗ Q)).inv := by
   have h : Qh.map (Functor.LaxMonoidal.μ (HomotopyCategory.quotient C (.up ℤ))
       ((HomologicalComplex.single C (.up ℤ) 0).obj P)
       ((HomologicalComplex.single C (.up ℤ) 0).obj Q)) = 𝟙 _ := Qh.map_id _
@@ -144,12 +91,12 @@ lemma singleFunctorObjTensorIsoOfFlat_hom_naturality {P P' Q Q' : C} (f : P ⟶ 
         (singleFunctorObjTensorIsoOfFlat P' Q' hQ').hom =
       (singleFunctorObjTensorIsoOfFlat P Q hQ).hom ≫ (singleFunctor C 0).map (f ⊗ₘ g) := by
   rw [singleFunctorObjTensorIsoOfFlat_hom, singleFunctorObjTensorIsoOfFlat_hom,
-    tensorHom_comp_tensorHom_assoc, singleFunctorObjIsoQhObj_hom_naturality,
-    singleFunctorObjIsoQhObj_hom_naturality, ← tensorHom_comp_tensorHom_assoc,
+    tensorHom_comp_tensorHom_assoc, singleFunctorObjIsoQh_hom_naturality,
+    singleFunctorObjIsoQh_hom_naturality, ← tensorHom_comp_tensorHom_assoc,
     Functor.LaxMonoidal.μ_natural_assoc]
-  rw [← cancel_mono (singleFunctorObjIsoQhObj (P' ⊗ Q')).hom]
+  rw [← cancel_mono (singleFunctorObjIsoQh (P' ⊗ Q')).hom]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id,
-    singleFunctorObjIsoQhObj_hom_naturality, Iso.inv_hom_id_assoc, ← Functor.map_comp]
+    singleFunctorObjIsoQh_hom_naturality, Iso.inv_hom_id_assoc, ← Functor.map_comp]
   congr 3
   have h := Functor.Monoidal.map_tensor (HomotopyCategory.quotient C (.up ℤ))
     ((HomologicalComplex.single C (.up ℤ) 0).map f)
@@ -171,53 +118,6 @@ variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian
   {D : Type u₂} [Category.{u + 1} D] [Abelian D] [IsGrothendieckAbelian.{u + 1} D]
   [MonoidalCategory D] [MonoidalPreadditive D] [MonoidalClosed D] [BraidedCategory D]
   [HasFunctorialFlatResolution D]
-
-section Single
-
-variable (F : C ⥤ D) [F.Additive] [F.PreservesKFlatQuasiIso]
-
-omit [MonoidalCategory D] [MonoidalPreadditive D] [MonoidalClosed D] [BraidedCategory D]
-  [HasFunctorialFlatResolution D] in
-/-- The identification `LF(P[0]) ≅ (F P)[0]` for a flat object `P` is the counit of `LF` at
-the complex `P[0]`, followed by `F(P[0]) = (F P)[0]`. -/
-@[reassoc]
-lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp {P : C} (hP : ObjectProperty.flat P) :
-    (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫
-        (singleFunctorObjIsoQhObj (F.obj P)).hom =
-      F.leftDerivedFunctor.map (singleFunctorObjIsoQhObj P).hom ≫
-        F.leftDerivedFunctorCounit.app _ ≫
-        Qh.map ((HomotopyCategory.quotient D (.up ℤ)).map
-          ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app P)) := by
-  simp only [leftDerivedFunctorSingleFunctorIsoOfFlat, singleFunctorObjIsoQhObj, Iso.trans_hom,
-    Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, asIso_hom, Category.assoc]
-  congr 2
-  rw [Iso.inv_hom_id_app_assoc, ← quotientCompQhIso_hom_naturality_assoc]
-  erw [Iso.hom_inv_id_app, Category.comp_id]
-  simp only [Functor.mapHomotopyCategoryFactors, CategoryTheory.Quotient.lift.isLift_hom]
-  erw [Functor.map_id, Category.id_comp]
-
-omit [MonoidalCategory D] [MonoidalPreadditive D] [MonoidalClosed D] [BraidedCategory D]
-  [HasFunctorialFlatResolution D] in
-/-- Naturality of `leftDerivedFunctorSingleFunctorIsoOfFlat`. -/
-@[reassoc]
-lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality {P P' : C} (f : P ⟶ P')
-    (hP : ObjectProperty.flat P) (hP' : ObjectProperty.flat P') :
-    F.leftDerivedFunctor.map ((singleFunctor C 0).map f) ≫
-        (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP').hom =
-      (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫ (singleFunctor D 0).map (F.map f) := by
-  rw [← cancel_mono (singleFunctorObjIsoQhObj (F.obj P')).hom, Category.assoc, Category.assoc,
-    leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp, singleFunctorObjIsoQhObj_hom_naturality,
-    leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp_assoc, ← Functor.map_comp_assoc,
-    singleFunctorObjIsoQhObj_hom_naturality, Functor.map_comp, Category.assoc]
-  erw [F.leftDerivedFunctorCounit.naturality_assoc]
-  have h := (HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.naturality f
-  congr 2
-  change Qh.map ((HomotopyCategory.quotient D (.up ℤ)).map ((F.mapHomologicalComplex _).map
-    ((HomologicalComplex.single C _ 0).map f))) ≫ _ = _
-  simp only [← Functor.map_comp]
-  exact congrArg (fun x ↦ Qh.map ((HomotopyCategory.quotient D (.up ℤ)).map x)) h
-
-end Single
 
 omit [HasFunctorialFlatResolution C] [HasFunctorialFlatResolution D] in
 /-- The comparison `F(P[0]) = (F P)[0]` is compatible with the tensor products of complexes
@@ -255,7 +155,7 @@ lemma singleTensorSingleIso_mapHomotopyCategory (F : C ⥤ D) [F.Additive] [F.Mo
       Iso.inv_hom_id_app_assoc, Iso.hom_inv_id, Category.comp_id]
     apply HomologicalComplex.from_single_hom_ext
     simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-      DerivedCategory.singleTensorSingleIso_inv_f]
+      singleTensorSingleIso_inv_f]
     rw [Functor.mapCochainComplex_δ]
     simp only [Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans_app_app,
       HomologicalComplex.mapBifunctorComparison_f]
@@ -318,7 +218,7 @@ theorem leftDerivedTensorComparison_singleFunctor (F : C ⥤ D) [F.Additive]
     (leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp F hQ) ?_
   · rw [mapHomotopyCategory_δ]
     exact F.leftDerivedTensorComparison_app_app_comp_tensorHom _ _
-  · rw [Category.assoc, singleFunctorObjIsoQhObj_hom_naturality,
+  · rw [Category.assoc, singleFunctorObjIsoQh_hom_naturality,
       leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp_assoc, Functor.map_comp]
 
 section Exact
@@ -334,14 +234,14 @@ lemma leftDerivedFunctorIsoMapDerivedCategory_hom_app_singleFunctor
     F.leftDerivedFunctorIsoMapDerivedCategory.hom.app ((singleFunctor C 0).obj P) ≫
         (F.mapDerivedCategorySingleFunctor 0).hom.app P =
       (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom := by
-  rw [← cancel_mono (singleFunctorObjIsoQhObj (F.obj P)).hom,
+  rw [← cancel_mono (singleFunctorObjIsoQh (F.obj P)).hom,
     leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp,
     ← F.leftDerivedFunctorIsoMapDerivedCategory_hom_fac]
   dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app]
   simp only [Category.assoc]
   rw [NatTrans.naturality_assoc]
   congr 1
-  simp only [Functor.comp_obj, singleFunctorObjIsoQhObj, Iso.trans_hom, Iso.app_hom,
+  simp only [Functor.comp_obj, singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom,
     Iso.symm_hom, Functor.map_comp, Functor.mapHomotopyCategory_obj,
     Functor.mapDerivedCategoryFactorsh_hom_app, Category.assoc,
     Functor.mapDerivedCategorySingleFunctor,

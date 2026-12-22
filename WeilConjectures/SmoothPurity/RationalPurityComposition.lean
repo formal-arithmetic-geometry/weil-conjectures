@@ -21,7 +21,7 @@ tensor product of those of `f` and `g` through an identification `τ` of the int
 The twists are then identified through the transport of `τ` along the extension of scalars `T`
 (`ContinuousMapRingObj.extendScalarsTateTwistCompMap`).
 
-## The proof
+## Implementation details
 
 Every object of `Dᵇc(Z)⟦E̲⟧` is of the form `T P`, `T` being a localization functor. At `T P`,
 the statement is the extension of scalars of the integral one

@@ -46,14 +46,15 @@ variable {A : Type*} [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u 
 /-- The inverse of the identification `𝟙[0] ≅ 𝟙` of the unit of `D(X_ét)`. -/
 lemma singleFunctorObjUnitIso_inv_eq :
     (singleFunctorObjUnitIso A X).inv =
-      ε DerivedCategory.Qh ≫ (singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A))).inv := by
+      ε DerivedCategory.Qh ≫
+        (DerivedCategory.singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A))).inv := by
   have h : ε (HomotopyCategory.quotient (Sheaf X.smallEtaleTopology A) (.up ℤ)) = 𝟙 _ := rfl
   simp [singleFunctorObjUnitIso, h]
 
 /-- The identification `𝟙[0] ≅ 𝟙` of the unit of `D(X_ét)`, followed by `𝟙 ≅ Qh 𝟙`. -/
 lemma singleFunctorObjUnitIso_hom_comp_ε :
     (singleFunctorObjUnitIso A X).hom ≫ ε DerivedCategory.Qh =
-      (singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A))).hom := by
+      (DerivedCategory.singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A))).hom := by
   rw [← cancel_epi (singleFunctorObjUnitIso A X).inv, Iso.inv_hom_id_assoc,
     singleFunctorObjUnitIso_inv_eq, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
@@ -95,14 +96,15 @@ private lemma η_leftDerivedFunctor_eq
   rw [← cancel_mono (ε DerivedCategory.Qh)]
   set L := F.leftDerivedFunctor
   have e3 : (F.leftDerivedFunctorSingleFunctorIsoOfFlat hflat).hom =
-      L.map (singleFunctorObjIsoQh _).hom ≫ F.leftDerivedFunctorCounit.app _ ≫
+      L.map (DerivedCategory.singleFunctorObjIsoQh _).hom ≫ F.leftDerivedFunctorCounit.app _ ≫
         DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app _) ≫
         (DerivedCategory.quotientCompQhIso _).hom.app _ ≫
         DerivedCategory.Q.map
           ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app _) ≫
         (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A') 0).inv.app
           (F.obj (𝟙_ _)) := by
-    simp [Functor.leftDerivedFunctorSingleFunctorIsoOfFlat, singleFunctorObjIsoQh, L]
+    simp [Functor.leftDerivedFunctorSingleFunctorIsoOfFlat, DerivedCategory.singleFunctorObjIsoQh,
+      L]
   erw [hη]
   rw [Category.assoc, Category.assoc, Category.assoc, singleFunctorObjUnitIso_hom_comp_ε,
     singleFunctorObjUnitIso_inv_eq, e3]
@@ -117,8 +119,8 @@ private lemma η_leftDerivedFunctor_eq
         (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A') 0).inv.app
           (F.obj (𝟙_ _)) ≫
         (DerivedCategory.singleFunctor _ 0).map (η F) ≫
-        (singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A'))).hom := by
-    simp only [singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom, Iso.symm_hom]
+        (DerivedCategory.singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A'))).hom := by
+    simp only [DerivedCategory.singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom, Iso.symm_hom]
     rw [map_comp_hom_app_comp_map_comp_inv_app_aux
       (e := DerivedCategory.quotientCompQhIso (Sheaf X.smallEtaleTopology A'))
       (s := DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A') 0)]

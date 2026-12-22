@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherentContext
+public import WeilConjectures.Tactic.NormalizePrecoherentContext
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.SmoothPurity.EtaleReductionUpperShriekComp
 public import WeilConjectures.SmoothPurity.EtaleReductionUpperShriekTensorMap
@@ -30,7 +30,7 @@ composition:
 * `ProEtale.CondensedRing.PadicIntegersRingObj.smoothPurityIso_hom_app_comp`;
 * `ProEtale.CondensedRing.ContinuousMapRingObj.smoothPurityIso_hom_app_comp`.
 
-## The proof
+## Implementation details
 
 The integral orientations are the unique lifts of the canonical finite orientations
 (`ProEtale.CondensedRing.PadicIntegersRingObj.eq_smoothOrientation_of_isIntegralSmoothOrientation`),

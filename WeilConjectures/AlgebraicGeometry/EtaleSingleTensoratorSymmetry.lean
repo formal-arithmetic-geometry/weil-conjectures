@@ -34,29 +34,19 @@ variable {C : Type uB} [Category.{u + 1} C] [Abelian C]
   [IsGrothendieckAbelian.{u + 1} C] [MonoidalCategory C] [MonoidalPreadditive C]
   [SymmetricCategory C] [MonoidalClosed C]
 
-private lemma singleCochainTensorIso_inv_f (L M : C) :
-    (singleCochainTensorIso L M).inv.f 0 =
-      HomologicalComplex.ιTensorObj
-        ((HomologicalComplex.single _ (.up ℤ) 0).obj L)
-        ((HomologicalComplex.single _ (.up ℤ) 0).obj M) 0 0 0 rfl := by
-  simp [singleCochainTensorIso, CochainComplex.mapBifunctorSingle₁Iso_inv_f,
-    HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
-    HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-    HomologicalComplex.single, whiskerLeft_id]
-
-private lemma singleCochainTensorIso_symmetry
+private lemma singleTensorSingleIso_symmetry
     (L M : C) :
     (β_ ((HomologicalComplex.single _ (.up ℤ) 0).obj L)
         ((HomologicalComplex.single _ (.up ℤ) 0).obj M)).hom ≫
-      (singleCochainTensorIso M L).hom =
-    (singleCochainTensorIso L M).hom ≫
+      (CochainComplex.singleTensorSingleIso M L).hom =
+    (CochainComplex.singleTensorSingleIso L M).hom ≫
       (HomologicalComplex.single _ (.up ℤ) 0).map (β_ L M).hom := by
-  apply (cancel_epi (singleCochainTensorIso L M).inv).1
+  apply (cancel_epi (CochainComplex.singleTensorSingleIso L M).inv).1
   simp only [Iso.inv_hom_id_assoc]
-  apply (cancel_mono (singleCochainTensorIso M L).inv).1
+  apply (cancel_mono (CochainComplex.singleTensorSingleIso M L).inv).1
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   apply HomologicalComplex.from_single_hom_ext
-  simp only [HomologicalComplex.comp_f, singleCochainTensorIso_inv_f]
+  simp only [HomologicalComplex.comp_f, CochainComplex.singleTensorSingleIso_inv_f]
   change HomologicalComplex.ιTensorObj _ _ 0 0 0 rfl ≫
       (CochainComplex.Monoidal.braiding
         ((HomologicalComplex.single C (.up ℤ) 0).obj L)
@@ -104,15 +94,15 @@ private noncomputable def singleIsoQh :
 omit [MonoidalCategory B] [MonoidalPreadditive B] [SymmetricCategory B]
   [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B] in
 private lemma singleIsoQh_hom_app (A : Sheaf X.smallEtaleTopology B) :
-    (singleIsoQh (B := B) (X := X)).hom.app A = (singleFunctorObjIsoQh A).hom := by
-  unfold singleIsoQh singleFunctorObjIsoQh
+    (singleIsoQh (B := B) (X := X)).hom.app A = (DerivedCategory.singleFunctorObjIsoQh A).hom := by
+  unfold singleIsoQh DerivedCategory.singleFunctorObjIsoQh
   rfl
 
 omit [MonoidalCategory B] [MonoidalPreadditive B] [SymmetricCategory B]
   [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B] in
 private lemma singleIsoQh_inv_app (A : Sheaf X.smallEtaleTopology B) :
-    (singleIsoQh (B := B) (X := X)).inv.app A = (singleFunctorObjIsoQh A).inv := by
-  unfold singleIsoQh singleFunctorObjIsoQh
+    (singleIsoQh (B := B) (X := X)).inv.app A = (DerivedCategory.singleFunctorObjIsoQh A).inv := by
+  unfold singleIsoQh DerivedCategory.singleFunctorObjIsoQh
   rfl
 
 private lemma singleTensorator_factorization
@@ -124,7 +114,7 @@ private lemma singleTensorator_factorization
     (singleFunctorObjTensorIso A C hA).hom =
       (e.hom.app A ⊗ₘ e.hom.app C) ≫
         Functor.LaxMonoidal.μ F (sg.obj A) (sg.obj C) ≫
-        F.map (singleCochainTensorIso A C).hom ≫ e.inv.app (A ⊗ C) := by
+        F.map (CochainComplex.singleTensorSingleIso A C).hom ≫ e.inv.app (A ⊗ C) := by
   dsimp only
   rw [singleIsoQh_hom_app, singleIsoQh_hom_app, singleIsoQh_inv_app]
   exact singleFunctorObjTensorIso_factorization A C hA
@@ -149,7 +139,7 @@ theorem singleFunctorObjTensorIso_symmetry
       (singleFunctorObjTensorIso A C hA).hom =
         (e.hom.app A ⊗ₘ e.hom.app C) ≫
           Functor.LaxMonoidal.μ F (sg.obj A) (sg.obj C) ≫
-          F.map (singleCochainTensorIso A C).hom ≫ e.inv.app (A ⊗ C) :=
+          F.map (CochainComplex.singleTensorSingleIso A C).hom ≫ e.inv.app (A ⊗ C) :=
     singleTensorator_factorization A C hA
   rw [derivedTensorSymmetry, canonicalTensorSymmetry_hom_app]
   rw [fac L M hL, fac M L hM]
@@ -161,9 +151,9 @@ theorem singleFunctorObjTensorIso_symmetry
     localization_braided (sg.obj L) (sg.obj M)
   rw [← BraidedCategory.braiding_naturality_assoc]
   erw [reassoc_of% hb]
-  rw [← F.map_comp_assoc, singleCochainTensorIso_symmetry, F.map_comp, Category.assoc]
+  rw [← F.map_comp_assoc, singleTensorSingleIso_symmetry, F.map_comp, Category.assoc]
   exact congrArg ((e.hom.app L ⊗ₘ e.hom.app M) ≫
     Functor.LaxMonoidal.μ F (sg.obj L) (sg.obj M) ≫
-      F.map (singleCochainTensorIso L M).hom ≫ ·) (e.inv.naturality (β_ L M).hom)
+      F.map (CochainComplex.singleTensorSingleIso L M).hom ≫ ·) (e.inv.naturality (β_ L M).hom)
 
 end AlgebraicGeometry.Etale

@@ -47,9 +47,9 @@ theorem coordinate_single_tensor_lax
   rw [Functor.LaxMonoidal.transport_μ e.symm]
   simp only [Functor.LaxMonoidal.comp_μ]
   have hμ : Functor.LaxMonoidal.μ (CochainComplex.singleFunctor C 0) L M =
-      (Etale.singleCochainTensorIso L M).hom := hms L M
+      (CochainComplex.singleTensorSingleIso L M).hom := hms L M
   rw [hμ]
-  simp only [cupSingleTensorMap, Etale.singleCochainTensorIso, Iso.symm_inv,
+  simp only [cupSingleTensorMap, CochainComplex.singleTensorSingleIso, Iso.symm_inv,
     Iso.symm_hom, Iso.app_hom, Iso.app_inv, Iso.trans_hom,
     Category.assoc, tensorIso_hom, e]
 

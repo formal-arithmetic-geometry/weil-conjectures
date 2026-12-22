@@ -15,7 +15,8 @@ If every object of an abelian category `C` is zero, so is every object of its de
 and a cochain complex of zero objects is zero.
 
 We also record that `DerivedCategory.Q` is the localization at the quasi-isomorphisms
-(`DerivedCategory.isLocalization_Q`).
+(`DerivedCategory.isLocalization_Q`), and that an object placed in degree zero is the image under
+`Qh` of the complex concentrated in degree zero (`DerivedCategory.singleFunctorObjIsoQh`).
 -/
 
 @[expose] public section
@@ -43,5 +44,22 @@ theorem isLocalization_Q :
     (Q (C := C)).IsLocalization (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) :=
   inferInstance
 
+/-- An object `P` placed in degree zero is the image under `Qh : K(C) ⥤ D(C)` of the complex
+`P[0]`. -/
+noncomputable def singleFunctorObjIsoQh (P : C) :
+    (singleFunctor C 0).obj P ≅
+      Qh.obj ((HomotopyCategory.quotient C (.up ℤ)).obj
+        ((HomologicalComplex.single C (.up ℤ) 0).obj P)) :=
+  (singleFunctorIsoCompQ C 0).app P ≪≫ (quotientCompQhIso C).symm.app _
+
+/-- Naturality of `singleFunctorObjIsoQh`. -/
+@[reassoc]
+lemma singleFunctorObjIsoQh_hom_naturality {P P' : C} (f : P ⟶ P') :
+    (singleFunctor C 0).map f ≫ (singleFunctorObjIsoQh P').hom =
+      (singleFunctorObjIsoQh P).hom ≫
+        Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map
+          ((HomologicalComplex.single C (.up ℤ) 0).map f)) :=
+  (singleFunctorIsoCompQ C 0 ≪≫
+    Functor.isoWhiskerLeft _ (quotientCompQhIso C).symm).hom.naturality f
 
 end DerivedCategory

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherentContext
+public import WeilConjectures.Tactic.NormalizePrecoherentContext
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperStarShift
 public import WeilConjectures.WeilSheaf.SmoothPurityEtaleTateReduction
 public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherent

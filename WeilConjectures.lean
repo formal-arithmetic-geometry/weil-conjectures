@@ -26004,6 +26004,7 @@ public import WeilConjectures.Tactic.ExactModProofs
 public import WeilConjectures.Tactic.FirstOrderApply
 public import WeilConjectures.Tactic.HEqCongr
 public import WeilConjectures.Tactic.MatchTactic
+public import WeilConjectures.Tactic.NormalizePrecoherentContext
 public import WeilConjectures.Tactic.RflByKernel
 public import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.Tactic.TransportModProofs
@@ -26915,7 +26916,6 @@ public import WeilConjectures.TraceFormula.Specialization.NearbyTwistCompat
 public import WeilConjectures.TraceFormula.Specialization.NearbyTwistProjectiveLine
 public import WeilConjectures.TraceFormula.Specialization.NearbyTwistProjectiveLineSlice
 public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherent
-public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherentContext
 public import WeilConjectures.TraceFormula.Specialization.OpenExchange
 public import WeilConjectures.TraceFormula.Specialization.OpenImmersionLowerShriekComp
 public import WeilConjectures.TraceFormula.Specialization.OpenProperLowerShriek

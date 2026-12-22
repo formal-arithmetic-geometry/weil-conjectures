@@ -70,25 +70,25 @@ private theorem single_left_unitor
     rw [Functor.LaxMonoidal.transport_μ e.symm]
     simp only [Functor.LaxMonoidal.comp_μ]
     have hm : Functor.LaxMonoidal.μ (CochainComplex.singleFunctor C 0) L M =
-        (Etale.singleCochainTensorIso L M).hom := hms L M
+        (CochainComplex.singleTensorSingleIso L M).hom := hms L M
     rw [hm]
-    simp only [cupSingleTensorMap, Etale.singleCochainTensorIso, Iso.symm_inv,
+    simp only [cupSingleTensorMap, CochainComplex.singleTensorSingleIso, Iso.symm_inv,
       Iso.symm_hom, Iso.app_hom, Iso.app_inv, Iso.trans_hom,
       Category.assoc, tensorIso_hom, e]
   have hs : Functor.LaxMonoidal.ε (CochainComplex.singleFunctor C 0) =
       𝟙 (𝟙_ (CochainComplex C ℤ)) := by
-    have hc : (Etale.singleCochainTensorIso (𝟙_ C) (𝟙_ C)).hom ≫
+    have hc : (CochainComplex.singleTensorSingleIso (𝟙_ C) (𝟙_ C)).hom ≫
         (CochainComplex.singleFunctor C 0).map (λ_ (𝟙_ C)).hom =
           (λ_ ((CochainComplex.singleFunctor C 0).obj (𝟙_ C))).hom :=
-      congrArg Iso.hom (Etale.singleCochainTensorIso_leftUnitor (𝟙_ C))
+      congrArg Iso.hom (Etale.singleTensorSingleIso_leftUnitor (𝟙_ C))
     apply unit_map_eq_id _
-      ((Etale.singleCochainTensorIso (𝟙_ C) (𝟙_ C)).hom ≫
+      ((CochainComplex.singleTensorSingleIso (𝟙_ C) (𝟙_ C)).hom ≫
         (CochainComplex.singleFunctor C 0).map (λ_ (𝟙_ C)).hom) _ hc
     have hu := Functor.LaxMonoidal.left_unitality (CochainComplex.singleFunctor C 0)
       (𝟙_ C)
     have hm : Functor.LaxMonoidal.μ (CochainComplex.singleFunctor C 0)
         (𝟙_ C) (𝟙_ C) =
-          (Etale.singleCochainTensorIso (𝟙_ C) (𝟙_ C)).hom := hms _ _
+          (CochainComplex.singleTensorSingleIso (𝟙_ C) (𝟙_ C)).hom := hms _ _
     rw [hm] at hu
     exact hu.symm
   have hQ : Functor.LaxMonoidal.ε (DerivedCategory.Q (C := C)) =

@@ -35,13 +35,16 @@ theorem singleFunctorObjTensorIso_factorization
     let F := HomotopyCategory.quotient (Sheaf X.smallEtaleTopology B) (.up ℤ) ⋙
       DerivedCategory.Qh
     (singleFunctorObjTensorIso A C hA).hom =
-      ((singleFunctorObjIsoQh A).hom ⊗ₘ (singleFunctorObjIsoQh C).hom) ≫
+      ((DerivedCategory.singleFunctorObjIsoQh A).hom ⊗ₘ
+        (DerivedCategory.singleFunctorObjIsoQh C).hom) ≫
         Functor.LaxMonoidal.μ F (sg.obj A) (sg.obj C) ≫
-        F.map (singleCochainTensorIso A C).hom ≫ (singleFunctorObjIsoQh (A ⊗ C)).inv := by
+        F.map (CochainComplex.singleTensorSingleIso A C).hom ≫
+          (DerivedCategory.singleFunctorObjIsoQh (A ⊗ C)).inv := by
   dsimp only
   simp only [Functor.LaxMonoidal.comp_μ, Functor.comp_map, singleFunctorObjTensorIso,
     Iso.trans_hom, Iso.symm_hom, tensorIso_hom, asIso_hom,
     Functor.LaxMonoidal.μNatTrans_app_app, Functor.mapIso_hom,
-    Functor.Monoidal.μIso_hom, singleCochainTensorIso, Functor.map_comp, Category.assoc]
+    Functor.Monoidal.μIso_hom, CochainComplex.singleTensorSingleIso, Functor.map_comp,
+    Category.assoc]
 
 end AlgebraicGeometry.Etale

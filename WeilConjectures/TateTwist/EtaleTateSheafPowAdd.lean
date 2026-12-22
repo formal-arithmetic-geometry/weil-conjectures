@@ -307,7 +307,7 @@ lemma singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom (a b c : ℕ) (h : 
 
 /-- `singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom` for the product with target index
 `a + b`. -/
-lemma singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom' (a b : ℕ) :
+lemma singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom_add (a b : ℕ) :
     (e.singleFunctor.addIso a b (a + b) rfl).hom ≫ (e.zpowSingleFunctorIso (a + b : ℕ)).hom =
       ((e.zpowSingleFunctorIso a).hom ⊗ₘ (e.zpowSingleFunctorIso b).hom) ≫
         (singleFunctorObjTensorIso _ _ (e.flat_zpow_natCast a)).hom ≫
@@ -377,7 +377,7 @@ lemma leftDerivedUpperStar_map_singleFunctor_addIso_hom_comp (d e : ℕ) :
     (Functor.PreservesFlat.flat_obj ((tateSheafTensorInverse Λ).flat_zpow_natCast d))
     (flat_tateSheafPow Λ X d)
   rw [← Functor.map_comp_assoc,
-    (tateSheafTensorInverse Λ).singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom' d e,
+    (tateSheafTensorInverse Λ).singleFunctor_addIso_hom_comp_zpowSingleFunctorIso_hom_add d e,
     Functor.map_comp_assoc, Functor.map_comp_assoc]
   erw [reassoc_of% hc]
   rw [← Functor.map_comp]
