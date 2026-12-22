@@ -180,6 +180,86 @@ theorem tensorIsoOfIso_hom_app_eq (L : Sheaf T.smallEtaleTopology 𝐌) (hL : Ob
 
 end Unfold
 
+section Sides
+
+variable (CS : WeilConjectures.SemilinearSections.Closed.{u + 1, u, u + 1} (ProEt.topology T)
+      (proEtaleConstantRing T A))
+    (TB : WeilConjectures.SemilinearSections.Models.{u + 1, u, u + 1} (ProEt.topology T)
+      (proEtaleConstantRing T A) CS)
+    (a : Functor.uncurry.obj (ProEtale.derivedTensor 𝐌 T) ⋙ 𝐅.mapDerivedCategory ≅
+      (𝐅.mapDerivedCategory.prod 𝐅.mapDerivedCategory) ⋙ CS.tensor)
+    (L : Sheaf T.smallEtaleTopology 𝐌) (hL : ObjectProperty.flat L)
+    [PreservesFiniteLimits (tensorRight L)] [PreservesFiniteColimits (tensorRight L)]
+    (M : proEtaleRingModules T (proEtaleConstantRing T A))
+    [(SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M).Additive]
+    [PreservesFiniteLimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M)]
+    [PreservesFiniteColimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M)]
+    (j : (finiteCoefficientIntrinsicComparison T A).obj L ≅ M)
+    (K : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌))
+    (eK : K ≅ ((DerivedCategory.singleFunctor _ 0).obj L)⟦(2 : ℤ)⟧)
+    (N : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌))
+
+/-- `C` applied to `eK ⊗ N : K ⊗ᴸ N ⟶ L[0]⟦2⟧ ⊗ᴸ N`. -/
+def comparisonTwistTensorHom := 𝐂.map (((Etale.derivedTensor 𝐌 T).map eK.hom).app N)
+
+/-- `C` applied to the braiding `L[0]⟦2⟧ ⊗ᴸ N ≅ N ⊗ᴸ L[0]⟦2⟧`. -/
+def comparisonTwistBraidingHom :=
+  𝐂.map (((Etale.derivedTensorBraiding 𝐌 T).app N).app
+    (((DerivedCategory.singleFunctor _ 0).obj L)⟦(2 : ℤ)⟧)).inv
+
+/-- `C` applied to `N ⊗ᴸ L[0]⟦2⟧ ≅ (N ⊗ᴸ L[0])⟦2⟧`. -/
+def comparisonTwistShiftRightHom :=
+  𝐂.map ((Etale.derivedTensorRightShiftIso 𝐌 ((DerivedCategory.singleFunctor _ 0).obj L)
+    2).hom.app N)
+
+/-- The commutation of `C` with the shift by two at `Z`. -/
+def comparisonCommShiftHom (Z : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :=
+  ((finiteCoefficientIntrinsicComparison T A).mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app Z
+
+/-- `C(L[0])⟦2⟧ ≅ (Φ L)[0]⟦2⟧ ≅ M[0]⟦2⟧`. -/
+def comparisonSingleShiftHom :=
+  (((finiteCoefficientIntrinsicComparison T A).mapDerivedCategorySingleFunctor 0).hom.app L ≫
+    (DerivedCategory.singleFunctor _ 0).map j.hom)⟦(2 : ℤ)⟧'
+
+/-- The étale part of `comparisonTwistShiftHom`: the comparison `C` applied to
+`K ⊗ᴸ N ≅ (N ⊗ᴸ L[0])⟦2⟧`, followed by the commutation of `C` with the shift. -/
+def comparisonTwistShiftHom₁ :=
+  comparisonTwistTensorHom T A L K eK N ≫ comparisonTwistBraidingHom T A L N ≫
+    comparisonTwistShiftRightHom T A L N ≫
+    comparisonCommShiftHom T A ((Etale.derivedTensorRight 𝐌 T
+      ((DerivedCategory.singleFunctor _ 0).obj L)).obj N)
+
+/-- The pro-étale part of `comparisonTwistShiftHom`: the shifted termwise descent of the canonical
+comparison of `j`, followed by the twist-shift constraint of the models `TB`. -/
+def comparisonTwistShiftHom₂ :=
+  ((finiteCoefficientIntrinsicDerivedComparisonTensorIsoOfIso T A L hL M
+      (finiteCoefficientIntrinsicComparisonTensorRightCanonicalIso T A L M j)).hom.app
+        N)⟦(2 : ℤ)⟧' ≫
+    (TB.mapDerivedCategoryShiftIsoTensor _ _ M
+        (SheafOfModules.siteSheafTensorRight (A := proEtaleConstantRing T A) M)
+        (SheafOfModules.siteSheafTensorRightIso _ M) 2).hom.app (𝐂.obj N)
+
+/-- The twist comparison of the comparison `C` with `K ≅ L[0]⟦2⟧`, followed by the twist-shift
+constraint of the models `TB`: the left-hand side of
+`comparison_tensorTwist_eq_curriedTensorIso_of_realization`. -/
+def comparisonTwistShiftHom :=
+  comparisonTwistShiftHom₁ T A L K eK N ≫ comparisonTwistShiftHom₂ T A CS TB L hL M j N
+
+/-- The tensor isomorphism of the comparison `C` at `(K, N)` followed by
+`C K ≅ C(L[0]⟦2⟧) ≅ M[0]⟦2⟧`: the right-hand side of
+`comparison_tensorTwist_eq_curriedTensorIso_of_realization`. -/
+def comparisonTensorShiftHom :=
+  ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A T
+      (curriedIsoOfUncurried a)).hom.app K).app N ≫
+    CS.tensor.map (Prod.mkHom (𝐂.map eK.hom ≫
+      comparisonCommShiftHom T A ((DerivedCategory.singleFunctor _ 0).obj L) ≫
+      comparisonSingleShiftHom T A L M j) (𝟙 _))
+
+end Sides
+
 /-- **The twist comparison of the comparison through its tensor isomorphism.** In the form of
 `SpTowerCalculus.levelTensorTwistComparison`: the comparison `C` applied to
 `K ⊗ᴸ N ≅ L[0]⟦2⟧ ⊗ᴸ N ≅ N ⊗ᴸ L[0]⟦2⟧ ≅ (N ⊗ᴸ L[0])⟦2⟧`, its commutation with the shift, the
@@ -330,5 +410,40 @@ theorem comparison_tensorTwist_eq_curriedTensorIso_of_realization
     (by transport_exact hκc') (by transport_exact hsq) (by transport_exact hV)
     (by transport_exact hR') (by transport_exact hδ) hK (by transport_exact hx)
     (by transport_exact hm)
+
+/-- `comparison_tensorTwist_eq_curriedTensorIso_of_realization`, in terms of
+`comparisonTwistShiftHom` and `comparisonTensorShiftHom`. -/
+theorem comparisonTwistShiftHom_eq_comparisonTensorShiftHom
+    (CS : WeilConjectures.SemilinearSections.Closed.{u + 1, u, u + 1} (ProEt.topology T)
+      (proEtaleConstantRing T A))
+    (TB : WeilConjectures.SemilinearSections.Models.{u + 1, u, u + 1} (ProEt.topology T)
+      (proEtaleConstantRing T A) CS)
+    (a : Functor.uncurry.obj (ProEtale.derivedTensor 𝐌 T) ⋙ 𝐅.mapDerivedCategory ≅
+      (𝐅.mapDerivedCategory.prod 𝐅.mapDerivedCategory) ⋙ CS.tensor)
+    (L : Sheaf T.smallEtaleTopology 𝐌) (hL : ObjectProperty.flat L)
+    [PreservesFiniteLimits (tensorRight L)] [PreservesFiniteColimits (tensorRight L)]
+    [PreservesFiniteLimits (tensorRight (𝛎.obj L))]
+    [PreservesFiniteColimits (tensorRight (𝛎.obj L))]
+    (M : proEtaleRingModules T (proEtaleConstantRing T A))
+    [(SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M).Additive]
+    [PreservesFiniteLimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M)]
+    [PreservesFiniteColimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M)]
+    (j : (finiteCoefficientIntrinsicComparison T A).obj L ≅ M)
+    (hR : RealizationTwistCompatible T A CS TB a (𝛎.obj L)
+      (ProEtale.flat_comparisonUpperStar_obj hL) M j)
+    (K : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌))
+    (eK : K ≅ ((DerivedCategory.singleFunctor _ 0).obj L)⟦(2 : ℤ)⟧)
+    (N : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :
+    comparisonTwistShiftHom T A CS TB L hL M j K eK N =
+      comparisonTensorShiftHom T A CS a L M j K eK N := by
+  unfold comparisonTwistShiftHom comparisonTwistShiftHom₁ comparisonTwistShiftHom₂
+    comparisonTensorShiftHom comparisonTwistTensorHom comparisonTwistBraidingHom
+    comparisonTwistShiftRightHom comparisonCommShiftHom comparisonSingleShiftHom
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+  simp only [Category.assoc]
+  exact comparison_tensorTwist_eq_curriedTensorIso_of_realization T A CS TB a L hL M j hR K eK N
 
 end AlgebraicGeometry.ProEtale

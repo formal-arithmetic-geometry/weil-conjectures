@@ -131,4 +131,19 @@ theorem twistComparison_assembly'
       hR hδ hK, hm]
   simp only [Category.assoc, ← CS.map_comp, prod_comp, Category.comp_id]
 
+/-- The components of an isomorphism `(R ⋙ s) ⋙ C ≅ C ⋙ P ⋙ s'` assembled from
+`e : s ⋙ C ≅ C ⋙ s'` and `e' : R ⋙ C ≅ C ⋙ P` by whiskering and associators. -/
+theorem Functor.associator_trans_isoWhiskerLeft_trans_isoWhiskerRight_hom_app (R s : 𝓔 ⥤ 𝓔)
+    (C : 𝓔 ⥤ 𝓜) (s' P : 𝓜 ⥤ 𝓜) (e : s ⋙ C ≅ C ⋙ s') (e' : R ⋙ C ≅ C ⋙ P) (X : 𝓔) :
+    (Functor.associator R s C ≪≫ isoWhiskerLeft R e ≪≫ (Functor.associator R C s').symm ≪≫
+        isoWhiskerRight e' s' ≪≫ Functor.associator C P s').hom.app X =
+      e.hom.app (R.obj X) ≫ s'.map (e'.hom.app X) := by
+  simp
+
+/-- `f = g ≫ h ≫ α⁻¹_Y` as soon as `f ≫ α_Y = g ≫ h`. -/
+theorem eq_comp_comp_inv_app_of {F G : 𝓔 ⥤ 𝓜} (α : F ≅ G) {W : 𝓜} {Y : 𝓔} {Z : 𝓜}
+    (f : W ⟶ F.obj Y) (g : W ⟶ Z) (h : Z ⟶ G.obj Y) (H : f ≫ α.hom.app Y = g ≫ h) :
+    f = g ≫ h ≫ α.inv.app Y := by
+  rw [← Category.assoc, ← H, Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+
 end CategoryTheory
