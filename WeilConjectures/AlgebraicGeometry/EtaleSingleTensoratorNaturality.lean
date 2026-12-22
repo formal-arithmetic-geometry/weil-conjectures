@@ -99,7 +99,7 @@ theorem singleFunctorObjTensorIso_hom_naturality
         (e.hom.app A ⊗ₘ e.hom.app C) ≫
           Functor.LaxMonoidal.μ F (sg.obj A) (sg.obj C) ≫
           F.map (cochainSingleTensorIso A C).hom ≫ e.inv.app (A ⊗ C) := by
-    dsimp [singleFunctorObjTensorIso, singleFunctorObjIsoQh,
+    dsimp [singleFunctorObjTensorIso, DerivedCategory.singleFunctorObjIsoQh,
       cochainSingleTensorIso, e, singleIsoQh, F, sg]
     simp [cochainSingleTensorIso, singleIsoQh, Functor.map_comp, Category.assoc]
   rw [fac L M hL, fac L' M' hL']

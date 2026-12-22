@@ -82,7 +82,8 @@ lemma singleFunctorObjUnitIso_eq (X : Scheme.{u}) :
     singleFunctorObjUnitIso A X = DerivedCategory.singleFunctorObjUnitIso _ := by
   refine Iso.ext ?_
   simp only [singleFunctorObjUnitIso, DerivedCategory.singleFunctorObjUnitIso,
-    singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom,
+    DerivedCategory.singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom, Iso.symm_hom,
+    Functor.mapIso_hom,
     asIso_inv, Category.assoc]
 
 end AlgebraicGeometry.Etale

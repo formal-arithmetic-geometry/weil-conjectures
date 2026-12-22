@@ -41,7 +41,7 @@ private lemma singleTensorator_eq_transport
     (hms : ∀ L M : Sheaf X.smallEtaleTopology B, letI := ms
       Functor.LaxMonoidal.μ
           (HomologicalComplex.single (Sheaf X.smallEtaleTopology B) (.up ℤ) 0) L M =
-        (singleCochainTensorIso L M).hom)
+        (CochainComplex.singleTensorSingleIso L M).hom)
     (A C : Sheaf X.smallEtaleTopology B) (hA : ObjectProperty.flat A) :
     letI := ms
     let e := singleIsoQh (B := B) (X := X)
@@ -63,10 +63,10 @@ private lemma singleTensorator_eq_transport
       DerivedCategory.Qh.map (Functor.LaxMonoidal.μ
         (HomotopyCategory.quotient _ (.up ℤ)) (sg.obj A) (sg.obj C)) ≫
       (HomotopyCategory.quotient _ (.up ℤ) ⋙ DerivedCategory.Qh).map
-        (singleCochainTensorIso A C).hom ≫ e.inv.app (A ⊗ C)
-  dsimp [singleFunctorObjTensorIso, singleFunctorObjIsoQh,
-    singleCochainTensorIso, e, singleIsoQh, sg]
-  simp [singleCochainTensorIso, singleIsoQh, Functor.map_comp, Category.assoc]
+        (CochainComplex.singleTensorSingleIso A C).hom ≫ e.inv.app (A ⊗ C)
+  dsimp [singleFunctorObjTensorIso, DerivedCategory.singleFunctorObjIsoQh,
+    CochainComplex.singleTensorSingleIso, e, singleIsoQh, sg]
+  simp [CochainComplex.singleTensorSingleIso, singleIsoQh, Functor.map_comp, Category.assoc]
 
 /-- The canonical flat single tensorators preserve the associator (Stacks, Tags 06YQ and 06YU). -/
 theorem singleFunctorObjTensorIso_associativity
@@ -108,7 +108,7 @@ private lemma ε_singleFunctor_transport
   let e := singleIsoQh (B := B) (X := X)
   rw [Functor.LaxMonoidal.transport_ε e.symm]
   simp only [Functor.LaxMonoidal.comp_ε, hε]
-  simp [e, singleIsoQh, singleFunctorObjUnitIso, singleFunctorObjIsoQh]
+  simp [e, singleIsoQh, singleFunctorObjUnitIso, DerivedCategory.singleFunctorObjIsoQh]
 
 /-- The left unit law of the canonical flat single tensorators. -/
 @[reassoc]

@@ -5,6 +5,7 @@ Authors: Bin Wu
 -/
 module
 
+import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekComposition
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal
@@ -25,6 +26,7 @@ import WeilConjectures.SixFunctors.Etale.Derived.LowerStarProjectionComp
 import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekProjectionBaseChange
 import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompositionCoherence
 import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormulaCoherence
+import WeilConjectures.CategoryTheory.Adjunction.ProjectionUnitTensorMap
 
 /-!
 # Canonical tensor composition at the coefficient unit
@@ -35,7 +37,6 @@ cohomological smoothness, independently of invertibility, base change and Dctf.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open AlgebraicGeometry
@@ -96,8 +97,6 @@ noncomputable def smoothDualizingCompMap
 
 section
 
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency true
 attribute [-instance] CategoryTheory.sheafToPresheaf_isRightAdjoint
 attribute [local irreducible] Etale.projectionMapOfCompactification Etale.projectionMap
 attribute [local irreducible] Functor.mapDerivedCategory Functor.leftDerivedFunctor
@@ -389,30 +388,6 @@ private theorem invIsoHom {C : Type*} [Category C] {X Y : C} (e : X ≅ Y) :
   apply IsIso.inv_eq_of_hom_inv_id
   exact e.hom_inv_id
 
-private theorem unitTensorAssoc
-    {C D : Type*} [Category C] [Category D]
-    [MonoidalCategory C] [MonoidalCategory D]
-    {F : D ⥤ C} {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
-    (π : ∀ M N, L.obj M ⊗ N ⟶ L.obj (M ⊗ F.obj N)) [hπiso : ∀ M N, IsIso (π M N)]
-    (hπ : ∀ {M M'} (φ : M ⟶ M') N,
-      L.map φ ▷ N ≫ π M' N = π M N ≫ L.map (φ ▷ F.obj N))
-    (δ : ∀ N N', F.obj (N ⊗ N') ⟶ F.obj N ⊗ F.obj N')
-    [∀ N N', IsIso (δ N N')]
-    (hassoc : ∀ M N N', π M N ▷ N' ≫ π (M ⊗ F.obj N) N' ≫
-      L.map (α_ M _ _).hom = (α_ _ N N').hom ≫ π M (N ⊗ N') ≫
-        L.map (M ◁ δ N N')) (N N' : D) :
-    (adj.projectionTensorMap π (𝟙_ D) N ≫ R.map (λ_ N).hom) ▷ F.obj N' ≫
-      adj.projectionTensorMap π N N' =
-    (α_ (R.obj (𝟙_ D)) (F.obj N) (F.obj N')).hom ≫
-      R.obj (𝟙_ D) ◁ inv (δ N N') ≫
-      adj.projectionTensorMap π (𝟙_ D) (N ⊗ N') ≫ R.map (λ_ (N ⊗ N')).hom := by
-  rw [comp_whiskerRight, Category.assoc,
-    adj.projectionTensorMap_naturality_left π hπ (λ_ N).hom N']
-  have h := congrArg (fun z ↦ z ≫ R.map (λ_ (N ⊗ N')).hom)
-    (adj.projectionTensorMap_assoc π hπ δ hassoc (𝟙_ D) N N')
-  simpa only [Category.assoc, ← R.map_comp, leftUnitor_tensor_hom,
-    Iso.hom_inv_id_assoc] using h
-
 section ProjectionComponents
 
 variable
@@ -631,62 +606,6 @@ private theorem smoothProjectionCompCompatible
     (Etale.projectionMapOfCompactification_rightDerivedLowerShriekIso A (c.comp b))
     (Etale.projectionMapOfCompactification_tower_comp A f g c b)
 
-private theorem unitTensorNaturality
-    {C D : Type*} [Category C] [Category D]
-    [MonoidalCategory C] [MonoidalCategory D]
-    {F : D ⥤ C} {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
-    (π : ∀ M N, L.obj M ⊗ N ⟶ L.obj (M ⊗ F.obj N)) [hπiso : ∀ M N, IsIso (π M N)]
-    (hπ : ∀ M {N N'} (φ : N ⟶ N'),
-      L.obj M ◁ φ ≫ π M N' = π M N ≫ L.map (M ◁ F.map φ))
-    {N N' : D} (φ : N ⟶ N') :
-    R.obj (𝟙_ D) ◁ F.map φ ≫
-      (adj.projectionTensorMap π (𝟙_ D) N' ≫ R.map (λ_ N').hom) =
-    (adj.projectionTensorMap π (𝟙_ D) N ≫ R.map (λ_ N).hom) ≫ R.map φ := by
-  rw [← Category.assoc, adj.projectionTensorMap_naturality_right π hπ,
-    Category.assoc, ← R.map_comp, leftUnitor_naturality, R.map_comp, Category.assoc]
-
-private theorem unitComposition
-    {C D E : Type*} [Category C] [Category D] [Category E]
-    [MonoidalCategory C] [MonoidalCategory D] [MonoidalCategory E]
-    {Ff : D ⥤ C} {Fg : E ⥤ D} {Fh : E ⥤ C}
-    {Rf : D ⥤ C} {Rg : E ⥤ D} {Rh : E ⥤ C}
-    (τf : ∀ M N, Rf.obj M ⊗ Ff.obj N ⟶ Rf.obj (M ⊗ N))
-    (τg : ∀ M N, Rg.obj M ⊗ Fg.obj N ⟶ Rg.obj (M ⊗ N))
-    (τh : ∀ M N, Rh.obj M ⊗ Fh.obj N ⟶ Rh.obj (M ⊗ N))
-    (θf : ∀ N, Rf.obj (𝟙_ D) ⊗ Ff.obj N ⟶ Rf.obj N)
-    (θg : ∀ N, Rg.obj (𝟙_ E) ⊗ Fg.obj N ⟶ Rg.obj N)
-    (θh : ∀ N, Rh.obj (𝟙_ E) ⊗ Fh.obj N ⟶ Rh.obj N)
-    (hθg : ∀ N, θg N = τg (𝟙_ E) N ≫ Rg.map (λ_ N).hom)
-    (hθh : ∀ N, θh N = τh (𝟙_ E) N ≫ Rh.map (λ_ N).hom)
-    (δ : ∀ N N', Ff.obj (N ⊗ N') ⟶ Ff.obj N ⊗ Ff.obj N')
-    [∀ N N', IsIso (δ N N')]
-    (γ : Fh ⟶ Fg ⋙ Ff) (ρ : Rh ≅ Rg ⋙ Rf)
-    (hc : ∀ M N, τh M N ≫ ρ.hom.app (M ⊗ N) =
-      ρ.hom.app M ▷ Fh.obj N ≫ Rf.obj (Rg.obj M) ◁ γ.app N ≫
-      τf (Rg.obj M) (Fg.obj N) ≫ Rf.map (τg M N))
-    (ha : ∀ N N', θf N ▷ Ff.obj N' ≫ τf N N' =
-      (α_ _ _ _).hom ≫ Rf.obj (𝟙_ D) ◁ inv (δ N N') ≫ θf (N ⊗ N'))
-    (hn : ∀ {N N'} (φ : N ⟶ N'),
-      Rf.obj (𝟙_ D) ◁ Ff.map φ ≫ θf N' = θf N ≫ Rf.map φ)
-    (K : E) :
-    (θf (Rg.obj (𝟙_ E)) ≫ ρ.inv.app (𝟙_ E)) ▷ Fh.obj K ≫ θh K ≫ ρ.hom.app K =
-    (α_ _ _ _).hom ≫ Rf.obj (𝟙_ D) ◁
-      (Ff.obj (Rg.obj (𝟙_ E)) ◁ γ.app K ≫ inv (δ _ _) ≫ Ff.map (θg K)) ≫
-      θf (Rg.obj K) := by
-  have hc' := hc (𝟙_ E) K
-  have hnρ := ρ.hom.naturality (λ_ K).hom
-  dsimp only [Functor.comp_map] at hnρ
-  simp only [hθh, comp_whiskerRight, Category.assoc]
-  rw [hnρ, reassoc_of% hc']
-  simp only [← comp_whiskerRight_assoc, Iso.inv_hom_id_app]
-  rw [← whisker_exchange_assoc]
-  dsimp only [Functor.comp_obj]
-  simp only [Category.comp_id]
-  rw [reassoc_of% (ha (Rg.obj (𝟙_ E)) (Fg.obj K)),
-    associator_naturality_right_assoc]
-  simp only [whiskerLeft_comp, Category.assoc]
-  rw [hn (θg K), hθg, Rf.map_comp]
-
 private noncomputable abbrev exceptionalCompIso
     (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -734,7 +653,7 @@ private theorem unitCompositionEtale
   rw [← invIsoHom (Etale.leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) f
     (Etale.dualizingComplex Λ g)
     ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).leftDerivedFunctor.obj K))]
-  apply unitComposition
+  apply Adjunction.unitTensorMap_comp
     (Ff := (Etale.upperStar (ModuleCat.{u + 1} Λ) f).leftDerivedFunctor)
     (Fg := (Etale.upperStar (ModuleCat.{u + 1} Λ) g).leftDerivedFunctor)
     (Fh := (Etale.upperStar (ModuleCat.{u + 1} Λ) (f ≫ g)).leftDerivedFunctor)
@@ -754,16 +673,17 @@ private theorem unitCompositionEtale
     exact Etale.lowerShriekRightAdjointTensorMap_comp rfl _ _ _ e he
   case ha =>
     intro N N'
-    exact unitTensorAssoc (hπiso := fun M N ↦ by
-      let : IsIso ((Etale.projectionMap (ModuleCat.{u + 1} Λ) f).app M) :=
-        NatIso.isIso_app_of_isIso (Etale.projectionMap (ModuleCat.{u + 1} Λ) f) M
-      exact NatIso.isIso_app_of_isIso ((Etale.projectionMap (ModuleCat.{u + 1} Λ) f).app M) N)
+    exact Adjunction.projectionTensorMap_unit_whiskerRight_projectionTensorMap
+      (hπiso := fun M N ↦ by
+        let : IsIso ((Etale.projectionMap (ModuleCat.{u + 1} Λ) f).app M) :=
+          NatIso.isIso_app_of_isIso (Etale.projectionMap (ModuleCat.{u + 1} Λ) f) M
+        exact NatIso.isIso_app_of_isIso ((Etale.projectionMap (ModuleCat.{u + 1} Λ) f).app M) N)
       (Etale.rightDerivedUpperShriekAdjunction Λ f) _
       (Etale.projectionMap_app_app_naturality_left f) _
       hassoc.assoc N N'
   case hn =>
     intro N N' φ
-    exact unitTensorNaturality (hπiso := fun M N ↦ by
+    exact Adjunction.whiskerLeft_map_comp_projectionTensorMap_unit (hπiso := fun M N ↦ by
       let : IsIso ((Etale.projectionMap (ModuleCat.{u + 1} Λ) f).app M) :=
         NatIso.isIso_app_of_isIso (Etale.projectionMap (ModuleCat.{u + 1} Λ) f) M
       exact NatIso.isIso_app_of_isIso ((Etale.projectionMap (ModuleCat.{u + 1} Λ) f).app M) N)
@@ -798,8 +718,7 @@ theorem smoothTensorCompositionEquation
             (Etale.dualizingComplexTensorMap A g K)) ≫
       Etale.dualizingComplexTensorMap A f
         ((Etale.rightDerivedUpperShriek A g).obj K)  := by
-  set_option maxRecDepth 2000 in
-    exact unitCompositionEtale A f g
+    transport_exact unitCompositionEtale A f g
       (smoothCompactSupportCompIso A f g) (smoothProjectionCompCompatible A f g)
       (Etale.projectionMapAssociativity A f) K
 
@@ -898,8 +817,7 @@ theorem dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso
             (Etale.dualizingComplexTensorMap A g K)) ≫
       Etale.dualizingComplexTensorMap A f
         ((Etale.rightDerivedUpperShriek A g).obj K) := by
-  set_option maxRecDepth 2000 in
-    exact unitCompositionEtale A f g
+    transport_exact unitCompositionEtale A f g
       (Etale.rightDerivedLowerShriekCompIso A f g)
       (rightDerivedLowerShriekProjectionCompCompatible A f g)
       (Etale.projectionMapAssociativity A f) K
