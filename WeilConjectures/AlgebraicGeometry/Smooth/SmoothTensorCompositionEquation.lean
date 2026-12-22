@@ -97,8 +97,6 @@ noncomputable def smoothDualizingCompMap
 
 section
 
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency true
 attribute [-instance] CategoryTheory.sheafToPresheaf_isRightAdjoint
 attribute [local irreducible] Etale.projectionMapOfCompactification Etale.projectionMap
 attribute [local irreducible] Functor.mapDerivedCategory Functor.leftDerivedFunctor

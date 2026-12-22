@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherentContext
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.SmoothPurity.EtaleReductionUpperShriekComp
 public import WeilConjectures.SmoothPurity.EtaleReductionUpperShriekTensorMap
@@ -93,10 +94,6 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 open Scheme
 
 attribute [local instance] PadicIntegersRingObj.boundedConstructibleBraiding
-
-/-- `normalize_precoherent`, run in the local context of the main goal. -/
-local elab "normalize_precoherent'" : tactic => Lean.Elab.Tactic.withMainContext do
-  Lean.Elab.Tactic.evalTactic (← `(tactic| normalize_precoherent))
 
 /-! ### Reductions of the factors
 

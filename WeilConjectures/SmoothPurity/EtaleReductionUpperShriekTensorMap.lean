@@ -147,62 +147,9 @@ attribute [local instance high] HasCompactification.of_over quasiCompact_left_of
 comparison of `red` with `Rf_!` (`etaleReductionLowerShriekIsoOfCompactification` of the chosen
 compactification), the comparison of `red` with the pullback and the tensor isomorphisms of
 `red`, the reduction of the exceptional projection morphism `Rf_! T ⊗ B ⟶ Rf_!(T ⊗ f^* B)` of
-bounded constructible `𝒪_E`-complexes is the projection map of étale sheaves. -/
-theorem etaleReduction_map_boundedConstructibleExceptionalProjectionMorphism (f : X ⟶ Y)
-    (T : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
-    (B : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
-    (etaleReduction ℓ E.val n Y).map
-        (PadicIntegersRingObj.boundedConstructibleExceptionalProjectionMorphism ℓ E.val f T B) ≫
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n
-        (compactificationOverField f)).hom.app _ ≫
-      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
-          f.left).map
-        ((etaleReductionTensorIso ℓ E.val n _ _).hom ≫
-          (etaleReduction ℓ E.val n X).obj T ◁ (etaleReductionUpperStarIso ℓ E.val n f).hom.app B) =
-    (etaleReductionTensorIso ℓ E.val n _ _).hom ≫
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n
-        (compactificationOverField f)).hom.app T ▷ (etaleReduction ℓ E.val n Y).obj B ≫
-      ((Etale.projectionMap (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) f.left).app
-        _).app _ := by
-  have hc := etaleReduction_map_exceptionalProjectionMorphismOfCompactification ℓ E n
-    (compactificationOverField f) T B
-  rw [← PadicIntegersRingObj.boundedConstructibleExceptionalProjectionMorphism_eq_homMk] at hc
-  have hx : ((Etale.projectionMapOfCompactification
-        (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (compactificationOverField f)).app
-          ((etaleReduction ℓ E.val n X).obj T)).app ((etaleReduction ℓ E.val n Y).obj B) ≫
-      (Etale.rightDerivedLowerShriekOfCompactificationIso (integersModPowCoeff.{u} ℓ E.val n)
-        (compactificationOverField f) (HasCompactification.compactification f.left)).hom.app
-        ((etaleReduction ℓ E.val n X).obj T ⊗ (etaleReduction ℓ E.val n Y ⋙
-          (Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
-            f.left).leftDerivedFunctor).obj B) =
-      (Etale.rightDerivedLowerShriekOfCompactificationIso (integersModPowCoeff.{u} ℓ E.val n)
-        (compactificationOverField f) (HasCompactification.compactification f.left)).hom.app
-          ((etaleReduction ℓ E.val n X).obj T) ▷ (etaleReduction ℓ E.val n Y).obj B ≫
-      ((Etale.projectionMap (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) f.left).app
-        ((etaleReduction ℓ E.val n X).obj T)).app ((etaleReduction ℓ E.val n Y).obj B) := by
-    transport_exact
-      Etale.projectionMapOfCompactification_rightDerivedLowerShriekOfCompactificationIso
-        (integersModPowCoeff.{u} ℓ E.val n) (compactificationOverField f)
-        (HasCompactification.compactification f.left) ((etaleReduction ℓ E.val n X).obj T)
-        ((etaleReduction ℓ E.val n Y).obj B)
-  rw [etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso]
-  simp only [etaleReductionChosenShriekIso, Iso.trans_hom, NatTrans.comp_app,
-    Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Category.assoc,
-    Etale.unboundedCompactSupportFormalism_shriekIso, comp_whiskerRight]
-  erw [← NatTrans.naturality]
-  rw [← hx]
-  have hc' := hc =≫
-    (Etale.rightDerivedLowerShriekOfCompactificationIso (integersModPowCoeff.{u} ℓ E.val n)
-      (compactificationOverField f) (HasCompactification.compactification f.left)).hom.app
-        ((etaleReduction ℓ E.val n X).obj T ⊗ (etaleReduction ℓ E.val n Y ⋙
-          (Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
-            f.left).leftDerivedFunctor).obj B)
-  simp only [Category.assoc] at hc'
-  transport_exact hc'
-/-- `etaleReduction_map_boundedConstructibleExceptionalProjectionMorphism`, with the projection
-map written through its components `Etale.projectionMapComponent` for the coefficient ring
-`𝒪_E ⧸ ℓⁿ`. -/
-theorem etaleReduction_map_boundedConstructibleExceptionalProjectionMorphism_component
+bounded constructible `𝒪_E`-complexes is the projection map of étale sheaves, written through its
+components `Etale.projectionMapComponent`. -/
+theorem etaleReduction_map_boundedConstructibleExceptionalProjectionMorphism
     (f : X ⟶ Y) (T : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (B : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (etaleReduction ℓ E.val n Y).map
@@ -291,7 +238,7 @@ theorem etaleReduction_map_upperShriekTensorMap (f : X ⟶ Y)
     (Etale.rightDerivedUpperShriekAdjunction _ f.left)
     (PadicIntegersRingObj.boundedConstructibleExceptionalProjectionMorphism ℓ E.val f)
     (Etale.projectionMapComponent _ f.left) h hτD (Etale.projectionMapComponent_naturality _ f.left)
-    (etaleReduction_map_boundedConstructibleExceptionalProjectionMorphism_component ℓ E n f) K
+    (etaleReduction_map_boundedConstructibleExceptionalProjectionMorphism ℓ E n f) K
     _ (etaleReduction_map_leftUnitor_hom ℓ E.val n K)
   transport_exact key
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherentContext
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperStarShift
 public import WeilConjectures.WeilSheaf.SmoothPurityEtaleTateReduction
 public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherent
@@ -148,10 +149,6 @@ theorem etaleReduction_map_upperStarIntegralTateTwistShiftIso (g : X' ⟶ X) (d 
     reassoc_of% hU]
   erw [← reassoc_of% hL]
   simp only [Functor.map_comp, Category.assoc]
-
-/-- `normalize_precoherent`, run in the local context of the main goal. -/
-local elab "normalize_precoherent'" : tactic => Lean.Elab.Tactic.withMainContext do
-  Lean.Elab.Tactic.evalTactic (← `(tactic| normalize_precoherent))
 
 section BaseChange
 
