@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Sf.SfCbcExtensionModel
 public import WeilConjectures.AlgebraicGeometry.Ringed.RingedOpenStrictReduction
 public import WeilConjectures.AlgebraicGeometry.ConstantCompletionReductionUniversal
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 import all WeilConjectures.AlgebraicGeometry.Sf.SfCbcExtensionModel
 
 /-!
@@ -36,37 +37,6 @@ attribute [local instance 30000] SheafOfModules.hasSheafify_coefficientUniverse
   SheafOfModules.wEqualsLocallyBijective_coefficientUniverse
 universe t u v
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits Opposite
-namespace SheafOfModules
-
-variable {C D : Type*} [Category C] [Category D] {J : GrothendieckTopology C}
-  {K : GrothendieckTopology D} {F : C ⥤ D} [F.IsContinuous J K]
-
-/-- Pushforward commutes with restriction of scalars along a commutative square of
-ring maps; both modules have the same sections. -/
-def pushforwardRestrictScalarsIso {S S' : Sheaf J RingCat.{u}} {R R' : Sheaf K RingCat.{u}}
-    (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{u} J K).obj R)
-    (φ' : S' ⟶ (F.sheafPushforwardContinuous RingCat.{u} J K).obj R')
-    (α : R ⟶ R') (β : S ⟶ S')
-    (h : φ ≫ (F.sheafPushforwardContinuous RingCat.{u} J K).map α = β ≫ φ')
-    (M : SheafOfModules.{v} R') :
-    (pushforward φ).obj ((restrictScalars α).obj M) ≅
-      (restrictScalars β).obj ((pushforward φ').obj M) := by
-  let L := (forget S).obj ((pushforward φ).obj ((restrictScalars α).obj M))
-  let Q := (forget S).obj ((restrictScalars β).obj ((pushforward φ').obj M))
-  let g (U : Cᵒᵖ) : L.obj U ≃ₗ[S.obj.obj U] Q.obj U :=
-    { toFun := fun x ↦ x
-      invFun := fun x ↦ x
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun r m ↦ by
-        have hh := congrArg (fun t ↦ (t.hom.app U).hom r) h
-        exact congrArg (fun q ↦ q • (show M.val.obj (op (F.obj U.unop)) from m)) hh }
-  exact (fullyFaithfulForget S).preimageIso (PresheafOfModules.isoMk
-    (fun U ↦ (g U).toModuleIso) (fun _ _ _ ↦ by ext; rfl))
-
-end SheafOfModules
-
 namespace AlgebraicGeometry.Scheme
 
 private theorem sfCbcOpenExtension_eq {U X : Scheme.{t}} (j : U ⟶ X) [IsOpenImmersion j]
