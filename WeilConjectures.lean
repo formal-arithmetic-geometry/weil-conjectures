@@ -6612,6 +6612,7 @@ public import WeilConjectures.AlgebraicGeometry.FiniteFieldDescent.FiniteEtaleCo
 public import WeilConjectures.AlgebraicGeometry.FiniteFieldDescent.FiniteEtaleConstructibleObjectDescent
 public import WeilConjectures.AlgebraicGeometry.FiniteFieldEtaleFreeCompact
 public import WeilConjectures.AlgebraicGeometry.FiniteFieldFiber
+public import WeilConjectures.AlgebraicGeometry.FiniteFieldFiber.CharP
 public import WeilConjectures.AlgebraicGeometry.FiniteFieldPrimePowerUnit
 public import WeilConjectures.AlgebraicGeometry.FiniteFieldTowerDegreeBound
 public import WeilConjectures.AlgebraicGeometry.FiniteFlatProperSupportDescent
@@ -18296,6 +18297,7 @@ public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import WeilConjectures.Mathlib.Algebra.Category.Ring.Basic
 public import WeilConjectures.Mathlib.Algebra.Category.Ring.Constructions
@@ -22382,6 +22384,7 @@ public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.Exce
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralUniformBounds
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.IntegralTowers
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.TowerExceptionalAdjunction
+public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.TowerExceptionalCondensed
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalCompletedChangeInjective
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalFiniteQuotientLeftComparison
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalFiniteScalarLeftComparison
@@ -25854,6 +25857,8 @@ public import WeilConjectures.SmoothPurity.Sf.SfCommonStageWeilCohomology
 public import WeilConjectures.SmoothPurity.Sf.SfCompactSupportTowerPresentation
 public import WeilConjectures.SmoothPurity.Sf.SfCompleteDirectImageReduction
 public import WeilConjectures.SmoothPurity.Sf.SfCondensedComparison
+public import WeilConjectures.SmoothPurity.Sf.SfCondensedLowerShriek
+public import WeilConjectures.SmoothPurity.Sf.SfCondensedRingCompatibility
 public import WeilConjectures.SmoothPurity.Sf.SfConstructibleHeart
 public import WeilConjectures.SmoothPurity.Sf.SfDerivedComplete
 public import WeilConjectures.SmoothPurity.Sf.SfDerivedCompleteLegacyComparison

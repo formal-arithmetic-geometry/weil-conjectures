@@ -13,6 +13,9 @@ public import Mathlib.CategoryTheory.ObjectProperty.Equivalence
 An equivalence `e : PC.FullSubcategory ≌ QC.FullSubcategory` whose functor is identified with a
 functor `F : C ⥤ D`, in the sense that `e.functor ⋙ QC.ι ≅ PC.ι ⋙ F`, restricts to an
 equivalence of smaller full subcategories `P ≤ PC` and `Q ≤ QC` which `F` matches on `PC`.
+
+If `P ≤ Q`, the full subcategory of `Q.FullSubcategory` cut out by `P` is equivalent to
+`P.FullSubcategory` (`ObjectProperty.inverseImageιEquivalence`).
 -/
 
 @[expose] public section
@@ -59,5 +62,15 @@ theorem exists_equivalence_of_le
     exact ⟨⟨K.obj, hK⟩, ⟨Q.fullyFaithfulι.preimageIso γ⟩⟩
   let : G.IsEquivalence := {}
   exact ⟨G.asEquivalence, ⟨Iso.refl _⟩⟩
+
+/-- If `P ≤ Q`, the full subcategory of `Q.FullSubcategory` cut out by `P` is equivalent to
+`P.FullSubcategory`. -/
+@[simps]
+def inverseImageιEquivalence {P Q : ObjectProperty C} (h : P ≤ Q) :
+    (P.inverseImage Q.ι).FullSubcategory ≌ P.FullSubcategory where
+  functor := P.lift ((P.inverseImage Q.ι).ι ⋙ Q.ι) fun K ↦ K.property
+  inverse := (P.inverseImage Q.ι).lift (Q.lift P.ι fun K ↦ h _ K.property) fun K ↦ K.property
+  unitIso := Iso.refl _
+  counitIso := Iso.refl _
 
 end CategoryTheory.ObjectProperty
