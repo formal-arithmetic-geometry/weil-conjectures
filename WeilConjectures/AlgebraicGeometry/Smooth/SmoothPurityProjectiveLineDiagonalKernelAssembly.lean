@@ -36,13 +36,11 @@ diagonal class of `exists_towerClassData_isProjectiveLineDiagonalClass` at level
 ## TODO
 
 The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is reduced by
-`isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which is open: for
-every étale complex `N` on `W`, `levelClassKernelW` at `C N`, preceded by the commutations of `C`
-with `RΔ_*` and `LΔ^*`, is the comparison of the kernel of the étale class `cl` at `N` followed by
-the twist comparison `ζW` (`projectiveLinePullbackLevelTensorTwistComparison`). Missing:
-* the comparison `C` of the kernel of `cl` with `levelClassKernelW` through the tensor
-  isomorphism `m_W` of `C` and an identification `θ : C K ≅ L_{W,n}[2]`;
-* the twist comparison `ζW` in terms of `m_W`, `θ` and `levelTwistShiftIsoTensor`.
+`isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which follows from
+`map_kernelOfClass_app_comp_tensorIso_eq` once the twist comparison
+`ζW = projectiveLinePullbackLevelTensorTwistComparison` is known to be the tensor isomorphism
+`m_W(K, N)` of `C`, followed by `θ ⊗ 1` (`θ = comparisonTateTwoCoordinateIso`) and the inverse of
+`levelTwistShiftIsoTensor`. This last identity (`h4` in the proof) is open.
 -/
 
 @[expose] public noncomputable section
