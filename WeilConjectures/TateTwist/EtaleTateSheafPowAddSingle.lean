@@ -38,8 +38,9 @@ variable {A : Type*} [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u 
 lemma singleFunctorObjTensorIso_eq_singleFunctorObjTensorIsoOfFlat
     (L F : Sheaf X.smallEtaleTopology A) (hL : ObjectProperty.flat L)
     (hF : ObjectProperty.flat F) :
-    singleFunctorObjTensorIso L F hL = DerivedCategory.singleFunctorObjTensorIsoOfFlat L F hF :=
-  Iso.ext rfl
+    singleFunctorObjTensorIso L F hL = DerivedCategory.singleFunctorObjTensorIsoOfFlat L F hF := by
+  unfold DerivedCategory.singleFunctorObjTensorIsoOfFlat CochainComplex.singleTensorSingleIso
+  rfl
 
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [NeZero (ringChar Λ)] (X : Scheme.{u})
