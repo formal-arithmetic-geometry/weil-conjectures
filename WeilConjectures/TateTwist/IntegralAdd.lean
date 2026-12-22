@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRingsMonoidal
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ModEquivalenceMonoidal
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarTensor
 public import WeilConjectures.TateTwist.EtaleTateSheafPowAdd
 public import WeilConjectures.TateTwist.IntegralReduction
@@ -92,57 +93,6 @@ section FiniteCoefficient
 variable (X : Scheme.{u}) (T : Type) [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
   [DiscreteTopology T] [Finite T]
 
-open MonObj in
-/-- The finite-coefficient comparison `Φ` is compatible with the right unitors, through the tensor
-isomorphisms `finiteCoefficientModEquivalenceTensorIso` and the unit isomorphism
-`finiteCoefficientModEquivalenceUnitIso`; inverse version. -/
-lemma finiteCoefficientModEquivalence_map_rightUnitor_inv
-    (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj T) X)) :
-    (finiteCoefficientModEquivalence X T).functor.map (ρ_ M).inv =
-      (ρ_ _).inv ≫ _ ◁ (finiteCoefficientModEquivalenceUnitIso X T).inv ≫
-        ((finiteCoefficientModEquivalenceTensorIso X T).inv.app M).app (𝟙_ _) := by
-  let F := sheafCompose (Scheme.ProEt.topology X)
-    (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})
-  apply F.map_injective
-  have h' : Functor.LaxMonoidal.μ F ((finiteCoefficientModEquivalence X T).functor.obj M)
-      ((finiteCoefficientModEquivalence X T).functor.obj (𝟙_ _)) ≫
-      F.map (((finiteCoefficientModEquivalenceTensorIso X T).inv.app M).app (𝟙_ _)) =
-      Mod.tensorObjπ M (𝟙_ _) := by
-    rw [← tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom_assoc, ← F.map_comp,
-      ← NatTrans.comp_app, ← NatTrans.comp_app, Iso.hom_inv_id, NatTrans.id_app, NatTrans.id_app,
-      F.map_id]
-    exact Category.comp_id _
-  rw [F.map_comp, F.map_comp, ← Functor.LaxMonoidal.right_unitality_inv_assoc,
-    ← Functor.LaxMonoidal.μ_natural_right_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
-    ε_comp_map_finiteCoefficientModEquivalenceUnitIso_inv, h']
-  change (ρ_ M).inv.hom = _
-  have key : (ρ_ M.X).inv ≫ M.X ◁ η[condensedRingObj (Profinite.continuousMapRingObj T) X] ≫
-      Mod.tensorObjπ M (𝟙_ _) ≫ (ρ_ M).hom.hom = 𝟙 _ := by
-    erw [Mod.tensorObjπ_regular_rightUnitor_hom]
-    rw [BraidedCategory.braiding_naturality_right_assoc, rightUnitor_inv_braiding_assoc,
-      Iso.inv_comp_eq, Category.comp_id]
-    exact ModObj.one_smul M.X
-  rw [← cancel_mono (ρ_ M).hom.hom, ← Mod.comp_hom', Iso.inv_hom_id, Mod.id_hom',
-    Category.assoc, Category.assoc]
-  exact key.symm
-
-/-- The finite-coefficient comparison `Φ` is compatible with the right unitors, through the tensor
-isomorphisms `finiteCoefficientModEquivalenceTensorIso` and the unit isomorphism
-`finiteCoefficientModEquivalenceUnitIso`. -/
-lemma finiteCoefficientModEquivalence_map_rightUnitor_hom
-    (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj T) X)) :
-    (finiteCoefficientModEquivalence X T).functor.map (ρ_ M).hom =
-      ((finiteCoefficientModEquivalenceTensorIso X T).hom.app M).app (𝟙_ _) ≫
-        _ ◁ (finiteCoefficientModEquivalenceUnitIso X T).hom ≫ (ρ_ _).hom := by
-  rw [← cancel_epi ((finiteCoefficientModEquivalence X T).functor.map (ρ_ M).inv),
-    ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
-    finiteCoefficientModEquivalence_map_rightUnitor_inv]
-  simp only [Category.assoc, Iso.inv_hom_id_app_app_assoc,
-    ← MonoidalCategory.whiskerLeft_comp_assoc, Iso.inv_hom_id, MonoidalCategory.whiskerLeft_id,
-    Category.id_comp]
-
 /-- For a section-normalized monoidal structure on the finite-coefficient comparison `Φ`
 (`canonicalFiniteCoefficientTensor`), the tensor maps `δ` are the tensor isomorphisms
 `finiteCoefficientModEquivalenceTensorIso`. -/
@@ -173,7 +123,8 @@ lemma η_eq_finiteCoefficientModEquivalenceUnitIso_hom
   let u := finiteCoefficientModEquivalenceUnitIso X T
   have h₁ := Functor.OplaxMonoidal.right_unitality_hom (finiteCoefficientModEquivalence X T).functor
     (𝟙_ _)
-  rw [finiteCoefficientModEquivalence_map_rightUnitor_hom,
+  rw [finiteCoefficientModEquivalence_map_rightUnitor_hom, Functor.TensorIso.iso, Iso.app_hom,
+    Iso.app_hom,
     δ_eq_finiteCoefficientModEquivalenceTensorIso_hom X T m hm, cancel_epi,
     cancel_mono] at h₁
   have h₂ := whisker_exchange u.hom (η (finiteCoefficientModEquivalence X T).functor)
