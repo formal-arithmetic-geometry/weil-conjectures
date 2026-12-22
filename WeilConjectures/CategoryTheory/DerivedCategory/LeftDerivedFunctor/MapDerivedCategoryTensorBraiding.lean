@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MapDerivedCategoryTensorSingle
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalStructure
+public import WeilConjectures.CategoryTheory.Monoidal.DerivedSymmetric
 
 /-!
 # The tensor comparison of `D(F)`, the braiding and the shifts
@@ -14,12 +15,14 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 Let `F : C ⥤ D` be an exact monoidal functor between braided abelian monoidal categories with
 functorial flat resolutions, whose comonoidal structure is compatible with the braidings.
 
+* `DerivedCategory.singleShiftTensorIso`: for a flat object `c`, the comparison
+  `c[0]⟦n⟧ ⊗ᴸ N ≅ (D(- ⊗ c) N)⟦n⟧` (braiding, shift, and the identification of `- ⊗ᴸ c[0]` with
+  `D(- ⊗ c)`).
 * `CategoryTheory.Functor.mapDerivedCategory_map_braiding_hom_comp_tensorComparison`: the tensor
   comparison of `D(F)` is compatible with the derived braidings.
 * `CategoryTheory.Functor.mapDerivedCategory_map_braiding_shift_tensorRightSingleFunctorIso`: for
-  a flat object `c` with `F c` flat, `D(F)` carries the comparison
-  `c[0]⟦n⟧ ⊗ᴸ N ≅ N ⊗ᴸ c[0]⟦n⟧ ≅ (N ⊗ᴸ c[0])⟦n⟧ ≅ (D(- ⊗ c) N)⟦n⟧` (braiding, shift, and the
-  identification of `- ⊗ᴸ c[0]` with `D(- ⊗ c)`) to the same comparison for `F c`, through the
+  a flat object `c` with `F c` flat, `D(F)` carries `singleShiftTensorIso c` to
+  `singleShiftTensorIso (F c)`, through the
   tensor comparison of `D(F)`, its commutation with the shift and with `single`, and the derived
   square of the monoidal structure `(- ⊗ c) ⋙ F ≅ F ⋙ (- ⊗ F c)`.
 -/
@@ -29,6 +32,52 @@ functorial flat resolutions, whose comonoidal structure is compatible with the b
 universe u u₁ u₂
 
 open CategoryTheory Abelian Limits MonoidalCategory
+
+namespace DerivedCategory
+
+variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian.{u + 1} C]
+  [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalClosed C] [BraidedCategory C]
+  [HasFunctorialFlatResolution C]
+
+attribute [local instance] DerivedCategory.braidedCategory'
+
+/-- For a flat object `c`, the comparison `c[0]⟦n⟧ ⊗ᴸ N ≅ (N ⊗ c)⟦n⟧` of the derived tensor
+product with `c[0]⟦n⟧` with the shifted functor induced by `- ⊗ c`: the braiding, the commutation
+of `N ⊗ᴸ -` with the shift and `DerivedCategory.tensorRightSingleFunctorIso`. -/
+noncomputable def singleShiftTensorIso (c : C) (hc : ObjectProperty.flat c)
+    [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
+    (N : DerivedCategory C) (n : ℤ) :
+    ((singleFunctor C 0).obj c)⟦n⟧ ⊗ N ≅
+      (((curriedTensor C).flip.obj c).mapDerivedCategory.obj N)⟦n⟧ :=
+  β_ _ N ≪≫ (((curriedTensor _).obj N).commShiftIso n).app ((singleFunctor C 0).obj c) ≪≫
+    (shiftFunctor _ n).mapIso ((tensorRightSingleFunctorIso c hc).app N)
+
+lemma singleShiftTensorIso_hom (c : C) (hc : ObjectProperty.flat c)
+    [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
+    (N : DerivedCategory C) (n : ℤ) :
+    (singleShiftTensorIso c hc N n).hom = (β_ (((singleFunctor C 0).obj c)⟦n⟧) N).hom ≫
+      (((curriedTensor _).obj N).commShiftIso n).hom.app ((singleFunctor C 0).obj c) ≫
+      ((tensorRightSingleFunctorIso c hc).hom.app N)⟦n⟧' :=
+  rfl
+
+
+lemma singleShiftTensorIso_hom_eq {C : Type u₁} [Category.{u + 1} C] [Abelian C]
+    [IsGrothendieckAbelian.{u + 1} C] [MonoidalCategory C] [MonoidalPreadditive C]
+    [MonoidalClosed C] [SymmetricCategory C] [HasFunctorialFlatResolution C]
+    (c : C) (hc : ObjectProperty.flat c)
+    [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
+    (N : DerivedCategory C) (n : ℤ) :
+    (singleShiftTensorIso c hc N n).hom = (β_ N (((singleFunctor C 0).obj c)⟦n⟧)).inv ≫
+      (((curriedTensor _).obj N).commShiftIso n).hom.app ((singleFunctor C 0).obj c) ≫
+      ((tensorRightSingleFunctorIso c hc).hom.app N)⟦n⟧' := by
+  have hs : (β_ N (((singleFunctor C 0).obj c)⟦n⟧)).inv =
+      (β_ (((singleFunctor C 0).obj c)⟦n⟧) N).hom := by
+    rw [← cancel_epi (β_ N (((singleFunctor C 0).obj c)⟦n⟧)).hom, Iso.hom_inv_id]
+    exact (braiding_hom_braiding_hom _ (fun _ _ ↦ SymmetricCategory.symmetry _ _) _ _).symm
+  rw [hs]
+  rfl
+
+end DerivedCategory
 
 namespace CategoryTheory.Functor
 
@@ -69,19 +118,15 @@ theorem mapDerivedCategory_map_braiding_shift_tensorRightSingleFunctorIso
     [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
     [PreservesFiniteLimits (tensorRight (F.obj c))]
     [PreservesFiniteColimits (tensorRight (F.obj c))] (N : DerivedCategory C) (n : ℤ) :
-    F.mapDerivedCategory.map ((β_ (((DerivedCategory.singleFunctor C 0).obj c)⟦n⟧) N).hom ≫
-        (((curriedTensor _).obj N).commShiftIso n).hom.app
-          ((DerivedCategory.singleFunctor C 0).obj c) ≫
-        ((DerivedCategory.tensorRightSingleFunctorIso c hc).hom.app N)⟦n⟧') ≫
+    F.mapDerivedCategory.map (DerivedCategory.singleShiftTensorIso c hc N n).hom ≫
       (F.mapDerivedCategory.commShiftIso n).hom.app _ ≫
       ((mapDerivedCategorySquareIso (Monoidal.commTensorRight F c).symm).hom.app N)⟦n⟧' =
     (F.mapDerivedCategoryTensorComparison.app _).app N ≫
       (((F.mapDerivedCategory.commShiftIso n).hom.app _ ≫
         ((F.mapDerivedCategorySingleFunctor 0).hom.app c)⟦n⟧') ▷ F.mapDerivedCategory.obj N) ≫
-      (β_ _ _).hom ≫
-      (((curriedTensor _).obj (F.mapDerivedCategory.obj N)).commShiftIso n).hom.app _ ≫
-      ((DerivedCategory.tensorRightSingleFunctorIso (F.obj c) hc').hom.app
-        (F.mapDerivedCategory.obj N))⟦n⟧' := by
+      (DerivedCategory.singleShiftTensorIso (F.obj c) hc' (F.mapDerivedCategory.obj N)
+        n).hom := by
+  rw [DerivedCategory.singleShiftTensorIso_hom, DerivedCategory.singleShiftTensorIso_hom]
   have h₄ := F.mapDerivedCategoryTensorComparison_app_app_singleFunctor c hc hc' N
   have h₃ := NatTrans.shift_app_comm (F.mapDerivedCategoryTensorComparisonApp N) n
     ((DerivedCategory.singleFunctor C 0).obj c)
@@ -98,6 +143,5 @@ theorem mapDerivedCategory_map_braiding_shift_tensorRightSingleFunctorIso
   erw [← reassoc_of% hb]
   rw [← MonoidalCategory.whiskerLeft_comp_assoc]
   rw [reassoc_of% h₂, ← BraidedCategory.braiding_naturality_left_assoc]
-  rfl
 
 end CategoryTheory.Functor
