@@ -33,6 +33,8 @@ realization `D(F)` and `ν^* L`
 ## Main definitions
 
 * `AlgebraicGeometry.ProEtale.realizationTensorRightIso`: `(- ⊗ X) ⋙ F ≅ F ⋙ (- ⊗ M)`.
+* `AlgebraicGeometry.ProEtale.RealizationTwistCompatible`: the twist comparison of the realization
+  `D(F)` with a flat sheaf is its tensor isomorphism.
 
 ## Main statements
 
@@ -73,6 +75,45 @@ def realizationTensorRightIso
       (SheafOfModules.siteSheafTensorRightIso _ M).symm)
 
 
+
+attribute [local instance] DerivedCategory.braidedCategory' in
+/-- The twist comparison of the realization `D(F)` with a flat sheaf `X` is its tensor isomorphism:
+for every `Y`, `D(F)` applied to `X[0]⟦2⟧ ⊗ᴸ Y ≅ (Y ⊗ X)⟦2⟧`
+(`DerivedCategory.singleShiftTensorIso`),
+followed by the commutation of `D(F)` with the shift, the derived square of
+`realizationTensorRightIso` and the twist-shift constraint `Ψ` of the models `TB`, is
+`a : D(F)(X[0]⟦2⟧ ⊗ᴸ Y) ≅ D(F)(X[0]⟦2⟧) ⊗ D(F) Y` followed by `D(F)(X[0]⟦2⟧) ≅ M[0]⟦2⟧`. -/
+def RealizationTwistCompatible
+    (CS : WeilConjectures.SemilinearSections.Closed.{u + 1, u, u + 1} (ProEt.topology T)
+      (proEtaleConstantRing T A))
+    (TB : WeilConjectures.SemilinearSections.Models.{u + 1, u, u + 1} (ProEt.topology T)
+      (proEtaleConstantRing T A) CS)
+    (a : Functor.uncurry.obj (ProEtale.derivedTensor 𝐌 T) ⋙ 𝐅.mapDerivedCategory ≅
+      (𝐅.mapDerivedCategory.prod 𝐅.mapDerivedCategory) ⋙ CS.tensor)
+    (X : Sheaf (ProEt.topology T) 𝐌) (hX : ObjectProperty.flat X)
+    [PreservesFiniteLimits (tensorRight X)] [PreservesFiniteColimits (tensorRight X)]
+    (M : proEtaleRingModules T (proEtaleConstantRing T A))
+    [(SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M).Additive]
+    [PreservesFiniteLimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M)]
+    [PreservesFiniteColimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+      (A := proEtaleConstantRing T A) M)]
+    (j : 𝐅.obj X ≅ M) : Prop :=
+  ∀ Y : DerivedCategory (Sheaf (ProEt.topology T) 𝐌),
+    𝐅.mapDerivedCategory.map (DerivedCategory.singleShiftTensorIso X hX Y 2).hom ≫
+      (𝐅.mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app _ ≫
+      ((Functor.mapDerivedCategorySquareIso (realizationTensorRightIso T A X M j)).hom.app
+        Y)⟦(2 : ℤ)⟧' ≫
+      (TB.mapDerivedCategoryShiftIsoTensor _ _ M
+        (SheafOfModules.siteSheafTensorRight (A := proEtaleConstantRing T A) M)
+        (SheafOfModules.siteSheafTensorRightIso _ M) 2).hom.app (𝐅.mapDerivedCategory.obj Y) =
+    a.hom.app (((DerivedCategory.singleFunctor _ 0).obj X)⟦(2 : ℤ)⟧, Y) ≫
+      CS.tensor.map (Prod.mkHom
+        ((𝐅.mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app _ ≫
+          ((𝐅.mapDerivedCategorySingleFunctor 0).hom.app X ≫
+            (DerivedCategory.singleFunctor _ 0).map j.hom)⟦(2 : ℤ)⟧') (𝟙 _))
+
 set_option hygiene false in
 local notation "𝛎" => comparisonUpperStar 𝐌 T
 
@@ -102,20 +143,8 @@ theorem comparison_twist_eq_of_realization
     [PreservesFiniteColimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
       (A := proEtaleConstantRing T A) M)]
     (j : 𝐅.obj (𝛎.obj L) ≅ M)
-    (hR : ∀ Y : DerivedCategory (Sheaf (ProEt.topology T) 𝐌),
-      𝐅.mapDerivedCategory.map (DerivedCategory.singleShiftTensorIso (𝛎.obj L)
-          (ProEtale.flat_comparisonUpperStar_obj hL) Y 2).hom ≫
-        (𝐅.mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app _ ≫
-        ((Functor.mapDerivedCategorySquareIso (realizationTensorRightIso T A (𝛎.obj L) M j)).hom.app
-          Y)⟦(2 : ℤ)⟧' ≫
-        (TB.mapDerivedCategoryShiftIsoTensor _ _ M
-          (SheafOfModules.siteSheafTensorRight (A := proEtaleConstantRing T A) M)
-          (SheafOfModules.siteSheafTensorRightIso _ M) 2).hom.app (𝐅.mapDerivedCategory.obj Y) =
-      a.hom.app (((DerivedCategory.singleFunctor _ 0).obj (𝛎.obj L))⟦(2 : ℤ)⟧, Y) ≫
-        CS.tensor.map (Prod.mkHom
-          ((𝐅.mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app _ ≫
-            ((𝐅.mapDerivedCategorySingleFunctor 0).hom.app (𝛎.obj L) ≫
-              (DerivedCategory.singleFunctor _ 0).map j.hom)⟦(2 : ℤ)⟧') (𝟙 _)))
+    (hR : RealizationTwistCompatible T A CS TB a (𝛎.obj L)
+      (ProEtale.flat_comparisonUpperStar_obj hL) M j)
     (K : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌))
     (eK : K ⟶ ((DerivedCategory.singleFunctor _ 0).obj L)⟦(2 : ℤ)⟧)
     (N : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :

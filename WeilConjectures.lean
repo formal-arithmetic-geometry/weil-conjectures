@@ -14708,6 +14708,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMateTran
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatiblePaste
 public import WeilConjectures.CategoryTheory.Adjunction.SupportedRestriction
 public import WeilConjectures.CategoryTheory.Adjunction.TensorInvertible
+public import WeilConjectures.CategoryTheory.Adjunction.TensorIsoOfIsoComp
 public import WeilConjectures.CategoryTheory.Adjunction.TowerTransitionTransport
 public import WeilConjectures.CategoryTheory.Adjunction.UniqueAdjointComparison
 public import WeilConjectures.CategoryTheory.Adjunction.UnitBiproductDesc
