@@ -15,6 +15,11 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassT
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelWClass
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorCompatible
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelPureModel
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelWTwistTensor
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackCoordinates
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelWTwistPull
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTensorIso
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTensorTwistComparisonRealization
 
 /-!
 # The diagonal kernel of the projective line on towers through étale diagonal classes
@@ -33,14 +38,16 @@ diagonal class of `exists_towerClassData_isProjectiveLineDiagonalClass` at level
 * `SpTowerCalculus.exists_towerDiagonalKernel_forall_etaleClass_projectiveLine`: every level `n`
   kernel realizing the kernel above is given by an étale diagonal class.
 
-## TODO
+## Implementation notes
 
 The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is reduced by
 `isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which follows from
-`map_kernelOfClass_app_comp_tensorIso_eq` once the twist comparison
-`ζW = projectiveLinePullbackLevelTensorTwistComparison` is known to be the tensor isomorphism
-`m_W(K, N)` of `C`, followed by `θ ⊗ 1` (`θ = comparisonTateTwoCoordinateIso`) and the inverse of
-`levelTwistShiftIsoTensor`. This last identity (`h4` in the proof) is open.
+`map_kernelOfClass_app_comp_tensorIso_eq` and
+`projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq`. Its hypothesis, the identity
+`levelTensorTwistComparison = m ≫ (comparisonShiftSingleIso ⊗ 1) ≫ levelTwistShiftIsoTensor⁻¹`
+for the data of `ζW`, follows from `levelTensorTwistComparison_hom_app_eq_curriedTensorIso`. The
+hypothesis `RealizationTwistCompatible` of the latter (the compatibility of the pro-étale
+realization with the twist by `ν^* a^* L_P`) is not proved yet (the `sorry` below).
 -/
 
 @[expose] public noncomputable section
@@ -97,6 +104,7 @@ local notation "𝐌ₙ" => ModuleCat.{u + 1} 𝚲
 set_option hygiene false in
 /-- The projection `a : W ⟶ P`. -/
 local notation "𝐚" => pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)
+
 
 /-- **The diagonal kernel of the projective line on towers, through étale diagonal classes.**
 There is a diagonal kernel `κ : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `W = P ×_S P` which at
@@ -166,18 +174,14 @@ theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field
   have h3 := map_kernelOfClass_app_comp_tensorIso_eq l E S n o cW δ
     (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐏 hPn)
     (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐖 hWn) cl hclδ adjP adjW aP haP aW H N
-  have h4 : (projectiveLinePullbackLevelTensorTwistComparison l E S n c o hW p _
-      (flat_projectiveLineFiniteEtaleTateLine l E S n hPn) (projectiveLineTateLineShiftIso l E S n)
-      (projectiveLineTateLineCoordinateIso l E S n c hPn)).hom.app N =
-      ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso (SpTowerShriek.R l E n) 𝐖
-          (curriedIsoOfUncurried aW)).hom.app _).app N ≫
-        ((Functor.curry.obj ((b.calculus 𝐖).levelClosed n).tensor).map
-          (comparisonTateTwoCoordinateIso l E n 𝐚 (𝐏 ↘ S) cW
-            (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐖 hWn)).hom).app
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) ≫
-        (levelTwistShiftIsoTensor l E b hW cW n).inv.app
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) := by
-    sorry
+  -- The twist comparison `levelTensorTwistComparison` for the data of `ζW`, through the tensor
+  -- isomorphism of the comparison, from `RealizationTwistCompatible` for the pullback `a^* L_P` of
+  -- the Tate line and its coordinate identification: the latter is not proved yet.
+  have h4 := projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq l E S n b o c hW p hPn hWn
+    haW N (by
+      rw [projectiveLinePullbackLevelTensorTwistComparison_eq_levelTensorTwistComparison]
+      exact levelTensorTwistComparison_hom_app_eq_curriedTensorIso l E n b hW cW _ _ _ _ _
+        (by sorry) N)
   rw [levelClassKernelW_app, h4, reassoc_of% h3]
 
 /-- Every level `n` diagonal kernel realizing the diagonal kernel of
