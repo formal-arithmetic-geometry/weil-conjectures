@@ -92,4 +92,5 @@ theorem comparisonTateTwoCoordinateIso_eq_comparisonShiftSingleIso {W Y S : Sche
       (SpTowerShriek.R l E n)).mapDerivedCategorySingleFunctor 0).app _)
     ccW.line (lineEvaluation l E cW n).symm
 
+
 end AlgebraicGeometry.ProEtale.SpTowerCalculus
