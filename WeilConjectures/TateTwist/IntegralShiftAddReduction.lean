@@ -57,11 +57,11 @@ noncomputable def etaleReductionIntegralTateTwistShiftIso (m : ℕ) :
     (shiftFunctor _ (2 * m : ℤ)).mapIso
       (etaleReductionIntegralTateTwistIso ℓ E n X m ≪≫ (λ_ _).symm)
 
-set_option quotPrecheck false in
 /-- The derived category of étale sheaves of `Λ`-modules, the ring structure of `Λ` spelled as the
 one of a commutative ring, which is the spelling of the étale Tate twists. -/
-local notation "𝔻" => DerivedCategory (Sheaf X.left.smallEtaleTopology
-  (@ModuleCat (integersModPowCoeff ℓ E n) CommRing.toRing))
+local macro "𝔻[" X:term ", " l:term ", " E:term ", " n:term "]" : term =>
+  `(DerivedCategory (Sheaf ($X).left.smallEtaleTopology
+    (@ModuleCat (integersModPowCoeff $l $E $n) CommRing.toRing)))
 
 /-- The identification `red(𝒪_{E,X}(m)) ≅ Λ_X(m)` is compatible with the equalities `a = b`. -/
 lemma etaleReduction_map_eqToHom_comp_etaleReductionIntegralTateTwistIso_hom {a b : ℕ}
@@ -95,25 +95,27 @@ lemma etaleReduction_map_integralTateTwistShiftAddIso_hom_comp (d e : ℕ) :
       (shiftFunctor _ (2 * (d + e : ℕ) : ℤ)).map
         (etaleReductionIntegralTateTwistIso ℓ E n X (d + e)).hom =
     (etaleReductionTensorIso ℓ E n _ _).hom ≫
-      MonoidalCategoryStruct.whiskerLeft (C := 𝔻)
+      MonoidalCategoryStruct.whiskerLeft (C := 𝔻[X, ℓ, E, n])
         ((etaleReduction ℓ E n X).obj ((shiftFunctor _ (2 * e : ℤ)).obj
           (integralTateTwistBoundedConstructible ℓ E X.hom e)))
         (etaleReductionShiftIso ℓ E n (integralTateTwistBoundedConstructible ℓ E X.hom d)
           (2 * d : ℤ)).hom ≫
-      (((curriedTensor 𝔻).obj ((etaleReduction ℓ E n X).obj ((shiftFunctor _ (2 * e : ℤ)).obj
+      (((curriedTensor 𝔻[X, ℓ, E, n]).obj ((etaleReduction ℓ E n X).obj
+        ((shiftFunctor _ (2 * e : ℤ)).obj
         (integralTateTwistBoundedConstructible ℓ E X.hom e)))).commShiftIso (2 * d : ℤ)).hom.app
           ((etaleReduction ℓ E n X).obj (integralTateTwistBoundedConstructible ℓ E X.hom d)) ≫
-      (shiftFunctor 𝔻 (2 * d : ℤ)).map
-        (MonoidalCategoryStruct.whiskerRight (C := 𝔻)
+      (shiftFunctor 𝔻[X, ℓ, E, n] (2 * d : ℤ)).map
+        (MonoidalCategoryStruct.whiskerRight (C := 𝔻[X, ℓ, E, n])
           (etaleReductionShiftIso ℓ E n (integralTateTwistBoundedConstructible ℓ E X.hom e)
             (2 * e : ℤ)).hom
           ((etaleReduction ℓ E n X).obj (integralTateTwistBoundedConstructible ℓ E X.hom d)) ≫
-        (((curriedTensor 𝔻).flip.obj ((etaleReduction ℓ E n X).obj
+        (((curriedTensor 𝔻[X, ℓ, E, n]).flip.obj ((etaleReduction ℓ E n X).obj
           (integralTateTwistBoundedConstructible ℓ E X.hom d))).commShiftIso (2 * e : ℤ)).hom.app
             ((etaleReduction ℓ E n X).obj (integralTateTwistBoundedConstructible ℓ E X.hom e))) ≫
-      (shiftFunctorAdd' 𝔻 (2 * e : ℤ) (2 * d) (2 * (d + e : ℕ)) (by push_cast; ring)).inv.app _ ≫
-      (shiftFunctor 𝔻 (2 * (d + e : ℕ) : ℤ)).map
-        (MonoidalCategoryStruct.tensorHom (C := 𝔻)
+      (shiftFunctorAdd' 𝔻[X, ℓ, E, n] (2 * e : ℤ) (2 * d) (2 * (d + e : ℕ))
+        (by push_cast; ring)).inv.app _ ≫
+      (shiftFunctor 𝔻[X, ℓ, E, n] (2 * (d + e : ℕ) : ℤ)).map
+        (MonoidalCategoryStruct.tensorHom (C := 𝔻[X, ℓ, E, n])
           (etaleReductionIntegralTateTwistIso ℓ E n X e).hom
           (etaleReductionIntegralTateTwistIso ℓ E n X d).hom ≫
           (Etale.HasTateTwist.twistObjectAddIso (Λ := integersModPowCoeff.{u} ℓ E n) X.left e
@@ -182,7 +184,7 @@ attribute [local instance 20000] Etale.sheafBraidedCategory in
 derived category of étale sheaves of `Λ`-modules with the ring structure of `Λ` spelled as the one
 of a commutative ring. -/
 lemma etaleTensorHom_shift_leftUnitor_inv_eq (m m' p : ℤ) (hp : m + m' = p)
-    {A' B' a b : 𝔻}
+    {A' B' a b : 𝔻[X, ℓ, E, n]}
     (s₁ : A' ⟶ a⟦2 * m⟧) (s₂ : B' ⟶ b⟦2 * m'⟧)
     (f : a ⟶ Etale.tateObject (integersModPowCoeff.{u} ℓ E n) X.left m)
     (g : b ⟶ Etale.tateObject (integersModPowCoeff.{u} ℓ E n) X.left m')
@@ -254,10 +256,10 @@ theorem etaleReduction_map_integralTateTwistShiftAddIso_inv_aux (d e : ℕ) :
   simp only [Functor.map_comp, Category.assoc] at this
   have hT {A B A' B' : DerivedCategory (Sheaf X.left.smallEtaleTopology
       (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)))} (f : A ⟶ A') (g : B ⟶ B') :
-      (f ⊗ₘ g) = MonoidalCategoryStruct.tensorHom (C := 𝔻) f g := rfl
+      (f ⊗ₘ g) = MonoidalCategoryStruct.tensorHom (C := 𝔻[X, ℓ, E, n]) f g := rfl
   have hlu (A : DerivedCategory (Sheaf X.left.smallEtaleTopology
       (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)))) :
-      (λ_ A).inv = (MonoidalCategory.leftUnitor (C := 𝔻) A).inv := rfl
+      (λ_ A).inv = (MonoidalCategory.leftUnitor (C := 𝔻[X, ℓ, E, n]) A).inv := rfl
   rw [hT, hlu, hlu, hlu]
   exact congrArg (_ ≫ ·) this
 
