@@ -10,16 +10,13 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLin
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTate
 
 /-!
-# The twist comparison on `W` through the tensor isomorphism of the comparison
+# The twist comparison on `W` as a level tensor twist comparison
 
 Let `q : P = ℙ¹_S ⟶ S` be the projective line, `W = P ×_S P` with projection `a : W ⟶ P` and
 `K = a^* q^* Λ(1)[2]`. The twist comparison `ζW = projectiveLinePullbackLevelTensorTwistComparison`
-at `N` is the tensor isomorphism `m_W(K, N)` of the comparison, followed by
-`comparisonShiftSingleIso ⊗ 1` for the data of `ζW` and the inverse of the level twist-shift
-constraint
-(`projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq_comparisonShiftSingleIso`). This is
-`levelTensorTwistComparison_hom_app_eq_curriedTensorIso` for these data; the statement is kept in a
-file with few imports, where its kernel check is cheap.
+is `levelTensorTwistComparison` for its data
+(`projectiveLinePullbackLevelTensorTwistComparison_eq_levelTensorTwistComparison`), stated with the
+instances of a file with few imports.
 -/
 @[expose] public noncomputable section
 
@@ -103,63 +100,5 @@ theorem projectiveLinePullbackLevelTensorTwistComparison_eq_levelTensorTwistComp
           (levelLineComparisonPullIso l E (o.geometry 𝐚) p n _
             (projectiveLineTateLineCoordinateIso l E S n c hPn))) :=
   rfl
-
-/-- `levelTensorTwistComparison_hom_app_eq_curriedTensorIso` for the data of `ζW`. -/
-theorem levelTensorTwistComparison_hom_app_eq_projectiveLine
-    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b) (c : Chern l E 𝐏)
-    {cW : Chern l E 𝐖} (hW : IsUnit (l : Γ(𝐖, ⊤))) (p : LinePullback l E 𝐚 (o.geometry 𝐚) c cW)
-    (hPn : IsUnit ((l ^ (n + 1) : ℕ) : Γ(𝐏, ⊤)))
-    {aW : _} (haW : RealizationTensorNormalized 𝐖 (SpTowerShriek.R l E n)
-      ((b.calculus 𝐖).levelClosed n) ((b.calculus 𝐖).levelTensorModels n) aW)
-    (N : FiniteCoefficientEtaleDerivedCategory 𝐖 𝚲) :
-    (levelTensorTwistComparison l E n hW cW 𝐊 _
-        (Functor.PreservesFlat.flat_obj (flat_projectiveLineFiniteEtaleTateLine l E S n hPn))
-        (Etale.leftDerivedUpperStarMapShiftSingleIso 𝐌ₙ 𝐚
-          (projectiveLineTateLineShiftIso l E S n))
-        (finiteCoefficientIntrinsicComparisonTensorRightCanonicalIso 𝐖 (SpTowerShriek.R l E n) _ _
-          (levelLineComparisonPullIso l E (o.geometry 𝐚) p n _
-            (projectiveLineTateLineCoordinateIso l E S n c hPn)))).hom.app N =
-      ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso (SpTowerShriek.R l E n) 𝐖
-          (curriedIsoOfUncurried aW)).hom.app 𝐊).app N ≫
-        ((Functor.curry.obj ((b.calculus 𝐖).levelClosed n).tensor).map
-          (comparisonShiftSingleIso l E n 𝐊 _
-            (Etale.leftDerivedUpperStarMapShiftSingleIso 𝐌ₙ 𝐚
-              (projectiveLineTateLineShiftIso l E S n))
-            (levelLineComparisonPullIso l E (o.geometry 𝐚) p n _
-              (projectiveLineTateLineCoordinateIso l E S n c hPn))).hom).app
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) ≫
-        (levelTwistShiftIsoTensor l E b hW cW n).inv.app
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) :=
-  levelTensorTwistComparison_hom_app_eq_curriedTensorIso l E n b hW cW _ _ _ _ _ haW N
-
-/-- The twist comparison `ζW` at `N` through the tensor isomorphism of the comparison and
-`comparisonShiftSingleIso` for the pulled-back Tate line. -/
-theorem projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq_comparisonShiftSingleIso
-    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b) (c : Chern l E 𝐏)
-    {cW : Chern l E 𝐖} (hW : IsUnit (l : Γ(𝐖, ⊤))) (p : LinePullback l E 𝐚 (o.geometry 𝐚) c cW)
-    (hPn : IsUnit ((l ^ (n + 1) : ℕ) : Γ(𝐏, ⊤)))
-    {aW : _} (haW : RealizationTensorNormalized 𝐖 (SpTowerShriek.R l E n)
-      ((b.calculus 𝐖).levelClosed n)
-        ((b.calculus 𝐖).levelTensorModels n) aW)
-    (N : FiniteCoefficientEtaleDerivedCategory 𝐖 𝚲) :
-    (projectiveLinePullbackLevelTensorTwistComparison l E S n c o hW p _
-      (flat_projectiveLineFiniteEtaleTateLine l E S n hPn)
-      (projectiveLineTateLineShiftIso l E S n)
-      (projectiveLineTateLineCoordinateIso l E S n c hPn)).hom.app N =
-      ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso (SpTowerShriek.R l E n) 𝐖
-          (curriedIsoOfUncurried aW)).hom.app 𝐊).app N ≫
-        ((Functor.curry.obj ((b.calculus 𝐖).levelClosed n).tensor).map
-          (comparisonShiftSingleIso l E n 𝐊 _
-            (Etale.leftDerivedUpperStarMapShiftSingleIso 𝐌ₙ 𝐚
-              (projectiveLineTateLineShiftIso l E S n))
-            (levelLineComparisonPullIso l E (o.geometry 𝐚) p n _
-              (projectiveLineTateLineCoordinateIso l E S n c hPn))).hom).app
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) ≫
-        (levelTwistShiftIsoTensor l E b hW cW n).inv.app
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐖 (SpTowerShriek.R l E n)).obj N) :=
-  (congrArg (fun z ↦ z.hom.app N)
-    (projectiveLinePullbackLevelTensorTwistComparison_eq_levelTensorTwistComparison l E S n o c hW p
-      hPn)).trans
-    (levelTensorTwistComparison_hom_app_eq_projectiveLine l E S n b o c hW p hPn haW N)
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus

@@ -41,8 +41,9 @@ diagonal class of `exists_towerClassData_isProjectiveLineDiagonalClass` at level
 The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is reduced by
 `isEtaleClassLevelKernel_levelClassKernel_of_comparison` to an identity on `W`, which follows from
 `map_kernelOfClass_app_comp_tensorIso_eq` and
-`projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq`. The latter depends on
-`levelTensorTwistComparison_hom_app_eq_curriedTensorIso`, which is not proved yet.
+`projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq`. Its hypothesis, the identity
+`levelTensorTwistComparison = m ≫ (comparisonShiftSingleIso ⊗ 1) ≫ levelTwistShiftIsoTensor⁻¹`
+for the data of `ζW`, is not proved yet (the `sorry` below).
 -/
 
 @[expose] public noncomputable section
@@ -169,9 +170,11 @@ theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field
   have h3 := map_kernelOfClass_app_comp_tensorIso_eq l E S n o cW δ
     (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐏 hPn)
     (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐖 hWn) cl hclδ adjP adjW aP haP aW H N
-  rw [levelClassKernelW_app,
-    projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq l E S n b o c hW p hPn hWn haW N,
-    reassoc_of% h3]
+  -- The twist comparison `levelTensorTwistComparison` for the data of `ζW`, through the tensor
+  -- isomorphism of the comparison: not proved yet.
+  have h4 := projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq l E S n b o c hW p hPn hWn
+    haW N (by sorry)
+  rw [levelClassKernelW_app, h4, reassoc_of% h3]
 
 /-- Every level `n` diagonal kernel realizing the diagonal kernel of
 `exists_towerDiagonalKernel_etaleClass_projectiveLine` is given by an étale diagonal class. -/

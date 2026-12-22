@@ -21,7 +21,8 @@ Tate line) and `eK : K ≅ L[2]`. The comparison `ζ : C(K ⊗ N) ≅ C(N)(1)[2]
 comparison of `j`, should be the tensor isomorphism `m(K, N) : C(K ⊗ N) ≅ C K ⊗ C N` of `C` (for a
 normalized identification of the realized pro-étale tensor product), followed by
 `comparisonShiftSingleIso ⊗ 1 : C K ⊗ C N ≅ L_{T,n}[2] ⊗ C N` and the level twist-shift
-constraint (`levelTensorTwistComparison_hom_app_eq_curriedTensorIso`).
+constraint. This file provides `comparisonShiftSingleIso` and its transport along isomorphisms of
+sheaves.
 
 ## Main definitions
 
@@ -29,14 +30,14 @@ constraint (`levelTensorTwistComparison_hom_app_eq_curriedTensorIso`).
 
 ## Main statements
 
-* `SpTowerCalculus.levelTensorTwistComparison_hom_app_eq_curriedTensorIso`
+* `SpTowerCalculus.comparisonShiftSingleIso_trans_mapIso`
 
 ## TODO
 
-`levelTensorTwistComparison_hom_app_eq_curriedTensorIso` is not proved yet: it is the last
-`sorry` of the project, used through `projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq`
-by the kernel assembly of the projective line. By naturality of `m` in its first variable it
-reduces to `K = L[2]`, `eK = 𝟙`; both sides are then natural in `N`, and on `N = Q X` they are
+The identity above is not proved yet; for the data of the twist comparison on
+`W = ℙ¹ ×_S ℙ¹` it is the last `sorry` of the project (in the kernel assembly). By naturality of
+`m` in its first variable it reduces to `K = L[2]`, `eK = 𝟙`; both
+sides are then natural in `N`, and on `N = Q X` they are
 localizations of chain maps `Φ(L[2] ⊗ X) ⟶ (Φ X ⊗ L_{T,n})[2]`, to be compared on pure tensors
 (through a realization representative resolution of `ν^* X` for `m`). The kernel checks of such
 chain-level arguments are much cheaper for a general finite coefficient ring, closed structure and
@@ -119,34 +120,5 @@ theorem comparisonShiftSingleIso_trans_mapIso (K : FiniteCoefficientEtaleDerived
       (SpTowerShriek.R l E n)).mapDerivedCategory.commShiftIso (2 : ℤ))
     ((finiteCoefficientIntrinsicComparison T
       (SpTowerShriek.R l E n)).mapDerivedCategorySingleFunctor 0) eK τ j
-
-/-- **The twist comparison through the tensor isomorphism of the comparison.** For a flat étale
-sheaf `L` with `j : Φ L ≅ L_{T,n}` and `eK : K ≅ L[2]`, the comparison
-`ζ : C(K ⊗ N) ≅ C(N)(1)[2]` of `levelTensorTwistComparison` (with the canonical underived
-comparison of `j`) is the tensor isomorphism `m(K, N)` of `C` for a normalized identification `a`
-of the realized pro-étale tensor product, followed by `comparisonShiftSingleIso ⊗ 1` and the
-inverse of the level twist-shift constraint `levelTwistShiftIsoTensor`. -/
-theorem levelTensorTwistComparison_hom_app_eq_curriedTensorIso (b : SpTowerShriek.Base l E)
-    (hT : IsUnit (l : Γ(T, ⊤))) (cT : Chern l E T)
-    (K : FiniteCoefficientEtaleDerivedCategory T 𝚲) (Lsh : Sheaf T.smallEtaleTopology 𝐌ₙ)
-    (hL : ObjectProperty.flat Lsh)
-    (eK : K ≅ ((DerivedCategory.singleFunctor _ 0).obj Lsh)⟦(2 : ℤ)⟧)
-    (j : (finiteCoefficientIntrinsicComparison T (SpTowerShriek.R l E n)).obj Lsh ≅
-      (SpTowerShriek.ev l E T n).obj (lineModule l E cT))
-    {a : _} (ha : RealizationTensorNormalized T (SpTowerShriek.R l E n)
-      ((b.calculus T).levelClosed n)
-        ((b.calculus T).levelTensorModels n) a)
-    (N : FiniteCoefficientEtaleDerivedCategory T 𝚲) :
-    (levelTensorTwistComparison l E n hT cT K Lsh hL eK
-        (finiteCoefficientIntrinsicComparisonTensorRightCanonicalIso T (SpTowerShriek.R l E n)
-          Lsh _ j)).hom.app N =
-      ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso (SpTowerShriek.R l E n) T
-          (curriedIsoOfUncurried a)).hom.app K).app N ≫
-        ((Functor.curry.obj ((b.calculus T).levelClosed n).tensor).map
-          (comparisonShiftSingleIso l E n K Lsh eK j).hom).app
-          ((finiteCoefficientIntrinsicDerivedComparison T (SpTowerShriek.R l E n)).obj N) ≫
-        (levelTwistShiftIsoTensor l E b hT cT n).inv.app
-          ((finiteCoefficientIntrinsicDerivedComparison T (SpTowerShriek.R l E n)).obj N) := by
-  sorry
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus
