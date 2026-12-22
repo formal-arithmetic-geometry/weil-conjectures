@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MapDerivedCategoryMonoidal
 public import WeilConjectures.CategoryTheory.DerivedCategory.HomologyTensorColimit
-public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoFactors
 public import WeilConjectures.AlgebraicGeometry.Tensor.TensorSingleCounit
 import all WeilConjectures.AlgebraicGeometry.Upper.UpperStarTensorCochainRepresentative
 import all Mathlib.Algebra.Homology.Localization
@@ -99,60 +99,6 @@ theorem mapDerivedCategoryTensorComparison_laxSquareHδ :
     (fun P ↦ (eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj P)).symm)
     (fun a b ↦ F.mapDerivedCategoryTensorComparison_app_app_comp a b)
 
-omit [MonoidalClosed C] [BraidedCategory C] [HasFunctorialFlatResolution C] [MonoidalClosed D]
-  [BraidedCategory D] [HasFunctorialFlatResolution D] [F.PreservesFlat] [F.IsLeftAdjoint] in
-/-- On `Q P`, the square `mapDerivedCategorySquareIso` of `(commTensorRight F c).symm` is the
-image of the termwise comonoidal structure of `F`. -/
-theorem mapDerivedCategorySquareIso_commTensorRight_hom_app_Q (c : C)
-    [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
-    [PreservesFiniteLimits (tensorRight (F.obj c))]
-    [PreservesFiniteColimits (tensorRight (F.obj c))] (P : CochainComplex C ℤ) :
-    F.mapDerivedCategory.map ((tensorRight c).mapDerivedCategoryFactors.inv.app P) ≫
-      (mapDerivedCategorySquareIso (Monoidal.commTensorRight F c).symm).hom.app
-        (DerivedCategory.Q.obj P) ≫
-      (tensorRight (F.obj c)).mapDerivedCategory.map (F.mapDerivedCategoryFactors.hom.app P) ≫
-      (tensorRight (F.obj c)).mapDerivedCategoryFactors.hom.app
-        ((F.mapHomologicalComplex (.up ℤ)).obj P) =
-    F.mapDerivedCategoryFactors.hom.app (((tensorRight c).mapHomologicalComplex (.up ℤ)).obj P) ≫
-      DerivedCategory.Q.map
-        ((Functor.mapHomologicalComplexCompIso (Monoidal.commTensorRight F c).symm (.up ℤ) ≪≫
-          (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ tensorRight (F.obj c)))
-            (.up ℤ)).symm).hom.app P) := by
-  have h₁ := mapDerivedCategoryCompIso_fac (tensorRight c) F P
-  have h₂ := mapDerivedCategoryCompIso_fac F (tensorRight (F.obj c)) P
-  have h₃ := mapDerivedCategoryNatIso_fac (Monoidal.commTensorRight F c).symm P
-  have h₁' : F.mapDerivedCategory.map ((tensorRight c).mapDerivedCategoryFactors.inv.app P) ≫
-      (mapDerivedCategoryCompIso (tensorRight c) F).hom.app (DerivedCategory.Q.obj P) =
-      F.mapDerivedCategoryFactors.hom.app (((tensorRight c).mapHomologicalComplex (.up ℤ)).obj P) ≫
-        DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
-          (Iso.refl (tensorRight c ⋙ F)) (.up ℤ)).hom.app P) ≫
-        (tensorRight c ⋙ F).mapDerivedCategoryFactors.inv.app P := by
-    rw [← cancel_mono ((tensorRight c ⋙ F).mapDerivedCategoryFactors.hom.app P), Category.assoc,
-      Category.assoc, Category.assoc, Iso.inv_hom_id_app]
-    erw [Category.comp_id]
-    rw [← h₁,
-      Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id_app,
-      CategoryTheory.Functor.map_id, Category.id_comp]
-  have h₂' : (mapDerivedCategoryCompIso F (tensorRight (F.obj c))).inv.app
-      (DerivedCategory.Q.obj P) ≫
-      (tensorRight (F.obj c)).mapDerivedCategory.map (F.mapDerivedCategoryFactors.hom.app P) ≫
-      (tensorRight (F.obj c)).mapDerivedCategoryFactors.hom.app
-        ((F.mapHomologicalComplex (.up ℤ)).obj P) =
-      (F ⋙ tensorRight (F.obj c)).mapDerivedCategoryFactors.hom.app P ≫
-        DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
-          (Iso.refl (F ⋙ tensorRight (F.obj c))) (.up ℤ)).inv.app P) := by
-    rw [← h₂, Category.assoc, Category.assoc, Category.assoc, ← DerivedCategory.Q.map_comp,
-      Iso.hom_inv_id_app]
-    erw [CategoryTheory.Functor.map_id, Category.comp_id]
-  simp only [Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom, Category.assoc]
-  rw [reassoc_of% h₁', h₂', reassoc_of% h₃]
-  simp only [← DerivedCategory.Q.map_comp]
-  congr 1
-  rw [Iso.inv_hom_id_app_assoc, ← DerivedCategory.Q.map_comp]
-  refine congrArg (fun f ↦ DerivedCategory.Q.map f) ?_
-  ext n
-  simp [Functor.mapHomologicalComplexCompIso]
-
 /-- **The tensor comparison of `D(F)` with a flat object in degree `0`.** For an exact monoidal
 functor `F` and a flat object `c` with `F c` flat, the tensor comparison
 `D(F)(K ⊗ᴸ c[0]) ⟶ D(F) K ⊗ᴸ D(F)(c[0]) ≅ D(F) K ⊗ᴸ (F c)[0]` is, through the identifications of
@@ -214,7 +160,26 @@ theorem mapDerivedCategoryTensorComparison_app_app_singleFunctor (c : C)
       erw [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
     erw [hsq]
     rw [hτ]
-    have hsq2 := mapDerivedCategorySquareIso_commTensorRight_hom_app_Q F c P
+    have hsq2 : F.mapDerivedCategory.map ((tensorRight c).mapDerivedCategoryFactors.inv.app P) ≫
+        (mapDerivedCategorySquareIso (Monoidal.commTensorRight F c).symm).hom.app
+          (DerivedCategory.Q.obj P) ≫
+        (tensorRight (F.obj c)).mapDerivedCategory.map (F.mapDerivedCategoryFactors.hom.app P) ≫
+        (tensorRight (F.obj c)).mapDerivedCategoryFactors.hom.app
+          ((F.mapHomologicalComplex (.up ℤ)).obj P) =
+        F.mapDerivedCategoryFactors.hom.app
+          (((tensorRight c).mapHomologicalComplex (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map
+          ((Functor.mapHomologicalComplexCompIso (Monoidal.commTensorRight F c).symm (.up ℤ) ≪≫
+            (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ tensorRight (F.obj c)))
+              (.up ℤ)).symm).hom.app P) := by
+      rw [← cancel_epi (F.mapDerivedCategory.map
+        ((tensorRight c).mapDerivedCategoryFactors.hom.app P)),
+        ← F.mapDerivedCategory.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
+        Category.id_comp, mapDerivedCategorySquareIso_hom_app_factors]
+      congr 2
+      refine congrArg (fun f ↦ DerivedCategory.Q.map f) ?_
+      ext n
+      simp [Functor.mapHomologicalComplexCompIso]
     rw [← hsq2]
     exact (F.mapDerivedCategory.map_comp_assoc _ _ _).symm
   obtain ⟨P, ⟨e⟩⟩ : ∃ P, Nonempty (DerivedCategory.Q.obj P ≅ K) :=
