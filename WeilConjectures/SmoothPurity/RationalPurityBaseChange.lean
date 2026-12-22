@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Monoidal.TensorHomOfWhisker
 public import WeilConjectures.SmoothPurity.RationalPurityIso
 public import WeilConjectures.SmoothPurity.UpperShriekBaseChangeReduction
 public import WeilConjectures.WeilSheaf.SmoothPurityOrientationBaseChange
@@ -57,15 +58,6 @@ open CategoryTheory MonoidalCategory Functor.OplaxMonoidal
 open scoped CategoryTheory.Obj CategoryTheory.Functor
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
-
-/-- Moving an isomorphism of the form `i ⊗ j` across an equation. -/
-private lemma eq_comp_tensorHom_of_eq_comp_whiskerRight_whiskerLeft {C : Type*} [Category* C]
-    [MonoidalCategory C] {Z P Q A A' B B' : C} (p : Z ⟶ P) (q : P ⟶ Q) (r : Q ⟶ A' ⊗ B')
-    {W : C} (x₁ : Z ⟶ W) (x₂ : W ⟶ A ⊗ B) (i : A ≅ A') (j : B ≅ B')
-    (h : x₁ ≫ x₂ = p ≫ q ≫ r ≫ i.inv ▷ B' ≫ A ◁ j.inv) :
-    p ≫ q ≫ r = x₁ ≫ x₂ ≫ (i.hom ⊗ₘ j.hom) := by
-  rw [reassoc_of% h]
-  simp [tensorHom_def']
 
 /-- Rearranging whiskerings along an equation `a₁ ≫ a₂ ≫ a₃ = b₁ ≫ b₂ ≫ b₃`. -/
 private lemma whiskerRight_whiskerLeft_eq_tensorHom_comp {C : Type*} [Category* C]

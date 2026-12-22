@@ -154,7 +154,8 @@ private lemma singleFunctorObjUnitIso_inv (X : Scheme.{u}) :
   have h₂ : ε (HomotopyCategory.quotient (Sheaf X.smallEtaleTopology A) (.up ℤ)) = 𝟙 _ := rfl
   have h₃ : ∀ K, (DerivedCategory.quotientCompQhIso (Sheaf X.smallEtaleTopology A)).hom.app K =
       𝟙 _ := fun _ ↦ rfl
-  simp only [singleFunctorObjUnitIso, singleFunctorObjIsoQh, Iso.trans_inv, Iso.symm_inv,
+  simp only [singleFunctorObjUnitIso, DerivedCategory.singleFunctorObjIsoQh, Iso.trans_inv,
+    Iso.symm_inv,
     Functor.mapIso_inv, asIso_hom, Functor.Monoidal.εIso_hom, Iso.app_inv, h₁, h₂, h₃]
   simp only [CategoryTheory.Functor.map_id, Category.comp_id, Functor.comp_obj,
     HomotopyCategory.quotient_obj_singleFunctors_obj,

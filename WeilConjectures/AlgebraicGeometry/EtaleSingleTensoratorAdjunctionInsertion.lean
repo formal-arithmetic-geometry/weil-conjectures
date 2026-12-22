@@ -50,9 +50,9 @@ theorem singleFunctorObjTensorIso_hom_eq
       Functor.LaxMonoidal.μ DerivedCategory.Q
         ((HomologicalComplex.single _ (.up ℤ) 0).obj L)
         ((HomologicalComplex.single _ (.up ℤ) 0).obj M) ≫
-        DerivedCategory.Q.map (singleCochainTensorIso L M).hom := by
+        DerivedCategory.Q.map (CochainComplex.singleTensorSingleIso L M).hom := by
   rw [singleFunctorObjTensorIso_factorization]
-  simp only [singleFunctorObjIsoQh, DerivedCategory.singleFunctorIsoCompQ,
+  simp only [DerivedCategory.singleFunctorObjIsoQh, DerivedCategory.singleFunctorIsoCompQ,
     Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv, Iso.app_hom, Iso.app_inv,
     Iso.refl_hom, Iso.refl_inv, NatTrans.id_app]
   simp only [Functor.LaxMonoidal.transport_μ, Functor.LaxMonoidal.comp_μ,

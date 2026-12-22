@@ -31,7 +31,7 @@ variable {B : Type uB} [Category.{u + 1} B] [Abelian B]
 theorem singleFunctorObjIsoQh_pullback_counit
     {X' : AlgebraicGeometry.Scheme.{u}} (v : X' ⟶ X)
     (L : Sheaf X.smallEtaleTopology B) :
-    (upperStar B v).leftDerivedFunctor.map (singleFunctorObjIsoQh L).hom ≫
+    (upperStar B v).leftDerivedFunctor.map (DerivedCategory.singleFunctorObjIsoQh L).hom ≫
       (upperStar B v).leftDerivedFunctorCounit.app
         ((HomotopyCategory.quotient _ (.up ℤ)).obj
           ((HomologicalComplex.single _ (.up ℤ) 0).obj L)) ≫
@@ -39,12 +39,12 @@ theorem singleFunctorObjIsoQh_pullback_counit
         ((HomologicalComplex.singleMapHomologicalComplex (upperStar B v)
           (.up ℤ) 0).hom.app L)) =
       (singleFunctorCompLeftDerivedUpperStarIso B v).hom.app L ≫
-        (singleFunctorObjIsoQh ((upperStar B v).obj L)).hom := by
+        (DerivedCategory.singleFunctorObjIsoQh ((upperStar B v).obj L)).hom := by
   rw [← Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_fac]
   dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app]
   simp only [Category.assoc]
   rw [NatTrans.naturality_assoc]
-  simp only [Functor.comp_obj, singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom,
+  simp only [Functor.comp_obj, DerivedCategory.singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom,
     Iso.symm_hom, Functor.map_comp, Functor.mapHomotopyCategory_obj,
     Functor.mapDerivedCategoryFactorsh_hom_app, DerivedCategory.Q_obj_single_obj,
     Category.assoc, singleFunctorCompLeftDerivedUpperStarIso,

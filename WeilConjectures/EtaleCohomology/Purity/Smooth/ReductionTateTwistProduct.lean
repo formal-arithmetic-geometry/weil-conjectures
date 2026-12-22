@@ -85,7 +85,7 @@ theorem leftDerived_map_tateTwistObjectAddIso_hom_comp (m m' : ℤ) :
   intro
   rw [← Functor.map_comp_assoc, tateTwistObjectAddIso_hom_comp_tateTwistObjectIsoSingleFunctor_hom]
   simp only [Functor.map_comp, Category.assoc]
-  rw [leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality_assoc _ _
+  rw [Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality_assoc _
     (ObjectProperty.prop_tensor (flat_tateTwistSheaf Λ X m) (flat_tateTwistSheaf Λ X m'))]
   have hb := singleFunctorObjTensorIso_leftDerived (Sheaf.extendScalars X.smallEtaleTopology ρ)
     (flat_tateTwistSheaf Λ X m) (flat_tateTwistSheaf Λ X m')

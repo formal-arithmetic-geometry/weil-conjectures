@@ -88,19 +88,6 @@ variable {B : Type uB} [Category.{u + 1} B] [Abelian B]
   [SymmetricCategory B] [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B]
   {X : AlgebraicGeometry.Scheme.{u}}
 
-omit [MonoidalCategory B] [MonoidalPreadditive B] [SymmetricCategory B]
-  [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B] in
-/-- Naturality of `singleFunctorObjIsoQh`. -/
-lemma single_isoQh_naturality
-    {L M : Sheaf X.smallEtaleTopology B} (f : L ⟶ M) :
-    (DerivedCategory.singleFunctor _ 0).map f ≫ (singleFunctorObjIsoQh M).hom =
-      (singleFunctorObjIsoQh L).hom ≫ DerivedCategory.Qh.map
-        ((HomotopyCategory.quotient _ (.up ℤ)).map
-          ((HomologicalComplex.single _ (.up ℤ) 0).map f)) :=
-  (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology B) 0 ≪≫
-    Functor.isoWhiskerLeft _
-      (DerivedCategory.quotientCompQhIso (Sheaf X.smallEtaleTopology B)).symm).hom.naturality f
-
 /-- The canonical single/pullback comparison respects the flat single tensorators
 (Stacks, Tags 06YQ and 06YU). -/
 theorem singleFunctorObjTensorIso_pullback
@@ -135,22 +122,24 @@ theorem singleFunctorObjTensorIso_pullback
     (q.obj (s.obj (L ⊗ M)))
     (q'.obj (s'.obj (U.obj L))) (q'.obj (s'.obj (U.obj M)))
     (q'.obj (s'.obj (U.obj L ⊗ U.obj M)))
-    (q.map (singleCochainTensorIso L M).hom)
-    (q'.map (singleCochainTensorIso (U.obj L) (U.obj M)).hom)
+    (q.map (CochainComplex.singleTensorSingleIso L M).hom)
+    (q'.map (CochainComplex.singleTensorSingleIso (U.obj L) (U.obj M)).hom)
     (q'.map (c.hom.app L)) (q'.map (c.hom.app M))
     (q'.map (c.hom.app (L ⊗ M)) ≫ q'.map (s'.map (Functor.OplaxMonoidal.δ U L M)))
     (singleHomotopyTensorIso_pullback U L M)
     (leftDerivedUpperStarTensorComparison_app_app_comp B v _ _)
-    (singleFunctorObjIsoQh L) (singleFunctorObjIsoQh M) (singleFunctorObjIsoQh (L ⊗ M))
-    (singleFunctorObjIsoQh (U.obj L)) (singleFunctorObjIsoQh (U.obj M))
-    (singleFunctorObjIsoQh (U.obj L ⊗ U.obj M))
+    (DerivedCategory.singleFunctorObjIsoQh L) (DerivedCategory.singleFunctorObjIsoQh M)
+    (DerivedCategory.singleFunctorObjIsoQh (L ⊗ M))
+    (DerivedCategory.singleFunctorObjIsoQh (U.obj L))
+    (DerivedCategory.singleFunctorObjIsoQh (U.obj M))
+    (DerivedCategory.singleFunctorObjIsoQh (U.obj L ⊗ U.obj M))
     ((singleFunctorCompLeftDerivedUpperStarIso B v).hom.app L)
     ((singleFunctorCompLeftDerivedUpperStarIso B v).hom.app M)
     ((singleFunctorCompLeftDerivedUpperStarIso B v).hom.app (L ⊗ M) ≫
       (DerivedCategory.singleFunctor _ 0).map (Functor.OplaxMonoidal.δ U L M))
     (singleFunctorObjIsoQh_pullback_counit v L).symm
     (singleFunctorObjIsoQh_pullback_counit v M).symm
-  rw [Category.assoc, single_isoQh_naturality, ← Category.assoc,
+  rw [Category.assoc, DerivedCategory.singleFunctorObjIsoQh_hom_naturality, ← Category.assoc,
     ← singleFunctorObjIsoQh_pullback_counit v (L ⊗ M)]
   simp only [Category.assoc, Functor.map_comp]
   rfl

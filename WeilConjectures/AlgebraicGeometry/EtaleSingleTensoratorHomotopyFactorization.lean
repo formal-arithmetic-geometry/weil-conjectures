@@ -52,10 +52,11 @@ theorem singleFunctorObjTensorIso_homotopy_factorization
     let q := HomotopyCategory.quotient (Sheaf X.smallEtaleTopology B) (.up ℤ)
     let s := HomologicalComplex.single (Sheaf X.smallEtaleTopology B) (.up ℤ) 0
     (singleFunctorObjTensorIso L M hL).hom =
-      ((singleFunctorObjIsoQh L).hom ⊗ₘ (singleFunctorObjIsoQh M).hom) ≫
+      ((DerivedCategory.singleFunctorObjIsoQh L).hom ⊗ₘ
+        (DerivedCategory.singleFunctorObjIsoQh M).hom) ≫
         Functor.LaxMonoidal.μ DerivedCategory.Qh (q.obj (s.obj L)) (q.obj (s.obj M)) ≫
-        DerivedCategory.Qh.map (q.map (singleCochainTensorIso L M).hom) ≫
-        (singleFunctorObjIsoQh (L ⊗ M)).inv := by
+        DerivedCategory.Qh.map (q.map (CochainComplex.singleTensorSingleIso L M).hom) ≫
+        (DerivedCategory.singleFunctorObjIsoQh (L ⊗ M)).inv := by
   rw [singleFunctorObjTensorIso_factorization]
   dsimp only
   simp only [Functor.LaxMonoidal.comp_μ, Functor.comp_map,
