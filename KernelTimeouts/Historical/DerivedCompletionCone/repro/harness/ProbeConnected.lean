@@ -1,0 +1,26 @@
+import Lean
+import Connected
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  for name in #[``Connected.slow, ``Connected.fast] do
+    let some (.defnInfo info) := env.find? name | continue
+    let .ok inferred := Kernel.check env .empty info.value | logError "check"
+    let auxs := inferred.getUsedConstants.filter fun n => (`_proof).isSuffixOf n || (n.toString.splitOn "_proof_").length > 1
+    let ty := fun (n : Name) => ((env.find? n).get!.type)
+    let unfoldPf := fun (tag : String) (e : Expr) => e.replace fun t =>
+      match t with
+      | .const n _ => if auxs.contains n && ((toString (ty n)).splitOn tag).length > 1 then (env.find? n).get!.value? (allowOpaque := true) else none
+      | _ => none
+    let run := fun (lbl : String) (e : Expr) => do
+      let _ := Kernel.check env .empty e
+      let t0 ← liftIO IO.getNumHeartbeats
+      let r : Bool := match Kernel.isDefEq env .empty e info.type with | .ok b => b | .error _ => false
+      unless r do logError "not defeq"
+      let t1 ← liftIO IO.getNumHeartbeats
+      logInfo m!"{name} aligned={lbl}: structural={e == info.type} result={r} HB={t1-t0}"
+    logInfo m!"aux {auxs.map fun n => (n, ty n)}"
+    run "none" inferred
+    run "P1" (unfoldPf "Good " inferred)
+    run "P3" (unfoldPf "Good2" inferred)
+    run "P1+P3" (unfoldPf "Good2" (unfoldPf "Good " inferred))
