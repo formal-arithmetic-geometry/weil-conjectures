@@ -37,7 +37,6 @@ cohomological smoothness, independently of invertibility, base change and Dctf.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open AlgebraicGeometry

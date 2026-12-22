@@ -43,9 +43,11 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over
 
-set_option hygiene false in
 /-- The coefficients `𝒪_E ⧸ ℓⁿ` of the étale sheaves. -/
-local notation "𝐀" => ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)
+local macro "𝐀" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `(ModuleCat.{$u + 1} (integersModPowCoeff.{$u} $(Lean.mkIdent `ℓ) $(Lean.mkIdent `E).val
+    $(Lean.mkIdent `n)))
 
 /-- The pullback comparisons of `red` along `p`, `q` and `f = p ≫ q` are compatible with the
 composition isomorphisms `Lf^* ≅ Lq^* ⋙ Lp^*` and `f^* ≅ q^* ⋙ p^*` transported along

@@ -40,9 +40,9 @@ attribute [local instance 2000] MonoidalCategory.toMonoidalCategoryStruct
 variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)] [NeZero (ℓ : k)] (E : PadicAlgCl.FiniteIntermediateField ℓ)
 
-set_option hygiene false in
 /-- The condensed ring `𝒪̲_E`. -/
-local notation "𝐎" => Profinite.padicIntegersRingObj.{u} ℓ E.val
+local macro "𝐎" : term =>
+  `(Profinite.padicIntegersRingObj $(Lean.mkIdent `ℓ) $(Lean.mkIdent `E).val)
 
 variable {X Y Z : Over (Spec (.of k))}
   [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]

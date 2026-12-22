@@ -337,7 +337,6 @@ lemma leftDerivedUpperStarOplaxMonoidal_δ {Y : Scheme.{u}} (g : X ⟶ Y)
       ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) g).app K).app M :=
   rfl
 
-set_option linter.style.haveILetI false in
 /-- On `S = Spec ℤ[1/n]`, the product `Λ_S(a) ⊗ᴸ Λ_S(b) ≅ Λ_S(a + b)`, `a, b ∈ ℕ`, of the integer
 tensor powers of `Λ_S(1)[0]`, pulled back along `g : X ⟶ S`, is the additivity
 `Λ_X(1)^{⊗ a} ⊗ Λ_X(1)^{⊗ b} ≅ Λ_X(1)^{⊗ (a + b)}` placed in degree zero, through the
@@ -364,8 +363,7 @@ lemma leftDerivedUpperStar_map_singleFunctor_addIso_hom_comp (d e : ℕ) :
       (DerivedCategory.singleFunctor _ 0).map (tateTwistSheafNatIso Λ X e).hom)) ≫
       (singleFunctorObjTensorIso _ _ (flat_tateSheafPow Λ X d)).hom ≫
       (DerivedCategory.singleFunctor _ 0).map (tateSheafPowAddIso Λ X d e).hom := by
-  -- `letI` rather than `let`: the kernel times out on the final comparison otherwise
-  letI := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} Λ)
+  let := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} Λ)
     (toInvertibleExponentBase (Λ := Λ) X)
   have hc := (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ)
     (toInvertibleExponentBase (Λ := Λ) X)).hom.naturality
