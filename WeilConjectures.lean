@@ -15153,6 +15153,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleComparisonSquare
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlat
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlatTensor
+public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlatTensorComp
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.TensorComparison
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.TermwiseDerivedTensorSquare
@@ -17878,6 +17879,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Transport
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TwistShiftObjIsoAdd
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TwistShiftTwistShiftShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.WeilDatum
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.WeilEquivariance
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ZeroSectionPurity
@@ -24675,6 +24677,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorBraiding
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorIso
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorShift
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorShiftRight
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorUnit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransition
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionCriterion
@@ -25650,6 +25653,7 @@ public import WeilConjectures.SmoothPurity.OperationsScalarLocalization.DerivedS
 public import WeilConjectures.SmoothPurity.OperationsScalarLocalization.DerivedScalarLocalizationRestrictedHom
 public import WeilConjectures.SmoothPurity.OrientationBaseChange
 public import WeilConjectures.SmoothPurity.OrientationCanonical
+public import WeilConjectures.SmoothPurity.OrientationComposition
 public import WeilConjectures.SmoothPurity.OrientationOfDiagonalClass
 public import WeilConjectures.SmoothPurity.OrientationTransitionShift
 public import WeilConjectures.SmoothPurity.Point.PointFibreEquivalence
@@ -26010,12 +26014,14 @@ public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalars
 public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalarsHom
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
 public import WeilConjectures.TateTwist.EtaleTateSheafPowAdd
+public import WeilConjectures.TateTwist.EtaleTateSheafPowAddSingle
 public import WeilConjectures.TateTwist.EtaleTateSheafPowPullback
 public import WeilConjectures.TateTwist.FiniteRootsOfUnity
 public import WeilConjectures.TateTwist.FiniteRootsOfUnityExtendScalars
 public import WeilConjectures.TateTwist.FiniteRootsOfUnityPow
 public import WeilConjectures.TateTwist.Integral
 public import WeilConjectures.TateTwist.IntegralAdd
+public import WeilConjectures.TateTwist.IntegralAddReduction
 public import WeilConjectures.TateTwist.IntegralLocallyFree
 public import WeilConjectures.TateTwist.IntegralReduction
 public import WeilConjectures.TateTwist.IntegralReductionSingle
@@ -26023,6 +26029,7 @@ public import WeilConjectures.TateTwist.IntegralReductionTransition
 public import WeilConjectures.TateTwist.IntegralReductionTransitionFree
 public import WeilConjectures.TateTwist.IntegralReductionTransitionSingle
 public import WeilConjectures.TateTwist.IntegralShiftAdd
+public import WeilConjectures.TateTwist.IntegralShiftAddReduction
 public import WeilConjectures.TateTwist.IntegralSubfieldInclusion
 public import WeilConjectures.TateTwist.LocallyFree
 public import WeilConjectures.TateTwist.LocallyFreeOfTrivial
