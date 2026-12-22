@@ -84,4 +84,51 @@ theorem twistComparison_assembly
     ← NatTrans.comp_app, ← TB.map_comp, reassoc_of% h₄, ← CS.map_comp, ← CS.map_comp, hK]
   simp
 
+
+/-- `CategoryTheory.twistComparison_assembly` for a twist comparison factored as `g ≫ h` followed
+by a shifted map `τ` inside the square, and a tensor isomorphism `m` of `C` given by `κ`, the
+tensor comparison `δK` of `D` and `a`. -/
+theorem twistComparison_assembly'
+    {D : 𝓔 ⥤ 𝓟} {G : 𝓟 ⥤ 𝓜} {C : 𝓔 ⥤ 𝓜} (κ : D ⋙ G ≅ C)
+    {sE : 𝓔 ⥤ 𝓔} {sP : 𝓟 ⥤ 𝓟} {sM : 𝓜 ⥤ 𝓜}
+    (cD : sE ⋙ D ≅ D ⋙ sP) (cG : sP ⋙ G ≅ G ⋙ sM) (cC : sE ⋙ C ≅ C ⋙ sM)
+    {TE : 𝓔 ⥤ 𝓔} {TP : 𝓟 ⥤ 𝓟} {TM : 𝓜 ⥤ 𝓜}
+    (sqD : TE ⋙ D ≅ D ⋙ TP) (sqG : TP ⋙ G ≅ G ⋙ TM) (sqC : TE ⋙ C ≅ C ⋙ TM)
+    (TB : 𝓟 ⥤ 𝓟 ⥤ 𝓟) (CS : 𝓜 × 𝓜 ⥤ 𝓜)
+    (a : uncurry.obj TB ⋙ G ≅ G.prod G ⋙ CS) {Mx : 𝓜} (Ψ : TM ⋙ sM ≅ (curry.obj CS).obj Mx)
+    {K N X₂ A₀ A₁ A₂ A₃ : 𝓔} {Xp₂ : 𝓟}
+    (f₁ : A₀ ⟶ A₁) (f₂ : A₁ ⟶ sE.obj (TE.obj N)) (g : A₁ ⟶ A₂) (h : A₂ ⟶ sE.obj A₃)
+    (τ : A₃ ⟶ TE.obj N)
+    (δK : D.obj A₀ ⟶ (TB.obj (D.obj K)).obj (D.obj N))
+    (δX : D.obj A₁ ⟶ (TB.obj (D.obj X₂)).obj (D.obj N))
+    (eK : K ⟶ X₂) (sν : D.obj X₂ ⟶ Xp₂) (sX : G.obj Xp₂ ⟶ Mx)
+    (r : (TB.obj Xp₂).obj (D.obj N) ⟶ sP.obj (TP.obj (D.obj N)))
+    (cK : C.obj K ⟶ Mx) (m : C.obj A₀ ⟶ CS.obj (C.obj K, C.obj N))
+    (hκc : cC.hom.app (TE.obj N) = κ.inv.app (sE.obj (TE.obj N)) ≫
+      G.map (cD.hom.app (TE.obj N)) ≫ cG.hom.app (D.obj (TE.obj N)) ≫ sM.map (κ.hom.app (TE.obj N)))
+    (hsq : sqC.hom.app N = κ.inv.app (TE.obj N) ≫ G.map (sqD.hom.app N) ≫
+      sqG.hom.app (D.obj N) ≫ TM.map (κ.hom.app N))
+    (hV : D.map f₂ ≫ cD.hom.app (TE.obj N) ≫ sP.map (sqD.hom.app N) =
+      δX ≫ (TB.map sν).app (D.obj N) ≫ r)
+    (hR : G.map r ≫ cG.hom.app (TP.obj (D.obj N)) ≫ sM.map (sqG.hom.app (D.obj N)) ≫
+        Ψ.hom.app (G.obj (D.obj N)) =
+      a.hom.app (Xp₂, D.obj N) ≫ CS.map (Prod.mkHom sX (𝟙 _)))
+    (hδ : D.map f₁ ≫ δX = δK ≫ (TB.map (D.map eK)).app (D.obj N))
+    (hK : κ.hom.app K ≫ cK = G.map (D.map eK ≫ sν) ≫ sX)
+    (hx : g ≫ h ≫ sE.map τ = f₂)
+    (hm : m = κ.inv.app A₀ ≫ G.map δK ≫ a.hom.app (D.obj K, D.obj N) ≫
+      CS.map (Prod.mkHom (κ.hom.app K) (κ.hom.app N))) :
+    C.map (f₁ ≫ g ≫ h) ≫ cC.hom.app A₃ ≫ sM.map (C.map τ ≫ sqC.hom.app N) ≫
+        Ψ.hom.app (C.obj N) =
+      m ≫ CS.map (Prod.mkHom cK (𝟙 _)) := by
+  have h₁ := cC.hom.naturality τ
+  dsimp at h₁
+  rw [Functor.map_comp, Functor.map_comp, sM.map_comp]
+  simp only [Category.assoc]
+  rw [← reassoc_of% h₁, ← C.map_comp_assoc, ← C.map_comp_assoc, ← C.map_comp_assoc,
+    Category.assoc, Category.assoc, hx, Functor.map_comp, Category.assoc,
+    twistComparison_assembly κ cD cG cC sqD sqG sqC TB CS a Ψ f₁ f₂ δK δX eK sν sX r cK hκc hsq hV
+      hR hδ hK, hm]
+  simp only [Category.assoc, ← CS.map_comp, prod_comp, Category.comp_id]
+
 end CategoryTheory

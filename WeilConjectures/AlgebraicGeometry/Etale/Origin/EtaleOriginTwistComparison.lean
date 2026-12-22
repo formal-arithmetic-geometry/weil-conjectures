@@ -49,6 +49,27 @@ universe u
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
+-- The instance context of the tower files (as in
+-- `SmoothPurityProjectiveLineTwistPullbackComparison`), so that the statements below agree with
+-- the ones they are specialized to.
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+
+attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+
+attribute [-instance] CategoryTheory.sheafToPresheaf_isRightAdjoint ModuleCat.hasColimitsOfShape
+  ModuleCat.hasColimitsOfSize
+
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
+
+-- The comparison functor and the étale derived tensor products use the generic abelian and
+-- monoidal structures of sheaves of modules, not the transported ones.
+attribute [-instance] ConstantScalarRestriction.fixedAbelian
+  ConstantScalarRestriction.fixedPreadditive ConstantScalarRestriction.fixedZeroMorphisms
+  ConstantScalarRestriction.fixedMonoidal ConstantScalarRestriction.fixedSymmetric
+  ConstantScalarRestriction.fixedClosed ConstantScalarRestriction.fixedTensorAdditive
+  ConstantScalarRestriction.fixedGrothendieck ConstantScalarRestriction.fixedSmallColimits
+  ConstantScalarRestriction.fixedFlatResolutions
+
 namespace AlgebraicGeometry.ProEtale
 
 open Scheme
