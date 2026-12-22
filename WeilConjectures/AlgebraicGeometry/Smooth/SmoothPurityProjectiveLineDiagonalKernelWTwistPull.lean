@@ -57,8 +57,8 @@ variable (n : ℕ) [Finite (SpTowerShriek.R l E n)] [NeZero (ringChar 𝚲)]
 
 /-- **The pulled-back Tate line as a shifted single identification.** Let `L_Y` be the finite étale
 Tate line on `Y`, identified with the level `n` Tate line by the coefficient coordinates of `Y`.
-`comparisonShiftSingleIso` for the identification `La^* Lq^* Λ(1)[2] ≅ (a^* L_Y)[2]` pulled back from
-`Lq^* Λ(1)[2] ≅ L_Y[2]` and `levelLineComparisonPullIso` is `comparisonShiftSingleIso` for
+`comparisonShiftSingleIso` for the identification `La^* Lq^* Λ(1)[2] ≅ (a^* L_Y)[2]` pulled back
+from `Lq^* Λ(1)[2] ≅ L_Y[2]` and `levelLineComparisonPullIso` is `comparisonShiftSingleIso` for
 `La^* Lq^* Λ(1)[2] ≅ Λ_X(1)[2] ≅ L_X[2]` and the coefficient coordinates of `X`. -/
 theorem comparisonShiftSingleIso_levelLineComparisonPullIso_eq {X Y S : Scheme.{u}}
     [HasInvertibleExponent 𝚲 X] [HasInvertibleExponent 𝚲 Y] [HasInvertibleExponent 𝚲 S]

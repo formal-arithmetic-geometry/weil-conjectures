@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Functor.MapIsoCommShift
 public import WeilConjectures.EtaleCohomology.TateTwist.FiniteEtaleTateLinePullbackCharacteristic
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineCohomologyChartBoundary
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.PullbackTensorLineShift
@@ -13,8 +14,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Pullba
 # The shifted pullback of the finite étale Tate line
 
 Let `Λ` be a ring of characteristic `m`, `a : X ⟶ Y`, `q : Y ⟶ S` with `m` invertible on `Y`. The
-identification `La^* Lq^* Λ(1)[2] ≅ (a^* (μₘ ⊗ Λ))[2]` pulled back from `Lq^* Λ(1)[2] ≅ (μₘ ⊗ Λ)[2]`,
-followed by the comparison `τ : a^*(μₘ ⊗ Λ) ≅ μₘ ⊗ Λ` of
+identification `La^* Lq^* Λ(1)[2] ≅ (a^* (μₘ ⊗ Λ))[2]` pulled back from
+`Lq^* Λ(1)[2] ≅ (μₘ ⊗ Λ)[2]`, followed by the comparison `τ : a^*(μₘ ⊗ Λ) ≅ μₘ ⊗ Λ` of
 `AlgebraicGeometry.Etale.exists_upperStarFiniteEtaleTateLineIso`, is the identification
 `La^* Lq^* Λ(1)[2] ≅ Λ_X(1)[2] ≅ (μₘ ⊗ Λ)[2]` on `X`
 (`AlgebraicGeometry.Etale.exists_upperStarFiniteEtaleTateLineIso_shift`).
@@ -26,31 +27,6 @@ followed by the comparison `τ : a^*(μₘ ⊗ Λ) ≅ μₘ ⊗ Λ` of
 universe u
 
 open CategoryTheory MonoidalCategory
-
-namespace CategoryTheory.Functor
-
-variable {D₀ D₁ : Type*} [Category* D₀] [Category* D₁]
-
-/-- If `L t_P⁻¹ ≫ u = σ ≫ t ≫ t_W⁻¹`, then `L (e₀ ≪≫ S₀ t_P)` followed by the commutation of `L`
-with the shifts at `L_P` and `S₁ σ`, `S₁ t` is `L e₀` followed by the commutation at `T_P`,
-`S₁ u` and `S₁ t_W`. -/
-lemma mapIso_trans_commShift_trans_eq (La : D₀ ⥤ D₁) (S0 : D₀ ⥤ D₀) (S1 : D₁ ⥤ D₁)
-    (csLa : S0 ⋙ La ≅ La ⋙ S1) {N TP LP : D₀} {TW LW' LW : D₁} (e0 : N ≅ S0.obj TP)
-    (tP : TP ≅ LP) (u : La.obj TP ≅ TW) (tW : TW ≅ LW) (σ : La.obj LP ≅ LW') (t : LW' ≅ LW)
-    (h : La.map tP.inv ≫ u.hom = σ.hom ≫ t.hom ≫ tW.inv) :
-    (La.mapIso (e0 ≪≫ S0.mapIso tP) ≪≫ csLa.app LP ≪≫ S1.mapIso σ) ≪≫ S1.mapIso t =
-      (La.mapIso e0 ≪≫ (csLa.app TP ≪≫ S1.mapIso u)) ≪≫ S1.mapIso tW := by
-  have hn := csLa.hom.naturality tP.hom
-  simp only [Functor.comp_map] at hn
-  have h' : u.hom ≫ tW.hom = La.map tP.hom ≫ σ.hom ≫ t.hom := by
-    rw [← cancel_epi (La.map tP.inv), reassoc_of% h]
-    simp [← La.map_comp_assoc]
-  ext
-  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hn]
-  simp only [← Functor.map_comp, h']
-
-end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale
 

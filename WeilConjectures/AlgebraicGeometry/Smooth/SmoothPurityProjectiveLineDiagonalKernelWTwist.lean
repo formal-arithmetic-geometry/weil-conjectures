@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Functor.MapIsoCommShift
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelWTheta
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTensorTwistComparisonCurried
 
@@ -27,26 +28,6 @@ universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 open scoped CategoryTheory.Functor
-
-namespace CategoryTheory.Functor
-
-variable {D₁ D₂ D₃ : Type*} [Category* D₁] [Category* D₂] [Category* D₃]
-
-/-- Let `C : D₁ ⥤ D₂` commute with endofunctors `S₁`, `S₂` through `cs`. Then the identification
-`C K ≅ S₂ (G M)` given by `t : K ≅ S₁ T`, `u : T ≅ L` and `G j₀`, `G j₁` after `α : C L ≅ G N` is the
-one given by `t ≪≫ S₁ u`, `α` and `G (j₀ ≪≫ j₁)`. -/
-lemma mapIso_trans_commShift_trans_mapIso_eq (C : D₁ ⥤ D₂) (S1 : D₁ ⥤ D₁) (S2 : D₂ ⥤ D₂)
-    (G : D₃ ⥤ D₂) (cs : S1 ⋙ C ≅ C ⋙ S2) {K T L : D₁} {N N' M : D₃}
-    (t : K ≅ S1.obj T) (u : T ≅ L) (α : C.obj L ≅ G.obj N) (j₀ : N ≅ N') (j₁ : N' ≅ M) :
-    C.mapIso t ≪≫ cs.app T ≪≫ S2.mapIso ((C.mapIso u ≪≫ α ≪≫ G.mapIso j₀) ≪≫ G.mapIso j₁) =
-      C.mapIso (t ≪≫ S1.mapIso u) ≪≫ cs.app L ≪≫ S2.mapIso (α ≪≫ G.mapIso (j₀ ≪≫ j₁)) := by
-  have h := cs.hom.naturality u.hom
-  simp only [Functor.comp_map] at h
-  ext
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Functor.map_comp, Category.assoc,
-    reassoc_of% h]
-
-end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
 

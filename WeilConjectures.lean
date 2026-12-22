@@ -15688,6 +15688,7 @@ public import WeilConjectures.CategoryTheory.FormalCoproductEvaluationHomology
 public import WeilConjectures.CategoryTheory.Functor.CurryComparison
 public import WeilConjectures.CategoryTheory.Functor.ExchangeProjectionTransport
 public import WeilConjectures.CategoryTheory.Functor.KanExtension.ProjectionFormula
+public import WeilConjectures.CategoryTheory.Functor.MapIsoCommShift
 public import WeilConjectures.CategoryTheory.Functor.WhiskeringEqToHom
 public import WeilConjectures.CategoryTheory.FunctorFiniteMatrixCoordinates
 public import WeilConjectures.CategoryTheory.GabrielPopescuAbelianCore

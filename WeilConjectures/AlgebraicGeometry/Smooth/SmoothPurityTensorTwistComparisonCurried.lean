@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Functor.MapIsoCommShift
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTensorRightCanonical
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginProjectionComparison
@@ -60,29 +61,6 @@ attribute [local instance] AlgebraicGeometry.Etale.leftDerivedUpperStarMonoidal
 
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 
-namespace CategoryTheory.Functor
-
-variable {A B DA DB : Type*} [Category* A] [Category* B] [Category* DA] [Category* DB]
-
-/-- Let `C : DA ⥤ DB` commute with endofunctors `S₁`, `S₂` (through `cs`) and with functors
-`F : A ⥤ DA`, `G : B ⥤ DB` over `Φ : A ⥤ B` (through `md`). An identification
-`C K ≅ S₂ (G M)` built from `e : K ≅ S₁ (F L)` and `Φ τ ≪≫ j` for `τ : L ≅ L'` is the one built
-from `e ≪≫ S₁ (F τ)` and `j`. -/
-lemma mapIso_commShift_mapIso_trans_eq (C : DA ⥤ DB) (S1 : DA ⥤ DA) (S2 : DB ⥤ DB) (F : A ⥤ DA)
-    (G : B ⥤ DB) (Φ : A ⥤ B) (cs : S1 ⋙ C ≅ C ⋙ S2) (md : F ⋙ C ≅ Φ ⋙ G) {K : DA} {L L' : A}
-    {M : B} (e : K ≅ S1.obj (F.obj L)) (τ : L ≅ L') (j : Φ.obj L' ≅ M) :
-    C.mapIso e ≪≫ cs.app (F.obj L) ≪≫ S2.mapIso (md.app L ≪≫ G.mapIso (Φ.mapIso τ ≪≫ j)) =
-      C.mapIso (e ≪≫ S1.mapIso (F.mapIso τ)) ≪≫ cs.app (F.obj L') ≪≫
-        S2.mapIso (md.app L' ≪≫ G.mapIso j) := by
-  have h₁ := cs.hom.naturality (F.map τ.hom)
-  have h₂ := md.hom.naturality τ.hom
-  simp only [Functor.comp_map] at h₁ h₂
-  ext
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Functor.map_comp, Category.assoc]
-  rw [reassoc_of% h₁, ← S2.map_comp_assoc (C.map (F.map τ.hom)), h₂, S2.map_comp_assoc]
-
-end CategoryTheory.Functor
-
 namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
 
 open Scheme SpTowerClasses
@@ -117,6 +95,7 @@ def comparisonShiftSingleIso (K : FiniteCoefficientEtaleDerivedCategory T 𝚲)
       (DerivedCategory.singleFunctor _ 0).mapIso j)
 
 
+omit [Finite (SpTowerShriek.R l E n)] in
 /-- `comparisonShiftSingleIso` is invariant under transporting the sheaf `L` along `τ : L ≅ L'`. -/
 theorem comparisonShiftSingleIso_trans_mapIso (K : FiniteCoefficientEtaleDerivedCategory T 𝚲)
     {Lsh Lsh' : Sheaf T.smallEtaleTopology 𝐌ₙ}
@@ -130,7 +109,8 @@ theorem comparisonShiftSingleIso_trans_mapIso (K : FiniteCoefficientEtaleDerived
   Functor.mapIso_commShift_mapIso_trans_eq
     (finiteCoefficientIntrinsicDerivedComparison T (SpTowerShriek.R l E n))
     (shiftFunctor _ (2 : ℤ)) (shiftFunctor _ (2 : ℤ)) (DerivedCategory.singleFunctor _ 0)
-    (DerivedCategory.singleFunctor _ 0) (finiteCoefficientIntrinsicComparison T (SpTowerShriek.R l E n))
+    (DerivedCategory.singleFunctor _ 0)
+    (finiteCoefficientIntrinsicComparison T (SpTowerShriek.R l E n))
     ((finiteCoefficientIntrinsicComparison T
       (SpTowerShriek.R l E n)).mapDerivedCategory.commShiftIso (2 : ℤ))
     ((finiteCoefficientIntrinsicComparison T
