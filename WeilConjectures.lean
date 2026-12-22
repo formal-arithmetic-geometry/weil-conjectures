@@ -5351,6 +5351,7 @@ public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginScalarPu
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginScalarPullbackSquare
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTensorComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTensorRightCanonical
+public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTwistComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginUnitorComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginWitness
 public import WeilConjectures.AlgebraicGeometry.Etale.ProEtale.EtaleProEtaleComparisonPullbackNaturality
@@ -15696,6 +15697,7 @@ public import WeilConjectures.CategoryTheory.Functor.CurryComparison
 public import WeilConjectures.CategoryTheory.Functor.ExchangeProjectionTransport
 public import WeilConjectures.CategoryTheory.Functor.KanExtension.ProjectionFormula
 public import WeilConjectures.CategoryTheory.Functor.MapIsoCommShift
+public import WeilConjectures.CategoryTheory.Functor.TwistComparisonAssembly
 public import WeilConjectures.CategoryTheory.Functor.WhiskeringEqToHom
 public import WeilConjectures.CategoryTheory.FunctorFiniteMatrixCoordinates
 public import WeilConjectures.CategoryTheory.GabrielPopescuAbelianCore
