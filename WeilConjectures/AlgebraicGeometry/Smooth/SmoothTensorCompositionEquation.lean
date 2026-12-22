@@ -5,6 +5,7 @@ Authors: Bin Wu
 -/
 module
 
+import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekComposition
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal
@@ -718,8 +719,7 @@ theorem smoothTensorCompositionEquation
             (Etale.dualizingComplexTensorMap A g K)) ≫
       Etale.dualizingComplexTensorMap A f
         ((Etale.rightDerivedUpperShriek A g).obj K)  := by
-  set_option maxRecDepth 2000 in
-    exact unitCompositionEtale A f g
+    transport_exact unitCompositionEtale A f g
       (smoothCompactSupportCompIso A f g) (smoothProjectionCompCompatible A f g)
       (Etale.projectionMapAssociativity A f) K
 
@@ -818,8 +818,7 @@ theorem dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso
             (Etale.dualizingComplexTensorMap A g K)) ≫
       Etale.dualizingComplexTensorMap A f
         ((Etale.rightDerivedUpperShriek A g).obj K) := by
-  set_option maxRecDepth 2000 in
-    exact unitCompositionEtale A f g
+    transport_exact unitCompositionEtale A f g
       (Etale.rightDerivedLowerShriekCompIso A f g)
       (rightDerivedLowerShriekProjectionCompCompatible A f g)
       (Etale.projectionMapAssociativity A f) K
