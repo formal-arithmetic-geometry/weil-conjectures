@@ -22,7 +22,8 @@ For `f : X ⟶ Y` smooth of pure relative dimension `d`, an invertible canonical
 - `smoothOrientation_eq_smoothOrientationOfSmooth_comp`: for the chosen image factorization
   `f = g ≫ ι` (`smoothImageFactor`), with `g` not an open immersion in relative dimension zero,
   the orientation `smoothOrientation` of `f` is the canonical orientation of `g` transported along
-  `Rg^! ℚ̄_ℓ ≅ Rf^! ℚ̄_ℓ`.
+  `Rg^! ℚ̄_ℓ ≅ Rf^! ℚ̄_ℓ`; equivalently, it is any canonical orientation of `g` transported in
+  this way (`smoothOrientation_eq_of_isCanonicalSmoothOrientation`).
 -/
 
 @[expose] public section
@@ -92,5 +93,24 @@ theorem smoothOrientation_eq_smoothOrientationOfSmooth_comp {U : Over (Spec (.of
       (boundedConstructibleUpperShriekUnitCompIso_padicAlgCl ℓ g ι).inv ≫ eqToHom (by rw [h]) := by
   rw [smoothOrientation_eq_smoothOrientationOfFactor ℓ f d g ι h e hp, smoothOrientationOfFactor,
     smoothOrientationBase_eq_smoothOrientationOfSmooth ℓ g d hg]
+
+omit [SmoothOfRelativeDimension d f.left] in
+/-- **Characterisation of the orientation by the canonical orientation**: for the chosen image
+factorization `f = g ≫ ι` (`smoothImageFactor`), with `g` not an open immersion in relative
+dimension zero, and any canonical orientation `φ` of `g` (`IsCanonicalSmoothOrientation`),
+`smoothOrientation` is `φ` followed by `Rg^! ℚ̄_ℓ ≅ R(g ≫ ι)^! ℚ̄_ℓ = Rf^! ℚ̄_ℓ`. -/
+theorem smoothOrientation_eq_of_isCanonicalSmoothOrientation {U : Over (Spec (.of k))}
+    [LocallyOfFiniteType U.hom] [QuasiCompact U.hom] [IsSeparated U.hom] (g : X ⟶ U)
+    [SmoothOfRelativeDimension d g.left] (ι : U ⟶ Y) [IsOpenImmersion ι.left] (h : g ≫ ι = f)
+    (e : smoothImageFactor f d = ⟨U, g⟩) (hp : IsSmoothImageFactor f d ⟨U, g⟩)
+    (hg : ¬(d = 0 ∧ IsOpenImmersion g.left))
+    {φ : boundedConstructibleTateTwist ℓ X d (2 * d) ⟶
+      (boundedConstructibleUpperShriek ℓ g).obj
+        (𝟙_ (Dᵇc(U.left)⟦Profinite.padicAlgClRingObj ℓ⟧))}
+    (hφ : IsCanonicalSmoothOrientation ℓ g d φ) :
+    smoothOrientation ℓ f d = φ ≫
+      (boundedConstructibleUpperShriekUnitCompIso_padicAlgCl ℓ g ι).inv ≫ eqToHom (by rw [h]) := by
+  rw [smoothOrientation_eq_smoothOrientationOfSmooth_comp ℓ f d g ι h e hp hg,
+    hφ.eq_smoothOrientationOfSmooth]
 
 end AlgebraicGeometry.ProEtale.CondensedRing
