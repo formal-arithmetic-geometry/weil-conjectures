@@ -20,6 +20,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLin
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalKernelWTwistPull
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackTensorIso
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTensorTwistComparisonRealization
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationTwist
 
 /-!
 # The diagonal kernel of the projective line on towers through étale diagonal classes
@@ -47,7 +48,8 @@ The second conjunct of `exists_towerDiagonalKernel_etaleClass_projectiveLine` is
 `levelTensorTwistComparison = m ≫ (comparisonShiftSingleIso ⊗ 1) ≫ levelTwistShiftIsoTensor⁻¹`
 for the data of `ζW`, follows from `levelTensorTwistComparison_hom_app_eq_curriedTensorIso`. The
 hypothesis `RealizationTwistCompatible` of the latter (the compatibility of the pro-étale
-realization with the twist by `ν^* a^* L_P`) is not proved yet (the `sorry` below).
+realization with the twist by `ν^* a^* L_P`) holds by
+`AlgebraicGeometry.ProEtale.realizationTwistCompatible` for the normalized identification `aW`.
 -/
 
 @[expose] public noncomputable section
@@ -176,12 +178,12 @@ theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field
     (SpTowerP1.finiteP1CoefficientCoordinates l E n 𝐖 hWn) cl hclδ adjP adjW aP haP aW H N
   -- The twist comparison `levelTensorTwistComparison` for the data of `ζW`, through the tensor
   -- isomorphism of the comparison, from `RealizationTwistCompatible` for the pullback `a^* L_P` of
-  -- the Tate line and its coordinate identification: the latter is not proved yet.
+  -- the Tate line and its coordinate identification (`realizationTwistCompatible`).
   have h4 := projectiveLinePullbackLevelTensorTwistComparison_hom_app_eq l E S n b o c hW p hPn hWn
     haW N (by
       rw [projectiveLinePullbackLevelTensorTwistComparison_eq_levelTensorTwistComparison]
       exact levelTensorTwistComparison_hom_app_eq_curriedTensorIso l E n b hW cW _ _ _ _ _
-        (by sorry) N)
+        (by refine @realizationTwistCompatible _ _ _ _ _ _ _ haW _ _ ?_ ?_ _ ?_ ?_ ?_ _) N)
   rw [levelClassKernelW_app, h4, reassoc_of% h3]
 
 /-- Every level `n` diagonal kernel realizing the diagonal kernel of

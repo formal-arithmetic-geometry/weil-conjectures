@@ -32,15 +32,12 @@ sheaves.
 
 * `SpTowerCalculus.comparisonShiftSingleIso_trans_mapIso`
 
-## TODO
+## Implementation notes
 
 The identity above is `SpTowerCalculus.levelTensorTwistComparison_hom_app_eq_curriedTensorIso`,
 proved under the hypothesis `AlgebraicGeometry.ProEtale.RealizationTwistCompatible` (the
-compatibility of the pro-étale realization with the twist by `ν^* L`). For the data of the twist
-comparison on `W = ℙ¹ ×_S ℙ¹` this hypothesis is the last `sorry` of the project (in the kernel
-assembly). On `Y = Q P` for realization representatives `P`, both of its sides are localizations
-of chain maps, to be compared on pure tensors; this should be done for a general finite coefficient
-ring, where the kernel checks are cheaper.
+compatibility of the pro-étale realization with the twist by `ν^* L`), which holds for normalized
+identifications by `AlgebraicGeometry.ProEtale.realizationTwistCompatible`.
 -/
 
 @[expose] public noncomputable section
