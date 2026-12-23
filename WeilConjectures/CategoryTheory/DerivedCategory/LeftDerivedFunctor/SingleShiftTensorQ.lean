@@ -365,6 +365,12 @@ noncomputable def _root_.DerivedCategory.singleShiftWhiskerRight (c : C) (P : Co
       ((DerivedCategory.singleFunctor C 0).obj c)⟦n⟧ ⊗ DerivedCategory.Q.obj P :=
   DerivedCategory.singleShiftQHom c n ▷ DerivedCategory.Q.obj P
 
+/-- The comparison `μ : Q(c[0]⟦n⟧) ⊗ᴸ Q P ⟶ Q(c[0]⟦n⟧ ⊗ P)` of the localization functor. -/
+noncomputable def _root_.DerivedCategory.singleShiftμ (c : C) (P : CochainComplex C ℤ) (n : ℤ) :
+    DerivedCategory.Q.obj (CochainComplex.singleShift c n) ⊗ DerivedCategory.Q.obj P ⟶
+      DerivedCategory.Q.obj (CochainComplex.singleShift c n ⊗ P) :=
+  Functor.LaxMonoidal.μ DerivedCategory.Q _ P
+
 /-- The chain map `F(c[0]⟦n⟧ ⊗ P) ⟶ G(F P)⟦n⟧` computing the twist comparison through `F` on
 `Q P`: the braiding, the shift in the second variable, `P ⊗ c[0] ≅ P ⊗ c`, the commutation of `F`
 with the shift and `σ : (- ⊗ c) ⋙ F ≅ F ⋙ G`. -/
@@ -389,8 +395,7 @@ noncomputable def mapDerivedCategorySingleShiftTensor (c : C) (σ : tensorRight 
         (CochainComplex.singleShift c n) ⊗ DerivedCategory.Q.obj P) ⟶
       DerivedCategory.Q.obj
         (((G.mapHomologicalComplex (.up ℤ)).obj ((F.mapHomologicalComplex (.up ℤ)).obj P))⟦n⟧) :=
-  F.mapDerivedCategory.map (Functor.LaxMonoidal.μ DerivedCategory.Q
-      (CochainComplex.singleShift c n) P) ≫
+  F.mapDerivedCategory.map (DerivedCategory.singleShiftμ c P n) ≫
     F.mapDerivedCategoryFactors.hom.app (CochainComplex.singleShift c n ⊗ P) ≫
     DerivedCategory.Q.map (F.singleShiftTensorChainHom G c σ P n)
 
@@ -411,5 +416,17 @@ theorem mapDerivedCategory_map_singleShiftWhiskerRight_singleShiftTensorIso (c :
       (DerivedCategory.Q.commShiftIso n).inv.app _ =
     F.mapDerivedCategorySingleShiftTensor G c σ P n := by
   exact F.mapDerivedCategory_map_singleShiftTensorIso_hom_app_Q' G c hc σ P hP n
+
+omit [PreservesFiniteLimits G] [PreservesFiniteColimits G] in
+/-- `mapDerivedCategorySingleShiftTensor` followed by the localization of a chain map. -/
+theorem mapDerivedCategorySingleShiftTensor_comp_map (c : C) (σ : tensorRight c ⋙ F ≅ F ⋙ G)
+    (P : CochainComplex C ℤ) (n : ℤ) {K : CochainComplex D ℤ}
+    (g : ((G.mapHomologicalComplex (.up ℤ)).obj ((F.mapHomologicalComplex (.up ℤ)).obj P))⟦n⟧ ⟶
+      K) :
+    F.mapDerivedCategorySingleShiftTensor G c σ P n ≫ DerivedCategory.Q.map g =
+      F.mapDerivedCategory.map (DerivedCategory.singleShiftμ c P n) ≫
+        F.mapDerivedCategoryFactors.hom.app (CochainComplex.singleShift c n ⊗ P) ≫
+        DerivedCategory.Q.map (F.singleShiftTensorChainHom G c σ P n ≫ g) := by
+  simp only [mapDerivedCategorySingleShiftTensor, Category.assoc, Functor.map_comp]
 
 end CategoryTheory.Functor
