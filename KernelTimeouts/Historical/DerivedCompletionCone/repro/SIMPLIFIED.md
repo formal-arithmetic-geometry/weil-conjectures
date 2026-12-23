@@ -48,6 +48,21 @@ HB and conversion times are medians of three fresh processes after a warm-up. Wh
 
 The outer definition matters just as much: as a `def`, `Sections` closes the whole comparison at its own arguments, for any number of targets. The delay needs both to be `abbrev`.
 
+## Dependence on the size
+
+Stock HB for the forward pair. The slopes are constant from 16 to 1,024 targets: 28,891 HB per target for `abbrev` and 331 for `def`.
+
+| Size | `abbrev` | `def` | Costly group comparisons, `abbrev` |
+| --- | ---: | ---: | ---: |
+| `1` | 29,491 | 766 | 1 |
+| `16` | 462,855 | 5,731 | 16 |
+| free `n` | 29,518 | 783 | 1 |
+| `n + 1` | 58,931 | 1,625 | 2 |
+| `n + 4` | 145,997 | 2,990 | 5 |
+| `n + 8` | 262,056 | 4,810 | 9 |
+
+With a numeral, the recursor behind `Sections` computes and exposes one concrete factor per step. With a free `n` it is stuck on both sides. The kernel then compares the two `Nat.rec` terms argument by argument, and the successor case is compared once, for a bound index. For `n + k`, the `k` successors compute and the stuck remainder adds that one generic comparison. Sources for `n` and `n + 4` are in [simplified/size](simplified/size/).
+
 ## P2
 
 - A single `abbrev sampleSize : Nat` used in both places works: it costs 1 HB more at every size measured, and changing that numeral changes the cost as expected (462,856 HB at 16, 9,274,500 at 321). The main pair keeps the literal.
