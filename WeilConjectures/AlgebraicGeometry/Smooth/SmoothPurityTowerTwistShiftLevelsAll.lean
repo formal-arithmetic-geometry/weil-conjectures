@@ -230,12 +230,18 @@ theorem lineShiftComplexEvaluationIso_hom_f_comp_singleShiftXIso_hom
     letI := SemilinearSections.abelianSheafify.{u + 1, u, u + 1} (Scheme.ProEt.topology X)
     letI := SemilinearSections.locallyBijective.{u + 1, u, u + 1} (Scheme.ProEt.topology X)
     (lineShiftComplexEvaluationIso l E c n).hom.f (-2) ≫
-        (singleShiftXIso.{u + 1, u + 1, u} (Scheme.ProEt.topology X) (SpTowerShriek.B l E X n)
-          ((SpTowerShriek.ev l E X n).obj (lineModule l E c)) 2).hom =
+        (CochainComplex.singleShiftXIso ((SpTowerShriek.ev l E X n).obj (lineModule l E c)) 2).hom =
       (SpTowerShriek.ev l E X n).map (lineShiftDegreeIso l E c).hom := by
-  simp [lineShiftComplexEvaluationIso, lineShiftDegreeIso, singleShiftXIso,
-    CochainComplex.shiftFunctor_map_f', CochainComplex.shiftFunctorObjXIso,
-    HomologicalComplex.XIsoOfEq]
+  simp only [Int.reduceNeg, Functor.mapHomologicalComplex_obj_X, CochainComplex.shiftFunctor_obj_X',
+    Int.reduceAdd, lineShiftComplexEvaluationIso, Functor.comp_obj, Iso.trans_hom, Iso.app_hom,
+    Functor.mapIso_hom, HomologicalComplex.comp_f,
+    Functor.mapHomologicalComplex_commShiftIso_hom_app_f, CochainComplex.shiftFunctor_map_f',
+    HomologicalComplex.singleMapHomologicalComplex_hom_app_self, HomologicalComplex.singleObjXSelf,
+    HomologicalComplex.singleObjXIsoOfEq, eqToIso_refl, Iso.refl_hom, CategoryTheory.Functor.map_id,
+    Iso.refl_inv, Category.id_comp, CochainComplex.singleShiftXIso,
+    CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq, Iso.trans_refl,
+    Category.comp_id, lineShiftDegreeIso, Nat.succ_eq_add_one, Iso.refl_trans]
+  exact ((SpTowerShriek.ev l E X n).map_id _).symm
 
 /-- A tensor product of morphisms with an identity, followed by a whiskering, is the tensor product
 of the composite with the identity. -/

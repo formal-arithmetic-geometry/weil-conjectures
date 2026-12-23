@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTensorUnitLevels
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistLevels
+public import WeilConjectures.Algebra.Homology.BifunctorSingleShift
 import all WeilConjectures.SmoothPurity.CanonicalCoefficient.CanonicalCoefficientCompositionLaws
 import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatOnSiteFiniteFree
 import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorSection
@@ -109,29 +110,6 @@ theorem mapHomologicalComplexShiftIsoTotalTensor_hom_app [HasDerivedCategory.{w}
         ((mapHomologicalComplexShiftChainIso.{u, c, v} J A L F e n).hom.app P) :=
   Category.id_comp _
 
-omit [HasSheafify J AddCommGrpCat.{max c v u}] in
-/-- On the summand of degree `(0, m)` of the total tensor product of `L[0]` with `P`, the
-identification `mapBifunctorSingle₁Iso` with the termwise tensor product is the identification of
-the degree zero term of `L[0]` with `L`. -/
-@[reassoc]
-theorem ιMapBifunctor_mapBifunctorSingle₁Iso_hom_f (L : 𝓜) (P : CochainComplex 𝓜 ℤ) (m : ℤ) :
-    CochainComplex.ιMapBifunctor ((HomologicalComplex.single 𝓜 (.up ℤ) 0).obj L) P
-        (curriedTensor 𝓜) 0 m m (zero_add m) ≫
-      (CochainComplex.mapBifunctorSingle₁Iso (curriedTensor 𝓜) L P).hom.f m =
-    (HomologicalComplex.singleObjXSelf (.up ℤ) 0 L).hom ▷ P.X m := by
-  rw [← cancel_epi ((HomologicalComplex.singleObjXSelf (.up ℤ) 0 L).inv ▷ P.X m),
-    ← comp_whiskerRight, Iso.inv_hom_id, id_whiskerRight]
-  refine Eq.trans ?_ (congrArg (fun φ ↦ φ.f m)
-    (CochainComplex.mapBifunctorSingle₁Iso (curriedTensor 𝓜) L P).inv_hom_id)
-  rw [HomologicalComplex.comp_f, CochainComplex.mapBifunctorSingle₁Iso_inv_f, Category.assoc]
-  rfl
-
-/-- The term of degree `-n` of the complex `L[n]` is `L`. -/
-def singleShiftXIso (L : 𝓜) (n : ℤ) :
-    (((HomologicalComplex.single 𝓜 (.up ℤ) 0).obj L)⟦n⟧).X (-n) ≅ L :=
-  CochainComplex.shiftFunctorObjXIso _ n (-n) 0 (neg_add_cancel n).symm ≪≫
-    HomologicalComplex.singleObjXSelf (.up ℤ) 0 L
-
 /-- On the summand of degree `(-n, k + n)` of the total tensor product of `L[n]` with `P`, the
 inverse of `mapHomologicalComplexShiftChainIso` is the braiding `L ⊗ P^{k+n} ≅ P^{k+n} ⊗ L`
 followed by `e⁻¹ : P^{k+n} ⊗ L ≅ F(P^{k+n})`. -/
@@ -140,13 +118,14 @@ theorem ιMapBifunctor_mapHomologicalComplexShiftChainIso_inv_app_f (L : 𝓜) (
     HomologicalComplex.ιMapBifunctor (((HomologicalComplex.single 𝓜 (.up ℤ) 0).obj L)⟦n⟧) P
         (curriedTensor 𝓜) (.up ℤ) (-n) (k + n) k (by simp) ≫
       ((mapHomologicalComplexShiftChainIso.{u, c, v} J A L F e n).inv.app P).f k =
-    (singleShiftXIso.{u, c, v} J A L n).hom ▷ P.X (k + n) ≫
+    (CochainComplex.singleShiftXIso L n).hom ▷ P.X (k + n) ≫
       (β_ L (P.X (k + n))).hom ≫ e.inv.app (P.X (k + n)) := by
-  simp [singleShiftXIso, mapHomologicalComplexShiftChainIso, map₂CochainComplexShiftSingleIso,
+  simp [CochainComplex.singleShift, CochainComplex.singleShiftXIso,
+    mapHomologicalComplexShiftChainIso, map₂CochainComplexShiftSingleIso,
     curryCoefficientTotalTensorIso, Functor.map₂CochainComplexObjShiftIso,
     CochainComplex.ι_mapBifunctorShift₁Iso_hom_f_assoc _ _ _ _ (-n) (k + n) k _ 0 (k + n)
       (by omega) rfl,
-    ιMapBifunctor_mapBifunctorSingle₁Iso_hom_f_assoc.{u, c, v}]
+    CochainComplex.ι_mapBifunctorSingle₁Iso_hom_f_assoc, curriedTensor_map_app]
 
 section PureTensors
 
@@ -186,11 +165,11 @@ theorem mapHomologicalComplexShiftChainIso_inv_tensorSection (L : 𝓜) (F : �
         ((HomologicalComplex.ιMapBifunctor (((HomologicalComplex.single 𝓜 (.up ℤ) 0).obj L)⟦n⟧)
           P (curriedTensor 𝓜) (.up ℤ) (-n) (k + n) k (by simp)).val.app U
           (SemilinearSections.tensorSection.{c, v, u} J A _ (P.X (k + n)) U
-            ((singleShiftXIso.{u, c, v} J A L n).inv.val.app U x) y)) =
+            ((CochainComplex.singleShiftXIso L n).inv.val.app U x) y)) =
       (e.inv.app (P.X (k + n))).val.app U
         (SemilinearSections.tensorSection.{c, v, u} J A (P.X (k + n)) L U y x) := by
   refine (congrArg (fun φ ↦ φ.val.app U (SemilinearSections.tensorSection.{c, v, u} J A _
-      (P.X (k + n)) U ((singleShiftXIso.{u, c, v} J A L n).inv.val.app U x) y))
+      (P.X (k + n)) U ((CochainComplex.singleShiftXIso L n).inv.val.app U x) y))
     (ιMapBifunctor_mapHomologicalComplexShiftChainIso_inv_app_f.{u, c, v} J A L F e n k P)).trans ?_
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app, ConcreteCategory.comp_apply]
   refine (congrArg (fun z ↦ (e.inv.app (P.X (k + n))).val.app U
