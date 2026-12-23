@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Localization
 import all Mathlib.Algebra.Homology.Localization
+import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.LocalizationTensorator
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MapDerivedCategoryMonoidal
 public import WeilConjectures.Algebra.Homology.Monoidal.MapHomologicalComplex
 public import WeilConjectures.WeilSheaf.Native.NativePullDerivedTensorKFlat
@@ -50,19 +51,6 @@ variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian
   (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   [F.PreservesFlat] [F.IsLeftAdjoint] [F.Monoidal]
 
-omit [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-  [F.PreservesFlat] [F.IsLeftAdjoint] [F.Monoidal] in
-/-- The tensorator of the localization functor `Q` is the one of `Qh`. -/
-private lemma μ_Q_eq_μ_Qh (P T : CochainComplex C ℤ) : LaxMonoidal.μ Q P T =
-    LaxMonoidal.μ Qh ((HomotopyCategory.quotient C (.up ℤ)).obj P)
-      ((HomotopyCategory.quotient C (.up ℤ)).obj T) := by
-  have : LaxMonoidal.μ Q P T =
-      ((quotientCompQhIso C).inv.app P ⊗ₘ (quotientCompQhIso C).inv.app T) ≫
-        LaxMonoidal.μ (HomotopyCategory.quotient C (.up ℤ) ⋙ Qh) P T ≫
-          (quotientCompQhIso C).hom.app (P ⊗ T) := rfl
-  rw [this, LaxMonoidal.comp_μ]
-  erw [Functor.map_id, Category.comp_id, Category.comp_id, id_tensorHom_id, Category.id_comp]
-
 /-- On objects `Q P`, `Q T`, the tensor comparison of `D(F)` is induced by the inverse
 tensorator `F(P ⊗ T) ≅ F P ⊗ F T` of complexes:
 ```
@@ -84,7 +72,9 @@ lemma mapDerivedCategoryTensorComparison_app_app_Q_comp (P T : CochainComplex C 
   rw [eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj P),
     eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj T)] at h
   erw [eq_of_heq (F.mapDerivedCategoryFactorsh_hom_app_quotient_obj (P ⊗ T))] at h
-  rw [μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
+  rw [DerivedCategory.μ_Q_eq_μ_Qh, DerivedCategory.μ_Q_eq_μ_Qh]
+  erw [id_tensorHom_id, id_tensorHom_id, Category.id_comp, Category.id_comp, Category.comp_id,
+    Category.comp_id]
   exact h
 
 /-- Naturality of the tensor comparison of `D(F)` in both variables. -/

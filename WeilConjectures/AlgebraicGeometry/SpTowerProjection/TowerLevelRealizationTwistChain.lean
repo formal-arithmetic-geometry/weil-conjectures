@@ -50,40 +50,12 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
+open scoped AlgebraicGeometry.ProEtale.RealizationTwist
+
 variable (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A]
 
 attribute [local instance] DerivedCategory.braidedCategory'
 
-set_option hygiene false in
-local notation "𝐌" => ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-
-set_option hygiene false in
-local notation "𝐅" => (sfIntrinsicModuleEquivalence T A).functor
-
-set_option hygiene false in
-local notation "𝐒" => (HomologicalComplex.single (Sheaf (ProEt.topology T) 𝐌) (.up ℤ) 0)
-
-set_option hygiene false in
-local notation "𝐒𝐌" =>
-  ((HomologicalComplex.single (proEtaleRingModules T (proEtaleConstantRing T A))
-    (.up ℤ) 0).obj M)⟦(2 : ℤ)⟧
-
-set_option hygiene false in
-/-- The total tensor product of complexes of module sheaves. -/
-local notation "𝐓𝐨𝐭" => WeilConjectures.coefficientTotalTensor.{u + 1, u + 1, u} (ProEt.topology T)
-  (proEtaleConstantRing T A)
-
-set_option hygiene false in
-/-- The realization of `P` is K-flat. -/
-local notation "𝐊𝐅(" P ")" => CochainComplex.IsKFlatIndependentCoefficients.{u + 1, u, u + 1}
-  (J := ProEt.topology T) (R := proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
-
-set_option hygiene false in
-/-- The realization of `P` has flat terms. -/
-local notation "𝐅𝐓(" P ")" => WeilConjectures.SemilinearSections.flatTerms.{u + 1, u, u + 1}
-  (ProEt.topology T) (proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
 /-- The realization tensor comparison, the braiding and a map `F S ⟶ M` of the form `F g ≫ j`. -/
 theorem realizationTensorIso_inv_app_map_braiding (S B X : Sheaf (ProEt.topology T) 𝐌)
     (g : S ⟶ X) {M : proEtaleRingModules T (proEtaleConstantRing T A)}
@@ -120,8 +92,7 @@ theorem realizationTwistChain_summand (X : Sheaf (ProEt.topology T) 𝐌)
       𝐅.map ((CochainComplex.singleShiftXIso X 2).hom ▷ B ≫ (β_ X B).hom) ≫
       (realizationTensorRightIso T A X M j).hom.app B =
     (realizationShiftSingleChainHom T A X M j).f (-2) ▷ 𝐅.obj B ≫
-      (WeilConjectures.singleShiftXIso.{u + 1, u + 1, u} (ProEt.topology T)
-        (proEtaleConstantRing T A) M 2).hom ▷ 𝐅.obj B ≫
+      (CochainComplex.singleShiftXIso M 2).hom ▷ 𝐅.obj B ≫
       (β_ M (𝐅.obj B)).hom ≫
       (SheafOfModules.siteSheafTensorRightIso (proEtaleConstantRing T A) M).inv.app (𝐅.obj B) := by
   let := SheafOfModules.monoidalCategory (proEtaleConstantRing T A)
@@ -133,8 +104,7 @@ theorem realizationTwistChain_summand (X : Sheaf (ProEt.topology T) 𝐌)
     rfl
   -- the degree `-2` part of `φ`
   have hφ : (realizationShiftSingleChainHom T A X M j).f (-2) ≫
-      (WeilConjectures.singleShiftXIso.{u + 1, u + 1, u} (ProEt.topology T)
-        (proEtaleConstantRing T A) M 2).hom =
+      (CochainComplex.singleShiftXIso M 2).hom =
       𝐅.map (CochainComplex.singleShiftXIso X 2).hom ≫ j.hom := by
     transport_exact 𝐅.singleShiftChainHom_f_singleShiftXIso X 2 j.hom
   have hn := (realizationTensorIso T A).hom.naturality
@@ -175,8 +145,7 @@ theorem realizationTwistChain_summand_right (X : Sheaf (ProEt.topology T) 𝐌)
           (SheafOfModules.siteSheafTensorRightIso _ M) 2).inv.app
             ((𝐅.mapHomologicalComplex (.up ℤ)).obj P))).f k =
     (realizationShiftSingleChainHom T A X M j).f (-2) ▷ 𝐅.obj (P.X (k + 2)) ≫
-      (WeilConjectures.singleShiftXIso.{u + 1, u + 1, u} (ProEt.topology T)
-        (proEtaleConstantRing T A) M 2).hom ▷ 𝐅.obj (P.X (k + 2)) ≫
+      (CochainComplex.singleShiftXIso M 2).hom ▷ 𝐅.obj (P.X (k + 2)) ≫
       (β_ M (𝐅.obj (P.X (k + 2)))).hom ≫
       (SheafOfModules.siteSheafTensorRightIso (proEtaleConstantRing T A) M).inv.app
         (𝐅.obj (P.X (k + 2))) := by
@@ -211,9 +180,9 @@ theorem realizationTwistChain_eq (X : Sheaf (ProEt.topology T) 𝐌)
             (A := proEtaleConstantRing T A) M)
           (SheafOfModules.siteSheafTensorRightIso _ M) 2).hom.app
             ((𝐅.mapHomologicalComplex (.up ℤ)).obj P))) =
-      (realizationTotalTensorIso' T A (CochainComplex.singleShift X 2) P).inv ≫
+      (realizationTotalTensorIsoApp T A (CochainComplex.singleShift X 2) P).inv ≫
         (𝐓𝐨𝐭).map (Prod.mkHom (realizationShiftSingleChainHom T A X M j) (𝟙 _)) := by
-  rw [← cancel_epi (realizationTotalTensorIso' T A (CochainComplex.singleShift X 2) P).hom,
+  rw [← cancel_epi (realizationTotalTensorIsoApp T A (CochainComplex.singleShift X 2) P).hom,
     Iso.hom_inv_id_assoc]
   let := WeilConjectures.SemilinearSections.abelianSheafify.{u + 1, u, u + 1} (ProEt.topology T)
   let := WeilConjectures.SemilinearSections.locallyBijective.{u + 1, u, u + 1} (ProEt.topology T)

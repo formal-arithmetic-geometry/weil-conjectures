@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelChai
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerFiniteProperProjection
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TensorSheaf
 import all Mathlib.Algebra.Homology.Localization
+import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.LocalizationTensorator
 import all Mathlib.Algebra.Homology.DerivedCategory.Basic
 
 /-!
@@ -105,21 +106,6 @@ variable {𝒜 : Type*} [Category.{u + 1} 𝒜] [Abelian 𝒜] [IsGrothendieckAb
   [MonoidalCategory 𝒜] [MonoidalPreadditive 𝒜] [SymmetricCategory 𝒜] [MonoidalClosed 𝒜]
   [Abelian.HasFunctorialFlatResolution 𝒜] [ProEtale.UpperStarPreservesFlat 𝒜]
 
-omit [ProEtale.UpperStarPreservesFlat 𝒜] in
-/-- The tensorator of the localization functor `Q` is the one of `Qh`. -/
-private lemma μ_Q_eq_μ_Qh {T : Scheme.{u}} (K L : CochainComplex (Sheaf (ProEt.topology T) 𝒜) ℤ) :
-    Functor.LaxMonoidal.μ DerivedCategory.Q K L = Functor.LaxMonoidal.μ DerivedCategory.Qh
-      ((HomotopyCategory.quotient _ (.up ℤ)).obj K)
-      ((HomotopyCategory.quotient _ (.up ℤ)).obj L) := by
-  have : Functor.LaxMonoidal.μ DerivedCategory.Q K L =
-      ((DerivedCategory.quotientCompQhIso _).inv.app K ⊗ₘ
-        (DerivedCategory.quotientCompQhIso _).inv.app L) ≫
-      Functor.LaxMonoidal.μ (HomotopyCategory.quotient _ (.up ℤ) ⋙ DerivedCategory.Qh) K L ≫
-        (DerivedCategory.quotientCompQhIso _).hom.app (K ⊗ L) := rfl
-  rw [this, Functor.LaxMonoidal.comp_μ]
-  erw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id, id_tensorHom_id,
-    Category.id_comp]
-
 /-- `leftDerivedUpperStarTensorComparison_app_app_Q` for a general coefficient category, where
 the kernel does not unfold the tensor products of complexes. -/
 private lemma leftDerivedUpperStarTensorComparison_app_app_Q_of_counit
@@ -143,7 +129,10 @@ private lemma leftDerivedUpperStarTensorComparison_app_app_Q_of_counit
   rw [ProEtale.leftDerivedUpperStarDerivedTensorCounit_app_app,
     ProEtale.derivedTensorLeftDerivedUpperStarCounit_app_app, he, he] at h
   erw [he (P ⊗ Q)] at h
-  rw [MonoidalCategory.tensorHom_def, Category.assoc, μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
+  rw [MonoidalCategory.tensorHom_def, Category.assoc, DerivedCategory.μ_Q_eq_μ_Qh,
+    DerivedCategory.μ_Q_eq_μ_Qh]
+  erw [id_tensorHom_id, id_tensorHom_id, Category.id_comp, Category.id_comp, Category.comp_id,
+    Category.comp_id]
   refine h.trans ?_
   rw [Category.assoc]
   rfl

@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleShiftTensorQ
 public import WeilConjectures.Mathlib.Algebra.Homology.Monoidal
+
 /-!
 # The chain map of the twist comparison through an exact functor, on summands
 
@@ -18,78 +19,17 @@ the chain map `CategoryTheory.Functor.singleShiftTensorChainHom` is the braiding
 `F(c[0]⟦n⟧) ⟶ (F c)[0]⟦n⟧` is the identity of `F c`
 (`CategoryTheory.Functor.singleShiftChainHom_f_singleShiftXIso`).
 
-## Main definitions
-
-* `CochainComplex.singleShiftXIso`
-
 ## Main statements
 
-* `CochainComplex.ιMapBifunctor_mapBifunctorSingle₁Iso_hom_f`,
-  `CochainComplex.ιMapBifunctor_mapBifunctorSingle₂Iso_hom_f`
 * `CategoryTheory.Functor.ι_singleShiftTensorChainHom_f`
 * `CategoryTheory.Functor.singleShiftChainHom_f_singleShiftXIso`
 -/
-
 
 @[expose] public section
 
 universe u u₁ u₂
 
 open CategoryTheory Abelian Limits MonoidalCategory
-
-namespace CochainComplex
-
-variable {C : Type*} [Category C] [Abelian C]
-
-/-- The term of degree `-n` of `c[0]⟦n⟧` is `c`. -/
-noncomputable def singleShiftXIso (c : C) (n : ℤ) : (singleShift c n).X (-n) ≅ c :=
-  shiftFunctorObjXIso _ n (-n) 0 (neg_add_cancel n).symm ≪≫
-    HomologicalComplex.singleObjXSelf (.up ℤ) 0 c
-
-end CochainComplex
-
-namespace CochainComplex
-
-variable {C₁ C₂ D : Type*} [Category C₁] [Category C₂] [Category D] [Preadditive C₁]
-  [HasZeroObject C₁] [Preadditive C₂] [Preadditive D] [HasZeroObject D]
-  (F : C₁ ⥤ C₂ ⥤ D) [F.PreservesZeroMorphisms] [∀ X₁, (F.obj X₁).PreservesZeroMorphisms]
-
-/-- On the summand of degree `(0, m)`, the identification `mapBifunctorSingle₁Iso` is `F` applied
-to the identification of the degree zero term of `c[0]` with `c`. -/
-@[reassoc]
-theorem ιMapBifunctor_mapBifunctorSingle₁Iso_hom_f (c : C₁) (P : CochainComplex C₂ ℤ) (m : ℤ)
-    [HomologicalComplex.HasMapBifunctor ((HomologicalComplex.single C₁ (.up ℤ) 0).obj c) P F
-      (.up ℤ)] :
-    HomologicalComplex.ιMapBifunctor ((HomologicalComplex.single C₁ (.up ℤ) 0).obj c) P F
-        (.up ℤ) 0 m m (zero_add m) ≫ (mapBifunctorSingle₁Iso F c P).hom.f m =
-    (F.map (HomologicalComplex.singleObjXSelf (.up ℤ) 0 c).hom).app (P.X m) := by
-  rw [← cancel_epi ((F.map (HomologicalComplex.singleObjXSelf (.up ℤ) 0 c).inv).app (P.X m)),
-    ← NatTrans.comp_app, ← F.map_comp, Iso.inv_hom_id, F.map_id, NatTrans.id_app]
-  refine Eq.trans ?_ (congrArg (fun φ ↦ φ.f m) (mapBifunctorSingle₁Iso F c P).inv_hom_id)
-  rw [HomologicalComplex.comp_f, mapBifunctorSingle₁Iso_inv_f, Category.assoc]
-
-
-/-- On the summand of degree `(m, 0)`, the identification `mapBifunctorSingle₂Iso` is `F` applied
-to the identification of the degree zero term of `c[0]` with `c`. -/
-@[reassoc]
-theorem ιMapBifunctor_mapBifunctorSingle₂Iso_hom_f (F : C₂ ⥤ C₁ ⥤ D)
-    [F.PreservesZeroMorphisms] [∀ X₁, (F.obj X₁).PreservesZeroMorphisms]
-    [F.flip.PreservesZeroMorphisms] [∀ X₁, (F.flip.obj X₁).PreservesZeroMorphisms]
-    (c : C₁) (P : CochainComplex C₂ ℤ) (m : ℤ)
-    [HomologicalComplex.HasMapBifunctor P ((HomologicalComplex.single C₁ (.up ℤ) 0).obj c) F
-      (.up ℤ)]
-    [HomologicalComplex.HasMapBifunctor ((HomologicalComplex.single C₁ (.up ℤ) 0).obj c) P F.flip
-      (.up ℤ)] :
-    HomologicalComplex.ιMapBifunctor P ((HomologicalComplex.single C₁ (.up ℤ) 0).obj c) F
-        (.up ℤ) m 0 m (add_zero m) ≫ (mapBifunctorSingle₂Iso F c P).hom.f m =
-    (F.obj (P.X m)).map (HomologicalComplex.singleObjXSelf (.up ℤ) 0 c).hom := by
-  rw [mapBifunctorSingle₂Iso_hom, HomologicalComplex.comp_f,
-    HomologicalComplex.ι_mapBifunctorFlipIso_inv_assoc]
-  have hσ : (ComplexShape.up ℤ).σ (ComplexShape.up ℤ) (ComplexShape.up ℤ) m 0 = 1 := by
-    simp [ComplexShape.σ]
-  rw [hσ, one_smul, ιMapBifunctor_mapBifunctorSingle₁Iso_hom_f]
-  rfl
-end CochainComplex
 
 namespace CategoryTheory.Functor
 
@@ -123,7 +63,8 @@ theorem ι_singleShiftTensorChainHom_f (c : C) (σ : tensorRight c ⋙ F ≅ F �
   have h2 := CochainComplex.ι_mapBifunctorShift₂Iso_hom_f P
     ((HomologicalComplex.single C (.up ℤ) 0).obj c) (curriedTensor C) n (k + n) (-n) k (by omega)
     0 (k + n) (by omega) rfl
-  have h3 := CochainComplex.ιMapBifunctor_mapBifunctorSingle₂Iso_hom_f (curriedTensor C) c P (k + n)
+  have h3 := CochainComplex.ι_mapBifunctorSingle₂Iso_hom_f (curriedTensor C) c P (k + n)
+    (add_zero _)
   erw [reassoc_of% h1]
   rw [Preadditive.zsmul_comp, Category.assoc]
   erw [reassoc_of% h2]

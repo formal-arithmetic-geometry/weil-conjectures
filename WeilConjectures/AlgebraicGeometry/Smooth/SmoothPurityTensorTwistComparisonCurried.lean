@@ -32,7 +32,7 @@ sheaves.
 
 * `SpTowerCalculus.comparisonShiftSingleIso_trans_mapIso`
 
-## Implementation notes
+## Implementation details
 
 The identity above is `SpTowerCalculus.levelTensorTwistComparison_hom_app_eq_curriedTensorIso`,
 proved under the hypothesis `AlgebraicGeometry.ProEtale.RealizationTwistCompatible` (the

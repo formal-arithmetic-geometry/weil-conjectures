@@ -12,6 +12,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelReal
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistShiftLevels
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleShiftTensorQ
 
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationTwistNotation
 
 /-!
 # The twist compatibility of the pro-étale realization: normalized identifications
@@ -40,35 +41,9 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
+open scoped AlgebraicGeometry.ProEtale.RealizationTwist
+
 variable (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A]
-
-set_option hygiene false in
-local notation "𝐌" => ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-
-set_option hygiene false in
-local notation "𝐅" => (sfIntrinsicModuleEquivalence T A).functor
-
-set_option hygiene false in
-local notation "𝐒𝐌" =>
-  ((HomologicalComplex.single (proEtaleRingModules T (proEtaleConstantRing T A))
-    (.up ℤ) 0).obj M)⟦(2 : ℤ)⟧
-
-set_option hygiene false in
-/-- The total tensor product of complexes of module sheaves. -/
-local notation "𝐓𝐨𝐭" => WeilConjectures.coefficientTotalTensor.{u + 1, u + 1, u} (ProEt.topology T)
-  (proEtaleConstantRing T A)
-
-set_option hygiene false in
-/-- The realization of `P` is K-flat. -/
-local notation "𝐊𝐅(" P ")" => CochainComplex.IsKFlatIndependentCoefficients.{u + 1, u, u + 1}
-  (J := ProEt.topology T) (R := proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
-
-set_option hygiene false in
-/-- The realization of `P` has flat terms. -/
-local notation "𝐅𝐓(" P ")" => WeilConjectures.SemilinearSections.flatTerms.{u + 1, u, u + 1}
-  (ProEt.topology T) (proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
 
 /-- A normalized identification `a` on a pair of realization representatives, solved for `a`. -/
 theorem RealizationTensorNormalized.app_comp_map_factors

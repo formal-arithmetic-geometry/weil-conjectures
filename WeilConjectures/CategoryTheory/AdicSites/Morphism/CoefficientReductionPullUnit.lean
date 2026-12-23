@@ -20,8 +20,8 @@ Source: Stacks Project, Tags 03EK and 06YY.
 
 For a small site `T`, the identification `M ⊗ A/I^(n+1) ≅ res(change M)` of
 `Site.tensorQuotientIso` sends `m ⊗ 1` to `1 ⊗ m`: precomposed with the quotient map
-`A ⟶ A/I^(n+1)` it is the unit of finite scalar extension. We also record two general facts
-about derived functors of exact functors and total complexes with a single complex.
+`A ⟶ A/I^(n+1)` it is the unit of finite scalar extension. We also record a general fact
+about derived functors of exact functors.
 
 ## Main definitions
 
@@ -69,30 +69,6 @@ theorem CategoryTheory.Functor.mapDerivedCategorySquare_hom_app_Q
   rw [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.map_id, Category.id_comp]
   erw [Functor.map_id, Functor.map_id, Functor.map_id]
   erw [Category.id_comp, Category.comp_id, Category.id_comp]
-
-end
-
-section
-
-variable {C₁ C₂ D : Type*} [Category C₁] [Category C₂] [Category D]
-  [HasZeroMorphisms C₁] [HasZeroMorphisms C₂] [Preadditive D] [HasZeroObject D]
-  [HasZeroObject C₂] (F : C₁ ⥤ C₂ ⥤ D) [F.PreservesZeroMorphisms]
-  [∀ X₁ : C₁, (F.obj X₁).PreservesZeroMorphisms]
-
-/-- On the summand `K^p ⊗ X[0]^0`, the identification `K ⊗ X[0] ≅ K ⊗ X` is induced by
-`X[0]^0 ≅ X`. -/
-@[reassoc]
-theorem CochainComplex.ι_mapBifunctorSingle₂Iso_hom_f (X₂ : C₂) (K₁ : CochainComplex C₁ ℤ)
-    (p : ℤ) (h : p + 0 = p) :
-    HomologicalComplex.ιMapBifunctor K₁ ((HomologicalComplex.single C₂ (.up ℤ) 0).obj X₂) F
-        (.up ℤ) p 0 p h ≫ (CochainComplex.mapBifunctorSingle₂Iso F X₂ K₁).hom.f p =
-      (F.obj (K₁.X p)).map (HomologicalComplex.singleObjXSelf (.up ℤ) 0 X₂).hom := by
-  have hi := CochainComplex.mapBifunctorSingle₂Iso_inv_f F X₂ K₁ p
-  rw [← cancel_epi ((F.obj (K₁.X p)).map (HomologicalComplex.singleObjXSelf (.up ℤ) 0 X₂).inv),
-    ← Category.assoc, ← hi, ← HomologicalComplex.comp_f, Iso.inv_hom_id,
-    HomologicalComplex.id_f, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
-    CategoryTheory.Functor.map_id]
-  rfl
 
 end
 

@@ -45,40 +45,12 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
+open scoped AlgebraicGeometry.ProEtale.RealizationTwist
+
 variable (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A]
 
 attribute [local instance] DerivedCategory.braidedCategory'
 
-set_option hygiene false in
-local notation "𝐌" => ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-
-set_option hygiene false in
-local notation "𝐅" => (sfIntrinsicModuleEquivalence T A).functor
-
-set_option hygiene false in
-local notation "𝐒" => (HomologicalComplex.single (Sheaf (ProEt.topology T) 𝐌) (.up ℤ) 0)
-
-set_option hygiene false in
-local notation "𝐒𝐌" =>
-  ((HomologicalComplex.single (proEtaleRingModules T (proEtaleConstantRing T A))
-    (.up ℤ) 0).obj M)⟦(2 : ℤ)⟧
-
-set_option hygiene false in
-/-- The total tensor product of complexes of module sheaves. -/
-local notation "𝐓𝐨𝐭" => WeilConjectures.coefficientTotalTensor.{u + 1, u + 1, u} (ProEt.topology T)
-  (proEtaleConstantRing T A)
-
-set_option hygiene false in
-/-- The realization of `P` is K-flat. -/
-local notation "𝐊𝐅(" P ")" => CochainComplex.IsKFlatIndependentCoefficients.{u + 1, u, u + 1}
-  (J := ProEt.topology T) (R := proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
-
-set_option hygiene false in
-/-- The realization of `P` has flat terms. -/
-local notation "𝐅𝐓(" P ")" => WeilConjectures.SemilinearSections.flatTerms.{u + 1, u, u + 1}
-  (ProEt.topology T) (proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
 /-- The chain description of the left-hand side of the twist compatibility, with
 `realizationRepresentativesTensorIso` and `realizationTotalTensorIso`. -/
 theorem realizationTwist_bridge (X : Sheaf (ProEt.topology T) 𝐌)
@@ -91,7 +63,7 @@ theorem realizationTwist_bridge (X : Sheaf (ProEt.topology T) 𝐌)
     𝐅.mapDerivedCategory.map (DerivedCategory.singleShiftμ X P 2) ≫
       𝐅.mapDerivedCategoryFactors.hom.app (CochainComplex.singleShift X 2 ⊗ P) ≫
       DerivedCategory.Q.map
-        ((realizationTotalTensorIso' T A (CochainComplex.singleShift X 2) P).inv ≫
+        ((realizationTotalTensorIsoApp T A (CochainComplex.singleShift X 2) P).inv ≫
           (𝐓𝐨𝐭).map (Prod.mkHom (realizationShiftSingleChainHom T A X M j) (𝟙 _))) =
     𝐅.mapDerivedCategory.map ((realizationRepresentativesTensorIso T A).inv.app
         (⟨CochainComplex.singleShift X 2, ⟨hS, hS'⟩⟩, ⟨P, ⟨hP, hP'⟩⟩)) ≫
@@ -104,7 +76,7 @@ theorem realizationTwist_bridge (X : Sheaf (ProEt.topology T) 𝐌)
   congrArg (fun x ↦ 𝐅.mapDerivedCategory.map x ≫
     𝐅.mapDerivedCategoryFactors.hom.app (CochainComplex.singleShift X 2 ⊗ P) ≫
       DerivedCategory.Q.map
-        ((realizationTotalTensorIso' T A (CochainComplex.singleShift X 2) P).inv ≫
+        ((realizationTotalTensorIsoApp T A (CochainComplex.singleShift X 2) P).inv ≫
         (𝐓𝐨𝐭).map (Prod.mkHom (realizationShiftSingleChainHom T A X M j) (𝟙 _))))
       (singleShiftμ_eq_realizationRepresentativesTensorIso_inv_app T A X P ⟨hS, hS'⟩ ⟨hP, hP'⟩)
 

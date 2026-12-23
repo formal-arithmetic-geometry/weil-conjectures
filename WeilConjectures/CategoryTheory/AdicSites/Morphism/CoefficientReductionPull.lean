@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientReductionPullUnit
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonFinite
+public import WeilConjectures.Algebra.Homology.BifunctorSingleShift
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonFinite
 import all WeilConjectures.AlgebraicGeometry.RingedTopoiCanonicalTensorPullback

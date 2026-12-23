@@ -50,45 +50,11 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
+open scoped AlgebraicGeometry.ProEtale.RealizationTwist
+
 variable (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A]
 
 attribute [local instance] DerivedCategory.braidedCategory'
-
-set_option hygiene false in
-local notation "𝐌" => ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-
-set_option hygiene false in
-local notation "𝐅" => (sfIntrinsicModuleEquivalence T A).functor
-
-set_option hygiene false in
-local notation "𝐒" => (HomologicalComplex.single (Sheaf (ProEt.topology T) 𝐌) (.up ℤ) 0)
-
-set_option hygiene false in
-local notation "𝐒𝐌" =>
-  ((HomologicalComplex.single (proEtaleRingModules T (proEtaleConstantRing T A))
-    (.up ℤ) 0).obj M)⟦(2 : ℤ)⟧
-
-set_option hygiene false in
-/-- The total tensor product of complexes of module sheaves. -/
-local notation "𝐓𝐨𝐭" => WeilConjectures.coefficientTotalTensor.{u + 1, u + 1, u} (ProEt.topology T)
-  (proEtaleConstantRing T A)
-
-set_option hygiene false in
-/-- The realization of `P` is K-flat. -/
-local notation "𝐊𝐅(" P ")" => CochainComplex.IsKFlatIndependentCoefficients.{u + 1, u, u + 1}
-  (J := ProEt.topology T) (R := proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
-
-set_option hygiene false in
-/-- The realization of `P` has flat terms. -/
-local notation "𝐅𝐓(" P ")" => WeilConjectures.SemilinearSections.flatTerms.{u + 1, u, u + 1}
-  (ProEt.topology T) (proEtaleConstantRing T A)
-  (((finiteCoefficientIntrinsicRealization T A).mapHomologicalComplex (.up ℤ)).obj P)
-
-set_option hygiene false in
-/-- The identification `Q(M[0]⟦2⟧) ≅ M[0]⟦2⟧`. -/
-local notation "𝛊" => ((DerivedCategory.Q.commShiftIso (2 : ℤ)).app _ ≪≫
-  (shiftFunctor _ (2 : ℤ)).mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app M).symm).hom
 
 /-- **The twist compatibility of the realization.** A normalized identification `a` of the
 realized pro-étale derived tensor product with a closed tensor structure (in the sense of

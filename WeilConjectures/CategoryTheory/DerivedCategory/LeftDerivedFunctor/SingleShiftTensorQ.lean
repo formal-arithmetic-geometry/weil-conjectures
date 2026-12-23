@@ -9,6 +9,8 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 public import WeilConjectures.Algebra.Homology.HomotopyCategory.BraidingShift
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.ShiftComparison
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoFactors
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.LocalizationTensorator
+public import WeilConjectures.Algebra.Homology.BifunctorSingleShift
 
 /-!
 # The twist comparison `singleShiftTensorIso` on localizations of complexes
@@ -31,13 +33,7 @@ open CategoryTheory Abelian Limits MonoidalCategory Functor.LaxMonoidal
 
 section SingleShift
 
-variable {C : Type*} [Category C] [Abelian C]
-
-/-- The complex `c[0]⟦n⟧`, the object `c` placed in degree `-n`. -/
-noncomputable def CochainComplex.singleShift (c : C) (n : ℤ) : CochainComplex C ℤ :=
-  ((HomologicalComplex.single C (.up ℤ) 0).obj c)⟦n⟧
-
-variable [HasDerivedCategory C]
+variable {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
 
 /-- The commutation of `Q` with the shift on `c[0]`: `Q(c[0]⟦n⟧) ⟶ c[0]⟦n⟧`. -/
 noncomputable def DerivedCategory.singleShiftQHom (c : C) (n : ℤ) :
@@ -97,18 +93,6 @@ namespace DerivedCategory
 variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian.{u + 1} C]
   [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalClosed C] [BraidedCategory C]
   [HasFunctorialFlatResolution C]
-/-- The comparison `μ` of the localization functor `Q` is that of `Qh`, through
-`quotientCompQhIso`. -/
-lemma μ_Q_eq (K M : CochainComplex C ℤ) :
-    μ Q K M = ((quotientCompQhIso C).inv.app K ⊗ₘ (quotientCompQhIso C).inv.app M) ≫
-      μ Qh ((HomotopyCategory.quotient C _).obj K) ((HomotopyCategory.quotient C _).obj M) ≫
-      (quotientCompQhIso C).hom.app (K ⊗ M) := by
-  have h : μ Q K M = ((quotientCompQhIso C).inv.app K ⊗ₘ (quotientCompQhIso C).inv.app M) ≫
-      (μ Qh ((HomotopyCategory.quotient C _).obj K) ((HomotopyCategory.quotient C _).obj M) ≫
-      Qh.map (μ (HomotopyCategory.quotient C _) K M)) ≫ (quotientCompQhIso C).hom.app (K ⊗ M) :=
-    rfl
-  rw [h]
-  erw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- For a K-flat object `P` of the homotopy category, the comparison `μ : Qh P ⊗ᴸ Qh Z ⟶ Qh (P ⊗ Z)`
 commutes with the shifts in `Z`. -/
@@ -150,7 +134,7 @@ lemma whiskerLeft_commShiftIso_hom_app_comp_μ_Q (P : CochainComplex C ℤ)
     rw [← cancel_epi ((quotientCompQhIso C).hom.app (K⟦n⟧)), Iso.hom_inv_id_app_assoc,
       ← reassoc_of% (h₃ K)]
     simp [← Functor.map_comp]
-  rw [μ_Q_eq, μ_Q_eq]
+  rw [μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
   rw [MonoidalCategory.tensorHom_def, MonoidalCategory.tensorHom_def]
   simp only [Functor.map_comp, Category.assoc]
   dsimp at h₂
@@ -189,7 +173,7 @@ attribute [local instance] DerivedCategory.braidedCategory'
 Koszul braiding of complexes. -/
 lemma braiding_hom_μ_Q (K M : CochainComplex C ℤ) :
     (β_ (Q.obj K) (Q.obj M)).hom ≫ μ Q M K = μ Q K M ≫ Q.map (β_ K M).hom := by
-  rw [μ_Q_eq, μ_Q_eq]
+  rw [μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
   rw [← BraidedCategory.braiding_naturality_assoc]
   have h := DerivedCategory.braidedCategory'_braiding_hom_μ_Qh
     ((HomotopyCategory.quotient C _).obj K) ((HomotopyCategory.quotient C _).obj M)
