@@ -43,7 +43,6 @@ compact-support system evaluations before any inverse limit is taken.
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option warn.sorry false
 set_option genInjectivity false
 set_option genSizeOf false
 set_option genSizeOfSpec false
