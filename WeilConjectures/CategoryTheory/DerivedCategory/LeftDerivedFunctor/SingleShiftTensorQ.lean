@@ -233,6 +233,24 @@ lemma singleShiftTensorIso_hom_app_Q (c : C) (hc : ObjectProperty.flat c)
   simp only [Functor.map_comp, Category.assoc]
   erw [← hn]
 
+
+/-- `singleShiftTensorIso` is natural in `N`. -/
+lemma singleShiftTensorIso_hom_naturality (c : C) (hc : ObjectProperty.flat c)
+    [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
+    {N N' : DerivedCategory C} (f : N ⟶ N') (n : ℤ) :
+    ((singleFunctor C 0).obj c)⟦n⟧ ◁ f ≫ (singleShiftTensorIso c hc N' n).hom =
+      (singleShiftTensorIso c hc N n).hom ≫
+        ((((curriedTensor C).flip.obj c).mapDerivedCategory.map f))⟦n⟧' := by
+  have h₁ := NatTrans.shift_app_comm ((curriedTensor (DerivedCategory C)).map f) n
+    ((singleFunctor C 0).obj c)
+  have h₂ := (tensorRightSingleFunctorIso c hc).hom.naturality f
+  dsimp only [Functor.comp_map, curriedTensor_map_app] at h₁ h₂
+  rw [singleShiftTensorIso_hom, singleShiftTensorIso_hom,
+    BraidedCategory.braiding_naturality_right_assoc]
+  erw [← reassoc_of% h₁]
+  simp only [Category.assoc]
+  rw [← (shiftFunctor _ n).map_comp, ← (shiftFunctor _ n).map_comp]
+  erw [h₂]
 end DerivedCategory
 
 namespace CategoryTheory.Functor
@@ -428,5 +446,42 @@ theorem mapDerivedCategorySingleShiftTensor_comp_map (c : C) (σ : tensorRight c
         F.mapDerivedCategoryFactors.hom.app (CochainComplex.singleShift c n ⊗ P) ≫
         DerivedCategory.Q.map (F.singleShiftTensorChainHom G c σ P n ≫ g) := by
   simp only [mapDerivedCategorySingleShiftTensor, Category.assoc, Functor.map_comp]
+
+section Naturality
+
+attribute [local instance] DerivedCategory.braidedCategory'
+
+
+/-- Naturality in `N` of the twist comparison of `D(F)` with `c[0]⟦n⟧` followed by a twist-shift
+constraint `Ψ : D(G) ⋙ [n] ≅ L ⊗ -`. -/
+theorem mapDerivedCategory_singleShiftTensorIso_naturality (c : C) (hc : ObjectProperty.flat c)
+    [PreservesFiniteLimits (tensorRight c)] [PreservesFiniteColimits (tensorRight c)]
+    (σ : tensorRight c ⋙ F ≅ F ⋙ G) (n : ℤ)
+    {Φ : DerivedCategory D ⥤ DerivedCategory D} (Ψ : G.mapDerivedCategory ⋙ shiftFunctor _ n ≅ Φ)
+    {N N' : DerivedCategory C} (f : N ⟶ N') :
+    F.mapDerivedCategory.map (((DerivedCategory.singleFunctor C 0).obj c)⟦n⟧ ◁ f) ≫
+      F.mapDerivedCategory.map (DerivedCategory.singleShiftTensorIso c hc N' n).hom ≫
+      (F.mapDerivedCategory.commShiftIso n).hom.app _ ≫
+      ((mapDerivedCategorySquareIso σ).hom.app N')⟦n⟧' ≫
+      Ψ.hom.app (F.mapDerivedCategory.obj N') =
+    (F.mapDerivedCategory.map (DerivedCategory.singleShiftTensorIso c hc N n).hom ≫
+      (F.mapDerivedCategory.commShiftIso n).hom.app _ ≫
+      ((mapDerivedCategorySquareIso σ).hom.app N)⟦n⟧' ≫
+      Ψ.hom.app (F.mapDerivedCategory.obj N)) ≫ Φ.map (F.mapDerivedCategory.map f) := by
+  have h₁ := DerivedCategory.singleShiftTensorIso_hom_naturality c hc f n
+  have h₂ := (F.mapDerivedCategory.commShiftIso n).hom.naturality
+    ((((curriedTensor C).flip.obj c).mapDerivedCategory.map f))
+  have h₃ := (mapDerivedCategorySquareIso σ).hom.naturality f
+  have h₄ := Ψ.hom.naturality (F.mapDerivedCategory.map f)
+  dsimp only [Functor.comp_map] at h₂ h₃ h₄
+  rw [← F.mapDerivedCategory.map_comp_assoc, h₁, F.mapDerivedCategory.map_comp_assoc]
+  erw [reassoc_of% h₂]
+  rw [← (shiftFunctor _ n).map_comp_assoc]
+  erw [h₃]
+  rw [(shiftFunctor _ n).map_comp_assoc]
+  erw [h₄]
+  simp only [Category.assoc]
+
+end Naturality
 
 end CategoryTheory.Functor
