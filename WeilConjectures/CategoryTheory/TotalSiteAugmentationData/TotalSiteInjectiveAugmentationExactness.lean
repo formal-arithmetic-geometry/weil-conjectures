@@ -32,7 +32,6 @@ counit component.
 @[expose] public section
 
 set_option autoImplicit false
-set_option warn.sorry false
 
 universe u v w x y u₁ u₂ u₃ v₁ v₂ v₃
 
