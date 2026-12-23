@@ -32,16 +32,13 @@ relative dimension `d`. An *orientation* of `f` is an isomorphism
 
 ## The canonical orientation
 
-The canonical finite orientations are compatible with the reductions `ℤ ⧸ ℓⁿ⁺¹ ⟶ ℤ ⧸ ℓⁿ` (SGA 4,
-the construction in `Etale.SupportedCoefficientChange.map_dualizingComplexTwistShiftIso`). A
+The canonical finite orientations are compatible with the reductions `ℤ ⧸ ℓⁿ⁺¹ ⟶ ℤ ⧸ ℓⁿ`, and a
 compatible family of morphisms of reductions into the derived complete complex `Rf^! 𝒪_Y` lifts
-uniquely to a
-morphisms of reductions into the derived complete complex `Rf^! 𝒪_Y` lifts uniquely to a
-morphism `φ₀` (`ProEtale.existsUnique_derivedReduction_map_eq`), so the canonical orientation
-exists and is unique, and `IsCanonicalSmoothOrientation` determines it. The existence of the
-compatible lift is not formalised yet, which is why `smoothOrientationOfSmooth` falls back to a
-non-canonical orientation when no morphism satisfying `IsCanonicalSmoothOrientation` is known to
-exist; mathematically this case does not occur.
+uniquely to a morphism `φ₀` (`ProEtale.existsUnique_derivedReduction_map_eq`). So the canonical
+orientation exists (`ProEtale.CondensedRing.exists_isIso_isCanonicalSmoothOrientation`) and is
+unique (`ProEtale.CondensedRing.eq_of_isCanonicalSmoothOrientation`); in particular
+`smoothOrientationOfSmooth` is always the canonical orientation
+(`ProEtale.CondensedRing.smoothOrientationOfSmooth_eq_iff`).
 -/
 
 @[expose] public section
@@ -182,9 +179,10 @@ def IsCanonicalSmoothOrientation [SmoothOfRelativeDimension d f.left]
     extendScalarsIntegralOrientation ℓ ⟨⊥, inferInstance⟩ f d φ₀ = φ
 
 /-- The **orientation** `ℚ̄_ℓ,X(d)[2d] ⟶ Rf^! ℚ̄_ℓ,Y` of a morphism `f` smooth of pure relative
-dimension `d`: the canonical orientation (`IsCanonicalSmoothOrientation`) when an isomorphism with
-this property is known to exist, and otherwise a non-canonical isomorphism
-(`nonempty_iso_tateTwist_upperShriekUnit`). -/
+dimension `d`: the canonical orientation (`IsCanonicalSmoothOrientation`) if an isomorphism with
+this property exists, and otherwise a non-canonical isomorphism
+(`nonempty_iso_tateTwist_upperShriekUnit`). The first case always occurs
+(`exists_isIso_isCanonicalSmoothOrientation`, `smoothOrientationOfSmooth_eq_iff`). -/
 noncomputable def smoothOrientationOfSmooth [SmoothOfRelativeDimension d f.left] :
     boundedConstructibleTateTwist ℓ X d (2 * d) ⟶
       (boundedConstructibleUpperShriek ℓ f).obj

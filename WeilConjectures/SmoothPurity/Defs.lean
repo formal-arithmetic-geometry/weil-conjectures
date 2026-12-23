@@ -52,11 +52,11 @@ from) is a
 canonical orientation (`AlgebraicGeometry.ProEtale.CondensedRing.IsCanonicalSmoothOrientation`): the
 extension of scalars to `ℚ̄_ℓ` of the integral morphism `ℤ_ℓ,X(d)[2d] ⟶ Rf^! ℤ_ℓ,Y` lifting the
 finite orientations `Rf^! Λ_Y ≅ Λ_X(d)[2d]`, `Λ = ℤ ⧸ ℓⁿ`, of the diagonal argument
-(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`), when an isomorphism with this property
-is known to exist. The lift always exists mathematically (SGA 4, Exposé XVIII: the finite
-orientations are compatible under change of coefficients) and is unique, but its existence is not
-formalized; when it is not available, `γ_f` is a non-canonical isomorphism
-(`AlgebraicGeometry.ProEtale.CondensedRing.nonempty_iso_tateTwist_upperShriekUnit`). In all cases
+(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`). The canonical orientation exists
+(`AlgebraicGeometry.ProEtale.CondensedRing.exists_isIso_isCanonicalSmoothOrientation`) and is
+unique (`AlgebraicGeometry.ProEtale.CondensedRing.eq_of_isCanonicalSmoothOrientation`), so the
+non-canonical fallback in its definition is never used
+(`AlgebraicGeometry.ProEtale.CondensedRing.smoothOrientation_eq_smoothOrientationOfSmooth_comp`).
 `γ_f` is an isomorphism (`AlgebraicGeometry.ProEtale.CondensedRing.isIso_smoothOrientation`). The
 trace map `Tr_f : Rf_! ℚ̄_ℓ,X(d)[2d] ⟶ ℚ̄_ℓ,Y` of SGA 4, Exposé XVIII
 (`AlgebraicGeometry.ProEtale.CondensedRing.smoothTrace`) is the composite of `Rf_! γ_f`
@@ -75,7 +75,7 @@ composition with an open immersion): `f` factors as a surjective smooth morphism
 `g : X ⟶ U` followed by the open immersion of its image, and the factorization is chosen once for
 all the morphisms `f ≫ j`, `j` an open immersion (`AlgebraicGeometry.smoothImageFactor`); `γ_f` is
 the orientation of `g` (the canonical identification if `g` is an open immersion, and otherwise the
-canonical orientation if known to exist, or a non-canonical one) transported along the canonical
+canonical orientation) transported along the canonical
 comparison `Rg^! ℚ̄_ℓ ≅ Rf^! ℚ̄_ℓ`. The comparisons satisfy a cocycle condition
 (`ProEtale.CondensedRing.boundedConstructibleUpperShriekUnitCompIso_padicAlgCl_comp`),
 and the purity isomorphism is compatible with composition with an open immersion `j` on the
@@ -155,8 +155,8 @@ lemma openImmersionOrientation_comp {U : Over (Spec (.of k))} [LocallyOfFiniteTy
 /-- The orientation `ℚ̄_ℓ,X(d)[2d] ⟶ Rf^! ℚ̄_ℓ,Y` attached to `f` itself, before the
 normalization along open immersions of the target: the canonical identification
 `openImmersionOrientation` for an open immersion (relative dimension zero), and otherwise
-`smoothOrientationOfSmooth`, the canonical orientation (`IsCanonicalSmoothOrientation`) when an
-isomorphism with this property is known to exist and a non-canonical isomorphism otherwise. -/
+`smoothOrientationOfSmooth`, the canonical orientation (`IsCanonicalSmoothOrientation`,
+`smoothOrientationBase_eq_smoothOrientationOfSmooth`). -/
 noncomputable def smoothOrientationBase :
     boundedConstructibleTateTwist ℓ X d (2 * d) ⟶
       (boundedConstructibleUpperShriek ℓ f).obj
@@ -309,11 +309,8 @@ identification `openImmersionOrientation` when `g` is an open immersion (relativ
 the normalization of smooth purity in relative dimension zero), and otherwise
 `smoothOrientationOfSmooth`: the canonical orientation (`IsCanonicalSmoothOrientation`, the
 extension of scalars of the integral lift of the finite orientations `Rf^! Λ_Y ≅ Λ_X(d)[2d]` of the
-diagonal argument) when an isomorphism with this property is known to exist, and otherwise a
-non-canonical isomorphism (`nonempty_iso_tateTwist_upperShriekUnit`). The canonical orientation
-always exists mathematically (SGA 4, Exposé XVIII: the finite orientations are compatible under
-change of coefficients), but the
-existence of the compatible lift is not formalised. It is an isomorphism
+diagonal argument), which exists (`exists_isIso_isCanonicalSmoothOrientation`); see
+`smoothOrientation_eq_smoothOrientationOfSmooth_comp`. It is an isomorphism
 (`isIso_smoothOrientation`). The signature does not carry `[SmoothOfRelativeDimension d f.left]`:
 for `f` not smooth of pure relative dimension `d` there is no image factorization and the value is
 `0`; the datum is meaningful only for `f` smooth of pure relative dimension `d`. -/
@@ -387,9 +384,9 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y) (d : ℕ)
 
-/-- The orientation of a morphism smooth of pure relative dimension `d` is an isomorphism: both
-the canonical and the non-canonical orientations are (`isIso_smoothOrientationOfSmooth`), and
-so are the transports along open immersions. -/
+/-- The orientation of a morphism smooth of pure relative dimension `d` is an isomorphism:
+`smoothOrientationOfSmooth` is (`isIso_smoothOrientationOfSmooth`), and so are the transports
+along open immersions. -/
 instance isIso_smoothOrientation [SmoothOfRelativeDimension d f.left] :
     IsIso (smoothOrientation ℓ f d) := by
   rw [smoothOrientation, dite_eq_left (isSmoothImageFactor_smoothImageFactor f d)]
