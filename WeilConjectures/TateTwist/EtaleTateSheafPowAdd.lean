@@ -376,7 +376,9 @@ theorem twistObjectAddIso_hom_comp_tateObjectNatIsoSingleFunctor_hom (d e : ℕ)
     ((tateObjectNatIsoSingleFunctor Λ X d).hom ⊗ₘ (tateObjectNatIsoSingleFunctor Λ X e).hom) ≫
       (singleFunctorObjTensorIso _ _ (flat_tateSheafPow Λ X d)).hom ≫
       (DerivedCategory.singleFunctor _ 0).map (tateSheafPowAddIso Λ X d e).hom := by
-  transport_exact (copy_addIso_hom_comp_tateTwistSheafNatIso_hom Λ X d e (tateTwistObject Λ X)
-    (tateTwistObject_eq Λ X))
+  simp only [tateObjectNatIsoSingleFunctor, tateTwistObjectIsoSingleFunctor, Iso.trans_hom,
+    eqToIso.hom, Functor.mapIso_hom, Iso.app_hom]
+  congr_exact copy_addIso_hom_comp_tateTwistSheafNatIso_hom Λ X d e (tateTwistObject Λ X)
+    (tateTwistObject_eq Λ X)
 
 end AlgebraicGeometry.Etale
