@@ -12,6 +12,8 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SmoothPurity.OrientationTransitionShift
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalLift
 import WeilConjectures.Tactic.ExactModProofs
+import WeilConjectures.Tactic.FirstOrderApply
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The canonical finite orientations and the change of level, read on the étale site
@@ -127,8 +129,8 @@ theorem canonicalIntegralOrientationCompatible_of_etaleReading
             (integralTateTwistBoundedConstructible ℓ E.val X.hom d))).hom ≫
         (finiteEtaleReading ℓ E.val (n + 1) X).map
           (canonicalFiniteIntegralOrientationIso ℓ E f d (n + 1)).hom) :
-    CanonicalIntegralOrientationCompatible ℓ E f d := fun n ↦
-  map_comp_reductionTransition_of_etaleReading ℓ E.val (n + 1) X _ _ (h n)
+    CanonicalIntegralOrientationCompatible ℓ E f d := fun n ↦ by
+  fo_apply (map_comp_reductionTransition_of_etaleReading ℓ E.val (n + 1) X) using _, _, h n
 
 /-- **The étale identity for the canonical finite orientations, up to the shifts.** Write `O_m`
 for the étale orientations (`etaleReductionSmoothOrientationIso`) and `T = 𝒪_{E,X}(d)`. If
@@ -332,9 +334,10 @@ theorem map_etaleReductionSmoothOrientationIso_comp_etaleReductionExtendScalarsI
     (etaleReductionIntegralTateTwistIso ℓ E.val (n + 1) X d) (λ_ _)
     (etaleReductionIntegralTateTwistIso ℓ E.val n X d) (λ_ _)
     ((Etale.integersModPowReductionTateShiftData ℓ E.val n).iso X.left d) hT
-  exact (integersModPowDerivedExtendScalars ℓ E.val n X.left).map_trans_symm_symm_comp _ _
-    (etaleReductionRelativeDualizingComplexIso ℓ E f (n + 1)) _ _
-    (etaleReductionRelativeDualizingComplexIso ℓ E f n) _ _ _ _ hA hθ
+  delta EtaleDualizingComplexTwistShiftCompatible at hθ
+  fo_apply ((integersModPowDerivedExtendScalars ℓ E.val n X.left).map_trans_symm_symm_comp)
+    using _, _, etaleReductionRelativeDualizingComplexIso ℓ E f (n + 1), _, _,
+    etaleReductionRelativeDualizingComplexIso ℓ E f n, _, _, _, _, hA, hθ
 
 /-- **The canonical finite orientations are compatible with the change of level** as soon as, for
 every `n ≥ 1`, the reductions of the integral Tate twist
@@ -409,11 +412,13 @@ theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
   have : QuasiSeparatedSpace Y.left := quasiSeparatedSpace_of_quasiSeparated Y.hom
   have : QuasiCompact f.left :=
     HasCompactification.quasiCompact_of_locallyOfFiniteType f.left Y.hom
-  exact Etale.map_dualizingComplexTwistShiftIso_reduction
+  delta EtaleDualizingComplexTwistShiftCompatible
+  fo_apply (Etale.map_dualizingComplexTwistShiftIso_reduction
     (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
     (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) f.left
     (Etale.integersModPowReductionTateShiftData ℓ E.val n) d Y.hom
-    (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) hframe hε hL
+    (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n)) using hframe, hε, _
+  transport_exact @hL
 
 omit [NeZero (ℓ : k)] in
 /-- **The étale orientations are compatible with the change of level** as soon as the reduction
