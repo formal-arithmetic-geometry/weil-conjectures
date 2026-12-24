@@ -14,6 +14,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheore
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProjectionMapExtendScalars
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.ProperAmbient
 import WeilConjectures.Tactic.ExactModProofs
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # Base change of the smooth purity isomorphism with coefficients in `E`
@@ -363,11 +364,11 @@ lemma map_upperStarTwistedComparison (sq : CommSq g' f' f g) (d : ℕ)
     erw [Category.comp_id]
     exact (boundedConstructiblePullbackSquareComparison_extendScalars ℓ E sq P).symm
   have hτ : (upperStarTateTwistIso ℓ E g' d (2 * d)).hom =
-      (boundedConstructibleUpperStarExtendScalarsIso ℓ E g').inv.app _ ≫
+      ((boundedConstructibleUpperStarExtendScalarsIso ℓ E g').app _).inv ≫
         (boundedConstructibleExtendScalars X'.left ℓ E).map
           (upperStarIntegralTateTwistShiftIso ℓ E.val g' d (2 * d)).hom := by
-    unfold upperStarTateTwistIso
-    rfl
+    rw [upperStarTateTwistIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
+    transport_rfl
   have hw : ∀ {A B : Dᵇc(Y'.left)⟦Profinite.continuousMapRingObj E.val⟧} (x : A ⟶ B),
       (twistedUpperStar ℓ E f' d).map x =
         (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ f').map x ▷ _ :=
