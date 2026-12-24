@@ -26037,6 +26037,7 @@ public import WeilConjectures.SmoothPurity.UpperShriekUnitDualizable
 public import WeilConjectures.SmoothPurity.UpperShriekUnitOpenImmersionComp
 public import WeilConjectures.SpecialValues
 public import WeilConjectures.Statement
+public import WeilConjectures.Tactic.CongrTransport
 public import WeilConjectures.Tactic.ExactByKernel
 public import WeilConjectures.Tactic.ExactModProofIrrel
 public import WeilConjectures.Tactic.ExactModProofs

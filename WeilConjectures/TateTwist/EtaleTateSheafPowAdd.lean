@@ -15,6 +15,8 @@ public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.Surjective
 public import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
 
+import WeilConjectures.Tactic.CongrTransport
+
 /-!
 # Additivity of the étale Tate sheaves and Tate twists of nonnegative weight
 
@@ -305,17 +307,17 @@ lemma leftDerivedUpperStar_map_singleFunctor_addIso_hom_comp (d e : ℕ) :
     (tateSheafTensorInverse Λ).addIso_hom_comp_zpowSingleFunctorIso_hom d e (d + e : ℕ) rfl
   rw [← Functor.map_comp_assoc, hadd,
     Functor.map_comp_assoc, Functor.map_comp_assoc]
-  erw [reassoc_of% hc]
+  congr_erw reassoc_of% hc
   rw [← Functor.map_comp]
-  erw [map_addIso_hom_comp_tateTwistSheafNatIso_hom Λ X d e]
+  congr_erw map_addIso_hom_comp_tateTwistSheafNatIso_hom Λ X d e
   rw [Functor.map_comp, Functor.map_comp]
-  erw [reassoc_of% hpb]
+  congr_erw reassoc_of% hpb
   rw [← leftDerivedUpperStarOplaxMonoidal_δ]
-  erw [← reassoc_of% hn]
+  congr_erw ← reassoc_of% hn
   rw [← δ_natural_assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
     MonoidalCategory.tensorHom_comp_tensorHom_assoc]
   rewrite [Category.assoc, Category.assoc]
-  transport_rfl
+  congr_rfl
 
 /-- `twistObjectAddIso_hom_comp_tateObjectNatIsoSingleFunctor_hom` for a copy of the pulled back
 family of the Tate twists along an arbitrary equality `F = Lg^* Λ_S(-)`. -/

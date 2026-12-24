@@ -12,6 +12,8 @@ public import WeilConjectures.TateTwist.IntegralReductionSingle
 public import WeilConjectures.TateTwist.IntegralShiftAdd
 public import WeilConjectures.Tactic.ExactModProofs
 
+import WeilConjectures.Tactic.CongrTransport
+
 /-!
 # The reduction modulo `ℓⁿ` of the additivity of the integral Tate twists
 
@@ -257,7 +259,7 @@ lemma finiteCoefficientDerivedEquivalence_map_integralTateTwistBoundedConstructi
     ((Category.assoc _ _ _).trans
       (boundedConstructibleIntegersModPowReductionTensorIso_inv_comp_map_addIso_hom ℓ E n X d e))
     _ _ _ _ hσ
-  exact_mod_proofs g2
+  congr_exact g2
 
 
 example (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
@@ -385,7 +387,7 @@ theorem etaleReduction_map_integralTateTwistBoundedConstructibleAddIso_hom (d e 
           (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]) _ _ ≫
           (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map
             (Etale.tateSheafPowAddIso (integersModPowCoeff.{u} ℓ E n) X.left d e).hom))
-    hσν (Etale.tateObjectNatIsoSingleFunctor _ X.left d).inv
+    (by congr_exact hσν) (Etale.tateObjectNatIsoSingleFunctor _ X.left d).inv
     (Etale.tateObjectNatIsoSingleFunctor _ X.left e).inv
     (Etale.tateObjectNatIsoSingleFunctor _ X.left (d + e)).inv
     ((Etale.HasTateTwist.twistObjectAddIso (Λ := integersModPowCoeff.{u} ℓ E n) X.left d e).hom ≫
@@ -393,6 +395,6 @@ theorem etaleReduction_map_integralTateTwistBoundedConstructibleAddIso_hom (d e 
     ((Category.assoc _ _ _).trans
       (Etale.singleFunctorObjTensorIsoOfFlat_hom_comp_map_tateSheafPowAddIso_hom_comp
         (integersModPowCoeff.{u} ℓ E n) X.left d e))
-  exact this
+  congr_exact this
 
 end AlgebraicGeometry.ProEtale.CondensedRing
