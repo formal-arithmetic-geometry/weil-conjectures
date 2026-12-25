@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistDerivedPullback
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The Tate twist step of the compatibility of the canonical orientations
@@ -90,12 +91,19 @@ theorem etaleReductionTateTwistCompatible_of_objectCompatible (X : Over (Spec (.
     HasInvertibleExponent.of_hom X.hom
   have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  have hn := ((integersModPowDerivedExtendScalars ℓ E.val n X.left).commShiftIso
+  -- The rings are given in the spelling of `hτ`: unifying `integersModPowCoeff` with the
+  -- inferred `ULift (integersModPow _ _ _)` costs minutes of instance unfolding.
+  have hn := ((Etale.derivedExtendScalars (Λ := integersModPowCoeff.{u} ℓ E.val (n + 1))
+    (Λ' := integersModPowCoeff.{u} ℓ E.val n)
+    (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
+    (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).commShiftIso
     (2 * d : ℤ)).hom.naturality (etaleReductionIntegralTateTwistIso ℓ E.val (n + 1) X d).hom
   simp only [Functor.comp_obj, Functor.comp_map] at hn
   have hτ := congrArg Iso.hom (Etale.integersModPowReductionTateShiftData_iso ℓ E d n X.left)
   simp only [Etale.derivedExtendScalarsTateShiftIso, Iso.trans_hom, Iso.app_hom,
     Functor.mapIso_hom] at hτ
-  exact tateTwistCompatible_aux hτ hn h
+  have key := tateTwistCompatible_aux hτ hn h
+  unfold EtaleReductionTateTwistCompatible
+  transport_exact key
 
 end AlgebraicGeometry.ProEtale.CondensedRing

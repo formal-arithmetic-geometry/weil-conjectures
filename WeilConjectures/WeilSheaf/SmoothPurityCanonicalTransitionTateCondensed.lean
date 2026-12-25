@@ -12,6 +12,7 @@ public import WeilConjectures.TateTwist.ComparisonSingleNaturality
 public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalarsHom
 public import WeilConjectures.TateTwist.IntegralReductionSingle
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionTate
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The Tate twist step of the compatibility of the canonical orientations, on the pro-étale site
@@ -158,13 +159,11 @@ theorem etaleReductionTateTwistObjectCompatible_of_finiteCoefficient (X : Over (
         X.left d))
     exact h4
   case hr₀ =>
-    have h5 := (derivedRestrictScalars_map_rightDerivedComparisonLowerStarSingleFunctorIso_hom
+    transport_exact derivedRestrictScalars_map_rightDerivedComparisonLowerStarSingleFunctorIso_hom
       (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left
-      (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n)) X.left d))
-    exact h5
+      (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n)) X.left d)
   case htr =>
-    have h6 := (unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom ℓ E.val n X
-      (integralTateTwistBoundedConstructible ℓ E.val X.hom d))
-    exact h6
+    transport_exact unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom ℓ E.val n X
+      (integralTateTwistBoundedConstructible ℓ E.val X.hom d)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
