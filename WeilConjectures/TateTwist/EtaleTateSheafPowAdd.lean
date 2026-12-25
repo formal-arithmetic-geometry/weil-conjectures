@@ -105,6 +105,37 @@ lemma map_comp_braiding_eq [BraidedCategory D] {ℓ M T MT : C} {L P : D} (f : M
     hβ, braiding_tensorUnit_right]
   monoidal
 
+/-- Let `c : S' ⋙ L ⟶ P ⋙ S` be a natural transformation, with `L` and `P` oplax monoidal, and
+let `a : U ⊗ U' ⟶ U''` be identified through `z`, `z'`, `z''` with `S' f` composed with a tensor
+comparison `T'`, for `f : A ⊗ A' ⟶ A''`. If `P f` is identified through `τ`, `τ'`, `τ''` with
+`g : Q ⊗ Q' ⟶ Q''`, and the tensor comparisons `T'`, `T_P`, `T_Q` are compatible with `c` and with
+`τ`, `τ'`, then `L a` is identified with `g` through the composites `L z ≫ c ≫ S τ`. -/
+lemma map_comp_map_comp_app_comp_map_eq {C' C D' D : Type*} [Category* C'] [Category* C]
+    [Category* D'] [Category* D] [MonoidalCategory C'] [MonoidalCategory C] [MonoidalCategory D']
+    [MonoidalCategory D] (P : C' ⥤ C) [P.OplaxMonoidal] (S' : C' ⥤ D') (S : C ⥤ D)
+    (L : D' ⥤ D) [L.OplaxMonoidal] (c : S' ⋙ L ⟶ P ⋙ S)
+    {U U' U'' : D'} {A A' A'' : C'} {Q Q' Q'' : C}
+    (a : U ⊗ U' ⟶ U'') (z : U ⟶ S'.obj A) (z' : U' ⟶ S'.obj A') (z'' : U'' ⟶ S'.obj A'')
+    (T' : S'.obj A ⊗ S'.obj A' ⟶ S'.obj (A ⊗ A')) (f : A ⊗ A' ⟶ A'')
+    (ha : a ≫ z'' = (z ⊗ₘ z') ≫ T' ≫ S'.map f)
+    (τ : P.obj A ⟶ Q) (τ' : P.obj A' ⟶ Q') (τ'' : P.obj A'' ⟶ Q'') (g : Q ⊗ Q' ⟶ Q'')
+    (hf : P.map f ≫ τ'' = δ P A A' ≫ (τ ⊗ₘ τ') ≫ g)
+    (TP : S.obj (P.obj A) ⊗ S.obj (P.obj A') ⟶ S.obj (P.obj A ⊗ P.obj A'))
+    (hT : L.map T' ≫ c.app (A ⊗ A') ≫ S.map (δ P A A') =
+      δ L (S'.obj A) (S'.obj A') ≫ (c.app A ⊗ₘ c.app A') ≫ TP)
+    (TQ : S.obj Q ⊗ S.obj Q' ⟶ S.obj (Q ⊗ Q'))
+    (hn : (S.map τ ⊗ₘ S.map τ') ≫ TQ = TP ≫ S.map (τ ⊗ₘ τ')) :
+    L.map a ≫ L.map z'' ≫ c.app A'' ≫ S.map τ'' =
+      δ L U U' ≫ ((L.map z ≫ c.app A ≫ S.map τ) ⊗ₘ (L.map z' ≫ c.app A' ≫ S.map τ')) ≫
+        TQ ≫ S.map g := by
+  have hc := c.naturality f
+  simp only [Functor.comp_obj, Functor.comp_map] at hc
+  rw [← L.map_comp_assoc, ha, L.map_comp_assoc, L.map_comp_assoc, reassoc_of% hc,
+    ← S.map_comp, hf, S.map_comp, S.map_comp, reassoc_of% hT, ← reassoc_of% hn,
+    ← δ_natural_assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
+    MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+  simp only [Category.assoc]
+
 end CategoryTheory.Functor
 
 namespace CategoryTheory.MonoidalCategory.TensorInverse
@@ -289,33 +320,17 @@ lemma leftDerivedUpperStar_map_singleFunctor_addIso_hom_comp (d e : ℕ) :
       (DerivedCategory.singleFunctor _ 0).map (tateSheafPowAddIso Λ X d e).hom := by
   let := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} Λ)
     (toInvertibleExponentBase (Λ := Λ) X)
-  have hc := (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ)
-    (toInvertibleExponentBase (Λ := Λ) X)).hom.naturality
-      ((tateSheafTensorInverse Λ).addIso d e (d + e : ℕ) (by omega)).hom
-  simp only [Functor.comp_obj, Functor.comp_map] at hc
   have hpb := singleFunctorObjTensorIso_pullback (toInvertibleExponentBase (Λ := Λ) X)
     ((tateSheafTensorInverse Λ).zpow d) ((tateSheafTensorInverse Λ).zpow e)
     ((tateSheafTensorInverse Λ).flat_zpow d)
-  have hn := singleFunctorObjTensorIso_hom_naturality (tateTwistSheafNatIso Λ X d).hom
-    (tateTwistSheafNatIso Λ X e).hom
-    (Functor.PreservesFlat.flat_obj ((tateSheafTensorInverse Λ).flat_zpow d))
-    (flat_tateSheafPow Λ X d)
-  have hadd : ((tateSheafTensorInverse Λ).singleFunctor.addIso d e (d + e) rfl).hom ≫
-      ((tateSheafTensorInverse Λ).zpowSingleFunctorIso (d + e : ℕ)).hom = _ :=
-    (tateSheafTensorInverse Λ).addIso_hom_comp_zpowSingleFunctorIso_hom d e (d + e : ℕ) rfl
-  rw [← Functor.map_comp_assoc, hadd,
-    Functor.map_comp_assoc, Functor.map_comp_assoc]
-  erw [reassoc_of% hc]
-  rw [← Functor.map_comp]
-  erw [map_addIso_hom_comp_tateTwistSheafNatIso_hom Λ X d e]
-  rw [Functor.map_comp, Functor.map_comp]
-  erw [reassoc_of% hpb]
-  rw [← leftDerivedUpperStarOplaxMonoidal_δ]
-  erw [← reassoc_of% hn]
-  rw [← δ_natural_assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-  rewrite [Category.assoc, Category.assoc]
-  transport_rfl
+  rw [← leftDerivedUpperStarOplaxMonoidal_δ] at hpb
+  fo_apply Functor.map_comp_map_comp_app_comp_map_eq using _, _, _, _, _, _, _, _, _, _, _,
+    ((tateSheafTensorInverse Λ).addIso_hom_comp_zpowSingleFunctorIso_hom d e (d + e : ℕ) rfl),
+    _, _, _, _, (map_addIso_hom_comp_tateTwistSheafNatIso_hom Λ X d e), _, hpb, _,
+    (singleFunctorObjTensorIso_hom_naturality (tateTwistSheafNatIso Λ X d).hom
+      (tateTwistSheafNatIso Λ X e).hom
+      (Functor.PreservesFlat.flat_obj ((tateSheafTensorInverse Λ).flat_zpow d))
+      (flat_tateSheafPow Λ X d))
 
 /-- `twistObjectAddIso_hom_comp_tateObjectNatIsoSingleFunctor_hom` for a copy of the pulled back
 family of the Tate twists along an arbitrary equality `F = Lg^* Λ_S(-)`. -/
