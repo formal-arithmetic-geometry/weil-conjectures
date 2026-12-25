@@ -131,7 +131,7 @@ lemma homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection
   rw [homMk_exceptionalProjectionMorphismOfCompactification_eq ℓ E.val c K B _
     (ι_map_eqToIso_trans_upperStarComp_inv_app_compactification ℓ E.val c B)]
   unfold ExchangeFormalism.shriekProjection
-  refine congrArg₂ (· ≫ ·) rfl (congrArg _ (congrArg₂ (· ≫ ·) rfl ?_))
+  refine congrArg₂ (· ≫ ·) (by rfl_by_kernel) (congrArg _ (congrArg₂ (· ≫ ·) (by rfl_by_kernel) ?_))
   exact congrArg (fun e : boundedConstructibleUpperStar _ ℓ f ≅
       boundedConstructibleUpperStar _ ℓ c.overG ⋙ boundedConstructibleUpperStar _ ℓ c.overI ↦
         (boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map (K ◁ e.inv.app B))
@@ -167,7 +167,7 @@ lemma homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection_
   rw [homMk_exceptionalProjectionMorphismOfCompactification_eq ℓ E.val c K B _
     (ι_map_eqToIso_trans_upperStarComp_inv_app_compactification ℓ E.val c B)]
   unfold ExchangeFormalism.shriekProjection
-  refine congrArg₂ (· ≫ ·) rfl (congrArg _ (congrArg₂ (· ≫ ·) rfl ?_))
+  refine congrArg₂ (· ≫ ·) (by rfl_by_kernel) (congrArg _ (congrArg₂ (· ≫ ·) (by rfl_by_kernel) ?_))
   exact congrArg (fun e : boundedConstructibleUpperStar _ ℓ (f ≫ g) ≅
       boundedConstructibleUpperStar _ ℓ c.overG ⋙ boundedConstructibleUpperStar _ ℓ c.overI ↦
         (boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map (K ◁ e.inv.app B))
