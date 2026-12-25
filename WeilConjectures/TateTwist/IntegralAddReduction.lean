@@ -12,6 +12,9 @@ public import WeilConjectures.TateTwist.IntegralReductionSingle
 public import WeilConjectures.TateTwist.IntegralShiftAdd
 public import WeilConjectures.Tactic.ExactModProofs
 
+import WeilConjectures.Tactic.FirstOrderApply
+import WeilConjectures.Tactic.HEqCongr
+
 /-!
 # The reduction modulo `ℓⁿ` of the additivity of the integral Tate twists
 
@@ -257,7 +260,8 @@ lemma finiteCoefficientDerivedEquivalence_map_integralTateTwistBoundedConstructi
     ((Category.assoc _ _ _).trans
       (boundedConstructibleIntegersModPowReductionTensorIso_inv_comp_map_addIso_hom ℓ E n X d e))
     _ _ _ _ hσ
-  exact_mod_proofs g2
+  refine (?_ : _ = _).mp g2
+  heq_congr
 
 
 example (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
@@ -355,44 +359,44 @@ theorem etaleReduction_map_integralTateTwistBoundedConstructibleAddIso_hom (d e 
     (Etale.flat_tateSheafPow _ X.left d) (Etale.flat_tateSheafPow _ X.left e)
     (Functor.PreservesFlat.flat_obj (Etale.flat_tateSheafPow _ X.left e))
     (Etale.tateSheafPowAddIso (integersModPowCoeff.{u} ℓ E n) X.left d e).hom
-  have := Adjunction.tensorTranspose_comp_map_comp_eq_comp
-    (derivedComparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) X.left)
+  fo_apply Adjunction.tensorTranspose_comp_map_comp_eq_comp using
+    (derivedComparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) X.left),
     (asIso (ν^*(X.left)[ModuleCat.{u + 1}
-      (integersModPowCoeff.{u} ℓ E n)]).mapDerivedCategoryTensorComparison)
-    (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n))
+      (integersModPowCoeff.{u} ℓ E n)]).mapDerivedCategoryTensorComparison),
+    (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)),
     ((finiteCoefficientModEquivalence X.left
       (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategoryTensorIsoOfTensorIso
-        (finiteCoefficientModEquivalenceTensorIso X.left (PadicAlgCl.integersModPow ℓ E n)))
-    (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X d)
-    (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X e)
+        (finiteCoefficientModEquivalenceTensorIso X.left (PadicAlgCl.integersModPow ℓ E n))),
+    (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X d),
+    (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X e),
     ((Functor.mapDerivedCategorySingleFunctor
       (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)])
-      0).app _)
+      0).app _),
     ((Functor.mapDerivedCategorySingleFunctor
       (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)])
-      0).app _)
+      0).app _),
     ((Functor.mapDerivedCategorySingleFunctor
       (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)])
-      0).app (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X.left (d + e)))
+      0).app (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X.left (d + e))),
     ((DerivedCategory.singleFunctorObjTensorIsoOfFlat _ _
       (Etale.flat_tateSheafPow _ X.left e)).hom ≫
       (DerivedCategory.singleFunctor _ 0).map
-        (Etale.tateSheafPowAddIso (integersModPowCoeff.{u} ℓ E n) X.left d e).hom)
+        (Etale.tateSheafPowAddIso (integersModPowCoeff.{u} ℓ E n) X.left d e).hom),
     ((DerivedCategory.singleFunctorObjTensorIsoOfFlat _ _
       (Functor.PreservesFlat.flat_obj (Etale.flat_tateSheafPow _ X.left e))).hom ≫
       (DerivedCategory.singleFunctor _ 0).map
         (Functor.LaxMonoidal.μ
           (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]) _ _ ≫
           (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map
-            (Etale.tateSheafPowAddIso (integersModPowCoeff.{u} ℓ E n) X.left d e).hom))
-    hσν (Etale.tateObjectNatIsoSingleFunctor _ X.left d).inv
-    (Etale.tateObjectNatIsoSingleFunctor _ X.left e).inv
-    (Etale.tateObjectNatIsoSingleFunctor _ X.left (d + e)).inv
+            (Etale.tateSheafPowAddIso (integersModPowCoeff.{u} ℓ E n) X.left d e).hom)),
+    hσν,
+    (Etale.tateObjectNatIsoSingleFunctor (integersModPowCoeff.{u} ℓ E n) X.left d).inv,
+    (Etale.tateObjectNatIsoSingleFunctor (integersModPowCoeff.{u} ℓ E n) X.left e).inv,
+    (Etale.tateObjectNatIsoSingleFunctor (integersModPowCoeff.{u} ℓ E n) X.left (d + e)).inv,
     ((Etale.HasTateTwist.twistObjectAddIso (Λ := integersModPowCoeff.{u} ℓ E n) X.left d e).hom ≫
-      eqToHom (congrArg (Etale.tateObject _ X.left) (Nat.cast_add d e).symm))
+      eqToHom (congrArg (Etale.tateObject _ X.left) (Nat.cast_add d e).symm)),
     ((Category.assoc _ _ _).trans
       (Etale.singleFunctorObjTensorIsoOfFlat_hom_comp_map_tateSheafPowAddIso_hom_comp
         (integersModPowCoeff.{u} ℓ E n) X.left d e))
-  exact this
 
 end AlgebraicGeometry.ProEtale.CondensedRing
