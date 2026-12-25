@@ -19,6 +19,7 @@ public import WeilConjectures.SmoothPurity.UpperShriekBaseChangeReduction
 public import WeilConjectures.SmoothPurity.EtaleReductionChosenComparison
 public import WeilConjectures.Tactic.ExactModProofs
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The composition isomorphism of the diagonal under the change of level
@@ -225,8 +226,10 @@ private lemma derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleRedu
   have hυ := map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso ℓ E.val
     n (fibreSquareSnd f) K
   rw [etaleReductionExtendScalarsIso_hom_app_eq, etaleReductionExtendScalarsIso_hom_app_eq] at hφ hυ
-  ext
-  exact CategoryTheory.NatTrans.map_hom_comp_app_comp_map_comp_inv_eq
+  -- `hυ` and the goal spell the rings `ULift (integersModPow _ _ _)`, `R`, `R'` and `h` spell them
+  -- `integersModPowCoeff`: unifying the two spellings costs minutes of instance unfolding, so
+  -- the hypotheses and the goal are matched by `transport_exact`.
+  have key := CategoryTheory.NatTrans.map_hom_comp_app_comp_map_comp_inv_eq
     (Etale.derivedExtendScalarsPullbackIso
       (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
       (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n)
@@ -236,7 +239,13 @@ private lemma derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleRedu
     ((etaleReductionUpperStarIso ℓ E.val (n + 1) (fibreSquareSnd f)).app K)
     ((etaleReductionUpperStarIso ℓ E.val n (fibreSquareSnd f)).app K) (R (n + 1)) (R n)
     (Etale.dualizingComplexPullbackFstIso _ f.left d)
-    (Etale.dualizingComplexPullbackFstIso _ f.left d) _ _ _ hφ hυ (h (n + 1)) (h n)
+    (Etale.dualizingComplexPullbackFstIso _ f.left d) _ _
+    (etaleReductionExtendScalarsIsoApp ℓ E.val n X K).hom hφ (by transport_exact hυ)
+    (by transport_exact h (n + 1)) (by transport_exact h n)
+  ext
+  dsimp only [Etale.derivedExtendScalarsDualizingComplexPullbackFstIso, Iso.trans_hom,
+    Iso.symm_hom, Functor.mapIso_hom, Functor.mapIso_inv, Iso.app_hom]
+  transport_exact key
 
 /-- **The identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained by smooth base change is the one induced by
 the change of level** (the hypothesis `hA` of
