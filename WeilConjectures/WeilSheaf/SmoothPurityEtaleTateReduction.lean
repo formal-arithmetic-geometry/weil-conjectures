@@ -9,6 +9,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.TateTwist.EtaleTateSheafPowPullback
 public import WeilConjectures.TateTwist.IntegralReductionSingle
 public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTateDerivedReading
+public import WeilConjectures.Tactic.TransportRewrite
 
 /-!
 # The reduction modulo `ℓⁿ` of the canonical pullback of the integral Tate twists
@@ -41,6 +42,36 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [NeZero (ℓ : k)] 
   [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
   [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
 
+/-- The isomorphism `Φ(red 𝒪_{E,Y}(d)) ≅ ν^*(Λ_Y(1)^{⊗ d})[0]` is `Φ` of the reduction of the
+integral Tate twist, followed by the commutation of `Φ` with the complexes in degree zero and the
+reading `Φ(Λ_Y(1)^{⊗ d}) ≅ ν^*(Λ_Y(1)^{⊗ d})` of the tensor powers of the finite Tate line. -/
+lemma finiteCoefficientDerivedEquivalenceIntegralTateTwistIso_hom_eq_reading
+    (Y : Over (Spec (.of k))) [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
+    [IsSeparated Y.hom] (d : ℕ) :
+    (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n Y d).hom =
+      (finiteCoefficientDerivedEquivalence Y.left (PadicAlgCl.integersModPow ℓ E n)).functor.map
+          (purityReduceIntegralTateDerivedIso ℓ E n Y.hom d).hom ≫
+        ((finiteCoefficientModEquivalence Y.left
+          (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.app
+            (purityFiniteTatePower ℓ E n Y.left d) ≫
+          (DerivedCategory.singleFunctor _ 0).map
+            (purityFiniteTatePowerReadingIso ℓ E n Y.hom d).hom := by
+  simp only [finiteCoefficientDerivedEquivalenceIntegralTateTwistIso, Iso.trans_hom,
+    Functor.mapIso_hom, Iso.app_hom,
+    finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistNatIso_eq,
+    Functor.map_comp, Category.assoc, purityReduceIntegralTateDerivedIso,
+    purityExtendScalarsFlatSingleIso]
+  have hQ : (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).hom.app
+      (integralTateTwistBoundedConstructible ℓ E Y.hom d) = 𝟙 _ := rfl
+  rw [hQ]
+  -- The two sides spell the categories of sheaves of modules with different instances: rewriting
+  -- with `rw` or closing with `rfl` would make the kernel compare them inside the whole equation.
+  transport_erw [CategoryTheory.Functor.map_id, Category.id_comp]
+  transport_rw [reassoc_of% (((finiteCoefficientModEquivalence Y.left
+    (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.naturality
+      (purityReduceIntegralTatePowerIso ℓ E n Y.hom d).hom).symm]
+  transport_rfl
+
 /-- **The finite reduction of the canonical pullback of the integral Tate twists, on the
 pro-étale site**: through the commutations of the reduction modulo `ℓⁿ`, of the
 finite-coefficient comparison and of `ν^*` with the pullbacks, the reduction of the canonical
@@ -71,46 +102,22 @@ lemma finiteCoefficientDerivedEquivalence_map_upperStarIntegralTateTwistDerivedI
   have he := upperStarIntegralTateTwistDerivedIso_hom_comp_reduction ℓ E n g.left X.hom d
   have hc := purityFiniteTateDerivedPullbackIso_reading ℓ E n g.left X.hom d
   rw [hf] at he hc
-  simp only [finiteCoefficientDerivedEquivalenceIntegralTateTwistIso, Iso.trans_hom,
-    Functor.mapIso_hom, Iso.app_hom,
-    finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistNatIso_eq,
-    Functor.map_comp, Category.assoc]
-  have hcompat : ∀ (Y : Over (Spec (.of k))) [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
-      [IsSeparated Y.hom] (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧),
-      (boundedConstructibleIntegersModPowReductionCompatibility Y.left ℓ E n).hom.app M = 𝟙 _ :=
-    fun _ _ _ _ _ ↦ rfl
-  have hΦS : ∀ (Y : Over (Spec (.of k))) {M N} (a : M ⟶ N),
-      ((finiteCoefficientModEquivalence Y.left
-        (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.app M ≫
-        (DerivedCategory.singleFunctor _ 0).map
-          ((finiteCoefficientModEquivalence Y.left
-            (PadicAlgCl.integersModPow ℓ E n)).functor.map a) =
-      (finiteCoefficientDerivedEquivalence Y.left (PadicAlgCl.integersModPow ℓ E n)).functor.map
-        ((DerivedCategory.singleFunctor _ 0).map a) ≫
-      ((finiteCoefficientModEquivalence Y.left
-        (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.app N :=
-    fun Y _ _ a ↦ ((((finiteCoefficientModEquivalence Y.left
-      (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.naturality
-        a).symm)
-  simp only [hcompat]
-  erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
-  simp only [Category.id_comp]
-  rw [reassoc_of% (hΦS X' (purityReduceIntegralTatePowerIso ℓ E n X'.hom d).hom)]
-  simp only [← Functor.map_comp_assoc]
-  rw [reassoc_of% (hΦS X (purityReduceIntegralTatePowerIso ℓ E n X.hom d).hom)]
-  simp only [purityDerivedCoefficientExtension, purityDerivedPullback,
-    purityReduceIntegralTateDerivedIso,
-    purityExtendScalarsFlatSingleIso, Iso.trans_hom, Functor.mapIso_hom] at he
-  simp only [integersModPowReductionUpperStarIso]
-  erw [he]
+  -- Here and below, the lemmas and the goal spell the categories of sheaves of modules with
+  -- different instances: `transport_rw` keeps the kernel from comparing them inside the goal.
+  transport_rw [finiteCoefficientDerivedEquivalenceIntegralTateTwistIso_hom_eq_reading ℓ E n X' d,
+    finiteCoefficientDerivedEquivalenceIntegralTateTwistIso_hom_eq_reading ℓ E n X d]
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, integersModPowReductionUpperStarIso,
+    Category.assoc]
+  transport_erw [he]
   rw [Functor.map_comp, Category.assoc]
   have hn := (leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso g.left
     (PadicAlgCl.integersModPow ℓ E n)).inv.naturality
     (purityReduceIntegralTateDerivedIso ℓ E n X.hom d).hom
-  simp only [Functor.comp_map, purityReduceIntegralTateDerivedIso, purityExtendScalarsFlatSingleIso,
-    Iso.trans_hom, Functor.mapIso_hom] at hn
-  erw [← reassoc_of% hn, hc]
-  simp only [Functor.map_comp, Category.assoc]
+  simp only [Functor.comp_map] at hn
+  transport_erw [← reassoc_of% hn, hc]
+  repeat rewrite [Functor.map_comp]
+  repeat rewrite [Category.assoc]
+  transport_rfl
 
 variable [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
 
@@ -183,6 +190,6 @@ theorem etaleReduction_map_upperStarIntegralTateTwistBoundedConstructibleIso
   simp only [Functor.map_comp, Category.assoc] at hP' ⊢
   rw [boundedConstructibleUpperStarIntegersModPowReductionIso_inv_app_hom]
   erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
-  exact hP'
+  transport_exact hP'
 
 end AlgebraicGeometry.ProEtale.CondensedRing

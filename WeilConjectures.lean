@@ -26047,6 +26047,7 @@ public import WeilConjectures.Tactic.NormalizePrecoherentContext
 public import WeilConjectures.Tactic.RflByKernel
 public import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.Tactic.TransportModProofs
+public import WeilConjectures.Tactic.TransportRewrite
 public import WeilConjectures.TateTwist.ComparisonSingle
 public import WeilConjectures.TateTwist.ComparisonSingleInv
 public import WeilConjectures.TateTwist.ComparisonSingleNaturality
