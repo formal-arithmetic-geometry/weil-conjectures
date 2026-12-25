@@ -7,6 +7,8 @@ module
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerivedSingle
 public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTateDerived
 public import WeilConjectures.WeilSheaf.SmoothPurityFiniteTatePowerReading
+import WeilConjectures.Tactic.FirstOrderApply
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # Reading the derived finite Tate datum through the finite-coefficient comparison
@@ -53,8 +55,18 @@ lemma leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_purityF
       ((finiteCoefficientModEquivalence X'
         (PadicAlgCl.integersModPow ℓ E n)).functor.mapDerivedCategorySingleFunctor 0).hom.app
         _ ≫
-      (DerivedCategory.singleFunctor _ 0).map ((purityFiniteUpperStarIso ℓ E n g).hom.app M) :=
-  leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_singleFunctor g _ M
+      (DerivedCategory.singleFunctor _ 0).map ((purityFiniteUpperStarIso ℓ E n g).hom.app M) := by
+  transport_exact
+    leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_singleFunctor g _ M
+
+/-- If `a ≫ p = q₁ ≫ q₂ ≫ q₃ ≫ q₄` and `b ≫ p' = p ≫ c`, then
+`q₁ ≫ q₂ ≫ q₃ ≫ q₄ ≫ c ≫ r = a ≫ b ≫ p' ≫ r`. -/
+private lemma comp_comp_comp_comp_comp_eq_of_eq {C : Type*} [Category C]
+    {x₀ x₁ x₂ x₃ x₄ x₅ y z w : C} {a : x₀ ⟶ y} {p : y ⟶ x₄} {q₁ : x₀ ⟶ x₁} {q₂ : x₁ ⟶ x₂}
+    {q₃ : x₂ ⟶ x₃} {q₄ : x₃ ⟶ x₄} {b : y ⟶ z} {p' : z ⟶ x₅} {c : x₄ ⟶ x₅} {r : x₅ ⟶ w}
+    (h₁ : a ≫ p = q₁ ≫ q₂ ≫ q₃ ≫ q₄) (h₂ : b ≫ p' = p ≫ c) :
+    q₁ ≫ q₂ ≫ q₃ ≫ q₄ ≫ c ≫ r = a ≫ b ≫ p' ≫ r := by
+  simp only [← reassoc_of% h₁, reassoc_of% h₂]
 
 /-- **The derived finite Tate datum, read through the finite-coefficient comparison**: the
 pullback datum `purityFiniteTateDerivedPullbackIso` of the finite Tate power placed in degree
@@ -117,6 +129,6 @@ lemma purityFiniteTateDerivedPullbackIso_reading (g : X' ⟶ X) (f : X ⟶ Spec 
   erw [reassoc_of% hΦS]
   rw [← Functor.map_comp, hA2]
   simp only [Functor.map_comp, Category.assoc] at hA1' ⊢
-  rw [← reassoc_of% hA1', reassoc_of% hP]
+  fo_apply comp_comp_comp_comp_comp_eq_of_eq using hA1', hP
 
 end AlgebraicGeometry.ProEtale
