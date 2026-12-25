@@ -378,7 +378,7 @@ theorem etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom (m
     (etaleReductionUnitIso ℓ E.val m Y) (Etale.leftDerivedUpperStarUnitIso _ f.left).hom
     (by exact_mod_proofs hU)
   simp only [etaleReductionRelativeDualizingComplexIso, Etale.dualizingComplexBaseChangeMap]
-  exact key
+  transport_exact key
 
 /-- **The identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained by smooth base change is the one induced by
 the change of level** (the hypothesis `hA` of
