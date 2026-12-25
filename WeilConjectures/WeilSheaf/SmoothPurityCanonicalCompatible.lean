@@ -9,6 +9,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTensorShift
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionCounit
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionTate
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionTateSheafOne
+import WeilConjectures.Tactic.ExactModProofs
 
 /-!
 # The canonical finite orientations are compatible with the change of level
@@ -72,11 +73,17 @@ theorem etaleDualizingComplexTwistShiftCompatible (n : ℕ) :
     HasInvertibleExponent.of_hom (pullback.fst f.left f.left ≫ X.hom)
   have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) (pullback f.left f.left) :=
     HasInvertibleExponent.of_hom (pullback.fst f.left f.left ≫ X.hom)
-  exact etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries ℓ E f d n
+  refine etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries ℓ E f d n
     (Etale.reductionSupportedCoefficientChange_reductionTateShiftData_preservesKummerBoundaries _ _)
-    (map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp ℓ E f d n)
-    (Etale.preservesSectionInvariantIso_reductionSupportedCoefficientChange _ _ _
-      (pullback.diagonal f.left))
+    ?_ ?_
+  -- The inputs differ from the hypotheses only in the proofs of `IsSeparated f.left` inside the
+  -- instances `IsClosedImmersion (pullback.diagonal f.left)`; plain `exact` would make the
+  -- unifier compare them by unfolding the derived categories (minutes).
+  · exact_mod_proofs
+      map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp ℓ E f d n
+  · exact_mod_proofs
+      @Etale.preservesSectionInvariantIso_reductionSupportedCoefficientChange _ _ _ _ _ _ _ _ _ _
+        _ _ (Etale.integersModPowReductionTateShiftData ℓ E.val n) _ _ (pullback.diagonal f.left) _
 
 /-- **The canonical finite orientations are compatible with the change of level**
 (`CanonicalIntegralOrientationCompatible`): the reductions of the integral Tate twist and the étale
