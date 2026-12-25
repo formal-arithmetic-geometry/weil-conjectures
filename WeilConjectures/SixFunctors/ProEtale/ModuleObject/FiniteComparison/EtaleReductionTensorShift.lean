@@ -13,6 +13,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTensorBraiding
 public import WeilConjectures.SmoothPurity.OrientationTransitionShift
 public import WeilConjectures.Tactic.ExactModProofs
+public import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The tensor isomorphism of the reduction modulo `ℓⁿ` commutes with the shifts
@@ -180,6 +181,11 @@ instance commShift_ambientEtaleReadingLeftAdjointTensorIso_natTransLeft (A) :
   let : ∀ K : DerivedCategory (Sheaf X.left.smallEtaleTopology
       (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))),
       ((curriedTensor _).obj K).CommShift ℤ := fun K ↦ DerivedCategory.commShiftTensorLeft _ K
+  -- Synthesizing this family inside the next application makes the kernel identify two spellings
+  -- of the shift structures of the derived tensor product, which is very slow.
+  have : ∀ {M N : DerivedCategory (Sheaf (Scheme.ProEt.topology X.left)
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)))} (f : M ⟶ N),
+      NatTrans.CommShift ((curriedTensor _).map f) ℤ := fun _ ↦ inferInstance
   have := Functor.TensorIso.commShift_inverse_natTransLeft
     (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n))
     ((finiteCoefficientModEquivalence X.left
@@ -361,19 +367,28 @@ lemma finiteEtaleReading_commShiftIso_hom_app
     (C : Dᵇc(Y.left)⟦Profinite.integersModPowRingObj ℓ E n⟧) (m : ℤ) :
     ((finiteEtaleReading ℓ E n Y).commShiftIso m).hom.app C =
       (ambientEtaleReading ℓ E n Y).map (((boundedConstructible _).ι.commShiftIso m).hom.app C) ≫
-        ((ambientEtaleReading ℓ E n Y).commShiftIso m).hom.app ((boundedConstructible _).ι.obj C) :=
-  Functor.commShiftIso_comp_hom_app (boundedConstructible _).ι (ambientEtaleReading ℓ E n Y) m C
+        ((ambientEtaleReading ℓ E n Y).commShiftIso m).hom.app
+          ((boundedConstructible _).ι.obj C) := by
+  -- Identify the commutations with the shifts before evaluating them: comparing the two
+  -- evaluations directly makes the kernel unfold both shift structures.
+  have h : (finiteEtaleReading ℓ E n Y).commShiftIso m =
+      ((boundedConstructible _).ι ⋙ ambientEtaleReading ℓ E n Y).commShiftIso m := rfl
+  rw [h]
+  exact Functor.commShiftIso_comp_hom_app (boundedConstructible _).ι
+    (ambientEtaleReading ℓ E n Y) m C
 
 lemma commShiftIso_hom_app_eq_etaleReductionShiftIso_hom
     (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) (m : ℤ) :
     (((boundedConstructibleIntegersModPowReduction Y.left ℓ E n ⋙ (boundedConstructible _).ι) ⋙
         ambientEtaleReading ℓ E n Y).commShiftIso m).hom.app K =
       (etaleReductionShiftIso ℓ E n K m).hom := by
-  rw [Functor.commShiftIso_comp_hom_app, Functor.commShiftIso_comp_hom_app, Functor.map_comp,
+  rewrite [Functor.commShiftIso_comp_hom_app, Functor.commShiftIso_comp_hom_app, Functor.map_comp,
     Category.assoc, etaleReductionShiftIso, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
     ← boundedConstructibleIntegersModPowReduction_commShiftIso_hom_app,
     finiteEtaleReading_commShiftIso_hom_app]
-  rfl
+  -- The two sides only differ by the spelling of objects (e.g. `etaleReduction` against
+  -- `ambientEtaleReading ∘ ι ∘ red`), which `rfl` would make the kernel unfold.
+  transport_rfl
 
 /-- **The canonical tensor isomorphism of the reduction modulo `ℓⁿ` commutes with the shifts in
 the second variable**: for `K` fixed, the isomorphisms `red(K ⊗ M) ≅ red K ⊗ red M` are compatible
