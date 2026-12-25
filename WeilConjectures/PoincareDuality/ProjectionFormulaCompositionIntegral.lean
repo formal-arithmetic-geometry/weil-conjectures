@@ -10,6 +10,7 @@ public import WeilConjectures.PoincareDuality.ProjectionFormulaOpenImmersionInte
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.LowerShriek.PushforwardDataComposition
 public import WeilConjectures.TraceFormula.IntegersToPadicAlgClLowerShriek
 public import WeilConjectures.Tactic.ExactByKernel
+import WeilConjectures.Tactic.RflByKernel
 
 /-!
 
@@ -87,8 +88,8 @@ noncomputable instance exchangeFormalism.monoidal_pb {X Y : SepFinType k} (f : X
 constructible `𝒪_E`-sheaves are isomorphisms. -/
 instance exchangeFormalism.isIso_projectionComparison {X Y : SepFinType k}
     (j : X ⟶ Y) [Fact (SepFinType.openImmersion j)] (K : (𝔽).obj X) (N : (𝔽).obj Y) :
-    IsIso (((𝔽).shAdj j).projectionComparison K N) :=
-  isIso_boundedConstructibleOpenImmersionProjectionComparison ℓ E.val j.hom K N
+    IsIso (((𝔽).shAdj j).projectionComparison K N) := by
+  exact_by_kernel isIso_boundedConstructibleOpenImmersionProjectionComparison ℓ E.val j.hom K N
 
 /-- The composition isomorphisms of the pullbacks of bounded constructible `𝒪_E`-complexes are
 compatible with the comultiplications, in the exchange formalism. -/
@@ -98,8 +99,8 @@ lemma exchangeFormalism_δ_pbComp {X Y Z : SepFinType k} (f : X ⟶ Y) (g : Y �
         (((𝔽).pbComp f g).hom.app M ⊗ₘ ((𝔽).pbComp f g).hom.app N) =
       ((𝔽).pbComp f g).hom.app (M ⊗ N) ≫
         ((𝔽).pb f).map (Functor.OplaxMonoidal.δ ((𝔽).pb g) M N) ≫
-          Functor.OplaxMonoidal.δ ((𝔽).pb f) (((𝔽).pb g).obj M) (((𝔽).pb g).obj N) :=
-  boundedConstructibleUpperStarComp_hom_app_tensor_δ ℓ E.val f.hom g.hom M N
+          Functor.OplaxMonoidal.δ ((𝔽).pb f) (((𝔽).pb g).obj M) (((𝔽).pb g).obj N) := by
+  exact_by_kernel boundedConstructibleUpperStarComp_hom_app_tensor_δ ℓ E.val f.hom g.hom M N
 
 variable {X Y : Over (Spec (.of k))}
   [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
@@ -112,8 +113,8 @@ lemma exchangeFormalism_pbComp'_compactification
     (𝔽).pbComp' (SepFinType.homMk c.overI) (SepFinType.homMk c.overG) (SepFinType.homMk f)
         (ObjectProperty.hom_ext _ c.overI_overG) =
       eqToIso (congrArg (boundedConstructibleUpperStar _ ℓ) c.overI_overG.symm) ≪≫
-        boundedConstructibleUpperStarComp _ ℓ c.overI c.overG :=
-  rfl
+        boundedConstructibleUpperStarComp _ ℓ c.overI c.overG := by
+  rfl_by_kernel
 
 /-- The exceptional projection morphism of a compactification on bounded constructible
 `𝒪_E`-complexes is the exceptional projection morphism of the factorization in the exchange
@@ -148,8 +149,8 @@ lemma exchangeFormalism_pbComp'_compactification_comp
     (𝔽).pbComp' (SepFinType.homMk c.overI) (SepFinType.homMk c.overG)
         (SepFinType.homMk f ≫ SepFinType.homMk g) (ObjectProperty.hom_ext _ c.overI_overG) =
       eqToIso (congrArg (boundedConstructibleUpperStar _ ℓ) c.overI_overG.symm) ≪≫
-        boundedConstructibleUpperStarComp _ ℓ c.overI c.overG :=
-  rfl
+        boundedConstructibleUpperStarComp _ ℓ c.overI c.overG := by
+  rfl_by_kernel
 
 /-- `homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection` for a
 compactification of a composite `f ≫ g`, written with the composite `homMk f ≫ homMk g` in the
@@ -278,16 +279,6 @@ private lemma exceptionalProjection_fst_eq_shriekProjection_comp_eqToHom (T : D�
   (exceptionalProjection_fst_eq_shriekProjection ℓ E f g d hd T B).trans
     (by rw [eqToHom_refl, CategoryTheory.Functor.map_id, Category.comp_id])
 
-/-- The lower shriek of the composite compactification is the composite of the extension by zero
-and the pushforward of the exchange formalism. -/
-private lemma lowerShriekOfCompactification_map_eq {A B : Dᵇc(X.left)⟦𝐎⟧} (x : A ⟶ B) :
-    (boundedConstructibleLowerShriekOfCompactification ℓ E.val
-      ((compactificationOverField f).overComp (compactificationOverField g) d)).map x =
-    (@ExchangeFormalism.shriek _ _ _ (𝔽) _ _ _ (τ (triangleOfCompactifications _ _ d hd)).i
-      (τ (triangleOfCompactifications _ _ d hd)).fact_i
-      (τ (triangleOfCompactifications _ _ d hd)).p).map x :=
-  rfl
-
 omit d hd in
 /-- Whiskering by `T` in the exchange formalism, followed by the identification of
 `T ⊗ f^* g^* M` with its bounded constructible form. -/
@@ -365,8 +356,9 @@ theorem exceptionalProjection_comp_of_compactifications
       (compactificationOverField g) d) T M
   refine ((reassoc_of% hJ) _).symm.trans ?_
   refine congrArg (_ ≫ ·) ?_
-  -- the composition isomorphism of the triangle of compactifications
-  refine ((𝔽).compIso_inv_app_whiskerRight_comp_of_eq
+  -- the composition isomorphism of the triangle of compactifications; the statement is in the
+  -- spelling of the exchange formalism, see `exact_by_kernel`
+  exact_by_kernel ((𝔽).compIso_inv_app_whiskerRight_comp_of_eq
     (instMonoidal := exchangeFormalism.monoidalCategory ℓ (k := k) E)
     (instMonoidalPb := @exchangeFormalism.monoidal_pb ℓ _ k _ _ _ E)
     (exchangeFormalism_δ_pbComp ℓ E)
@@ -381,19 +373,28 @@ theorem exceptionalProjection_comp_of_compactifications
     (ObjectProperty.hom_ext _ (Compactification.Triangle.overCfg
       (triangleOfCompactifications _ _ d hd)).overI_overG) T M
     (T ⊗ (boundedConstructibleUpperStar _ ℓ f).obj ((boundedConstructibleUpperStar _ ℓ g).obj M) :
-      Dᵇc(X.left)⟦𝐎⟧) rfl _ ?_
+      Dᵇc(X.left)⟦𝐎⟧) rfl
+    (ObjectProperty.homMk (exceptionalProjectionMorphismOfCompactification _
+      ((compactificationOverField f).overComp (compactificationOverField g) d) T.obj M.obj))
+    (homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection_comp ℓ E _ T M)
     ((boundedConstructibleUpperStarComp _ ℓ f g).hom.app M :
-      (boundedConstructibleUpperStar _ ℓ (f ≫ g)).obj M ⟶ _) ?_
-    (T ◁ (boundedConstructibleUpperStarComp _ ℓ f g).hom.app M) ?_ _ ?_ _ ?_ _ ?_).symm
-  · exact homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection_comp ℓ E _ T M
-  · refine congrArg (fun e : boundedConstructibleUpperStar _ ℓ (f ≫ g) ≅
-      boundedConstructibleUpperStar _ ℓ g ⋙ boundedConstructibleUpperStar _ ℓ f ↦ e.hom.app M) ?_
-    rfl
-  · exact whiskerLeft_eq_comp_eqToHom ℓ E f g T M _ _
-  · exact lowerShriekOfCompactification_map_eq ℓ E f g d hd _
-  -- the two typings differ only by unfolding the exchange formalism, see `exact_by_kernel`
-  · exact_by_kernel exceptionalProjection_snd_eq_shriekProjection ℓ E f g d hd T M
-  · exact_by_kernel exceptionalProjection_fst_eq_shriekProjection_comp_eqToHom ℓ E f g d hd T M
+      (boundedConstructibleUpperStar _ ℓ (f ≫ g)).obj M ⟶ _)
+    (congrArg (fun e : boundedConstructibleUpperStar _ ℓ (f ≫ g) ≅
+      boundedConstructibleUpperStar _ ℓ g ⋙ boundedConstructibleUpperStar _ ℓ f ↦ e.hom.app M)
+      (by rfl_by_kernel))
+    (T ◁ (boundedConstructibleUpperStarComp _ ℓ f g).hom.app M)
+    (whiskerLeft_eq_comp_eqToHom ℓ E f g T M _ _)
+    ((@ExchangeFormalism.shriek _ _ _ (𝔽) _ _ _ (τ (triangleOfCompactifications _ _ d hd)).i
+      (τ (triangleOfCompactifications _ _ d hd)).fact_i
+      (τ (triangleOfCompactifications _ _ d hd)).p).map
+        (T ◁ (boundedConstructibleUpperStarComp _ ℓ f g).hom.app M)) rfl
+    (boundedConstructibleExceptionalProjectionMorphism ℓ E.val g
+      ((boundedConstructibleLowerShriek ℓ E.val f).obj T) M)
+    (by exact_by_kernel exceptionalProjection_snd_eq_shriekProjection ℓ E f g d hd T M)
+    (boundedConstructibleExceptionalProjectionMorphism ℓ E.val f T
+      ((boundedConstructibleUpperStar _ ℓ g).obj M))
+    (by exact_by_kernel
+      exceptionalProjection_fst_eq_shriekProjection_comp_eqToHom ℓ E f g d hd T M)).symm
 
 omit d hd in
 /-- **The exceptional projection morphism is compatible with composition**: through the
