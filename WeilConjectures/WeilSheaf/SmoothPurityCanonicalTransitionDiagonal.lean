@@ -403,7 +403,7 @@ theorem derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible (n :
     fun m ↦ etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom ℓ E f m
       (etaleReductionLowerShriekBaseChangeCompatible_ofCompactification ℓ E m
         (isPullback_fibreSquare f) _ _)
-      (etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom ℓ E.val m f)
+      (by transport_exact etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom ℓ E.val m f)
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
@@ -493,7 +493,8 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_eta
         (etaleReductionExtendScalarsIsoApp ℓ E.val n (fibreSquare f) _).hom ≫
         (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) n).hom :=
     rfl
-  exact CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp
+  -- elaborated without the goal, which spells the rings differently; matched by `transport_exact`
+  have key := CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp
     (Ψ := integersModPowDerivedExtendScalars ℓ E.val n X.left)
     (Ψ' := integersModPowDerivedExtendScalars ℓ E.val n (fibreSquare f).left)
     (G₁ := Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.val (n + 1))
@@ -507,6 +508,7 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_eta
       (fibreSquareDiagonal f)).app _) _
     (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) (n + 1)) _ _ _
     (hC (n + 1)) (hC n) (hB _) _ ((congrArg Iso.hom hA).trans hv)
+  transport_exact key
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- **The reductions of the unit are compatible with the change of level** (the hypothesis `hU`
@@ -524,7 +526,7 @@ theorem map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIs
         (etaleReductionUnitIso ℓ E.val n X).hom := by
   refine (congrArg (_ ≫ ·) (congrArg Iso.hom
     (Etale.derivedExtendScalarsConstantComplexIso_eq _ _ X.left))).trans ?_
-  exact map_etaleReductionUnitIso_hom_comp_eq ℓ E.val X n
+  transport_exact map_etaleReductionUnitIso_hom_comp_eq ℓ E.val X n
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
@@ -598,11 +600,11 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_pro
     IsSeparated.of_comp f.left Y.hom
   have : IsClosedImmersion (fibreSquareDiagonal f).left :=
     inferInstanceAs (IsClosedImmersion (pullback.diagonal f.left))
+  have key := map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek ℓ E.val n
+    (fibreSquareDiagonal f) (fun M ↦ by transport_exact hB M)
   exact map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction ℓ E f
     d n (map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom ℓ E n)
-    e hC
-    (map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek ℓ E.val n
-      (fibreSquareDiagonal f) hB) hA
+    e hC (fun K ↦ by transport_exact key K) hA
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
@@ -665,11 +667,12 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
     IsSeparated.of_comp f.left Y.hom
   have : IsClosedImmersion (fibreSquareDiagonal f).left :=
     inferInstanceAs (IsClosedImmersion (pullback.diagonal f.left))
+  have key := derivedExtendScalarsLowerShriekIso_inv_app_comp_of_compactification ℓ E.val n
+    (fibreSquareDiagonal f)
+    (map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso ℓ E.val n _)
+    (map_etaleReductionLowerShriekIso_inv_app_comp ℓ E.val n _)
   exact map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_proEtale ℓ E f d n e
-    hC (derivedExtendScalarsLowerShriekIso_inv_app_comp_of_compactification ℓ E.val n
-      (fibreSquareDiagonal f)
-      (map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso ℓ E.val n _)
-      (map_etaleReductionLowerShriekIso_inv_app_comp ℓ E.val n _)) hA
+    hC (fun M ↦ by transport_exact key M) hA
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
