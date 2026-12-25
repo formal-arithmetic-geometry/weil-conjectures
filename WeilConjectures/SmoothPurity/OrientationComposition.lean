@@ -13,6 +13,7 @@ public import WeilConjectures.SmoothPurity.IntegralAffineLineTrace
 public import WeilConjectures.SmoothPurity.RationalPurityComposition
 public import WeilConjectures.TateTwist.IntegralShiftAddReduction
 public import WeilConjectures.WeilSheaf.SmoothPurityOrientationBaseChange
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # Composition of the integral orientations and of the purity isomorphisms
@@ -146,8 +147,8 @@ theorem etaleReduction_map_comp_upperShriek_of_isIntegralSmoothOrientation (f : 
   intro h₂ F3
   rw [F3, Category.assoc, Category.assoc, h₂, etaleReductionIntegralTateTwistShiftIso,
     etaleReductionShiftIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc]
-  normalize_precoherent'
-  rw [Functor.mapIso_hom, Iso.app_hom, Functor.mapIso_hom]
+  rewrite [Functor.mapIso_hom, Iso.app_hom, Functor.mapIso_hom]
+  transport_rfl
 
 omit [NeZero (ℓ : k)] in
 attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over in
@@ -212,7 +213,9 @@ theorem etaleReductionUpperStarIso_hom_app_comp_twistShiftConstantComplexBaseCha
   simp only [Category.assoc]
   rw [Functor.map_comp, Functor.map_comp] at h
   simp only [Category.assoc] at h
-  rw [hA, reassoc_of% h]
+  rw [hA]
+  symm
+  fo_apply (reassoc_of% h) using
 
 omit [NeZero (ℓ : k)] in
 attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over in
@@ -377,8 +380,9 @@ theorem isIntegralSmoothOrientation_comp (f : X ⟶ Y) (g : Y ⟶ Z) (d e : ℕ)
   conv_rhs => simp only [Category.assoc]
   rw [h₂,
     Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, ← etaleReduction_map, h]
-  rw [etaleReductionIntegralTateTwistShiftIso, etaleReductionShiftIso, Iso.trans_hom, Iso.trans_hom,
-    Category.assoc, Category.assoc, Functor.mapIso_hom, Iso.app_hom]
+  rewrite [etaleReductionIntegralTateTwistShiftIso, etaleReductionShiftIso, Iso.trans_hom,
+    Iso.trans_hom, Category.assoc, Category.assoc, Functor.mapIso_hom, Iso.app_hom]
+  transport_rfl
 
 
 end EtaleReduction
