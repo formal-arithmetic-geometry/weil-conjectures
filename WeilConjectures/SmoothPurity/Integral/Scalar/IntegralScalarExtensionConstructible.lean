@@ -9,6 +9,7 @@ public import WeilConjectures.SmoothPurity.Integral.Scalar.IntegralScalarExtensi
 public import WeilConjectures.SmoothPurity.Integral.IntegralConstructibleLinear
 
 import WeilConjectures.TraceFormula.Supporting.FiniteFreeCompletedScalarComparison
+import WeilConjectures.SixFunctors.Finite.FiniteFreeScalarCochainProperties
 import WeilConjectures.SmoothPurity.Sf.SfDerivedCompleteLegacyComparison
 import all WeilConjectures.SmoothPurity.Integral.IntegralOperationsWellDefinedSupplement
 import WeilConjectures.SmoothPurity.Integral.Scalar.IntegralScalarFiniteLevelBounds
@@ -411,8 +412,7 @@ private theorem completedScalarChainComparison_isIso
       (DerivedCategory.Q.obj P.obj)) :=
     ((finiteFreeCompletedScalarComparison l E L ι Y).2.1 _ hc).1
   have h2 : IsIso (completedScalarCounit l E L ι Y P.obj) :=
-    (completedScalarChangeData l E L ι Y).choose_spec.choose_spec.choose_spec.choose_spec.2.2
-      |>.choose_spec.choose_spec.2.2 P.obj P.property.1
+    (finiteFreeScalarCochainProperties l E L ι Y).2.2 P.obj
   have h3 := IsIso.comp_isIso' h1
     (inferInstance : IsIso ((integralScalarExtensionComparisonOfUniverses l E L ι Y).hom.app P))
   rw [h] at h3
