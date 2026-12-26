@@ -4,18 +4,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bin Wu
 -/
 module
-
-public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelRepresentative
-import all WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelRepresentative
-import WeilConjectures.Tactic.TransportExact
+public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelCoordinates
+public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelBridge
+public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelPullback
+import all WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelCoordinates
+import all WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelBridge
+import all WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelPullback
 
 /-!
 # The pro-étale level realization of sequence pullback on representatives
 
-Continuation of `ExceptionalIntegralInverseLevelRepresentative`: the remaining constituents of
-`derivedInverseLevelNat` are computed on representatives.
+The constituents of `derivedInverseLevelNat` computed on representatives in
+`ExceptionalIntegralInverseLevelCoordinates`, `ExceptionalIntegralInverseLevelBridge` and
+`ExceptionalIntegralInverseLevelPullback` are assembled into `derivedInverseLevelNat_eq`.
 -/
-
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
@@ -49,171 +51,6 @@ variable {T S : Scheme.{u}} (g : T ⟶ S)
   (PD : SheafOfModules.CoefficientSystemDerivedImage.{u + 1, u, u + 1, u, u + 1, u + 2}
     (J := ProEt.topology S) (K := ProEt.topology T) _ _ _ _ _ P PS PT)
   (n : ℕ) (X : CochainComplex (coefficientSequenceModules l E S) ℤ)
-
-private theorem repNoOuter {C : Type*} [Category C] {A B At Bt Z₁ Z W₁ W : C} {ηO : A ⟶ B}
-    {ηQ : At ⟶ Bt} {Fc : A ⟶ At} {Gc : B ⟶ Bt} {u₁ : Bt ⟶ Z₁} {u₂ : Z₁ ⟶ Z} {v₁ : At ⟶ W₁}
-    {v₂ : W₁ ⟶ W} {m : W ⟶ Z} {can : A ⟶ W} {can' : B ⟶ Z}
-    (hn : Fc ≫ ηQ = ηO ≫ Gc) (hrep : ηQ ≫ u₁ ≫ u₂ = v₁ ≫ v₂ ≫ m)
-    (hcan : can = Fc ≫ v₁ ≫ v₂) (hcan' : can' = Gc ≫ u₁ ≫ u₂) :
-    ηO ≫ can' = can ≫ m := by
-  rw [hcan, hcan', ← reassoc_of% hn, hrep]
-  simp only [Category.assoc]
-
-/-- The image of a complex under the underlying functor of a factorization through
-`DerivedCategory.Q`. -/
-private abbrev objOfFactors {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-    [HasDerivedCategory C] [HasDerivedCategory D] {F : DerivedCategory C ⥤ DerivedCategory D}
-    {f : C ⥤ D} [f.Additive]
-    (_φ : DerivedCategory.Q ⋙ F ≅ f.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
-    (K : CochainComplex C ℤ) : CochainComplex D ℤ :=
-  (f.mapHomologicalComplex (.up ℤ)).obj K
-
-set_option hygiene false in
-/-- The representative of the pullback of the realized evaluation of the coordinates. -/
-local notation "canUpS" =>
-  (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapDerivedCategory.map
-      ((integralExceptionalProRealization l E S n).mapDerivedCategory.map ((PS.evaluation n).map
-        ((integralExceptionalCoordinates l E S).mapDerivedCategoryFactors.hom.app X) ≫
-        (PS.evaluationFactors n).hom.app _) ≫
-      (integralExceptionalProRealization l E S n).mapDerivedCategoryFactors.hom.app _) ≫
-    (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E
-        (n + 1)))) g).mapDerivedCategoryFactors.hom.app
-        _
-
-private theorem step₅ :
-    (integralExceptionalProLevelInverse l E g P n (PD.level n)).hom.app
-        ((PS.evaluation n).obj ((coordinates l E S).functor.obj (DerivedCategory.Q.obj X))) ≫
-      canUpS =
-    canLevT ≫ DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
-      (integralExceptionalProInverse l E g P n).inv (.up ℤ)).app
-        (objOfFactors (PS.evaluationFactors n)
-          (((integralExceptionalCoordinates l E S).mapHomologicalComplex (.up ℤ)).obj X))) := by
-  refine repNoOuter ((integralExceptionalProLevelInverse l E g P n (PD.level n)).hom.naturality
-      ((PS.evaluation n).map
-        ((integralExceptionalCoordinates l E S).mapDerivedCategoryFactors.hom.app X) ≫
-        (PS.evaluationFactors n).hom.app _))
-    (integralExceptionalProLevelInverse_hom_app_Q l E g P n (PD.level n) _) ?_ ?_
-  · simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
-  · simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
-
-private theorem repOuter {C D : Type*} [Category C] [Category D] (G : C ⥤ D)
-    {At Bt W₁ W Z : C} {W' Z' : D} {ηQ : At ⟶ Bt} {u : Bt ⟶ Z} {v₁ : At ⟶ W₁}
-    {v₂ : W₁ ⟶ W} {m : W ⟶ Z} {φ₀ : G.obj W ⟶ W'} {φ₁ : G.obj Z ⟶ Z'} {m' : W' ⟶ Z'}
-    {can : G.obj At ⟶ W'} {can' : G.obj Bt ⟶ Z'} (hrep : ηQ ≫ u = v₁ ≫ v₂ ≫ m)
-    (hφ : G.map m ≫ φ₁ = φ₀ ≫ m') (hcan : can = G.map (v₁ ≫ v₂) ≫ φ₀)
-    (hcan' : can' = G.map u ≫ φ₁) :
-    G.map ηQ ≫ can' = can ≫ m' := by
-  rw [hcan, hcan', ← G.map_comp_assoc, hrep]
-  simp only [G.map_comp, Category.assoc, hφ]
-
-set_option hygiene false in
-/-- The representative of the pullback of the fixed realization of the evaluation. -/
-local notation "canUpFixS" =>
-  (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapDerivedCategory.map
-      ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
-        ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
-      (sfIntrinsicModuleEquivalence S
-        (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapDerivedCategoryFactors.hom.app _) ≫
-    (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E
-        (n + 1)))) g).mapDerivedCategoryFactors.hom.app
-        _
-
-private theorem step₆ :
-    (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapDerivedCategory.map
-        ((coordinatesFixedIso l E S PS n).hom.app (DerivedCategory.Q.obj X)) ≫
-      canUpFixS =
-    canUpS ≫ DerivedCategory.Q.map (((ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapHomologicalComplex
-        (.up ℤ)).map ((NatTrans.mapHomologicalComplex (integralExceptionalLevelFixed l E S n).hom
-          (.up ℤ)).app (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex
-            (.up ℤ)).obj X))) :=
-  repOuter _ (coordinatesFixed_hom_app_Q l E S PS n X)
-    ((ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E
-        (n + 1)))) g).mapDerivedCategoryFactors.hom.naturality
-        _) rfl rfl
-
-set_option hygiene false in
-/-- The representative of `ι_T` applied to the pullback of the fixed realization. -/
-local notation "canIotaUp" =>
-  (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor.map
-      canUpFixS ≫
-    (sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.app _
-
-set_option hygiene false in
-/-- The representative of the intrinsic pullback of `ι_S ι_S⁻¹` of the evaluation. -/
-local notation "canPullIota" =>
-  (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).mapDerivedCategory.map
-      ((sfIntrinsicModuleEquivalence S
-        (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategory.map
-        ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
-          ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
-        (sfIntrinsicModuleEquivalence S
-          (Padic.coefficientExtensionRing l E
-            (n + 1))).inverse.mapDerivedCategoryFactors.hom.app _) ≫
-      (sfIntrinsicModuleEquivalence S
-        (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.app _) ≫
-    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E
-      (n + 1)) g).mapDerivedCategoryFactors.hom.app
-      _
-
-set_option hygiene false in
-/-- The representative of the intrinsic pullback of the evaluation. -/
-local notation "canEnd" =>
-  (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).mapDerivedCategory.map
-      ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
-    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E
-      (n + 1)) g).mapDerivedCategoryFactors.hom.app
-      _
-
-private theorem step₈ :
-    (sfIntrinsicDerivedPullbackSquare (Padic.coefficientExtensionRing l E (n + 1)) g).hom.app
-        ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.obj
-          ((coefficientSequenceDerivedEvaluation l E S n).obj (DerivedCategory.Q.obj X))) ≫
-      canPullIota =
-    canIotaUp ≫ DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
-      ((sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).funInvIdAssoc
-        (ProEtale.upperStar (ModuleCat.{u + 1}
-          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g ⋙
-          (sfIntrinsicModuleEquivalence T
-            (Padic.coefficientExtensionRing l E (n + 1))).functor)).symm.hom (.up ℤ)).app
-      (((sfIntrinsicModuleEquivalence S
-        (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapHomologicalComplex (.up ℤ)).obj
-          (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))) := by
-  rw [Category.assoc]
-  transport_exact Functor.mapDerivedCategorySquareIso_hom_app_rep
-    ((sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).funInvIdAssoc
-      (ProEtale.upperStar (ModuleCat.{u + 1}
-        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g ⋙
-        (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor)).symm
-    ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
-        ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
-      (sfIntrinsicModuleEquivalence S
-        (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapDerivedCategoryFactors.hom.app
-        (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))
-
-private theorem step₉ :
-    (finiteDerivedPullback l E n g).map
-        ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E
-          (n + 1))).counitIso.hom.app
-          ((coefficientSequenceDerivedEvaluation l E S n).obj (DerivedCategory.Q.obj X))) ≫
-      canEnd =
-    canPullIota ≫ DerivedCategory.Q.map
-      (((sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).mapHomologicalComplex
-        (.up ℤ)).map ((NatTrans.mapHomologicalComplex (sfIntrinsicModuleEquivalence S
-          (Padic.coefficientExtensionRing l E (n + 1))).counit (.up ℤ)).app
-            (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))) := by
-  rw [Category.assoc]
-  transport_exact Equivalence.map_mapDerivedCategory_counitIso_hom_app_rep
-    (sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1)))
-    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g)
-    ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X)
 
 private theorem finalChain {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {X₀ X₃ X₄ Zend Zp Zi E₀ : D} {Y₀ Y₁ Y₂ Y₃ Y₄ Y₅ U₀ U₁ U₂ U₃ U₄ U₅ : C}
