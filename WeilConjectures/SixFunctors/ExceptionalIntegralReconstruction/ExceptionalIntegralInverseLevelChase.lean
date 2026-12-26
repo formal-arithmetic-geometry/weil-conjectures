@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelRepresentative
 import all WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelRepresentative
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The pro-étale level realization of sequence pullback on representatives
@@ -186,7 +187,16 @@ private theorem step₈ :
         (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapHomologicalComplex (.up ℤ)).obj
           (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))) := by
   rw [Category.assoc]
-  exact Functor.mapDerivedCategorySquareIso_hom_app_rep _ _
+  transport_exact Functor.mapDerivedCategorySquareIso_hom_app_rep
+    ((sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).funInvIdAssoc
+      (ProEtale.upperStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g ⋙
+        (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor)).symm
+    ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
+        ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
+      (sfIntrinsicModuleEquivalence S
+        (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapDerivedCategoryFactors.hom.app
+        (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))
 
 private theorem step₉ :
     (finiteDerivedPullback l E n g).map
@@ -200,7 +210,10 @@ private theorem step₉ :
           (Padic.coefficientExtensionRing l E (n + 1))).counit (.up ℤ)).app
             (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))) := by
   rw [Category.assoc]
-  exact Equivalence.map_mapDerivedCategory_counitIso_hom_app_rep _ _ _
+  transport_exact Equivalence.map_mapDerivedCategory_counitIso_hom_app_rep
+    (sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1)))
+    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g)
+    ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X)
 
 private theorem finalChain {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {X₀ X₃ X₄ Zend Zp Zi E₀ : D} {Y₀ Y₁ Y₂ Y₃ Y₄ Y₅ U₀ U₁ U₂ U₃ U₄ U₅ : C}
