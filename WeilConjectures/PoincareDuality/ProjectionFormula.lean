@@ -512,6 +512,27 @@ private lemma projectionMorphism_eq_projectionMap
 
 namespace ContinuousMapRingObj
 
+-- explicit binders instead of section variables: with automatically included section variables,
+-- the check for unused ones walks the (large) statement once per variable
+/-- The projection morphism `PF^*_p` of a proper morphism `p` is an isomorphism on bounded
+constructible `E`-complexes: the proper projection formula. -/
+lemma isIso_properProjectionMorphism (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k]
+    [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] (E : PadicAlgCl.FiniteIntermediateField ℓ)
+    {Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    {Z : Over (Spec (.of k))}
+    [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom] (p : Z ⟶ Y)
+    [IsProper p.left]
+    (A : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Z.left) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj E) Z.left)))
+    (B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj E) Y.left)))
+    (hA : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Z.left) A)
+    (hB : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Y.left) B) :
+    IsIso ((derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E)
+      p.left).projectionMorphism A B) := by
+  rw [projectionMorphism_eq_projectionMap]
+  exact (properDirectImage_baseChange_projectionFormula_continuousMapRingObj ℓ E (X' := Z)
+    (Y' := Y) p).2.2 A B hA hB
 
 section BoundedConstructible
 
@@ -646,23 +667,6 @@ lemma boundedConstructibleExceptionalProjection_app_app
     ((boundedConstructibleExceptionalProjection ℓ E f).app K).app B =
       boundedConstructibleExceptionalProjectionMorphism ℓ E f K B :=
   rfl
-
-/-- The projection morphism `PF^*_p` of a proper morphism `p` is an isomorphism on bounded
-constructible `E`-complexes: the proper projection formula. -/
-lemma isIso_properProjectionMorphism {Z : Over (Spec (.of k))}
-    [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom] (p : Z ⟶ Y)
-    [IsProper p.left]
-    (A : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Z.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E) Z.left)))
-    (B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E) Y.left)))
-    (hA : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Z.left) A)
-    (hB : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Y.left) B) :
-    IsIso ((derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E)
-      p.left).projectionMorphism A B) := by
-  rw [projectionMorphism_eq_projectionMap]
-  exact (properDirectImage_baseChange_projectionFormula_continuousMapRingObj ℓ E (X' := Z)
-    (Y' := Y) p).2.2 A B hA hB
 
 /-- **The derived projection formula for `Rf_!`** (`E`-coefficient): the exceptional projection
 morphism `PF^!_{f,K,B}` is an isomorphism for bounded constructible `K` and `B`. For the chosen
