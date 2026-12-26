@@ -15,6 +15,7 @@ import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Trace.Diagonal
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedOrdinaryUnit
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientUnitNormalization
 import all WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalSupportedCoefficientLimit
+import WeilConjectures.Tactic.ExactByKernel
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalRootLimitCompatibility
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalFiniteRootsCanonicalMap
 import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Trace.DiagonalTraceFiniteEtaleImageSurjective
@@ -90,6 +91,30 @@ theorem localStagedArrow_integral (s : UniformizerChernNormalizationData l Y)
     (localStagedArrow_forget l Y s z) (localLineEndpoint_eq l Y s)).trans
     (Ext.homEquiv.apply_symm_apply _).symm
 
+/-- `localStagedArrow_integral` for an arrow equal to the staged arrow. -/
+private theorem localStagedArrow_integral_of_eq (s : UniformizerChernNormalizationData l Y)
+    (z : DiagonalTrace.completedUnit l (ProjectiveLine Y) ⟶
+      (DiagonalTrace.completedLine l (ProjectiveLine Y))⟦(2 : ℤ)⟧)
+    {t : _} (ht : t = localStagedArrow l Y s z) :
+    (DerivedCategory.singleFunctor (DiagonalAb (ProjectiveLine Y)) 0).map
+        ((SpTowerClasses.integerComparison (ProjectiveLine Y)).inv ≫
+          (comparisonUpperStar AddCommGrpCat.{u + 1} (ProjectiveLine Y)).map
+            (Etale.ordinaryFiniteIntegralGenerator
+              (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (ProjectiveLine Y)) ≫
+          (forgetComparisonIso (ULift.{u + 1} (completedResidue l s.E s.π s.n))
+            (ProjectiveLine Y)).hom.app (Etale.ordinaryFiniteConstant
+              (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (ProjectiveLine Y)) ≫
+          (cartierForget (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (ProjectiveLine Y)).map
+            (DiagonalTrace.finiteEtaleConstantIso
+              (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (ProjectiveLine Y)).hom) ≫
+      SpTowerClasses.mapSingleArrow
+        (cartierForget (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (ProjectiveLine Y)) 2 t =
+    (completedIntegralProjection l (ProjectiveLine Y)
+      (ULift.{u + 1} (completedResidue l s.E s.π s.n)) s.n s.hA
+      (affineTraceProjectiveInvertible (l ^ (s.n + 1)) Y s.hYpow) z).hom := by
+  subst ht
+  exact localStagedArrow_integral l Y s z
+
 /-- The integral image of a scalar-reduced arrow is its actual finite root projection.
 This concerns every completed arrow, without any Chern or Kummer hypothesis. -/
 theorem localChern_transport_integral_projection
@@ -112,19 +137,23 @@ theorem localChern_transport_integral_projection
       (ULift.{u + 1} (completedResidue l s.E s.π s.n)) s.n s.hA
       (affineTraceProjectiveInvertible (l ^ (s.n + 1)) Y s.hYpow) z := by
   apply Ext.ext
-  have hAB := ordinaryFiniteClass_integral_hom (ULift.{u + 1} (completedResidue l s.E s.π s.n))
-    (ProjectiveLine Y) (l ^ (s.n + 1)) s.hA (LocalFiniteArrow.toHom l Y s k)
-  refine hAB.trans ?_
-  have h₀ := localComposite_eq_staged l Y s z
   have h₁ := congrArg (fun t ↦
     (finiteUnitComparison (ULift.{u + 1} (completedResidue l s.E s.π s.n))
       (ProjectiveLine Y)).inv ≫ t ≫
         (finiteLineComparison (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (l ^ (s.n + 1))
           s.hA (ProjectiveLine Y)).hom) hk
-  have h₂ := h₁.symm.trans h₀
-  unfold FiniteComparison at h₂
-  refine (congrArg (fun t ↦ _ ≫ SpTowerClasses.mapSingleArrow _ 2 t) h₂).trans ?_
-  exact localStagedArrow_integral l Y s z
+  have ht : (finiteUnitComparison (ULift.{u + 1} (completedResidue l s.E s.π s.n))
+      (ProjectiveLine Y)).inv ≫
+      (geoP1Comparison (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (ProjectiveLine Y)).map
+        (LocalFiniteArrow.toHom l Y s k) ≫
+      (finiteLineComparison (ULift.{u + 1} (completedResidue l s.E s.π s.n)) (l ^ (s.n + 1))
+        s.hA (ProjectiveLine Y)).hom = localStagedArrow l Y s z := by
+    refine Eq.trans ?_ (h₁.symm.trans (localComposite_eq_staged l Y s z))
+    unfold FiniteComparison
+    heq_congr
+  refine (ordinaryFiniteClass_integral_hom (ULift.{u + 1} (completedResidue l s.E s.π s.n))
+    (ProjectiveLine Y) (l ^ (s.n + 1)) s.hA (LocalFiniteArrow.toHom l Y s k)).trans ?_
+  exact_by_kernel localStagedArrow_integral_of_eq l Y s z ht
 
 end UniformizerChernNormalizationData
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
