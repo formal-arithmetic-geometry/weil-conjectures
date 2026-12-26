@@ -15,6 +15,7 @@ import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.Exceptional
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportOpenSquareRepresentative
 import WeilConjectures.SmoothPurity.Exceptional.ExceptionalProLevelOpenRepresentative
 import all WeilConjectures.SmoothPurity.Exceptional.ExceptionalDerivedSiteRealization
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The open level square of the étale proper/open comparison
@@ -142,10 +143,10 @@ private theorem levelOpenComparison_realization_Q_h3 (s : Systems l E c) (n : �
       (Ip).mapDerivedCategory.map ((ρpX).mapDerivedCategoryFactors.hom.app JX) ≫
       (Ip).mapDerivedCategory.map (DerivedCategory.Q.map
         ((NatTrans.mapHomologicalComplex (sX).hom (.up ℤ)).app P)) := by
-  have h := (integralExceptionalSiteDerivedInverse_existsUnique l E X s.ordinary.PX
-    (Systems.siteRealization l E X s.ordinary.PX s.siteX) n).choose_spec.1 P
   simp only [← Functor.map_comp]
-  exact congrArg (Ip).mapDerivedCategory.map h
+  transport_exact congrArg (Ip).mapDerivedCategory.map
+    ((integralExceptionalSiteDerivedInverse_existsUnique l E X s.ordinary.PX
+      (Systems.siteRealization l E X s.ordinary.PX s.siteX) n).choose_spec.1 P)
 
 private theorem levelOpenComparison_realization_Q_hIp (s : Systems l E c) (n : ℕ)
     (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
@@ -217,10 +218,9 @@ private theorem levelOpenComparison_realization_Q_h5 (s : Systems l E c) (n : �
       (νZ).mapDerivedCategory.map ((ρeZ).mapDerivedCategoryFactors.hom.app J') ≫
       (νZ).mapDerivedCategory.map (DerivedCategory.Q.map
         ((NatTrans.mapHomologicalComplex (oe).hom (.up ℤ)).app P)) := by
-  have h :=
-    (integralExceptionalEtaleDerivedOpen_existsUnique l E f c s.ordinary n).choose_spec.1 P
   simp only [← Functor.map_comp]
-  exact congrArg (νZ).mapDerivedCategory.map h
+  transport_exact congrArg (νZ).mapDerivedCategory.map
+    ((integralExceptionalEtaleDerivedOpen_existsUnique l E f c s.ordinary n).choose_spec.1 P)
 
 private theorem levelOpenComparison_realization_Q_hnuZ (s : Systems l E c) (n : ℕ)
     (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
@@ -309,7 +309,7 @@ theorem levelOpenComparison_realization_Q (s : Systems l E c) (n : ℕ)
   have h5 := levelOpenComparison_realization_Q_h5 l E c s n P
   have hνZ := levelOpenComparison_realization_Q_hnuZ l E c s n P
   have h6 := levelOpenComparison_realization_Q_h6 l E c n P
-  exact derived_chase _ _ _ h3 hIp hPLO h2 hO hρ h1 h4 hsZ h5 hνZ h6
+  exact derived_chase _ _ _ h3 hIp hPLO h2 hO hρ h1 h4 hsZ (by transport_exact h5) hνZ h6
 
 end LevelOpenNotation
 
