@@ -16,6 +16,7 @@ import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
 import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
+import WeilConjectures.Tactic.HEqCongr
 
 /-! # Auxiliary lemmas for the cyclic normalized source endpoint
 
@@ -183,7 +184,7 @@ private theorem scalar_unit_endpoint
     change adj.homEquiv _ _ d.iso.hom = _ at hd
     erw [Adjunction.homEquiv_unit] at hd
     exact hd
-  exact exact_scalar_unit R U L adj M N d.iso.hom d.semilinear.hom hd
+  exact cast (by heq_congr) (exact_scalar_unit R U L adj M N d.iso.hom d.semilinear.hom hd)
 
 private theorem exact_underlying_single
     {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
@@ -655,7 +656,7 @@ private theorem cyclic_source_forward
     (V.mapDerivedCategory.map p.supported.iso.hom)
     ((V.mapDerivedCategorySingleFunctor 0).hom.app N)
     ((U.mapDerivedCategorySingleFunctor 0).hom.app (cyclic_source_object l Y n))
-    k m hf hm
+    k m (cast (by heq_congr) hf) hm
   have htransport := mapped_source_transport
     (p.eW.F.mapDerivedCategory ⋙
       (diagonalFiniteToPadic l n (diagonalSurface Y)).mapDerivedCategory)
