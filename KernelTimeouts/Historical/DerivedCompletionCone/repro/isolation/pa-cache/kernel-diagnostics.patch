@@ -1,0 +1,225 @@
+--- src/kernel/type_checker.cpp
++++ src/kernel/type_checker.cpp
+@@ -4,6 +4,11 @@
+ 
+ Author: Leonardo de Moura
+ */
++#include <cstdio>
++#include <string>
++#include <cstdlib>
++#include "runtime/alloc.h"
++#include <cstring>
+ #include <utility>
+ #include <vector>
+ #include <limits>
+@@ -416,6 +421,36 @@
+     return e;
+ }
+ 
++/* ---- tracing of comparisons and of whnf_core cache lookups of projections (diagnostics only) ---- */
++static FILE * g_tr = nullptr; static unsigned g_dep = 0; static size_t g_h0 = 0;
++static std::string head_str(expr const & e) {
++    expr const & f = get_app_fn(e); unsigned n = get_app_num_args(e);
++    std::string r;
++    if (is_constant(f)) r = const_name(f).to_string();
++    else if (is_proj(f)) { r = "proj:" + proj_sname(f).to_string() + "." + proj_idx(f).to_std_string() + "(" + head_str(proj_expr(f)) + ")"; }
++    else if (is_lambda(f)) r = "fun"; else if (is_pi(f)) r = "forall"; else if (is_sort(f)) r = "Sort";
++    else if (is_fvar(f)) r = "fvar"; else if (is_lit(f)) r = "lit"; else r = "?";
++    return n ? r + "/" + std::to_string(n) : r;
++}
++static bool blocked(expr const & e) {
++    static char const * b = std::getenv("KBLOCK");
++    return g_tr && b && is_proj(e) && proj_sname(e).to_string() == b;
++}
++struct tr_frame {
++    bool m_on; size_t m_h; unsigned m_id; static unsigned g_id;
++    tr_frame(expr const & t, expr const & s):m_on(g_tr != nullptr && !is_eqp(t, s)) {
++        if (!m_on) return;
++        m_h = lean::get_num_heartbeats(); m_id = g_id++;
++        fprintf(g_tr, "B\t%u\t%u\t%s\t%s\t%u\t%u\n", m_id, g_dep, head_str(t).c_str(), head_str(s).c_str(), hash(t), hash(s));
++        g_dep++;
++    }
++    ~tr_frame() { if (m_on) { g_dep--; fprintf(g_tr, "E\t%u\t%zu\n", m_id, (size_t)get_num_heartbeats() - m_h); } }
++};
++unsigned tr_frame::g_id = 0;
++
++void kt_open() { if (char const * f = std::getenv("KTRACE")) g_tr = fopen(f, "w"); }
++void kt_close() { if (g_tr) { fclose(g_tr); g_tr = nullptr; } }
++
+ /* Auxiliary method for `reduce_proj` */
+ optional<expr> type_checker::reduce_proj_core(expr c, name const & sname, unsigned idx) {
+     if (is_string_lit(c))
+@@ -489,8 +524,10 @@
+ 
+     // check cache
+     auto it = m_st->m_whnf_core.find(e);
+-    if (it != m_st->m_whnf_core.end())
+-        return it->second;
++    if (it != m_st->m_whnf_core.end()) {
++        if (g_tr && is_proj(e)) fprintf(g_tr, "%s\t%s\t%u\t%d\n", blocked(e) ? "X" : "H", head_str(e).c_str(), hash(e), !has_fvar(e));
++        if (!blocked(e)) return it->second;
++    }
+ 
+     // do the actual work
+     expr r;
+@@ -545,19 +582,47 @@
+     }
+ 
+     if (!cheap_rec && !cheap_proj) {
++        if (g_tr && is_proj(e)) fprintf(g_tr, "I\t%s\t%u\t%d\n", head_str(e).c_str(), hash(e), !has_fvar(e));
+         m_st->m_whnf_core.insert(mk_pair(e, r));
+     }
+     return r;
+ }
+ 
++// Experimental switches (KV environment variable, one letter each):
++//   P  skip the comparison of proof arguments of two applications of the same function
++//   N  lean4#16973: keep the projection when the structures unfold to nested projections
++//   A  compare arguments first for equal heads of every reducibility, not only regular ones
++//   J  lean4#16088: compare applied projections `s.i as =?= t.i bs` structure first
++//   W  like A, but only for projection functions
++//   H, E  use the definition `Fix.fullSubcategory` / `FixE.fullSubcategory` for `Preadditive.fullSubcategory`
++static bool kv(char c) {
++    static char const * v = std::getenv("KV");
++    return v && std::strchr(v, c);
++}
++
++/* `fun params self => self.i` */
++static bool is_projection_fn(constant_info const & d) {
++    expr e = d.get_value();
++    if (!is_lambda(e)) return false;
++    while (is_lambda(e)) e = binding_body(e);
++    return is_proj(e) && is_bvar(proj_expr(e)) && bvar_idx(proj_expr(e)) == nat(0);
++}
++
+ /** \brief Return some definition \c d iff \c e is a target for delta-reduction, and the given definition is the one
+     to be expanded. If \c is_delta succeeds, then \c unfold_definition will also succeed. */
+ optional<constant_info> type_checker::is_delta(expr const & e) const {
+     expr const & f = get_app_fn(e);
+     if (is_constant(f)) {
+         if (optional<constant_info> info = env().find(const_name(f)))
+-            if (info->has_value() && length(const_levels(f)) == info->get_num_lparams())
++            if (info->has_value() && length(const_levels(f)) == info->get_num_lparams()) {
++                if (kv('H') || kv('E')) {
++                    static name * orig = new name{"CategoryTheory", "Preadditive", "fullSubcategory"};
++                    static name * fix  = new name{kv('H') ? "Fix" : "FixE", "fullSubcategory"};
++                    if (const_name(f) == *orig)
++                        if (optional<constant_info> r = env().find(*fix)) return r;
++                }
+                 return info;
++            }
+     }
+     return none_constant_info();
+ }
+@@ -858,11 +923,12 @@
+     return l_undef; // This is not an "easy case"
+ }
+ 
++
+ /** \brief Return true if arguments of \c t are definitionally equal to arguments of \c s.
+     This method is used to implement an optimization in the method \c is_def_eq. */
+ bool type_checker::is_def_eq_args(expr t, expr s) {
+     while (is_app(t) && is_app(s)) {
+-        if (!is_def_eq(app_arg(t), app_arg(s)))
++        if (!(kv('P') && is_proof_arg(app_arg(t), app_arg(s))) && !is_def_eq(app_arg(t), app_arg(s)))
+             return false;
+         t = app_fn(t);
+         s = app_fn(s);
+@@ -870,6 +936,14 @@
+     return !is_app(t) && !is_app(s);
+ }
+ 
++/* `t` and `s` are the same argument of two well-typed applications of one function whose other relevant
++   arguments are compared by the caller. Their types are then instances of one binder type, so if `t` is a
++   proof, the two are equal by proof irrelevance and their types need no separate comparison. */
++bool type_checker::is_proof_arg(expr const & t, expr const & s) {
++    if (is_eqp(t, s)) return false;
++    return is_prop(infer_type(t));
++}
++
+ /** \brief Try to solve (fun (x : A), B) =?= s by trying eta-expansion on s */
+ bool type_checker::try_eta_expansion_core(expr const & t, expr const & s) {
+     if (is_lambda(t) && !is_lambda(s)) {
+@@ -917,6 +991,8 @@
+         if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {
+             unsigned i = 0;
+             for (; i < t_args.size(); i++) {
++                if (kv('P') && is_proof_arg(t_args[i], s_args[i]))
++                    continue;
+                 if (!is_def_eq(t_args[i], s_args[i]))
+                     break;
+             }
+@@ -1029,7 +1105,7 @@
+         } else if (c > 0) {
+             s_n = whnf_core(*unfold_definition(s_n), false, true);
+         } else {
+-            if (is_app(t_n) && is_app(s_n) && is_eqp(*d_t, *d_s) && d_t->get_hints().is_regular()) {
++            if (is_app(t_n) && is_app(s_n) && is_eqp(*d_t, *d_s) && (kv('A') || (kv('W') && is_projection_fn(*d_t)) || d_t->get_hints().is_regular())) {
+                 // Optimization:
+                 // We try to check if their arguments are definitionally equal.
+                 // If they are, then t_n and s_n must be definitionally equal, and we can
+@@ -1127,6 +1203,23 @@
+         case reduction_status::DefEqual:   return true;
+         case reduction_status::DefUnknown:
+         case reduction_status::DefDiff:
++            if (kv('N')) {
++                bool changed = false;
++                if (auto t_new = try_unfold_proj_app(t_n)) { t_n = *t_new; changed = true; }
++                if (auto s_new = try_unfold_proj_app(s_n)) { s_n = *s_new; changed = true; }
++                if (changed) {
++                    if (quick_is_def_eq(t_n, s_n) == l_true) return true;
++                    break;
++                }
++                unsigned j;
++                if (to_proj_idx(idx, j)) {
++                    auto t = reduce_proj_core(t_n, sname, j);
++                    auto s = reduce_proj_core(s_n, sname, j);
++                    if (t && s) return is_def_eq_core(*t, *s);
++                    if (t || s) return false;
++                }
++                return is_def_eq_core(t_n, s_n);
++            }
+             unsigned i;
+             if (to_proj_idx(idx, i)) {
+                 if (auto t = reduce_proj_core(t_n, sname, i)) {
+@@ -1169,6 +1262,7 @@
+ }
+ 
+ bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
++    tr_frame tr(t, s);
+     scope_rec_depth guard;
+     check_system("is_definitionally_equal", /* do_check_interrupted */ true);
+     lbool r = quick_is_def_eq(t, s);
+@@ -1220,6 +1314,19 @@
+             return true;
+     }
+ 
++    if (kv('J') && is_app(t_n) && is_app(s_n)) {
++        expr const & t_f = get_app_fn(t_n);
++        expr const & s_f = get_app_fn(s_n);
++        if (is_proj(t_f) && is_proj(s_f) && proj_sname(t_f) == proj_sname(s_f) && proj_idx(t_f) == proj_idx(s_f) &&
++            get_app_num_args(t_n) == get_app_num_args(s_n) && !failed_before(t_n, s_n)) {
++            expr t_c = proj_expr(t_f);
++            expr s_c = proj_expr(s_f);
++            if (lazy_delta_proj_reduction(t_c, s_c, proj_sname(t_f), proj_idx(t_f)) && is_def_eq_args(t_n, s_n))
++                return true;
++            cache_failure(t_n, s_n);
++        }
++    }
++
+     // Invoke `whnf_core` again, but now using `whnf` to reduce projections.
+     expr t_n_n = whnf_core(t_n);
+     expr s_n_n = whnf_core(s_n);
+--- src/library/elab_environment.cpp
++++ src/library/elab_environment.cpp
+@@ -45,7 +45,10 @@
+     return environment(lean_elab_environment_to_kernel_env(to_obj_arg()));
+ }
+ 
++void kt_open(); void kt_close();
++struct kt_scope { kt_scope() { kt_open(); } ~kt_scope() { kt_close(); } };
+ extern "C" LEAN_EXPORT lean_object * lean_kernel_is_def_eq(lean_object * obj_env, lean_object * lctx, lean_object * a, lean_object * b) {
++    kt_scope kt;
+     elab_environment env(obj_env);
+     return catch_kernel_exceptions<object*>([&]() {
+         return lean_box(type_checker(env.to_kernel_env(), local_ctx(lctx)).is_def_eq(expr(a), expr(b)));
