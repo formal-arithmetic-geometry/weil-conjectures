@@ -5,6 +5,7 @@ Authors: Bin Wu
 -/
 module
 
+public import WeilConjectures.Tactic.HEqCongr
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.UniformizerSquareData.DiagonalCoefficientRouteEquations
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalExtMateSquare
 
@@ -147,7 +148,8 @@ private theorem endpointSquare_source
                   (ModuleCat (diagonalResidue l n))) 0).map q.sourceMap)) :
     SourceHyp (H := q.restriction) (F := q.cyclicFunctor) (G := q.quotientFunctor)
       (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-      (fun s ↦ q.RestrictionNormalized s) q.cyclicSource q.quotientSource q.sourceMap := h
+      (fun s ↦ q.RestrictionNormalized s) q.cyclicSource q.quotientSource q.sourceMap := by
+  delta SourceHyp; exact cast (by heq_congr) h
 
 private theorem endpointSquare_target
     (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
@@ -181,7 +183,8 @@ private theorem endpointSquare_target
                       (ModuleCat (diagonalResidue l n))) 0).map q.lineMap))) :
     TargetHyp (H := q.restriction) (F := q.cyclicFunctor) (G := q.quotientFunctor)
       (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-      (fun s ↦ q.RestrictionNormalized s) q.cyclicTarget q.quotientTarget q.lineMap := h
+      (fun s ↦ q.RestrictionNormalized s) q.cyclicTarget q.quotientTarget q.lineMap := by
+  delta TargetHyp; intro i hi; exact cast (by heq_congr) (h i hi)
 
 private theorem endpointSquare_realized
     (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
