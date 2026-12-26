@@ -106,6 +106,7 @@ lemma etaleReduction_map_inv_projectionComparison {U V : Over (Spec (.of k))}
 
 -- The comparisons of the reduction with the six operations are compared through their
 -- defining properties only; unfolding them in unification problems is very expensive.
+attribute [local irreducible] DerivedCategory instCategoryDerivedCategory
 attribute [local irreducible] etaleReductionTensorIso etaleReductionLowerStarMateIso
   etaleReductionUpperStarIso etaleReductionOpenImmersionLowerShriekIso
   Etale.rightDerivedLowerStarProjectionMap etaleReduction
