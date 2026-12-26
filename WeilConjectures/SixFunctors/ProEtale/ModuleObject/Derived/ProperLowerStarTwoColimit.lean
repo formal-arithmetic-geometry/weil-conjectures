@@ -8,6 +8,7 @@ module
 public import WeilConjectures.CategoryTheory.FilteredTwoColimitAdjunction
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.SubfieldPushCocycle
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.SubfieldUpperShriekCompatibility
+import WeilConjectures.Tactic.ExactByKernel
 
 /-!
 # The proper direct image on `Dᵇc(-)⟦ℚ̄_ℓ⟧` is a left adjoint if it is so over each `E`
@@ -64,7 +65,8 @@ noncomputable def boundedConstructibleLowerStarLevelwiseLeftAdjoint :
     (fun _ ↦ Adjunction.ofIsLeftAdjoint _)
     (fun E ↦ boundedConstructibleLowerStarToPadicAlgClIso ℓ E g)
     (fun h ↦ asIso (boundedConstructibleLowerStarExtendScalarsSubfield ℓ h g))
-    (fun h x ↦ boundedConstructibleLowerStarToPadicAlgClIso_hom_app_eq ℓ h g x)
+    -- the elaborator's unifier would unfold the hom types of the derived categories here
+    (fun h x ↦ by exact_by_kernel boundedConstructibleLowerStarToPadicAlgClIso_hom_app_eq ℓ h g x)
     fun h ↦ by
       dsimp only [boundedConstructibleCocone, asIso_inv]
       with_reducible exact
