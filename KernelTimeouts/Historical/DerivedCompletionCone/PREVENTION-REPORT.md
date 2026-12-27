@@ -1,25 +1,29 @@
 # How to prevent the DCC kernel blow-up
 
-This answers the five points raised about DCC: is each one right, what fixes it, what we had already covered, and how much of it applies to our reproduction. The fixes were run, on DCC, on a second real case and on the reproduction.
+This report explains what makes the DCC check blow up, what fixes it, and how much of it applies to our reproduction. The fixes were run on DCC, on a second real case and on the reproduction. The main text has the causes and the fixes we recommend. Two further experiments are in the appendices: the order in which the kernel compares projections ([A](#appendix-a-comparing-the-arguments-of-projections-first)), and the explicit `zero` in `Preadditive.fullSubcategory` ([B](#appendix-b-the-explicit-zero-in-preadditivefullsubcategory)).
 
-DCC is `HistoricalR2.realInlineCone` (Lean 4.33.1). HB here means the allocation count from `IO.getNumHeartbeats`, for checking the whole declaration in a fresh kernel. **It cannot be compared with the 718,647,936 of our earlier DCC reports.** That number counts kernel steps, which is what `maxHeartbeats` limits. The same check is about 4.3 times larger in the unit used here.
+DCC is `HistoricalR2.realInlineCone` (Lean 4.33.1). **Two units are used, and they cannot be compared with each other:**
+
+- **HB**: the allocation count from `IO.getNumHeartbeats`, for checking the whole declaration in a fresh kernel. DCC needs 3,083,299,367.
+- **Steps**: kernel steps, which is what `maxHeartbeats` limits, for the final comparison of the inferred type with the declared type. DCC needs 718,647,938. Section 3 and Appendix B use steps.
 
 ## Summary
 
 **The blow-up needs three things at once.** Removing any one of them is enough.
 
-| | What goes wrong | Where | Your point |
+| | What goes wrong | Where | Section |
 | --- | --- | --- | --- |
 | A | The declared type and the value contain different forms of the same proof | Lean elaborator (`abstractNestedProofs`) | 1 |
-| B | No ordinary definition stops the comparison, so the kernel opens the monoidal structure and the groups | Mathlib (`tensorLeft`, `fullSubcategory`) | 2, 4, 5 |
+| B | No ordinary definition stops the comparison, so the kernel opens the monoidal structure and the groups | Mathlib (`tensorLeft`, `fullSubcategory`) | 2, 4 |
 | C | For two proofs, the kernel compares the statements they prove, in full | Lean kernel | 3 |
+
+**What turns this into a disaster is one small group of proofs.** The double complex behind a tensor product `K ⊗ L` carries four proofs that something is zero: two say `d ≫ d = 0`, two say that a differential is `0` between non-adjacent degrees. In DCC they are compared 896 times in total, and each time the kernel compares two complete groups of morphisms of sheaves. This is 99.9% of the final comparison. Without these four comparisons it takes 143,543 steps instead of 718,647,938. Section 3 has the details.
 
 **What we recommend**
 
 1. **Mathlib, small change:** make `tensorLeft` and `tensorRight` `@[reducible] def` instead of `abbrev`. The kernel then compares arguments first, and tactics still unfold them.
 2. **Mathlib, small change:** give the group in `Preadditive.fullSubcategory` its own `def`.
 3. **Lean kernel, best general fix:** when two applications of the same function are compared, skip the arguments that are proofs. DCC drops from 3.08 billion HB (22 minutes) to 166,475 (well under a second). Over 699 other modules the kernel does 25% less work, and nothing fails.
-4. **Do not** ask for "arguments first" on every projection or `abbrev`. It fixes DCC but makes some Mathlib modules tens to over a thousand times slower.
 
 None of these is in Lean 4.37.0-rc2 or current Mathlib as far as we found.
 
@@ -30,26 +34,24 @@ HB for the whole declaration. The last two columns are the reproduction files in
 | Fix | DCC | Grid (900 targets) | Layers (128 targets) |
 | --- | ---: | ---: | ---: |
 | **None** | 3,083,299,367 | 70,130,385 | 79,962,266 |
-| **Point 1:** abstract proofs in type and value | 13,817,154 | 376 | 298 |
-| Point 1: abstract in neither | 13,877,506 | 391 | 311 |
-| Point 1: abstract in the type only | over 1,500 s | 70,130,262 | 79,962,105 |
-| **Point 2:** `@[reducible] def` for `tensorLeft` (reproduction: `def` for the helper) | 13,824,409 | 326,878 | 90,951 |
-| **Point 3:** kernel skips proof arguments | 166,475 | 3,855,686 | 1,096,186 |
-| **Point 4:** kernel compares arguments of projections first | 84,353 | 1,270,844 | 232,031 |
-| **Point 5:** own `def` for the group | 3,433,706 | 2,995,864 | 999,665 |
-| Point 5: group written out without `Function.Injective.addGroup` | 2,344,836,777 | does not apply | does not apply |
+| **Section 1:** abstract proofs in type and value | 13,817,154 | 376 | 298 |
+| Section 1: abstract in neither | 13,877,506 | 391 | 311 |
+| Section 1: abstract in the type only | over 1,500 s | 70,130,262 | 79,962,105 |
+| **Section 2:** `@[reducible] def` for `tensorLeft` (reproduction: `def` for the helper) | 13,824,409 | 326,878 | 90,951 |
+| **Section 3:** kernel skips proof arguments | 166,475 | 3,855,686 | 1,096,186 |
+| **Section 4:** own `def` for the group | 3,433,706 | 2,995,864 | 999,665 |
 | Lean issue #16973 (nested projections) | 4,533,682 | 2,582,638 | 880,819 |
-| Point 3 and #16973 together | 162,977 | 1,560,965 | 260,135 |
+| Skipping proof arguments and #16973 together | 162,977 | 1,560,965 | 260,135 |
 
-About 13.8 million HB remain in DCC after points 1 and 2. This is a different part of the check (about 1.6 s); we did not trace it. The point 5 and kernel fixes remove most of it too.
+About 13.8 million HB remain in DCC after the fixes of sections 1 and 2. This is a different part of the check (about 1.6 s); we did not trace it. The fixes of sections 3 and 4 remove most of it too.
 
-**A second real case.** We took the comparison behind SlowDerivedTensor, stated over a general site. It gives the same picture: 113,415 HB with point 3, 189,684 with point 4, 3,173,788 with point 5 and 4,265,343 with #16973. Without a fix it did not finish in 25 minutes.
+**A second real case.** We took the comparison behind SlowDerivedTensor, stated over a general site. It gives the same picture: 113,415 HB when proof arguments are skipped, 3,173,788 with an own `def` for the group and 4,265,343 with #16973. Without a fix it did not finish in 25 minutes.
 
-## The five points
+## Causes and fixes
 
 ### 1. Why does `abstractNestedProofs` change only one side?
 
-**Correct, and it is what starts the problem.** Lean abstracts proofs only in the value of a definition (`PreDefinition.abstractNestedProofs`). The code has done this since 2020 and we found no stated reason for leaving the type out.
+**This is what starts the problem.** Lean abstracts proofs only in the value of a definition (`PreDefinition.abstractNestedProofs`). The code has done this since 2020 and we found no stated reason for leaving the type out.
 
 Doing both sides was tried twice, and dropped because other things broke, not because it was unsound:
 
@@ -58,40 +60,81 @@ Doing both sides was tried twice, and dropped because other things broke, not be
 
 What matters is that both sides agree. Abstracting neither works as well as abstracting both, and abstracting only the type is as bad as abstracting only the value. So another option is to **leave a proof alone in the value when the same proof occurs in the type**. That would not change any statement, which is what broke before. We tested its effect on the kernel only (the row "abstract in neither"); the elaborator change is not written.
 
+In DCC the proofs that differ and matter are two: `realInlineCone._proof_1`, a proof of `HasSheafify J (ModuleCat R)`, and `realInlineCone._proof_3`, a proof of `IsGrothendieckAbelian (ModuleCat R)`. Aligning only one of them saves almost nothing.
+
 ### 2. Should `tensorLeft` be a `def`?
 
-**Correct.** `tensorLeft X` is an `abbrev` for `(curriedTensor C).obj X`. The kernel unfolds it on both sides before looking at the arguments, and the whole monoidal structure comes with it.
+**Yes.** `tensorLeft X` is an `abbrev` for `(curriedTensor C).obj X`. The kernel unfolds it on both sides before looking at the arguments, and the whole monoidal structure comes with it.
 
 `@[reducible] def` is enough. In Lean, `abbrev` does two things: it makes tactics unfold the name, and it tells the kernel to unfold it early. `@[reducible] def` keeps the first and drops the second. This is also the fix that was used for SlowDerivedTensor.
 
-You suggested defining `tensorLeft` first and building `curriedTensor` from it. That should help in one more case, when someone writes `(curriedTensor C).obj X` directly. We did not test it.
+One could also define `tensorLeft` first and build `curriedTensor` from it. That should help in one more case, when someone writes `(curriedTensor C).obj X` directly. We did not test it.
 
 **The general rule:** an `abbrev` whose body is a field of a large structure should be a `@[reducible] def`. `tensorRight` has the same shape.
 
-### 3. Why does the kernel compare `map_comp`?
+### 3. Why does the kernel compare proofs, and which ones matter?
 
-**It does not need to.** The `ext` lemma plays no role here, because the kernel does not use lemmas. It compares two `Functor.mk` terms argument by argument, and `map_comp` is one of the arguments.
+**It does not need to.** The kernel compares two applications of the same constructor argument by argument, and proofs such as `map_comp` are among the arguments. It never compares the two proofs themselves. It compares the statements they prove (`is_def_eq_proof_irrel`), in full.
 
-The kernel never compares the two proofs themselves. It compares the statements they prove (`is_def_eq_proof_irrel`), and here these statements contain the whole composite functor. In DCC, `map_comp` alone takes about 67% of the final comparison.
+To see what this costs, we let a modified kernel accept chosen proofs without comparing their statements. The numbers are steps for the final comparison of DCC. The proofs fall into two groups.
 
-**This is not needed for soundness, by the following argument.** Both applications are already type-checked, and their other arguments are being compared anyway. If those are equal, the expected types of the proof argument are equal too, so the two proofs are equal by proof irrelevance. The argument is ours and has not been reviewed by the Lean developers.
+#### 3a. All other proofs: skipping them is an improvement
 
-We patched the kernel this way (about 10 lines). It is the most effective fix we have. A related change, [lean4#15103](https://github.com/leanprover/lean4/pull/15103), avoids reducing the proofs but still compares their statements.
+| Proofs skipped | Steps | Speed-up | Comparisons of sheaf `homGroup`s |
+| --- | ---: | ---: | ---: |
+| none | 718,647,938 | 1 | 896 |
+| compatibility with homotopy (`Quotient.lift._proof_1`) | 461,996,014 | 1.6 | 576 |
+| existence of the total complex (`instHasTensorOfHasTensorX`) | 301,661,150 | 2.4 | 376 |
+| `map_comp` of the uncurried functor | 237,421,700 | 3.0 | 296 |
+| all functor laws (`uncurry`, `map₂HomologicalComplex`, `Quotient.lift₂`) | 73,812,376 | 9.7 | 92 |
+| **all proofs outside the double complex**: the rows above and two smaller families | 19,266,396 | 37 | 24 |
+| proofs inside the group operations | 124,400,130 | 5.8 | 896 |
+| group laws | 96,053,370 | 7.5 | 896 |
+| **all proofs inside a group**: the two rows above | 21,188,968 | 34 | 896 |
+| **both bold groups together** | 584,434 | 1,230 | 24 |
 
-### 4. Why does accessing `whiskerRight` open the monoidal structure?
+These proofs make the problem larger, in two independent ways:
 
-**Correct.** `whiskerRight` is a structure field applied to arguments. For that form the kernel evaluates the structure at once and continues in the original construction. It does not first check whether the two structures and the arguments agree.
+- The proofs outside the double complex decide **how often** two double complexes are compared.
+- The proofs inside a group decide **how much** one comparison of groups costs.
 
-There are two ways to stop this:
+The rows overlap, so the factors cannot be multiplied.
 
-- **In Mathlib:** put a `def` above it, so that the comparison never gets there. Point 2 does this for DCC. We did not find or test a separate fix at `whiskerRight` itself.
-- **In the kernel:** compare the structure and the arguments first. This works on DCC but **is not safe in general**, see the next section. An earlier attempt, [lean4#9124](https://github.com/leanprover/lean4/pull/9124), was dropped because it broke some Mathlib modules. [#16088](https://github.com/leanprover/lean4/issues/16088) and [#16613](https://github.com/leanprover/lean4/issues/16613) are open.
+#### 3b. The four proofs of the double complex: these cause the disaster
 
-### 5. Can the group in `fullSubcategory` be changed?
+`K ⊗ L` is the total complex of a double complex, `Functor.mapBifunctorHomologicalComplexObj`. Four of its proofs state that something is `0`:
 
-**Yes, but the useful change is a name, not a different formula.** Removing `Function.Injective.addGroup` and writing every field out saves only 24%, and the check still takes 17 minutes.
+| Proof | Statement | Comparisons |
+| --- | --- | ---: |
+| `_proof_1`, `_proof_2` | the first (second) differential is `0` between non-adjacent degrees | 224 each |
+| `_proof_3`, `_proof_4` | `d ≫ d = 0` for the first (second) differential | 224 each |
 
-What works is giving the group its own `def`:
+| Proofs skipped | Steps | Speed-up | Comparisons of sheaf `homGroup`s |
+| --- | ---: | ---: | ---: |
+| `_proof_1`, `_proof_2` | 359,515,601 | 2.0 | 448 |
+| `_proof_3`, `_proof_4` (`d ≫ d = 0`) | 359,405,790 | 2.0 | 448 |
+| **all four** | 143,543 | 5,006 | 0 |
+
+**Why they are so harmful.**
+
+1. The statement ends in `= 0`. This `0` is a morphism of sheaves, and it gets its meaning from an instance: `HasZeroMorphisms.zero → AddMonoid.toZero → Preadditive.homGroup`.
+2. To compare the two zeros, the kernel compares the two complete groups, with every operation and every law. One such comparison costs about 800,000 steps. For `_proof_1`, everything else in the statement costs less than 1,000.
+3. Every comparison of one of these proofs does this once: 4 × 224 = 896. There is no other source of sheaf `homGroup` comparisons.
+4. The cache does not help. Up to variable names there are only 10 different comparisons, but each time the variables are new.
+
+The fifth proof of the double complex, that the two differentials commute, shows the same from the other side. It is about the same differentials but contains no `0`, and skipping it saves only 0.02%.
+
+These four proofs stay the main cost even when all proofs of 3a are skipped: they then take 96% of the remaining 584,434 steps. So skipping 3a makes the check faster, but the main cost goes away only with 3b. Mathematically, `d ≫ d = 0` is part of the definition of a complex. The kernel pays for it by checking, field by field, that two forms of the same abelian group agree.
+
+#### 3c. The general fix
+
+Skipping the statements of proof arguments covers 3a and 3b at once. **It is not needed for soundness, by the following argument.** Both applications are already type-checked, and their other arguments are being compared anyway. If those are equal, the expected types of the proof argument are equal too, so the two proofs are equal by proof irrelevance. The argument is ours and has not been reviewed by the Lean developers.
+
+We patched the kernel this way (about 10 lines). It is the most effective general fix we have. A related change, [lean4#15103](https://github.com/leanprover/lean4/pull/15103), avoids reducing the proofs but still compares their statements.
+
+### 4. Can the group in `fullSubcategory` be changed?
+
+**Yes. The most useful change is to give the group its own `def`:**
 
 ```lean
 @[implicit_reducible]
@@ -106,6 +149,8 @@ instance fullSubcategory (Z : ObjectProperty C) : Preadditive Z.FullSubcategory 
 
 The two groups are then two applications of the same `def`, and the kernel compares `P` and `Q` instead of all fields and laws. The new instance equals the old one by `rfl`.
 
+Smaller improvements are possible inside the group, without a new name. They are in Appendix B.
+
 The kernel side of this point is [lean4#16973](https://github.com/leanprover/lean4/issues/16973): for `(group).zero` it compares the whole groups. The fix proposed there also works on DCC.
 
 ## Are the kernel changes safe for the rest of Mathlib?
@@ -114,45 +159,98 @@ We replayed the same 700 modules, chosen at random from 3,048 Mathlib and Weil m
 
 | Kernel change | Total kernel HB | More than 20% slower | Over 300 s | Slowest case |
 | --- | ---: | ---: | ---: | --- |
-| **Skip proof arguments (point 3)** | **−25.5%** | **0** | **0** | 1.05 times |
+| **Skip proof arguments (section 3)** | **−25.5%** | **0** | **0** | 1.05 times |
 | **#16973** | **−5.2%** | 2 | 0 | 1.24 times |
 | Both of the above | −26.6% | 0 | 0 | 1.04 times |
-| Arguments first for projections (point 4) | worse | 34 | 5 | 61 times |
-| Arguments first for projections, patch from #16088 | worse | 27 | 0 | 1,422 times |
-| Arguments first for every `abbrev` | worse | 40 | 5 | 367 times |
 
-"More than 20% slower" counts modules above 200,000 HB, about 420 of them. No module was rejected by any of the kernels.
-
-Comparing arguments first is a bet that they are equal. When they are not, all that work is wasted, and it can be repeated at every level.
+"More than 20% slower" counts modules above 200,000 HB, about 420 of them. No module was rejected by either change.
 
 ## What was covered, and what was open
 
-| Point | Known before this report | New here | Still open |
+| Section | Known before the first version | Added since | Still open |
 | --- | --- | --- | --- |
-| 1 | The one-sided abstraction, the two proofs that differ, aligning them fixes DCC | Why both sides were not done; "neither" works as well; "type only" is as bad | An elaborator change that leaves shared proofs alone |
+| 1 | The one-sided abstraction, the two proofs that differ, aligning them fixes DCC | Why both sides were not done; "neither" works as well; "type only" is as bad; what the two proofs state | An elaborator change that leaves shared proofs alone |
 | 2 | A regular `tensorLeft` fixes DCC | `@[reducible] def` is enough | Building Mathlib with the change |
-| 3 | The cost of `map` and `map_comp` | It can be skipped; tested on DCC and 700 modules | Review by the Lean developers; the full Mathlib build |
-| 4 | The traces from `whiskerRight` down | The kernel fix works on DCC but harms other modules | A fix in Mathlib at this place |
-| 5 | Where the group and `Function.Injective.addGroup` come from | A named `def` works; removing `Function.Injective.addGroup` does not | Building Mathlib with the change |
+| 3 | The cost of `map` and `map_comp` | All 896 group comparisons come from four proofs of the double complex; proof arguments can be skipped, tested on DCC and 700 modules | Review by the Lean developers; the full Mathlib build |
+| 4 | Where the group and `Function.Injective.addGroup` come from | A named `def` works | Building Mathlib with the change |
+| Appendix A | The traces from `whiskerRight` down | The kernel fix works on DCC but harms other modules | A fix in Mathlib at this place |
+| Appendix B | – | Why `zero` is written separately, and what it costs | Building Mathlib with a different group |
 
 ## How much applies to our reproduction
 
-| Point | In the reproduction | Same behaviour as DCC? |
+| Section | In the reproduction | Same behaviour as DCC? |
 | --- | --- | --- |
 | 1 | One proof, `StableZero (zerosOf paEval)`, is abstracted in the value only | Yes |
 | 2 | `middleObjects` is an `abbrev`; `def` makes it fast | Yes |
-| 3 | The statements of the eight group laws are about 90% of a group comparison | Yes, but the statements are group laws. There is no functor and no `map_comp` |
-| 4 | The group field applied to arguments (`homGroup X`) is opened in the same way. There is no monoidal structure and no `whiskerRight` | Partly |
-| 5 | `homGroup` is opened for every target; a named `def` helps | Yes for the group. `Function.Injective.addGroup` has no counterpart |
-
-So the reproduction shows points 1, 2, 3 and 5, and the kernel rule behind point 4. It does not show the way through `whiskerRight` itself.
+| 3 | The statements of the eight group laws are about 90% of a group comparison | Partly. The group laws of 3a are there. There is no functor and no `map_comp`, and no double complex, so the four proofs of 3b have no counterpart |
+| 4 | `homGroup` is opened for every target; a named `def` helps | Yes for the group. `Function.Injective.addGroup` has no counterpart |
+| Appendix A | The group field applied to arguments (`homGroup X`) is opened in the same way. There is no monoidal structure and no `whiskerRight` | Partly |
+| Appendix B | Not studied | – |
 
 ## Limits
 
 - The Mathlib changes were tested by swapping the definition in the kernel or in a local copy, not by rebuilding Mathlib. Proofs that rely on the current form may need repair.
 - "Abstract in both" and "neither" were made by rewriting the finished declaration, not by changing the elaborator.
+- Section 3 and Appendix B come from a diagnostic kernel. The rows that skip chosen proofs show where the cost is; they are not proposals for Lean.
 - The 700 modules are a sample.
 
 ## Files
 
 [`prevention/`](prevention/) has the kernel patch with one switch per change, the DCC, SlowDerivedTensor and reproduction sources, all results, and the per-module numbers.
+
+Section 3: [`proof-families/`](proof-families/). Appendix B: [`homgroup-data-fields/`](homgroup-data-fields/) and [`explicit-zero/`](explicit-zero/).
+
+## Appendix A. Comparing the arguments of projections first
+
+**This appendix only shows that the order of comparison causes trouble in DCC. We do not propose the change.**
+
+`whiskerRight` is a structure field applied to arguments. For that form the kernel evaluates the structure at once and continues in the original construction. It does not first check whether the two structures and the arguments agree. This is how the comparison gets into the monoidal structure.
+
+We patched the kernel to compare the structure and the arguments first. The effect on DCC is like that of a blocking `def`: the comparison stops before the structure is opened.
+
+| HB | DCC | Second real case | Grid (900 targets) | Layers (128 targets) |
+| --- | ---: | ---: | ---: | ---: |
+| none | 3,083,299,367 | not finished in 25 min | 70,130,385 | 79,962,266 |
+| `@[reducible] def` for `tensorLeft` (section 2) | 13,824,409 | – | 326,878 | 90,951 |
+| arguments of projections first | 84,353 | 189,684 | 1,270,844 | 232,031 |
+
+As a general rule it cannot be used. On the 700 modules:
+
+| Kernel change | Total kernel HB | More than 20% slower | Over 300 s | Slowest case |
+| --- | ---: | ---: | ---: | --- |
+| Arguments first for projections | worse | 34 | 5 | 61 times |
+| Arguments first for projections, patch from #16088 | worse | 27 | 0 | 1,422 times |
+| Arguments first for every `abbrev` | worse | 40 | 5 | 367 times |
+
+Comparing arguments first is a bet that they are equal. When they are not, all that work is wasted, and it can be repeated at every level.
+
+An earlier attempt, [lean4#9124](https://github.com/leanprover/lean4/pull/9124), was dropped because it broke some Mathlib modules. [#16088](https://github.com/leanprover/lean4/issues/16088) and [#16613](https://github.com/leanprover/lean4/issues/16613) are open. In Mathlib, a `def` above the projection has the same effect without changing the rule for all other projections. Section 2 does this for DCC. We did not find or test a separate fix at `whiskerRight` itself.
+
+## Appendix B. The explicit `zero` in `Preadditive.fullSubcategory`
+
+Section 4 stops the comparison before the group is opened. This appendix shows that there is also room for improvement inside the group.
+
+```lean
+homGroup P Q := {
+    -- Note: Add zero field explicitly for a better transparency of definitional properties
+    zero := Z.homMk 0
+    __ := InducedCategory.homEquiv.addCommGroup }
+```
+
+**Why `zero` is written separately.** Since Mathlib PR [#36480](https://github.com/leanprover-community/mathlib4/pull/36480), a full subcategory gets its zero morphisms in two ways, through this group or directly from `C`. The explicit `zero` makes the two agree at the low transparency Lean uses for instances. This helps elaboration, and the kernel pays for it.
+
+**What it costs.** We compared four definitions of the same group. All are equal by `rfl`.
+
+| Definition | One `homGroup` (steps) | Final comparison of DCC (steps) | Speed-up | Keeps the property of the PR |
+| --- | ---: | ---: | ---: | --- |
+| Mathlib: inherited, `zero := Z.homMk 0` | 801,905 | 718,647,938 | 1 | yes |
+| every operation written with `homMk`, nothing inherited | 605,918 | 543,060,591 | 1.3 | yes |
+| inherited, `zero` replaced by the same inherited zero | 512,031 | 458,920,834 | 1.6 | no |
+| inherited, nothing replaced | 317,881 | 284,996,452 | 2.5 | no |
+
+The extra cost has two parts:
+
+- **The structure, 194,150 steps.** Replacing any field, even by the same value, makes the kernel compare the group laws a second time.
+- **The implementation `Z.homMk 0`, 289,874 steps.** The instance behind the numeral `0` contains the group of morphisms of functors, which is then compared as well.
+
+None of these changes reduces the 896 comparisons of section 3b. They only make each one cheaper. An own `def` for the group (section 4) is far more effective and can keep the explicit `zero`.
