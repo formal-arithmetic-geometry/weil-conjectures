@@ -1367,7 +1367,7 @@ private theorem commonScalarUnit_left (W : Scheme.{u})
     (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
     (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
     (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W).exists.choose_spec
-  exact scalarUnit_leftSquare_of_eq
+  exact_by_kernel scalarUnit_leftSquare_of_eq
     (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
     (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
     ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
@@ -1380,7 +1380,7 @@ private theorem commonScalarUnit_left (W : Scheme.{u})
       (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W)
     (pullbackTensorRationalLeftUnitor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
     (pullbackTensorRationalLeftUnitor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
-    (fun X ↦ (spec X).1) X
+    (fun X ↦ by exact_by_kernel (spec X).1) X
 
 attribute [local semireducible] operationStageTransitionIso in
 private theorem commonScalarUnit_right (W : Scheme.{u})
@@ -1401,7 +1401,7 @@ private theorem commonScalarUnit_right (W : Scheme.{u})
     (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i)
     (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
     (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω i j h) W).exists.choose_spec
-  exact scalarUnit_rightSquare_of_eq
+  exact_by_kernel scalarUnit_rightSquare_of_eq
     (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω i) W)
     (rationalDerivedTensor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j) W)
     ((stageSystem_existsUnique l Ω W).exists.choose_spec.1 i j h)
@@ -1416,7 +1416,7 @@ private theorem commonScalarUnit_right (W : Scheme.{u})
       W)
     (pullbackTensorRationalRightUnitor l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω j)
       W)
-    (fun X ↦ (spec X).2) X
+    (fun X ↦ by exact_by_kernel (spec X).2) X
 
 /-- Reassociate the two input corrections through the bifunctor. -/
 private theorem scalarUnit_tensorStageComparison_endpoint
@@ -1552,6 +1552,14 @@ private theorem cu_cocycle (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residu
     (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (culu l Ω W)
     (curu l Ω W) (cu_hlu l Ω W) (cu_hru l Ω W) (cu_hR l Ω W) h h'
 
+/-- The chosen common-stage tensor functor computes `commonStageTensorObject` on objects. -/
+private theorem commonStageDerivedTensor_obj (W : Scheme.{u})
+    [∀ w : W, Invertible (l : W.residueField w)]
+    (P Q : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
+    (commonStageDerivedTensor l Ω W).obj (P, Q) = commonStageTensorObject l Ω W P Q :=
+  (scalarUnit_chosen_spec (commonStageDerivedTensor_existsUnique l Ω W)
+    (commonStageDerivedTensor l Ω W) (by unfold commonStageDerivedTensor; rfl)).1 P Q
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem pullbackTensorCommonLeftUnitor_existsUnique_aux (W : Scheme.{u})
@@ -1594,8 +1602,7 @@ private theorem pullbackTensorCommonLeftUnitor_existsUnique_aux (W : Scheme.{u})
       (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (culu l Ω W) (cu_hlu l Ω W)
       (cu_hL l Ω W) (cu_cocycle l Ω W) hb hm M.obj h k)
   have hTobj : (commonStageDerivedTensor l Ω W).obj (U, M) = A :=
-    (scalarUnit_chosen_spec (commonStageDerivedTensor_existsUnique l Ω W)
-      (commonStageDerivedTensor l Ω W) (by unfold commonStageDerivedTensor; rfl)).1 U M
+    commonStageDerivedTensor_obj l Ω W U M
   apply existsUnique_of_exists_of_unique
   · refine ⟨eqToIso hTobj ≪≫ d, fun L h ↦ ?_⟩
     rw [Iso.trans_hom, eqToIso.hom, hd L h]
@@ -1648,8 +1655,7 @@ private theorem pullbackTensorCommonRightUnitor_existsUnique_aux (W : Scheme.{u}
       (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (curu l Ω W) (cu_hru l Ω W)
       (cu_hR l Ω W) (cu_cocycle l Ω W) hb hm M.obj h k)
   have hTobj : (commonStageDerivedTensor l Ω W).obj (M, U) = A :=
-    (scalarUnit_chosen_spec (commonStageDerivedTensor_existsUnique l Ω W)
-      (commonStageDerivedTensor l Ω W) (by unfold commonStageDerivedTensor; rfl)).1 M U
+    commonStageDerivedTensor_obj l Ω W M U
   apply existsUnique_of_exists_of_unique
   · refine ⟨eqToIso hTobj ≪≫ d, fun L h ↦ ?_⟩
     rw [Iso.trans_hom, eqToIso.hom, hd L h]
