@@ -7,14 +7,6 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.RationalP1.RationalP1StrengthProjectionAction
 public import WeilConjectures.AlgebraicGeometry.ProEtale.Tate.ProEtaleTateTwists
-import WeilConjectures.AlgebraicGeometry.EtaleEvenShiftCanonicalSelfSymmetry
-import WeilConjectures.CategoryTheory.InternalSectionModuleFlat
-import WeilConjectures.CategoryTheory.InternalSectionTensorComparison
-import WeilConjectures.CategoryTheory.InternalAbelianSheafModuleEquivalence
-import WeilConjectures.SmoothPurity.Coefficient.CoefficientTwistsDetailed
-import WeilConjectures.CategoryTheory.ModuleObjects.Symmetric
-import WeilConjectures.CategoryTheory.ModuleObjects.GrothendieckAbelian
-import WeilConjectures.Mathlib.CategoryTheory.Monoidal.Mod
 import all WeilConjectures.AlgebraicGeometry.RationalP1.RationalP1ShiftedTateSelfBraiding
 
 /-! # The self-symmetry of the even shifted integral Tate line
@@ -88,6 +80,19 @@ private local instance internal_resolution
   exact (Mod.hasFunctorialFlatResolution
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (R := condensedRingObj Λ X))
 
+/-- The Koszul self-braiding of `J[0]⟦2⟧` is the identity for a flat `J` with trivial
+self-braiding, stated for `traceDerivedBraiding` over an abstract category. Instantiating it with
+`apply` matches the instances of the goal first, so the concrete derived categories are never
+compared against those of `DerivedCategory.canonicalTensorSymmetry`. -/
+private theorem traceDerivedBraiding_shift_two_self {C : Type*} [Category.{u + 1} C] [Abelian C]
+    [IsGrothendieckAbelian.{u + 1} C] [MonoidalCategory C] [MonoidalPreadditive C]
+    [MonoidalClosed C] [BraidedCategory C] [HasColimitsOfSize.{0, 0} C]
+    [Abelian.HasFunctorialFlatResolution C]
+    (J : C) (hflat : ObjectProperty.flat J) (hJ : (β_ J J).hom = 𝟙 _) :
+    (traceDerivedBraiding (((DerivedCategory.singleFunctor C 0).obj J) ⟦(2 : ℤ)⟧)
+      (((DerivedCategory.singleFunctor C 0).obj J) ⟦(2 : ℤ)⟧)).hom = 𝟙 _ :=
+  Etale.CoordinateTrace.evenShiftCanonicalSelfSymmetry J hflat hJ 1
+
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
 
 private theorem integral_line_flat_and_braiding
@@ -142,7 +147,9 @@ theorem integral_shifted_tate_self_braiding
       (((DerivedCategory.singleFunctor (Modules (Profinite.padicIntegersRingObj ℓ E.val) X)
         0).obj (spIntegralTwist X ℓ E)) ⟦(2 : ℤ)⟧)).hom = 𝟙 _ := by
   obtain ⟨hf, hb⟩ := integral_line_flat_and_braiding ℓ E X
-  unfold tensorBraiding internalMonoidal internalTensorBundle nativeTensorBundle
-  exact Etale.CoordinateTrace.evenShiftCanonicalSelfSymmetry (spIntegralTwist X ℓ E) hf hb 1
+  unfold tensorBraiding internalMonoidal internalTensorBundle nativeTensorBundle traceBraiding
+  apply (config := { synthAssignedInstances := false }) traceDerivedBraiding_shift_two_self
+  · exact hf
+  · exact hb
 
 end AlgebraicGeometry.ProEtale.CondensedRing.IntegralRestriction

@@ -118,25 +118,15 @@ theorem localizingBoundedConstructible_rightDerivedLowerStar_of_properLowerStarH
       (condensedRingObj Λ Z)) (boundedConstructible (condensedRingObj Λ Y)) R((p)_*⟦Λ⟧) hsum
       (fun K hK ↦ le_localizingBoundedConstructible Λ Y _ (hp.1 K hK)) hM, hsum⟩
 
-variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
-  [Fact (ringChar k ≠ ℓ)]
-  {X Y X' Y' : Over (Spec (.of k))}
-  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
-  [QuasiCompact Y.hom] [IsSeparated Y.hom] [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom]
-  [IsSeparated X'.hom] [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom]
-
-include ℓ k
-
 /-! ### The integral coefficient ring `𝒪̲_E` -/
 
 section Integers
 
-variable (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
-  [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
-
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- `⊗ᴸ` preserves bounded constructible complexes, for `Λ = 𝒪̲_E`. -/
 theorem boundedConstructible_tensor_padicIntegersRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] {X : Over (Spec (.of k))}
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)]
+    [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
     {K L : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E](X.left)}
     (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left) K)
     (hL : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left) L) :
@@ -147,7 +137,14 @@ theorem boundedConstructible_tensor_padicIntegersRingObj
 /-- Proper direct image, base change and projection formula for `𝒪_E`: for `p : X ⟶ Y` proper,
 `Rp_*` maps `Dbc(X, 𝒪_E)` into `Dbc(Y, 𝒪_E)`, and the proper base change and projection formula maps
 are isomorphisms on `Dbc`. -/
-theorem properDirectImage_baseChange_projectionFormula_padicIntegersRingObj (p : X ⟶ Y)
+theorem properDirectImage_baseChange_projectionFormula_padicIntegersRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom] (E : Type) [Field E]
+    [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
+    [FiniteDimensional ℚ_[ℓ] E] (p : X ⟶ Y)
     [IsProper p.left] :
     (∀ K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E](X.left),
       boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left) K →
@@ -169,11 +166,13 @@ theorem properDirectImage_baseChange_projectionFormula_padicIntegersRingObj (p :
     fun K M hK hM ↦
       isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E p K M hK hM⟩
 
-omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
-  [IsSeparated X.hom] in
 /-- Integral proper direct image on the localizing categories: for `p : X ⟶ Y` proper, `Rp_*` maps
 `Loc(Dbc(X, 𝒪_E))` into `Loc(Dbc(Y, 𝒪_E))` and preserves direct sums there. -/
-theorem localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj (p : X ⟶ Y)
+theorem localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k ≠ ℓ)]
+    {X Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
+    [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] (p : X ⟶ Y)
     [IsProper p.left] :
     (∀ M, localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E) X.left M →
       localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E) Y.left
@@ -184,13 +183,16 @@ theorem localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingOb
   localizingBoundedConstructible_rightDerivedLowerStar_of_properLowerStarHypotheses
     (properLowerStarHypotheses_padicIntegersRingObj ℓ E Y.hom p.left)
 
-omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
-  [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom] in
 /-- Extending proper base change from `Dctf` to the localizing closure, for `Λ = 𝒪̲_E` (for which
 `Dctf = Dbc`): for a cartesian square `g' ≫ p = p' ≫ g` with `p` proper, if the base change map
 `g^*Rp_*K ⟶ Rp'_*g'^*K` is an isomorphism on `Dbc(X, 𝒪_E)`, then it is an isomorphism on
 `Loc(Dbc(X, 𝒪_E))`. -/
-theorem isIso_baseChangeMap_of_localizing_padicIntegersRingObj {p : X ⟶ Y} {g : Y' ⟶ Y}
+theorem isIso_baseChangeMap_of_localizing_padicIntegersRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
+    [IsSeparated Y.hom] [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom]
+    (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
+    [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] {p : X ⟶ Y} {g : Y' ⟶ Y}
     {p' : X' ⟶ Y'} {g' : X' ⟶ X} [IsProper p.left] (sq : IsPullback g' p' p g)
     (h : ∀ K, boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left)
       K → IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E)
@@ -207,10 +209,14 @@ theorem isIso_baseChangeMap_of_localizing_padicIntegersRingObj {p : X ⟶ Y} {g 
     (Profinite.padicIntegersRingObj ℓ E) ((Over.forget _).map_commSq sq.toCommSq) h₁ h₂
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK) h hK
 
-omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = 𝒪̲_E`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, 𝒪_E)` into `Dbc(X, 𝒪_E)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k ≠ ℓ)]
+    {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom] (E : Type) [Field E]
+    [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
+    [FiniteDimensional ℚ_[ℓ] E]
     (j : X ⟶ Y) [IsOpenImmersion j.left] [QuasiCompact j.left]
     {K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E](X.left)}
     (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left) K) :
@@ -225,27 +231,29 @@ end Integers
 
 section Field
 
-variable (E : PadicAlgCl.FiniteIntermediateField ℓ)
-
 set_option hygiene false in
 /-- The condensed field `E̲`. -/
 local notation "𝐄" => Profinite.continuousMapRingObj.{u} E
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- `⊗ᴸ` preserves bounded constructible complexes, for `Λ = E̲`. -/
 theorem boundedConstructible_tensor_continuousMapRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] {X : Over (Spec (.of k))}
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {K L : 𝔻[𝐄](X.left)}
     (hK : boundedConstructible (condensedRingObj 𝐄 X.left) K)
     (hL : boundedConstructible (condensedRingObj 𝐄 X.left) L) :
     boundedConstructible (condensedRingObj 𝐄 X.left) (K ⊗ L) :=
   ObjectProperty.prop_tensor hK hL
 
-omit [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
-  [IsSeparated Y'.hom] in
 /-- Proper direct image, base change and projection formula for `Λ = E̲`: for `p : X ⟶ Y` proper,
 `Rp_*` maps `Dbc(X, Λ)` into `Dbc(Y, Λ)`, and the proper base change and projection formula maps are
 isomorphisms on `Dbc`. -/
-theorem properDirectImage_baseChange_projectionFormula_continuousMapRingObj (p : X ⟶ Y)
+theorem properDirectImage_baseChange_projectionFormula_continuousMapRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] (E : PadicAlgCl.FiniteIntermediateField ℓ)
+    (p : X ⟶ Y)
     [IsProper p.left] :
     (∀ K : 𝔻[𝐄](X.left), boundedConstructible (condensedRingObj 𝐄 X.left) K →
       boundedConstructible (condensedRingObj 𝐄 Y.left) ((R((p.left)_*⟦𝐄⟧)).obj K)) ∧
@@ -269,7 +277,12 @@ theorem properDirectImage_baseChange_projectionFormula_continuousMapRingObj (p :
 proper, `Rp_*` maps `Loc(Dbc(X, Λ))` into `Loc(Dbc(Y, Λ))` and preserves direct sums there; for `j`
 an open immersion, `j_!` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`, preserves direct sums, and maps
 `Loc(Dbc(U, Λ))` into `Loc(Dbc(X, Λ))`. -/
-theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingObj :
+theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     (∀ (p : X ⟶ Y) [IsProper p.left],
       (∀ M, localizingBoundedConstructible 𝐄 X.left M →
         localizingBoundedConstructible 𝐄 Y.left ((R((p.left)_*⟦𝐄⟧)).obj M)) ∧
@@ -290,7 +303,11 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingOb
 /-- **The projection formula for `E` over `𝒪_E`**: for `p : X ⟶ Y` proper and `K` in
 `Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ E_Y ⟶ Rp_*(K ⊗ᴸ Lp^*E_Y)` is an isomorphism,
 `E_Y` being regarded as a complex of `𝒪_E`-modules. -/
-theorem isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient (p : X ⟶ Y)
+theorem isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (p : X ⟶ Y)
     [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.val](X.left))
     (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X.left K) :
     IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.val) p.left).app K).app
@@ -304,6 +321,12 @@ theorem isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient (p : X
       hK hM) hK (localizingBoundedConstructible_padicSubfieldCoefficient ℓ E Y.left)
 
 private theorem isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
     [IsProper p.left] (sq : IsPullback g' p' p g)
     (K : 𝔻[𝐄](X.left)) (hK : boundedConstructible (condensedRingObj 𝐄 X.left) K) :
@@ -333,7 +356,13 @@ private theorem isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over
 /-- Proper base change on the localizing categories, for `Λ = E̲` (for which `Dctf = Dbc`): for a
 cartesian square `g' ≫ p = p' ≫ g` with `p` proper, the base change map
 `g^*Rp_*K ⟶ Rp'_*g'^*K` is an isomorphism for every `K ∈ Loc(Dbc(X, Λ))`. -/
-theorem isIso_baseChangeMap_of_localizing_continuousMapRingObj {p : X ⟶ Y} {g : Y' ⟶ Y}
+theorem isIso_baseChangeMap_of_localizing_continuousMapRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) {p : X ⟶ Y} {g : Y' ⟶ Y}
     {p' : X' ⟶ Y'} {g' : X' ⟶ X} [IsProper p.left] (sq : IsPullback g' p' p g)
     {K : 𝔻[𝐄](X.left)} (hK : localizingBoundedConstructible 𝐄 X.left K) :
     IsIso ((baseChangeMap 𝐄 ((Over.forget _).map_commSq sq.toCommSq)).app K) := by
@@ -350,10 +379,13 @@ theorem isIso_baseChangeMap_of_localizing_continuousMapRingObj {p : X ⟶ Y} {g 
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK)
     (isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over ℓ E sq) hK
 
-omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = E̲`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k ≠ ℓ)]
+    {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (j : X ⟶ Y) [IsOpenImmersion j.left] [QuasiCompact j.left]
     {K : 𝔻[𝐄](X.left)} (hK : boundedConstructible (condensedRingObj 𝐄 X.left) K) :
     boundedConstructible (condensedRingObj 𝐄 Y.left) ((R((j.left)_*⟦𝐄⟧)).obj K) := by
@@ -367,7 +399,11 @@ theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRi
 /-- **The projection formula for `ℚ̄_ℓ` over `𝒪_E`**: for `p : X ⟶ Y` proper and `K` in
 `Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ ℚ̄_{ℓ,Y} ⟶ Rp_*(K ⊗ᴸ Lp^*ℚ̄_{ℓ,Y})` is an
 isomorphism, `ℚ̄_{ℓ,Y}` being regarded as a complex of `𝒪_E`-modules. -/
-theorem isIso_projectionMap_padicIntegersRingObj_padicAlgClCoefficient (p : X ⟶ Y)
+theorem isIso_projectionMap_padicIntegersRingObj_padicAlgClCoefficient
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (p : X ⟶ Y)
     [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.val](X.left))
     (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X.left K) :
     IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.val) p.left).app K).app
@@ -390,21 +426,24 @@ set_option hygiene false in
 /-- The condensed field `ℚ̲̄_ℓ`. -/
 local notation "𝐐" => Profinite.padicAlgClRingObj.{u} ℓ
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- `⊗ᴸ` preserves bounded constructible complexes, for `Λ = ℚ̲̄_ℓ`. -/
 theorem boundedConstructible_tensor_padicAlgClRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] {X : Over (Spec (.of k))}
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     {K L : 𝔻[𝐐](X.left)}
     (hK : boundedConstructible (condensedRingObj 𝐐 X.left) K)
     (hL : boundedConstructible (condensedRingObj 𝐐 X.left) L) :
     boundedConstructible (condensedRingObj 𝐐 X.left) (K ⊗ L) :=
   ObjectProperty.prop_tensor hK hL
 
-omit [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
-  [IsSeparated Y'.hom] in
 /-- Proper direct image, base change and projection formula for `Λ = ℚ̲̄_ℓ`: for `p : X ⟶ Y` proper,
 `Rp_*` maps `Dbc(X, Λ)` into `Dbc(Y, Λ)`, and the proper base change and projection formula maps are
 isomorphisms on `Dbc`. -/
-theorem properDirectImage_baseChange_projectionFormula_padicAlgClRingObj (p : X ⟶ Y)
+theorem properDirectImage_baseChange_projectionFormula_padicAlgClRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] (p : X ⟶ Y)
     [IsProper p.left] :
     (∀ K : 𝔻[𝐐](X.left), boundedConstructible (condensedRingObj 𝐐 X.left) K →
       boundedConstructible (condensedRingObj 𝐐 Y.left) ((R((p.left)_*⟦𝐐⟧)).obj K)) ∧
@@ -431,7 +470,11 @@ theorem properDirectImage_baseChange_projectionFormula_padicAlgClRingObj (p : X 
 proper, `Rp_*` maps `Loc(Dbc(X, Λ))` into `Loc(Dbc(Y, Λ))` and preserves direct sums there; for `j`
 an open immersion, `j_!` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`, preserves direct sums, and maps
 `Loc(Dbc(U, Λ))` into `Loc(Dbc(X, Λ))`. -/
-theorem localizingBoundedConstructible_lowerStar_lowerShriek_padicAlgClRingObj :
+theorem localizingBoundedConstructible_lowerStar_lowerShriek_padicAlgClRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom] :
     (∀ (p : X ⟶ Y) [IsProper p.left],
       (∀ M, localizingBoundedConstructible 𝐐 X.left M →
         localizingBoundedConstructible 𝐐 Y.left ((R((p.left)_*⟦𝐐⟧)).obj M)) ∧
@@ -450,6 +493,11 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_padicAlgClRingObj :
     fun j _ ↦ localizingClosure_boundedConstructible_openImmersionLowerShriek 𝐐 ℓ j⟩
 
 private theorem isIso_baseChangeMap_app_padicAlgCl_of_isProper_over
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom]
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
     [IsProper p.left] (sq : IsPullback g' p' p g)
     (K : 𝔻[𝐐](X.left)) (hK : boundedConstructible (condensedRingObj 𝐐 X.left) K) :
@@ -489,7 +537,12 @@ private theorem isIso_baseChangeMap_app_padicAlgCl_of_isProper_over
 /-- Proper base change on the localizing categories, for `Λ = ℚ̲̄_ℓ` (for which `Dctf = Dbc`): for a
 cartesian square `g' ≫ p = p' ≫ g` with `p` proper, the base change map `g^*Rp_*K ⟶ Rp'_*g'^*K` is
 an isomorphism for every `K ∈ Loc(Dbc(X, Λ))`. -/
-theorem isIso_baseChangeMap_of_localizing_padicAlgClRingObj {p : X ⟶ Y} {g : Y' ⟶ Y}
+theorem isIso_baseChangeMap_of_localizing_padicAlgClRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {X Y X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
+    [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom] {p : X ⟶ Y} {g : Y' ⟶ Y}
     {p' : X' ⟶ Y'} {g' : X' ⟶ X} [IsProper p.left] (sq : IsPullback g' p' p g)
     {K : 𝔻[𝐐](X.left)} (hK : localizingBoundedConstructible 𝐐 X.left K) :
     IsIso ((baseChangeMap 𝐐 ((Over.forget _).map_commSq sq.toCommSq)).app K) := by
@@ -505,10 +558,12 @@ theorem isIso_baseChangeMap_of_localizing_padicAlgClRingObj {p : X ⟶ Y} {g : Y
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK)
     (isIso_baseChangeMap_app_padicAlgCl_of_isProper_over ℓ sq) hK
 
-omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = ℚ̲̄_ℓ`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_padicAlgClRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k ≠ ℓ)]
+    {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
     (j : X ⟶ Y) [IsOpenImmersion j.left] [QuasiCompact j.left]
     {K : 𝔻[𝐐](X.left)} (hK : boundedConstructible (condensedRingObj 𝐐 X.left) K) :
     boundedConstructible (condensedRingObj 𝐐 Y.left) ((R((j.left)_*⟦𝐐⟧)).obj K) :=
