@@ -7,7 +7,7 @@ Scope: the final conversion of `HistoricalR2.realInlineCone` in DerivedCompletio
 1. **`Quot.lift` does not produce `homGroup` by being evaluated.** Its last argument is a free variable (`f.1`), so both sides are stuck and Lean compares the arguments of the two lifts. All 800 Sheaf-level requests below a lift are inside argument 2 (`β`), 3 (`f`) or 4 (`h`). None comes from applying the lambda.
 2. **The request is always the statement of a proof.** All 896 Sheaf-level requests come from the zero in a statement `d ≫ d = 0` (`mapBifunctorHomologicalComplexObj._proof_1` to `_proof_4`), reached because Lean compares the types of two proofs.
 3. **One comparison costs 801,905 steps because the two endpoints are written differently.** With both endpoints aligned it costs 83. Aligning the group instance alone gives 801,880.
-4. **97.7% of those steps compare statements of group laws** (783,171 of 801,905), in three rounds of the same laws. The data fields and the rest are 2.3%.
+4. **86.7% of those steps are in the law fields** (695,197 of 801,905), in three rounds of the same laws. The data fields take 13.3%. Most of both is spent on proofs inside the operations; see [homgroup-field-split.md](homgroup-field-split.md).
 5. The 896 requests account for 717,735,852 of 718,647,938 steps, 99.87% of the whole conversion.
 
 ## Part I. All Sheaf-level requests
@@ -28,7 +28,7 @@ Scope: the final conversion of `HistoricalR2.realInlineCone` in DerivedCompletio
 - **Which lift.** In M1 it is the `map` of `CategoryTheory.Quotient.lift`, applied to the tensor bifunctor on complexes followed by the quotient functor to the homotopy category. [first-lift-arguments.txt](first-lift-arguments.txt) prints its six arguments on both sides. The four lifts have the same parent: `NatTrans.app → proj NatTrans.0 (Functor.map …) → Quot.lift`.
 - **Which part of the lift, in M1.** `β` is the type of natural transformations between two functors: 64 requests in the source functor and 64 in the target functor. `f` gives 8 in the component map and 32 in the naturality statement. `h`, the proof that the lift respects the relation, gives 40 on each side of its equation.
 - **They come in fours.** The four `d ≫ d = 0` fields of one tensor bicomplex are compared together, 224 requests for each field.
-- **Receiver.** All 896 requests have the same pair of group instances. The endpoints differ every time as written, so the result of an earlier comparison is never found. In M1, after renaming local variables, 272 requests become 216 classes (160 seen once, 56 seen twice), so most are different comparisons.
+- **Receiver.** All 896 requests have the same pair of group instances. The endpoints differ every time as written, so the result of an earlier comparison is never found. They differ mostly in the names of bound variables. With the variables numbered by first occurrence, the 272 requests in M1 are only 6 different comparisons, and the 248 below the lift only 2. (Corrected: an earlier version said 216 classes; that count also distinguished unrelated local variables in the context.)
 - **Cache.** The reduction of the group projection is found in the cache in 895 of 896 requests. The first request costs 801,472 steps and each of the others exactly 801,044.
 - **P1 and P3.** Both are already in the statement of the conversion, on the inferred side only, and every ancestor inherits them. P1 enters `homGroup` in the instance, the source and the target. P3 enters only in the source and target.
 
@@ -57,12 +57,13 @@ The endpoints are cheap to compare directly (325 steps each), but the kernel nev
 
 | Part | Steps | Share |
 |---|---:|---:|
-| Law statements compared as arguments of `Function.Injective.addGroup` (while comparing `toAddSemigroup`) | 279,955 | 34.9% |
+| Law statements compared as arguments of `Function.Injective.addGroup` (while comparing `toAddSemigroup`) | 225,487 | 28.1% |
 | Law statements compared again as fields of the Sheaf-level group | 219,296 | 27.3% |
+| Proofs inside the operations (naturality, linearity), outside the laws | 54,468 | 6.8% |
 | Nested functor-level `homGroup`, below the field `zero` | 289,843 | 36.1% |
 | Everything else: unfolding, operations | 12,811 | 1.6% |
 
-Of the nested 289,843 steps, 283,920 are again law statements. The three `ModuleCat`-level comparisons inside it cost 75, 54 and 54.
+Of the nested 289,843 steps, 250,414 are again law statements. The three `ModuleCat`-level comparisons inside it cost 75, 54 and 54.
 
 **Fields compared alone, each in a new checker.** These inclusive costs overlap and must not be added.
 
@@ -95,8 +96,8 @@ Preparing the reduction changes at most 719 steps. Only the result of comparing 
 ## Classification
 
 - **Divergence-driven: the trigger.** Two endpoint terms that differ in P1 and P3 turn 83 steps into 801,905.
-- **Field accumulation: most of the cost.** 499,251 steps (62.3%) compare Sheaf-level law statements, in two rounds.
-- **Nested amplification:** 289,843 steps (36.1%), one functor-level `homGroup`, itself almost only law statements.
+- **Field accumulation: most of the cost.** 444,783 steps (55.5%) compare Sheaf-level law statements, in two rounds.
+- **Nested amplification:** 289,843 steps (36.1%), one functor-level `homGroup`, itself mostly law statements.
 - **Cache:** no amplification. Results are reused inside one comparison, but not between the 896.
 
 The number of requests and the cost of one request have the same cause: Lean compares the statements of two proofs when the proofs are written differently. This gives 896 `d ≫ d = 0` statements above `homGroup` and the law statements inside it. It agrees with the earlier test in which the kernel skips proof arguments ([PREVENTION-REPORT](../PREVENTION-REPORT.md)).
