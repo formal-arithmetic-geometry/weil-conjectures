@@ -178,14 +178,33 @@ We replayed the same 700 modules, chosen at random from 3,048 Mathlib and Weil m
 
 ## How much applies to our reproduction
 
-| Section | In the reproduction | Same behaviour as DCC? |
+There are two reproduction files, Grid and Layers, and a second version of each, `…ZeroInProof`. In the original version the zero map also occurs in the data of the diagram. In the second version it occurs only in the statement `first ≫ second = 0`, as in the double complex of DCC.
+
+| Section | Can the reproduction show it? | Measured |
 | --- | --- | --- |
-| 1 | One proof, `StableZero (zerosOf paEval)`, is abstracted in the value only | Yes |
-| 2 | `middleObjects` is an `abbrev`; `def` makes it fast | Yes |
-| 3 | The statements of the eight group laws are about 90% of a group comparison | Partly. The group laws of 3a are there. There is no functor and no `map_comp`, and no double complex, so the four proofs of 3b have no counterpart |
-| 4 | `homGroup` is opened for every target; a named `def` helps | Yes for the group. `Function.Injective.addGroup` has no counterpart |
-| Appendix A | The group field applied to arguments (`homGroup X`) is opened in the same way. There is no monoidal structure and no `whiskerRight` | Partly |
-| Appendix B | Not studied | – |
+| 1. One-sided abstraction | **Yes.** One proof, `StableZero (zerosOf paEval)`, is abstracted in the value only | aligned: under 400 HB instead of 70 to 80 million |
+| 2. `@[reducible] def` instead of `abbrev` | **Yes**, one word (`middleObjects`, `diagrams`) | first table, row "Section 2" |
+| 3a. Other proofs are an improvement | **Partly.** Group laws and proofs inside the operations: yes. There are no functors, so `map_comp`, existence and homotopy have no counterpart | table below |
+| 3b. `d ≫ d = 0` causes the disaster | **Yes, in the `ZeroInProof` files.** In the original files this proof saves only 1 to 2% | table below |
+| 3c. Kernel skips proof arguments | **Yes** | first table, row "Section 3" |
+| 4. Own `def` for the group | **Yes.** `Function.Injective.addGroup` has no counterpart | first table, row "Section 4" |
+| Lean issue #16973 | **Yes** | first table |
+| Effect on 700 modules | **No.** This needs a real library | |
+| Appendix A | **Partly.** The same kernel rule, seen on `homGroup X`. There is no monoidal structure and no `whiskerRight` | table in Appendix A |
+| Appendix B | **No.** Replacing `zero` in the group of the reproduction changes the cost by less than 1% | |
+
+Steps for the final comparison, when some proofs are not compared:
+
+| Proofs skipped | Grid | Layers | Grid, `ZeroInProof` | Layers, `ZeroInProof` |
+| --- | ---: | ---: | ---: | ---: |
+| none | 33,882,644 | 46,032,015 | 33,897,044 | 46,034,063 |
+| `first ≫ second = 0` and the other proofs of the diagram | 33,227,444 | 45,601,295 | **378,565** | **57,954** |
+| group laws | 4,195,244 | 4,225,039 | 4,209,644 | 4,227,087 |
+| all proofs inside a group | 1,701,344 | 932,751 | 1,715,744 | 934,799 |
+
+So the `ZeroInProof` files show the same picture as DCC: skipping proofs inside the group makes the check 8 to 49 times faster, and skipping the one proof `= 0` makes it 90 to 794 times faster.
+
+(Corrected: an earlier version said that section 3b has no counterpart in the reproduction. The original files do contain a proof `first ≫ second = 0`, but it is not what makes them slow.)
 
 ## Limits
 
