@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Bounded.BoundedConstructibleCompleteSupplement
-public import WeilConjectures.AlgebraicGeometry.Residue.ResidueLissePerfectLift
 public import WeilConjectures.CategoryTheory.DerivedCategory.PerfectRingComplexGeneral
 public import WeilConjectures.CategoryTheory.DerivedCategory.Perfect
 public import WeilConjectures.CategoryTheory.RingedSiteDerivedRestrictionUniverses

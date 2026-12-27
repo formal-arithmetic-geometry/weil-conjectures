@@ -6,7 +6,8 @@ Authors: Bin Wu
 
 module
 
-public import WeilConjectures.Topology.RingedSpaceModuleCohomology
+public import Mathlib.CategoryTheory.Abelian.RightDerived
+public import WeilConjectures.Topology.RingedSpaceModuleEnoughInjectives
 
 /-! # Module cohomology on open subsets and its restriction maps
 

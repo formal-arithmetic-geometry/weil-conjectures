@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Integral.IntegralCriterionReductionsSupplement
-public import WeilConjectures.AlgebraicGeometry.Integral.IntegralStratifiedPerfectCharacterization
 public import WeilConjectures.AlgebraicGeometry.IntegralConstantCompletion
 public import Mathlib.AlgebraicGeometry.Sites.Proetale
 public import Mathlib.CategoryTheory.Sites.ConstantSheaf

@@ -7,7 +7,6 @@ module
 
 public import WeilConjectures.SmoothPurity.Derived.DerivedPullbackTensorHom
 public import WeilConjectures.ProperBaseChange.IntegralFinitePullbackComposition
-public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 public import WeilConjectures.SmoothPurity.IntegralOnSlice.IntegralDerivedOperationsOnSlices
 public import WeilConjectures.CategoryTheory.Ringed.Site.RingedSiteDualityMaps
 public import WeilConjectures.SmoothPurity.Integral.Scalar.IntegralScalarExtensionUniverses

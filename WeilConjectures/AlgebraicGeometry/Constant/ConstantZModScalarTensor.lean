@@ -5,9 +5,9 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.Tate.TateTwistLocallyFree
 public import WeilConjectures.CategoryTheory.RingObjects.Ab
 import WeilConjectures.Algebra.Homology.Scalar.ScalarExtensionBinaryCoherenceSupplement
+public import WeilConjectures.AlgebraicGeometry.Tate.TateTwistFiniteLocallyFree
 
 /-! # Absolute tensor and scalar extension from a constant cyclic ring
 -/

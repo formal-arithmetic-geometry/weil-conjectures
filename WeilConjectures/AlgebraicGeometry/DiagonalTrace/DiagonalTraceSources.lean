@@ -5,10 +5,10 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Presentation.DiagonalTowerTracePresentations
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTowerTraceLimit
 public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerLimit
 public import WeilConjectures.AlgebraicGeometry.Geo.GeoP1Cohomology
+public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerTraceModels
 /-! # Sources and projective models for the completed trace
 
 ## Main declarations

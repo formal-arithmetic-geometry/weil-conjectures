@@ -8,7 +8,6 @@ module
 public import WeilConjectures.TraceFormula.Integral.IntegralPullbackComposition
 public import WeilConjectures.SmoothPurity.Derived.DerivedPullbackTensorHom
 public import WeilConjectures.DeligneLaumon.CommonStagePullbackCompData
-import WeilConjectures.TraceFormula.Integral.IntegralPullbackCompositionScalarRational
 import all Mathlib.Logic.Small.Defs
 
 /-! # Common-stage pullback composition: rational naturality
