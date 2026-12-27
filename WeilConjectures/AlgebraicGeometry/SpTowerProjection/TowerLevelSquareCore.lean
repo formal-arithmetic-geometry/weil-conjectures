@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareLeft
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareChase
 
 /-!
 # The core of the level side of the compatibility of the realization square

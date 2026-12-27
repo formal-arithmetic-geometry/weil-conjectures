@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelDerivedPullback
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationDerivedTensor
 
 /-!
 # Steps of the pro-étale side of the compatibility of the realization square

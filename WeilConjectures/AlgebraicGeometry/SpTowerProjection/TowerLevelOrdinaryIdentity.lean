@@ -8,7 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorSection
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelPullbackRealization
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelUpperStarPure
-public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationDerivedTensor
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationTensorComparison
 
 /-!
 # The ordinary pullback tensor comparison through the realization
