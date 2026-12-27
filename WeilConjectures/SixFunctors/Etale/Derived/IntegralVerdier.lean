@@ -195,11 +195,9 @@ private lemma iv_point_quotPowLimit {Λ : Type (u + 1)} [CommRing Λ] (I : Ideal
     (_root_.DerivedCategory.singleFunctorObjUnitIso _)⟩
 
 private lemma iv_reduction_constant {Λ : Type (u + 1)} [CommRing Λ]
-    (X : Scheme.{u}) (J : Ideal Λ) :
-    Nonempty ((reductionModIdeal Λ X J).obj (constantComplex Λ X) ≅
-      (_root_.DerivedCategory.singleFunctor _ 0).obj
-        ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
-          (ModuleCat.of Λ (Λ ⧸ J)))) :=
+    (X : Scheme.{u}) (I : Ideal Λ) (n : ℕ) :
+    Nonempty ((reductionModIdeal Λ X (I ^ n)).obj (constantComplex Λ X) ≅
+      (_root_.DerivedCategory.quotPowFunctor X.smallEtaleTopology I).obj (op n)) :=
   ⟨λ_ _⟩
 
 private lemma iv_extend_constant {Λ : Type (u + 1)} [CommRing Λ] (X : Scheme.{u})
@@ -388,6 +386,48 @@ variable (A : Type u') [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{
 
 end IntegralVerdierHomNotation
 
+/-- The derived base changes of `ω_X` and of `K` to `Λ ⧸ (ϖ)ᵐ`: the first is the dualizing
+complex, the second lies in `Dᵇc` and shifts Tor amplitudes measured over `Λ` by one. -/
+private lemma iv_stage {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
+    (m : ℕ) [Finite (Λ ⧸ Ideal.span {ϖ} ^ m)] {k : Type u} [Field k] [IsAlgClosed k]
+    [HasInvertibleExponent (Λ ⧸ Ideal.span {ϖ} ^ m) (Spec (.of k))] {X : Scheme.{u}}
+    (aX : X ⟶ Spec (.of k)) [IsSeparated aX] [LocallyOfFiniteType aX] [QuasiCompact aX]
+    [HasCompactification aX] [(R(aX)_![ModuleCat.{u + 1} Λ]).IsLeftAdjoint] {ω K : 𝐃(X, Λ)}
+    (eω : ω ≅ (R(aX)_![ModuleCat.{u + 1} Λ]).rightAdjoint.obj (constantComplex Λ (Spec (.of k))))
+    (hKm : DerivedCategory.boundedConstructible (ModuleCat.{u + 1} Λ) X
+      ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ m)).obj K)) :
+    Nonempty (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ m)) X).obj ω ≅
+        dualizingComplex (Λ ⧸ Ideal.span {ϖ} ^ m) aX) ∧
+      ∀ a b : ℤ, DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} Λ) X a b
+          ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ m)).obj K) →
+        DerivedCategory.boundedConstructible (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ m)) X
+            (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ m)) X).obj K) ∧
+          DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ m)) X (a + 1) b
+            (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ m)) X).obj K) := by
+  have hJ : Ideal.span {ϖ} ^ m = Ideal.span {ϖ ^ m} := Ideal.span_singleton_pow ϖ m
+  have hker : RingHom.ker (Ideal.Quotient.mk (Ideal.span {ϖ} ^ m)) = Ideal.span {ϖ ^ m} := by
+    rw [Ideal.mk_ker, hJ]
+  refine ⟨?_, fun a b hKt ↦ ⟨?_, ?_⟩⟩
+  · obtain ⟨eU⟩ := iv_extend_constant (Spec (.of k)) _ hJ
+    have hη := (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit
+      Ideal.Quotient.mk_surjective hker _ (constantComplex Λ (Spec (.of k)))).comp_map_iso eU
+    obtain ⟨θ, hθ⟩ := (reductionCompatibility hϖ m).rightDerivedUpperShriek
+      aX (constantComplex Λ _) (constantComplex (Λ ⧸ Ideal.span {ϖ} ^ m) _) _ hη
+    obtain ⟨eθ⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ X hθ
+    exact ⟨L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ m)) X).mapIso eω ≪≫ eθ ≪≫
+      (Adjunction.rightAdjointUniq
+        (Adjunction.ofIsLeftAdjoint (R(aX)_![ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ m)]))
+        (rightDerivedUpperShriekAdjunction (Λ ⧸ Ideal.span {ϖ} ^ m) aX)).app
+          (constantComplex (Λ ⧸ Ideal.span {ϖ} ^ m) _)⟩
+  · obtain ⟨eK⟩ := nonempty_iso_derivedRestrictScalars_derivedExtendScalars
+      Ideal.Quotient.mk_surjective hker X K
+    rw [Ideal.mk_ker] at eK
+    exact (boundedConstructible_derivedRestrictScalars_iff _ _).1
+      ((DerivedCategory.boundedConstructible _ X).prop_of_iso eK.symm hKm)
+  · refine torAmplitudeIn_derivedExtendScalars Ideal.Quotient.mk_surjective hker (pow_mem hϖ m) ?_
+    rw [quotientSingle, Ideal.mk_ker]
+    exact hKt
+
 variable {Λ : Type (u + 1)} [CommRing Λ] (I : Ideal Λ) [IsDomain Λ] [IsNoetherianRing Λ]
   [IsAdicComplete I Λ] [Finite (Λ ⧸ I)] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
   (hI : I = Ideal.span {ϖ}) {k : Type u} [Field k] [IsAlgClosed k]
@@ -448,7 +488,7 @@ theorem exists_isHomotopyLimit_dualizing :
       G.obj ((_root_.DerivedCategory.quotPowFunctor S.smallEtaleTopology
         (Ideal.span {ϖ})).obj (op n))) := by
     obtain ⟨e₁⟩ := nonempty_iso_map_reductionModIdeal G hϖ n (constantComplex Λ S)
-    obtain ⟨e₂⟩ := iv_reduction_constant S (Ideal.span {ϖ} ^ n)
+    obtain ⟨e₂⟩ := iv_reduction_constant S (Ideal.span {ϖ}) n
     exact ⟨(reductionModIdeal Λ X _).mapIso eω ≪≫ e₁.symm ≪≫ G.mapIso e₂⟩
   have hfin (d : ℕ) (hd : topologicalKrullDim X ≤ (d : WithBot ℕ∞)) (n : ℕ) :
       DerivedCategory.boundedConstructible (ModuleCat.{u + 1} Λ) X
@@ -560,49 +600,14 @@ theorem boundedConstructibleIntegral_derivedHom_dualizing {K : 𝐃(X, Λ)}
     Ideal.finite_quotient_pow (IsNoetherian.noetherian _) (n + 1)
   have (n : ℕ) : HasInvertibleExponent (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) S :=
     iv_quotientPow_exponent (Ideal.span {ϖ}) S (n + 1)
-  have hstage (n : ℕ) :
-      Nonempty (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj
-          ωX.pt ≅ dualizingComplex (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) aX) ∧
-        ∀ a b : ℤ, DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} Λ) X a b
-            ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ (n + 1))).obj K) →
-          DerivedCategory.boundedConstructible (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)))
-              X (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj K) ∧
-            DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1))) X
-              (a + 1) b
-              (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj K) := by
-    let m := n + 1
-    let J := Ideal.span {ϖ} ^ m
-    have hJ : J = Ideal.span {ϖ ^ m} := Ideal.span_singleton_pow ϖ m
-    have hker : RingHom.ker (Ideal.Quotient.mk J) = Ideal.span {ϖ ^ m} := by
-      rw [Ideal.mk_ker, hJ]
-    have hϖm : ϖ ^ m ∈ nonZeroDivisors Λ := pow_mem hϖ m
-    refine ⟨?_, fun a b hKt ↦ ⟨?_, ?_⟩⟩
-    · obtain ⟨eU⟩ := iv_extend_constant S J hJ
-      have hη := (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit
-        Ideal.Quotient.mk_surjective hker S (constantComplex Λ S)).comp_map_iso eU
-      obtain ⟨θ, hθ⟩ := (reductionCompatibility hϖ m).rightDerivedUpperShriek
-        aX (constantComplex Λ S) (constantComplex (Λ ⧸ J) S) _ hη
-      obtain ⟨eθ⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ X hθ
-      exact ⟨(sheafExtendScalars (Ideal.Quotient.mk J) X).leftDerivedFunctor.mapIso eω ≪≫ eθ ≪≫
-        (Adjunction.rightAdjointUniq
-          (Adjunction.ofIsLeftAdjoint (R(aX)_![ModuleCat.{u + 1} (Λ ⧸ J)]))
-          (rightDerivedUpperShriekAdjunction (Λ ⧸ J) aX)).app (constantComplex (Λ ⧸ J) S)⟩
-    · obtain ⟨eK⟩ := nonempty_iso_derivedRestrictScalars_derivedExtendScalars
-        Ideal.Quotient.mk_surjective hker X K
-      rw [Ideal.mk_ker] at eK
-      obtain ⟨a₀, b₀, hKab⟩ := hK.2
-      exact (boundedConstructible_derivedRestrictScalars_iff _ _).1
-        ((DerivedCategory.boundedConstructible _ X).prop_of_iso eK.symm (hKab n).1)
-    · refine torAmplitudeIn_derivedExtendScalars Ideal.Quotient.mk_surjective hker hϖm ?_
-      rw [quotientSingle, Ideal.mk_ker]
-      exact hKt
   obtain ⟨a₀, b₀, hKab⟩ := hK.2
+  have hstage (n : ℕ) := iv_stage hϖ (n + 1) aX eω (hKab n).1
   refine ⟨((DerivedCategory.isClosedUnderIsomorphisms_boundedConstructibleIntegral hϖ rfl).of_iso
     (Iso.refl _) (boundedConstructibleIntegral_derivedHom (Ideal.span {ϖ}) hϖ rfl aX hK
       hωXbc).1), fun n ↦ ?_, fun d hd a b hKt n ↦ ?_, ?_⟩
   · obtain ⟨e₂⟩ := nonempty_iso_reductionModIdeal_derivedHom_obj hϖ n K ωX.pt
     obtain ⟨e₃⟩ := nonempty_iso_map_reductionModIdeal G hϖ n (constantComplex Λ S)
-    obtain ⟨e₄⟩ := iv_reduction_constant S (Ideal.span {ϖ} ^ n)
+    obtain ⟨e₄⟩ := iv_reduction_constant S (Ideal.span {ϖ}) n
     exact ⟨e₂ ≪≫ ((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).mapIso
       ((reductionModIdeal Λ X _).mapIso eω ≪≫ e₃.symm ≪≫ G.mapIso e₄)⟩
   · let J := Ideal.span {ϖ} ^ (n + 1)
