@@ -190,11 +190,20 @@ instance isIso_whiskerLeft_ι_derivedPushHom_padicSubfieldRingObjToPadicAlgCl {Z
     IsIso (Functor.whiskerLeft
       (boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Z)).ι
       (derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) g)) := by
-  have (K : Dᵇc(Z)⟦Profinite.continuousMapRingObj E⟧) : IsIso ((Functor.whiskerLeft
-      (boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Z)).ι
-      (derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) g)).app K) :=
-    have := K.property.1.1.choose_spec
-    isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E g K.obj
+  -- `K` ranges over the full subcategory of the statement, not over `Dᵇc(Z)⟦E⟧`, and the lemma is
+  -- applied at `ι.obj K`: otherwise the unifier unfolds `derivedPushHom` to match the spellings.
+  have (K : (boundedConstructible
+      (condensedRingObj (Profinite.continuousMapRingObj E) Z)).FullSubcategory) :
+      IsIso ((Functor.whiskerLeft
+        (boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Z)).ι
+        (derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) g)).app K) := by
+    have : ((boundedConstructible
+        (condensedRingObj (Profinite.continuousMapRingObj E) Z)).ι.obj K).IsGE
+        K.property.1.1.choose :=
+      K.property.1.1.choose_spec
+    rw [Functor.whiskerLeft_app]
+    exact isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E g
+      ((boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Z)).ι.obj K)
       K.property.1.1.choose
   exact NatIso.isIso_of_isIso_app _
 
@@ -233,21 +242,14 @@ noncomputable def boundedConstructibleLowerStarToPadicAlgClHom :
 bounded below, where `derivedPushHom` is invertible
 (`ProEtale.CondensedRing.isIso_whiskerLeft_ι_derivedPushHom_padicSubfieldRingObjToPadicAlgCl`). -/
 instance isIso_boundedConstructibleLowerStarToPadicAlgClHom :
-    IsIso (boundedConstructibleLowerStarToPadicAlgClHom ℓ E g) :=
-  (((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
-    (Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ (boundedConstructibleToPadicAlgClCompatibility Y.left ℓ E) ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight
-        (ContinuousMapRingObj.boundedConstructibleLowerStarCompatibility ℓ E g) _ ≪≫
-      Functor.associator _ _ _ ≪≫
-      asIso (Functor.whiskerLeft _
-        (derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) g.left)) ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (boundedConstructibleToPadicAlgClCompatibility Z.left ℓ E).symm _ ≪≫
-      Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ (boundedConstructibleLowerStarCompatibility ℓ g).symm ≪≫
-      (Functor.associator _ _ _).symm)).isIso_hom
+    IsIso (boundedConstructibleLowerStarToPadicAlgClHom ℓ E g) := by
+  have := isIso_whiskerLeft_ι_derivedPushHom_padicSubfieldRingObjToPadicAlgCl ℓ E g.left
+  delta boundedConstructibleLowerStarToPadicAlgClHom
+  refine (((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
+    (@asIso _ _ _ _ _ ?_)).isIso_hom
+  -- factor by factor: instance search on the whole composite times out
+  repeat' refine IsIso.comp_isIso' ?_ ?_
+  all_goals infer_instance
 
 /-- **(Push)** on bounded constructible complexes, for the inclusion `E ⟶ ℚ̄_ℓ` and a proper
 morphism `g`: `Rg_*^E ⋙ T_Y ≅ T_Z ⋙ Rg_*^{ℚ̄_ℓ}`, the comparison
