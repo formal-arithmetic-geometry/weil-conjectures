@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareCore
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareRightCancel
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareRightSteps
 
 /-!
