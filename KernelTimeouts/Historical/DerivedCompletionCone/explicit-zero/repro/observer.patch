@@ -1,0 +1,249 @@
+--- a/src/kernel/type_checker.cpp
++++ b/src/kernel/type_checker.cpp
+@@ -4,6 +4,15 @@
+ 
+ Author: Leonardo de Moura
+ */
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++#include <vector>
++#include <functional>
++#include <unordered_map>
++#include "runtime/interrupt.h"
++#include "kernel/find_fn.h"
++#include "kernel/replace_fn.h"
+ #include <utility>
+ #include <vector>
+ #include <limits>
+@@ -416,6 +425,120 @@
+     return e;
+ }
+ 
++/* ---- observer (diagnostics only; decisions are unchanged unless KBLOCK is set) ----
++   Every entry of is_def_eq_core gets a number. The ancestors of `Preadditive.homGroup` comparisons are written
++   once, with the argument position they have in their parent, together with their inclusive steps. */
++struct kq_frame { size_t id; expr const * t; expr const * s; size_t h0; bool written; bool proof_ty; size_t parent; int pos; };
++static FILE * g_f = nullptr; static std::vector<kq_frame> g_st; static size_t g_cnt = 0; static bool g_ptf = false, g_all = false;
++static unsigned g_run = 0; static size_t g_cap = 0, g_stop = 0, g_last_steps = 0; static bool g_sheaf_stop = false;
++struct kq_cap { expr t, s; local_ctx l; size_t id; };
++static std::vector<kq_cap> * g_caps = nullptr;
++static std::unordered_map<void*, unsigned> * g_ids = nullptr; static std::vector<expr> * g_keep = nullptr;
++static std::string kq_head(expr const & e) {
++    expr const & f = get_app_fn(e); std::string r;
++    if (is_constant(f)) r = const_name(f).to_string();
++    else if (is_proj(f)) r = "proj:" + proj_sname(f).to_string() + "." + proj_idx(f).to_std_string() + "(" + kq_head(proj_expr(f)) + ")";
++    else if (is_lambda(f)) r = "fun"; else if (is_pi(f)) r = "forall"; else if (is_sort(f)) r = "Sort";
++    else if (is_fvar(f)) r = "fvar"; else if (is_lit(f)) r = "lit"; else r = "?";
++    unsigned n = get_app_num_args(e); return n ? r + "/" + std::to_string(n) : r;
++}
++static bool kq_is_hg(expr const & e) {
++    static name * n = new name{"CategoryTheory", "Preadditive", "homGroup"};
++    expr const & f = get_app_fn(e); return is_constant(f) && const_name(f) == *n && get_app_num_args(e) == 5;
++}
++static int kq_pos(expr const & p, expr const & c) {
++    if (!is_app(p)) return -1;
++    buffer<expr> as; get_app_args(p, as);
++    for (unsigned i = 0; i < as.size(); i++) if (is_eqp(as[i], c)) return i;
++    return -1;
++}
++static bool kq_has(expr const & e, char const * suffix) {
++    std::string sf(suffix);
++    return static_cast<bool>(find(e, [&](expr const & x, unsigned) {
++        if (!is_constant(x)) return false; std::string n = const_name(x).to_string();
++        return n.find("realInlineCone") != std::string::npos && n.size() >= sf.size() && n.compare(n.size() - sf.size(), sf.size(), sf) == 0; }));
++}
++static void kq_write(size_t k) {
++    kq_frame & f = g_st[k]; if (f.written) return;
++    if (k) kq_write(k - 1);
++    f.written = true;
++    fprintf(g_f, "F\t%zu\t%zu\t%d\t%d\t%s\t%s\t%u\t%u\t%d\t%d%d%d%d\t%zu\n", f.id, f.parent, f.pos, f.proof_ty ? 1 : 0, kq_head(*f.t).c_str(), kq_head(*f.s).c_str(), hash(*f.t), hash(*f.s), is_equal(*f.t, *f.s) ? 1 : 0, kq_has(*f.t, "_proof_1"), kq_has(*f.t, "_proof_3"), kq_has(*f.s, "_proof_1"), kq_has(*f.s, "_proof_3"), f.h0);
++}
++LEAN_EXPORT void kq_open() {
++    if (!g_caps) { g_caps = new std::vector<kq_cap>(); }
++    char const * f = std::getenv("KQ_TRACE"); g_run++; g_f = f ? fopen((std::string(f) + "." + std::to_string(g_run)).c_str(), "w") : nullptr;
++    g_st.clear(); g_cnt = 0; g_ptf = false; g_all = g_run > 1 && !std::getenv("KQ_NOALL");
++    char const * c = std::getenv("KQ_CAP"); g_cap = c && g_run == 1 ? strtoull(c, nullptr, 10) : 0;
++    char const * t = std::getenv("KQ_STOP"); g_stop = t && g_run == 1 ? strtoull(t, nullptr, 10) : 0;
++    g_last_steps = get_heartbeat_steps();
++}
++LEAN_EXPORT void kq_close() { g_last_steps = get_heartbeat_steps() - g_last_steps; if (g_f) { fclose(g_f); g_f = nullptr; } }
++LEAN_EXPORT size_t kq_steps() { return g_last_steps; }
++LEAN_EXPORT size_t kq_calls() { return g_cnt; }
++LEAN_EXPORT bool kq_get(expr & t, expr & s, local_ctx & l) { if (!g_caps || g_caps->empty()) return false; t = g_caps->back().t; s = g_caps->back().s; l = g_caps->back().l; return true; }
++static unsigned kq_norm(expr const & a, expr const & b);
++struct kq_scope {
++    bool m_on; size_t m_id;
++    kq_scope(expr const & t, expr const & s, local_ctx const & lctx, std::function<int(expr const &)> const & cached):m_on(g_f != nullptr) {
++        m_id = ++g_cnt; bool pt = g_ptf; g_ptf = false;
++        if (g_cap && m_id == g_cap) g_caps->push_back(kq_cap{t, s, lctx, m_id});
++        if (!m_on) { if (g_stop && m_id > g_stop) throw exception("KQ_STOP"); return; }
++        int pos = -1; size_t par = 0;
++        if (!g_st.empty()) { kq_frame & q = g_st.back(); par = q.id; int a = kq_pos(*q.t, t), b = kq_pos(*q.s, s); if (a == b) pos = a; }
++        g_st.push_back(kq_frame{m_id, &t, &s, get_heartbeat_steps(), false, pt, par, pos});
++        if (g_all) kq_write(g_st.size() - 1);
++        else if (g_st.size() > 1 && pos >= 0) {
++            static name * ql = new name{"Quot", "lift"}; kq_frame & q = g_st[g_st.size() - 2];
++            expr const & h = get_app_fn(*q.t); if (is_constant(h) && const_name(h) == *ql) kq_write(g_st.size() - 1);
++        }
++        if (kq_is_hg(t) && kq_is_hg(s)) {
++            kq_write(g_st.size() - 1);
++            buffer<expr> a, b; get_app_args(t, a); get_app_args(s, b);
++            fprintf(g_f, "G\t%zu\t%s\t%s", m_id, kq_head(a[0]).c_str(), is_equal(t, s) ? "same" : "diff");
++            for (unsigned i = 0; i < 5; i++)
++                fprintf(g_f, "\t%u,%u,%d,%d%d,%d%d", hash(a[i]), hash(b[i]), is_equal(a[i], b[i]) ? 1 : 0, kq_has(a[i], "_proof_1"), kq_has(a[i], "_proof_3"), kq_has(b[i], "_proof_1"), kq_has(b[i], "_proof_3"));
++            fprintf(g_f, "\t%s\t%s\t%s\t%s\t%d\t%d\t%u\t%u\n", kq_head(a[3]).c_str(), kq_head(b[3]).c_str(), kq_head(a[4]).c_str(), kq_head(b[4]).c_str(), cached(a[2]), cached(b[2]), kq_norm(t, s), kq_norm(a[2], b[2]));
++        }
++        if (g_stop && m_id > g_stop) { g_st.pop_back(); throw exception("KQ_STOP"); }
++    }
++    ~kq_scope() { if (m_on && !g_st.empty()) { kq_frame & f = g_st.back(); if (f.written) fprintf(g_f, "E\t%zu\t%zu\t%zu\n", f.id, get_heartbeat_steps() - f.h0, g_cnt - f.id); if (g_st.size() == 1) fprintf(g_f, "T\t%zu\t%zu\n", get_heartbeat_steps() - f.h0, g_cnt); g_st.pop_back(); } }
++};
++/* KQ_SKIP=laws: accept two proofs of a group law without comparing their statements;
++   KQ_SKIP=ops: the same for the other proofs; KQ_SKIP=all: for every proof;
++   KQ_SKIP=dd: only for the proofs of d ≫ d = 0 of the tensor bicomplex. Applies after the first run only. */
++/* Hash of a pair after its free variables are numbered by first occurrence. */
++static unsigned kq_norm(expr const & a, expr const & b) {
++    std::unordered_map<std::string, unsigned> ids;
++    auto f = [&](expr const & e, unsigned) -> optional<expr> {
++        if (!has_fvar(e)) return some_expr(e);
++        if (is_fvar(e)) { unsigned k = ids.emplace(fvar_name(e).to_string(), ids.size()).first->second; return some_expr(mk_constant(name(name("kqv"), k))); }
++        return none_expr();
++    };
++    expr x = replace(a, f), y = replace(b, f); return hash(x) * 31u + hash(y);
++}
++static bool kq_law(expr const & t) {
++    expr const & f = get_app_fn(t); if (!is_constant(f)) return false; std::string n = const_name(f).to_string();
++    if (n.rfind("Function.Injective.", 0) == 0 || n.rfind("AddZeroClass.", 0) == 0 || n.rfind("CategoryTheory.Preadditive.fullSubcategory._proof_", 0) == 0) return true;
++    std::string p = "CategoryTheory.functorCategoryPreadditive._proof_";
++    if (n.rfind(p, 0) != 0) return false;
++    int k = atoi(n.c_str() + p.size()); return k == 2 || k >= 5;
++}
++static bool kq_skip(expr const & t) {
++    static char const * nm = std::getenv("KQ_SKIPN");
++    if (nm) {
++        expr const & f = get_app_fn(t); if (!is_constant(f)) return false; std::string n = const_name(f).to_string(), l(nm); size_t i = 0;
++        while (i <= l.size()) { size_t j = l.find(',', i); if (j == std::string::npos) j = l.size(); std::string p = l.substr(i, j - i);
++            if (p == "@law" ? kq_law(t) : (!p.empty() && n.find(p) != std::string::npos)) return true; i = j + 1; }
++        return false;
++    }
++    static char const * m = std::getenv("KQ_SKIP"); if (!m || g_run <= 1) return false;
++    if (m[0] == 'd') { expr const & f = get_app_fn(t); return is_constant(f) && const_name(f).to_string().find("mapBifunctorHomologicalComplexObj._proof_") != std::string::npos; }
++    return m[0] == 'a' || (m[0] == 'l') == kq_law(t);
++}
++static bool kq_blocked(expr const & e) {
++    static char const * b = std::getenv("KBLOCK"); return b && g_run > 1 && is_proj(e) && proj_sname(e).to_string() == b;
++}
++
+ /* Auxiliary method for `reduce_proj` */
+ optional<expr> type_checker::reduce_proj_core(expr c, name const & sname, unsigned idx) {
+     if (is_string_lit(c))
+@@ -489,7 +612,7 @@
+ 
+     // check cache
+     auto it = m_st->m_whnf_core.find(e);
+-    if (it != m_st->m_whnf_core.end())
++    if (it != m_st->m_whnf_core.end() && !kq_blocked(e))
+         return it->second;
+ 
+     // do the actual work
+@@ -550,12 +673,21 @@
+     return r;
+ }
+ 
++/* KQ_SUBST=OLD=NEW: unfold the constant OLD to the value of NEW. KQ_SUBST_LATE: only after the first run. */
++static name kq_subst(name const & n) {
++    static char const * m = std::getenv("KQ_SUBST"); if (!m) return n;
++    static bool late = std::getenv("KQ_SUBST_LATE") != nullptr; if (late && g_run <= 1) return n;
++    static std::string l(m); static size_t j = l.find((char)61);
++    static name o = string_to_name(l.substr(0, j)), w = string_to_name(l.substr(j + 1));
++    return n == o ? w : n;
++}
++
+ /** \brief Return some definition \c d iff \c e is a target for delta-reduction, and the given definition is the one
+     to be expanded. If \c is_delta succeeds, then \c unfold_definition will also succeed. */
+ optional<constant_info> type_checker::is_delta(expr const & e) const {
+     expr const & f = get_app_fn(e);
+     if (is_constant(f)) {
+-        if (optional<constant_info> info = env().find(const_name(f)))
++        if (optional<constant_info> info = env().find(kq_subst(const_name(f))))
+             if (info->has_value() && length(const_levels(f)) == info->get_num_lparams())
+                 return info;
+     }
+@@ -934,8 +1066,10 @@
+     expr t_type = infer_type(t);
+     if (!is_prop(t_type))
+         return l_undef;
++    if (kq_skip(t)) return l_true;
+     expr s_type = infer_type(s);
+-    return to_lbool(is_def_eq(t_type, s_type));
++    g_ptf = true;
++    lbool kq_r = to_lbool(is_def_eq(t_type, s_type)); g_ptf = false; return kq_r;
+ }
+ 
+ bool type_checker::failed_before(expr const & t, expr const & s) const {
+@@ -1169,6 +1303,9 @@
+ }
+ 
+ bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
++    kq_scope kq(t, s, m_lctx, [&](expr const & inst) {
++        static name * pn = new name{"CategoryTheory", "Preadditive"};
++        return m_st->m_whnf_core.find(mk_proj(*pn, nat(0), inst)) != m_st->m_whnf_core.end() ? 1 : 0; });
+     scope_rec_depth guard;
+     check_system("is_definitionally_equal", /* do_check_interrupted */ true);
+     lbool r = quick_is_def_eq(t, s);
+--- a/src/library/elab_environment.cpp
++++ b/src/library/elab_environment.cpp
+@@ -45,8 +45,33 @@
+     return environment(lean_elab_environment_to_kernel_env(to_obj_arg()));
+ }
+ 
++void kq_open(); void kq_close(); size_t kq_steps(); size_t kq_calls(); bool kq_get(expr &, expr &, local_ctx &);
++struct kq_open_scope { kq_open_scope() { kq_open(); } ~kq_open_scope() { kq_close(); } };
++/* steps and calls of the last comparison: Unit → Nat × Nat */
++extern "C" LEAN_EXPORT lean_object * l_kqLast___boxed(lean_object *) {
++    return pair_ref<nat, nat>(nat::of_size_t(kq_steps()), nat::of_size_t(kq_calls())).steal();
++}
++/* captured pair: Unit → Option (Expr × Expr × LocalContext) */
++extern "C" LEAN_EXPORT lean_object * l_kqCaptured___boxed(lean_object *) {
++    expr t, s; local_ctx l;
++    if (!kq_get(t, s, l)) return lean_box(0);
++    object * p = pair_ref<expr, pair_ref<expr, local_ctx>>(t, pair_ref<expr, local_ctx>(s, l)).steal();
++    object * o = lean_alloc_ctor(1, 1, 0); lean_ctor_set(o, 0, p); return o;
++}
++/* one checker: optional weak-head reduction of `a` and `b`, optional first comparison, then `c =?= d` (measured) */
++extern "C" LEAN_EXPORT lean_object * l_kqSeq___boxed(lean_object * obj_env, lean_object * lctx, lean_object * warm_, lean_object * first_, lean_object * a, lean_object * b, lean_object * c, lean_object * d) {
++    uint8 warm = lean_unbox(warm_), first = lean_unbox(first_);
++    elab_environment env(obj_env);
++    return catch_kernel_exceptions<object*>([&]() {
++        type_checker tc(env.to_kernel_env(), local_ctx(lctx)); expr ea(a), eb(b), ec(c), ed(d);
++        if (warm) { tc.whnf(ea); tc.whnf(eb); }
++        if (first) tc.is_def_eq(ea, eb);
++        kq_open_scope kq; return lean_box(tc.is_def_eq(ec, ed));
++    });
++}
+ extern "C" LEAN_EXPORT lean_object * lean_kernel_is_def_eq(lean_object * obj_env, lean_object * lctx, lean_object * a, lean_object * b) {
+     elab_environment env(obj_env);
++    kq_open_scope kq;
+     return catch_kernel_exceptions<object*>([&]() {
+         return lean_box(type_checker(env.to_kernel_env(), local_ctx(lctx)).is_def_eq(expr(a), expr(b)));
+     });
+--- a/src/runtime/interrupt.cpp
++++ b/src/runtime/interrupt.cpp
+@@ -26,6 +26,7 @@
+ }
+ 
+ void inc_heartbeat() { g_heartbeat++; }
++LEAN_EXPORT size_t get_heartbeat_steps() { return g_heartbeat; }
+ 
+ void reset_heartbeat() { g_heartbeat = 0; }
+ 
+--- a/src/runtime/interrupt.h
++++ b/src/runtime/interrupt.h
+@@ -41,6 +41,7 @@
+ };
+ 
+ LEAN_EXPORT void check_heartbeat();
++LEAN_EXPORT size_t get_heartbeat_steps();
+ 
+ /** \brief Threshold on the kernel type checker's recursion depth. `scope_rec_depth` throws a
+     `stack_space_exception` when a thread exceeds the limit. `0` means unlimited (the default).
