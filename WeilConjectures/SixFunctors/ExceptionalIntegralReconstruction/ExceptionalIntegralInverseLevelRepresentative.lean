@@ -6,8 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelNat
-import all WeilConjectures.SmoothPurity.Exceptional.ExceptionalProEtaleRealization
-import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 
 /-!
 # Representatives of the pro-étale level realization of sequence pullback
