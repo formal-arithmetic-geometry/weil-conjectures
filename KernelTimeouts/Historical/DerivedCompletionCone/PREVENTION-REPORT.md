@@ -98,7 +98,7 @@ These proofs make the problem larger, in two independent ways:
 - The proofs outside the double complex decide **how often** two double complexes are compared.
 - The proofs inside a group decide **how much** one comparison of groups costs.
 
-The rows overlap, so the factors cannot be multiplied.
+Rows of the same kind overlap, so their factors cannot be multiplied. The two bold groups are independent, and their factors nearly multiply (37 × 34 ≈ 1,260).
 
 #### 3b. The four proofs of the double complex: these cause the disaster
 
