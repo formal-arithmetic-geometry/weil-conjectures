@@ -8,14 +8,8 @@ module
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Cyclic.DiagonalCyclicQuotientAugmentation
 import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.Coefficient.DiagonalTraceCoefficientProjection
 import all WeilConjectures.AlgebraicGeometry.Supported.SupportedIntegralGeneratorSections
-import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientUnitNormalization
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.UniformizerSquareData.DiagonalOrdinarySourceNormalization
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedOrdinaryUnit
-import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Finite
-import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
 import WeilConjectures.Tactic.HEqCongr
 
 /-! # Auxiliary lemmas for the cyclic normalized source endpoint
