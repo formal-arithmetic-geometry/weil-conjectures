@@ -7,8 +7,6 @@ module
 
 public import WeilConjectures.SixFunctors.Etale.Derived.IntegralCoefficients
 
-import WeilConjectures.Algebra.Homology.DerivedCategory.TowerLimit
-import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalStructure
 import WeilConjectures.CategoryTheory.Monoidal.Closed.ExceptionalDual
 import WeilConjectures.CategoryTheory.Sites.SheafComposeBraided
 import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.RestrictScalarsBraided
