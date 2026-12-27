@@ -1,0 +1,57 @@
+== HistoricalR2.realInlineCone._proof_10 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [inst_1 : EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R],
+  DerivedCategory.Qh.IsLocalization (HomotopyCategory.quasiIso (Sheaf J (ModuleCat R)) (ComplexShape.up ℤ))
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  DerivedCategory.instIsLocalizationHomotopyCategoryIntUpQhQuasiIso
+== HistoricalR2.realInlineCone._proof_11 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [inst_1 : EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R],
+  (HomotopyCategory.quasiIso (Sheaf J (ModuleCat R)) (ComplexShape.up ℤ)).ContainsIdentities
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  (HomotopyCategory.instIsMultiplicativeQuasiIso (Sheaf J (ModuleCat R)) (ComplexShape.up ℤ)).toContainsIdentities
+== HistoricalR2.realInlineCone : {C : Type (u + 1)} →
+  [inst : Category.{u, u + 1} C] →
+    [inst_1 : EssentiallySmall.{u + 1, u, u + 1} C] →
+      (J : GrothendieckTopology C) →
+        {R : Type (u + 1)} →
+          [inst_2 : CommRing R] →
+            (I : Ideal R) →
+              (K : DerivedCategory (Sheaf J (ModuleCat R))) → Cone (DerivedCategory.quotPowFunctor J I ⋙ tensorLeft K)
+== HistoricalR2.realInlineCone._proof_3 : ∀ {R : Type (u_1 + 1)} [inst : CommRing R], IsGrothendieckAbelian.{u_1 + 1, u_1 + 1, u_1 + 2} (ModuleCat R)
+   := fun {R} [CommRing R] => instIsGrothendieckAbelianModuleCat R
+== HistoricalR2.realInlineCone._proof_2 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [inst_1 : EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R],
+  IsGrothendieckAbelian.{u_1 + 1, u_1 + 1, u_1 + 2} (Sheaf J (ModuleCat R))
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  GrothendieckTopology.isGrothendieckAbelian_sheaf_of_essentiallySmall (ModuleCat R) J
+== HistoricalR2.realInlineCone._proof_6 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [inst_1 : EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R], MonoidalPreadditive (Sheaf J (ModuleCat R))
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  Sheaf.monoidalPreadditive
+== HistoricalR2.realInlineCone._proof_12 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [inst_1 : EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R],
+  DerivedCategory.Qh.HasDerivedMonoidalCategory (HomotopyCategory.quasiIso (Sheaf J (ModuleCat R)) (ComplexShape.up ℤ))
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  DerivedCategory.hasDerivedMonoidalCategory (Sheaf J (ModuleCat R))
+== HistoricalR2.realInlineCone._proof_4 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] (J : GrothendieckTopology C) {R : Type (u_1 + 1)}
+  [inst_1 : CommRing R], J.W.IsMonoidal
+   := fun {C} [Category.{u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall._proof_1 (ModuleCat R) J
+== HistoricalR2.realInlineCone._proof_1 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R], HasSheafify J (ModuleCat R)
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  GrothendieckTopology.hasSheafify_of_essentiallySmall (ModuleCat R) J
+== HistoricalR2.realInlineCone._proof_5 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R], HasWeakSheafify J (ModuleCat R)
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  instHasWeakSheafifyOfHasSheafify J (ModuleCat R)
+== HistoricalR2.realInlineCone._proof_7 : IsRightCancelAdd ℤ
+   := instIsRightCancelAddOfAddRightReflectLE
+== HistoricalR2.realInlineCone._proof_8 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R],
+  HasColimitsOfSize.{0, 0, u_1 + 1, u_1 + 2} (Sheaf J (ModuleCat R))
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  hasSmallestColimitsOfHasColimits (Sheaf J (ModuleCat R))
+== HistoricalR2.realInlineCone._proof_9 : ∀ {C : Type (u_1 + 1)} [inst : Category.{u_1, u_1 + 1} C] [inst_1 : EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C]
+  (J : GrothendieckTopology C) {R : Type (u_1 + 1)} [inst_2 : CommRing R], CategoryWithHomology (Sheaf J (ModuleCat R))
+   := fun {C} [Category.{u_1, u_1 + 1} C] [EssentiallySmall.{u_1 + 1, u_1, u_1 + 1} C] J {R} [CommRing R] =>
+  categoryWithHomology_of_abelian
