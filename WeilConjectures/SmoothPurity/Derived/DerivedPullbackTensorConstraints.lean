@@ -1590,17 +1590,16 @@ private theorem pullbackTensorCommonLeftUnitor_existsUnique_aux (W : Scheme.{u})
                 ((@pullbackTensorCommonUnit l _ Ω _ _ _ W hW)).stage M.stage).2.trans
                   h))).hom)) := by
   classical
-  let S := stageSystem l Ω W
   let U := pullbackTensorCommonUnit l Ω W
   let A := commonStageTensorObject l Ω W U M
   have hb := ((Padic.finiteCoefficientFields_properties l Ω).1 U.stage M.stage).1
   have hm := ((Padic.finiteCoefficientFields_properties l Ω).1 U.stage M.stage).2
-  obtain ⟨d, hd⟩ := pairCategory_exists_iso_of_tr S (A := A) (M := M) hm
-    (fun h ↦ stageLeftUnitorRep S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
-      (fun h ↦ commonScalarUnit l Ω W h) (culu l Ω W) hb hm M.obj h)
-    (fun h k ↦ stageLeftUnitorRep_tr S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
-      (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (culu l Ω W) (cu_hlu l Ω W)
-      (cu_hL l Ω W) (cu_cocycle l Ω W) hb hm M.obj h k)
+  obtain ⟨d, hd⟩ := pairCategory_exists_iso_of_tr (stageSystem l Ω W) (A := A) (M := M) hm
+    (fun h ↦ stageLeftUnitorRep (stageSystem l Ω W) (cuT l Ω W) (fun h ↦ cuc l Ω W h)
+      (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (culu l Ω W) hb hm M.obj h)
+    (fun h k ↦ stageLeftUnitorRep_tr (stageSystem l Ω W) (cuT l Ω W) (fun h ↦ cuc l Ω W h)
+      (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (culu l Ω W)
+      (cu_hlu l Ω W) (cu_hL l Ω W) (cu_cocycle l Ω W) hb hm M.obj h k)
   have hTobj : (commonStageDerivedTensor l Ω W).obj (U, M) = A :=
     commonStageDerivedTensor_obj l Ω W U M
   apply existsUnique_of_exists_of_unique
@@ -1610,8 +1609,9 @@ private theorem pullbackTensorCommonLeftUnitor_existsUnique_aux (W : Scheme.{u})
     dsimp only [GeneralAlgebraicallyClosedCoefficients.ofHom]
     apply congrArg (StageSystem.PairCategory.mkHom (X := A) (Y := M) L h (hm.trans h))
     rw [commonStageTensorComparison_endpoint]
-    exact_by_kernel stageLeftUnitorRep_hom_eq S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
-      (fun h ↦ commonScalarUnit l Ω W h) (culu l Ω W) hb hm M.obj h
+    exact_by_kernel stageLeftUnitorRep_hom_eq (stageSystem l Ω W) (cuT l Ω W)
+      (fun h ↦ cuc l Ω W h) (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (culu l Ω W) hb hm
+      M.obj h
   · intro y₁ y₂ h₁ h₂
     exact Iso.ext (eq_of_heq ((h₁ _ le_rfl).trans (h₂ _ le_rfl).symm))
 
@@ -1643,17 +1643,16 @@ private theorem pullbackTensorCommonRightUnitor_existsUnique_aux (W : Scheme.{u}
               (M.toStage (((Padic.finiteCoefficientFields_properties l Ω).1 M.stage
                 ((@pullbackTensorCommonUnit l _ Ω _ _ _ W hW)).stage).1.trans h))).hom)) := by
   classical
-  let S := stageSystem l Ω W
   let U := pullbackTensorCommonUnit l Ω W
   let A := commonStageTensorObject l Ω W M U
   have hm := ((Padic.finiteCoefficientFields_properties l Ω).1 M.stage U.stage).1
   have hb := ((Padic.finiteCoefficientFields_properties l Ω).1 M.stage U.stage).2
-  obtain ⟨d, hd⟩ := pairCategory_exists_iso_of_tr S (A := A) (M := M) hm
-    (fun h ↦ stageRightUnitorRep S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
-      (fun h ↦ commonScalarUnit l Ω W h) (curu l Ω W) hb hm M.obj h)
-    (fun h k ↦ stageRightUnitorRep_tr S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
-      (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (curu l Ω W) (cu_hru l Ω W)
-      (cu_hR l Ω W) (cu_cocycle l Ω W) hb hm M.obj h k)
+  obtain ⟨d, hd⟩ := pairCategory_exists_iso_of_tr (stageSystem l Ω W) (A := A) (M := M) hm
+    (fun h ↦ stageRightUnitorRep (stageSystem l Ω W) (cuT l Ω W) (fun h ↦ cuc l Ω W h)
+      (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (curu l Ω W) hb hm M.obj h)
+    (fun h k ↦ stageRightUnitorRep_tr (stageSystem l Ω W) (cuT l Ω W) (fun h ↦ cuc l Ω W h)
+      (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (cu_tower l Ω W) (curu l Ω W)
+      (cu_hru l Ω W) (cu_hR l Ω W) (cu_cocycle l Ω W) hb hm M.obj h k)
   have hTobj : (commonStageDerivedTensor l Ω W).obj (M, U) = A :=
     commonStageDerivedTensor_obj l Ω W M U
   apply existsUnique_of_exists_of_unique
@@ -1663,8 +1662,9 @@ private theorem pullbackTensorCommonRightUnitor_existsUnique_aux (W : Scheme.{u}
     dsimp only [GeneralAlgebraicallyClosedCoefficients.ofHom]
     apply congrArg (StageSystem.PairCategory.mkHom (X := A) (Y := M) L h (hm.trans h))
     rw [commonStageTensorComparison_endpoint]
-    exact_by_kernel stageRightUnitorRep_hom_eq S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
-      (fun h ↦ commonScalarUnit l Ω W h) (curu l Ω W) hb hm M.obj h
+    exact_by_kernel stageRightUnitorRep_hom_eq (stageSystem l Ω W) (cuT l Ω W)
+      (fun h ↦ cuc l Ω W h) (cuUn l Ω W) (fun h ↦ commonScalarUnit l Ω W h) (curu l Ω W) hb hm
+      M.obj h
   · intro y₁ y₂ h₁ h₂
     exact Iso.ext (eq_of_heq ((h₁ _ le_rfl).trans (h₂ _ le_rfl).symm))
 
