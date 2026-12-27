@@ -32,8 +32,6 @@ compares the two at every use. The constituents are computed in
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 
 attribute [local semireducible] AlgebraicGeometry.exceptionalProSystemDerived
