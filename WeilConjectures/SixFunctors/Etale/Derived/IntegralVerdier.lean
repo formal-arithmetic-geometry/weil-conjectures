@@ -214,26 +214,15 @@ private lemma iv_extend_constant {Λ : Type (u + 1)} [CommRing Λ] (X : Scheme.{
     (Sheaf.extendScalars X.smallEtaleTopology (Ideal.Quotient.mk J)).leftDerivedFunctor).symm⟩
 
 private lemma iv_reduction_of_baseChange {Λ : Type (u + 1)} [CommRing Λ]
-    (X : Scheme.{u}) (J : Ideal Λ) {a : Λ} (ha : J = Ideal.span {a})
+    (X : Scheme.{u}) (J : Ideal Λ)
     {K : 𝐃(X, Λ)} {Kn : 𝐃(X, Λ ⧸ J)}
     {η : K ⟶ (derivedRestrictScalars (Ideal.Quotient.mk J) X).obj Kn}
     (hη : IsDerivedBaseChange η) :
     Nonempty ((reductionModIdeal Λ X J).obj K ≅
       (derivedRestrictScalars (Ideal.Quotient.mk J) X).obj Kn) := by
-  have hker : RingHom.ker (Ideal.Quotient.mk J) = Ideal.span {a} := by
-    rw [Ideal.mk_ker, ha]
-  obtain ⟨e⟩ := nonempty_iso_derivedExtendScalars_of_isDerivedBaseChange
-    Ideal.Quotient.mk_surjective hker X hη
-  obtain ⟨e'⟩ := nonempty_iso_derivedRestrictScalars_derivedExtendScalars
-    Ideal.Quotient.mk_surjective hker X K
-  let z := (_root_.DerivedCategory.singleFunctor _ 0).mapIso
-    ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso
-      (Ideal.quotientEquivAlgOfEq Λ (Ideal.mk_ker (I := J))).toLinearEquiv.toModuleIso)
-  let e'' : (derivedRestrictScalars (Ideal.Quotient.mk J) X).obj
-      ((derivedExtendScalars Ideal.Quotient.mk_surjective hker X).obj K) ≅
-      (reductionModIdeal Λ X J).obj K :=
-    e' ≪≫ ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj K).mapIso z
-  exact ⟨e''.symm ≪≫ (derivedRestrictScalars (Ideal.Quotient.mk J) X).mapIso e⟩
+  obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ X hη
+  exact ⟨(reductionModIdealIsoExtendScalarsRestrictScalars J X).app K ≪≫
+    (derivedRestrictScalars (Ideal.Quotient.mk J) X).mapIso e⟩
 
 private lemma iv_finite_dualizing_bound {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ]
     {k : Type u} [Field k] [IsAlgClosed k]
@@ -419,14 +408,14 @@ private lemma iv_stage {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈
         (Adjunction.ofIsLeftAdjoint (R(aX)_![ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ m)]))
         (rightDerivedUpperShriekAdjunction (Λ ⧸ Ideal.span {ϖ} ^ m) aX)).app
           (constantComplex (Λ ⧸ Ideal.span {ϖ} ^ m) _)⟩
+  · exact (boundedConstructible_derivedRestrictScalars_iff _ _).1
+      ((DerivedCategory.boundedConstructible _ X).prop_of_iso
+        ((reductionModIdealIsoExtendScalarsRestrictScalars _ X).app K) hKm)
   · obtain ⟨eK⟩ := nonempty_iso_derivedRestrictScalars_derivedExtendScalars
       Ideal.Quotient.mk_surjective hker X K
-    rw [Ideal.mk_ker] at eK
-    exact (boundedConstructible_derivedRestrictScalars_iff _ _).1
-      ((DerivedCategory.boundedConstructible _ X).prop_of_iso eK.symm hKm)
-  · refine torAmplitudeIn_derivedExtendScalars Ideal.Quotient.mk_surjective hker (pow_mem hϖ m) ?_
-    rw [quotientSingle, Ideal.mk_ker]
-    exact hKt
+    refine torAmplitudeIn_derivedExtendScalars Ideal.Quotient.mk_surjective hker (pow_mem hϖ m) ?_
+    exact (DerivedCategory.torAmplitudeIn _ X _ _).prop_of_iso
+      ((reductionModIdealIsoExtendScalarsRestrictScalars _ X).app K ≪≫ eK) hKt
 
 variable {Λ : Type (u + 1)} [CommRing Λ] (I : Ideal Λ) [IsDomain Λ] [IsNoetherianRing Λ]
   [IsAdicComplete I Λ] [Finite (Λ ⧸ I)] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
@@ -509,7 +498,7 @@ theorem exists_isHomotopyLimit_dualizing :
       Ideal.Quotient.mk_surjective hker S (constantComplex Λ S)).comp_map_iso eU
     obtain ⟨θ, hθ⟩ := (reductionCompatibility hϖ (n + 1)).rightDerivedUpperShriek
       aX (constantComplex Λ S) (constantComplex (Λ ⧸ J) S) _ hη
-    obtain ⟨eθ⟩ := iv_reduction_of_baseChange X J hJ hθ
+    obtain ⟨eθ⟩ := iv_reduction_of_baseChange X J hθ
     let er := (reductionModIdeal Λ X J).mapIso eω ≪≫ eθ
     obtain ⟨hbc, ht⟩ := iv_finite_dualizing_bound (Λ := Λ ⧸ J) aX d hd
     have hbc' := (boundedConstructible_derivedRestrictScalars_iff J _).2 hbc
