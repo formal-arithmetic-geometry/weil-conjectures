@@ -21,6 +21,7 @@ import WeilConjectures.SmoothPurity.Integral.Scalar.IntegralScalarTensorCoherent
 import WeilConjectures.SmoothPurity.Supporting.Scalar.SystemScalarTensorUnit
 import WeilConjectures.SmoothPurity.Common.CommonStageUnitorTransport
 import WeilConjectures.SmoothPurity.Rational.RationalTensorStageCoherence
+import WeilConjectures.Tactic.ExactByKernel
 
 /-! # Normalized higher pullback tensor constraints
 
@@ -1475,7 +1476,7 @@ private theorem commonStageTensorComparison_endpoint (W : Scheme.{u})
   rw [show commonStageTensorComparison l Ω W P Q L h =
       (operationStageTransitionIso l Ω W _ L h).app (commonStageTensorObject l Ω W P Q).obj ≪≫
         _ ≪≫ _ from rfl]
-  exact hh'.symm
+  exact_by_kernel hh'.symm
 
 /-- Cached stagewise tensor functors. -/
 private abbrev cuT (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)]
@@ -1531,7 +1532,7 @@ private theorem cu_hL (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFiel
         (cuT l Ω W j).map (Prod.mkHom (commonScalarUnit l Ω W h).hom (𝟙 _)) ≫
         (culu l Ω W j (((stageSystem l Ω W).T h).obj X)).hom =
       ((stageSystem l Ω W).T h).map (culu l Ω W i X).hom :=
-  fun h X ↦ commonScalarUnit_left l Ω W h X
+  fun h X ↦ by with_reducible exact commonScalarUnit_left l Ω W h X
 
 private theorem cu_hR (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)] :
     ∀ {i j : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j) (X : Stage l Ω W i),
@@ -1539,7 +1540,7 @@ private theorem cu_hR (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueFiel
         (cuT l Ω W j).map (Prod.mkHom (𝟙 _) (commonScalarUnit l Ω W h).hom) ≫
         (curu l Ω W j (((stageSystem l Ω W).T h).obj X)).hom =
       ((stageSystem l Ω W).T h).map (curu l Ω W i X).hom :=
-  fun h X ↦ commonScalarUnit_right l Ω W h X
+  fun h X ↦ by with_reducible exact commonScalarUnit_right l Ω W h X
 
 private theorem cu_cocycle (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)] :
     ∀ {i j k : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j) (h' : j ≤ k),
@@ -1602,7 +1603,7 @@ private theorem pullbackTensorCommonLeftUnitor_existsUnique_aux (W : Scheme.{u})
     dsimp only [GeneralAlgebraicallyClosedCoefficients.ofHom]
     apply congrArg (StageSystem.PairCategory.mkHom (X := A) (Y := M) L h (hm.trans h))
     rw [commonStageTensorComparison_endpoint]
-    exact stageLeftUnitorRep_hom_eq S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
+    exact_by_kernel stageLeftUnitorRep_hom_eq S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
       (fun h ↦ commonScalarUnit l Ω W h) (culu l Ω W) hb hm M.obj h
   · intro y₁ y₂ h₁ h₂
     exact Iso.ext (eq_of_heq ((h₁ _ le_rfl).trans (h₂ _ le_rfl).symm))
@@ -1656,7 +1657,7 @@ private theorem pullbackTensorCommonRightUnitor_existsUnique_aux (W : Scheme.{u}
     dsimp only [GeneralAlgebraicallyClosedCoefficients.ofHom]
     apply congrArg (StageSystem.PairCategory.mkHom (X := A) (Y := M) L h (hm.trans h))
     rw [commonStageTensorComparison_endpoint]
-    exact stageRightUnitorRep_hom_eq S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
+    exact_by_kernel stageRightUnitorRep_hom_eq S (cuT l Ω W) (fun h ↦ cuc l Ω W h) (cuUn l Ω W)
       (fun h ↦ commonScalarUnit l Ω W h) (curu l Ω W) hb hm M.obj h
   · intro y₁ y₂ h₁ h₂
     exact Iso.ext (eq_of_heq ((h₁ _ le_rfl).trans (h₂ _ le_rfl).symm))
