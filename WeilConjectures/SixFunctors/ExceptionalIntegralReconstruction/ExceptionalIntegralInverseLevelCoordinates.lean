@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseLevelRepresentative
 import all WeilConjectures.SmoothPurity.Exceptional.ExceptionalProEtaleRealization
+import WeilConjectures.Tactic.HEqCongr
 
 /-!
 # The coordinate constituents of the level realization on representatives
@@ -199,7 +200,7 @@ private theorem step₆ :
     ((ProEtale.upperStar (ModuleCat.{u + 1}
       (ULift.{u + 1} (Padic.coefficientExtensionRing l E
         (n + 1)))) g).mapDerivedCategoryFactors.hom.naturality
-        _) rfl rfl
+        _) (by heq_congr) rfl
 
 end Representatives
 
