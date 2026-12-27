@@ -222,7 +222,8 @@ private theorem completed_unit_isIso (l : ℕ) [Fact l.Prime]
     scalarDirectImageIso (Scheme.ProEt.topology X) (Scheme.ProEt.topology S)
       (Scheme.proEtaleBaseChange f) A _ _ _ _ _ hb
   let β : EX.inv ⋙ p ≅ G ⋙ ES.inv := inverseSquare EX ES p G β₀
-  refine unit_isIso_of_models _ Rf (𝟭 _) EX.inv ES.inv r p H α β ?_ I
+  refine unit_isIso_of_models (M := DiagonalCompleted l X) (A := DiagonalMod l X)
+    (B := DiagonalMod l S) _ Rf (𝟭 _) EX.inv ES.inv r p H α β ?_ I
   intro I hI J hJ j hj
   have : I.IsKInjective := hI
   have : J.IsKInjective := hJ
@@ -277,7 +278,8 @@ private theorem tower_unit_isIso (l : ℕ) [Fact l.Prime]
   have : p.Additive :=
     WeilConjectures.CompactSupportCondensedRealization.scalarSitePushforward_additive _ _
   let α : (𝟭 _) ⋙ r ≅ H ⋙ FA := comparisonInverse ex r H α₀
-  refine unit_isIso_of_models _ Rt (𝟭 _) FA FB r p H α β ?_ I
+  refine unit_isIso_of_models (M := Systems X (Arings l E X)) (A := DiagonalSystems l X)
+    (B := DiagonalSystems l S) _ Rt (𝟭 _) FA FB r p H α β ?_ I
   intro I hI J hJ j hj
   have : I.IsKInjective := hI
   have : J.IsKInjective := hJ
