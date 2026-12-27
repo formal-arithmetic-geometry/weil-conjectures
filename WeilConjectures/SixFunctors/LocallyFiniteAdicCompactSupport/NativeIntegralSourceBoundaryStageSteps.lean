@@ -1,0 +1,280 @@
+/-
+Copyright (c) 2026 Bin Wu. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bin Wu
+-/
+module
+
+public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralSourceBoundarySteps
+import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralStageObject
+
+/-! # Steps of the source boundary transition: the stage action
+
+The stage action on the canonical isomorphism to a later stage, and the identification of the
+transition comparison of the stage action with the integral coefficient comparison of the
+construction (see `NativeIntegralSourceBoundarySteps` for the presentations used).
+
+## References
+
+* [Bhatt--Scholze, Proposition 6.8.14 and Remark 6.8.15]
+-/
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types true
+set_option synthInstance.maxSize 2048
+set_option genSizeOf false
+set_option genSizeOfSpec false
+set_option genInjectivity false
+set_option genCtorIdx false
+attribute [local irreducible] HasDerivedCategory.standard Padic
+  CategoryTheory.ScalarLocalization.category
+  Padic.coefficientExtensionIntegers Padic.coefficientExtensionUniformizer
+
+set_option allowUnsafeReducibility true in
+attribute [local irreducible] WeilConjectures.PurCompactSupport.image
+  CategoryTheory.Functor.mapDerivedCategory WeilConjectures.LocallyFiniteAdicRealization.sections
+universe u
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme Opposite
+open scoped Obj
+namespace WeilConjectures.LocallyFiniteAdicCompactSupport
+open LocallyFiniteAdicRealization
+open AlgebraicallyClosedCoefficients (Index Coefficient coefficientInclusion)
+open ConstructibleExceptionalCoefficients
+variable (l : ℕ) [Fact l.Prime]
+variable (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
+  {X Y : Scheme.{u}}
+  [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
+  [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+  [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
+  {f : X ⟶ Y} [f.IsOver (Spec (.of D.k))]
+  [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+  (P : CoefficientConstruction l (ULift.{u} (PadicAlgCl l)) D hl (f := f))
+  (c : Compactification f)
+
+private theorem morphism_map_isoToStage
+    {I : Type*} [Preorder I] [IsDirectedOrder I]
+    {A : I → Type*} [∀ i, Category (A i)]
+    {B : I → Type*} [∀ i, Category (B i)]
+    {S : StageSystem A} {T : StageSystem B} (F : S.Morphism T)
+    {i j : I} (h : i ≤ j) (K : A i) :
+    F.functor.map (S.isoToStage ⟨i, K⟩ h).hom =
+      (T.isoToStage ⟨i, (F.Φ i).obj K⟩ h).hom ≫
+        (T.ι j).map ((F.β h).hom.app K) := by
+  dsimp only [StageSystem.isoToStage]
+  erw [StageSystem.ι_map_eq (le_rfl : j ≤ j), F.functor_map_mkHom,
+    StageSystem.PairCategory.mkHom_comp_mkHom]
+  congr 1
+  dsimp only [StageSystem.Morphism.mapAt]
+  have hc := F.coh h (le_rfl : j ≤ j) K
+  have hc' := congrArg (fun t ↦
+    ((T.assoc h (le_rfl : j ≤ j)).inv.app ((F.Φ i).obj K)) ≫ t ≫
+      (F.Φ j).map ((S.assoc h (le_rfl : j ≤ j)).inv.app K) ≫
+        (F.β (le_rfl : j ≤ j)).inv.app ((S.T h).obj K)) hc
+  simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id_app] at hc'
+  erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app,
+    Category.comp_id, Iso.inv_hom_id_app_assoc] at hc'
+  exact hc'.symm
+
+private theorem isoToStage_congr {I : Type*} [Preorder I] [IsDirectedOrder I]
+    {A : I → Type*} [∀ i, Category (A i)] {T : Type*} [Category T]
+    (S : StageSystem A) (G : S.PairCategory ⥤ T) {i j : I} (h : i ≤ j) {x x' : A i}
+    (hx : x = x') :
+    ArrowHEq (G.map (S.isoToStage ⟨i, x⟩ h).hom) (G.map (S.isoToStage ⟨i, x'⟩ h).hom) := by
+  subst hx
+  exact ArrowHEq.refl _
+
+/-- The common-field normalization of the target realization, at the stage-action image of a
+rationalized integral object. -/
+theorem stageAction_commonField [NativeGeometry.{u} l] (target : Realization l Y)
+    (stage : StageAction l D hl P c) (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    let L := (PurCompactSupport.finiteTorIntegralInclusion l
+      (Coefficient.{u} l (PadicAlgCl l) i) Y).obj
+        ((P.ring.operation c (.integral (finiteField l i))).F.obj K)
+    ArrowHEq
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (StageSystem.isoToStage
+          (GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y)
+          ⟨i, (stage.system.Φ i).obj
+            ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K)⟩ h).hom))
+      ((target.integral i).hom.app L ≫
+        (pbcReductionNormalization
+          (completedCoefficientMap l (Coefficient.{u} l (PadicAlgCl l) i)
+            (Coefficient.{u} l (PadicAlgCl l) E)
+            (coefficientInclusion l (PadicAlgCl l) i E h) Y)
+          ((target.coefficient E).integralMap l Y) ((target.coefficient i).integralMap l Y)
+          (target.coefficient_scalar i E h) L.obj).inv ≫
+        (realizationExtension l target E).map
+          ((completedTensorComparison l Y (Coefficient.{u} l (PadicAlgCl l) i)
+            (Coefficient.{u} l (PadicAlgCl l) E)
+            (coefficientInclusion l (PadicAlgCl l) i E h)).app L.obj) ≫
+        (target.integral E).inv.app
+          ((GeneralAlgebraicallyClosedCoefficients.integralTransition l (PadicAlgCl l) Y
+            i E h).obj L)) := by
+  intro L
+  have hx := stageAction_obj_rationalization l D hl P c stage i K
+  refine (isoToStage_congr _ (target.J ⋙ (sections l Y).mapDerivedCategory) h hx).trans
+    ⟨rfl, ?_, target.common_field i E h L⟩
+  exact congrArg (fun A ↦ (sections l Y).mapDerivedCategory.obj (target.J.obj
+    ((GeneralAlgebraicallyClosedCoefficients.inclusion (l := l) (Ω := PadicAlgCl l)
+      (Y := Y) E).obj A))) (integralStageObject l Y i E h L)
+
+set_option allowUnsafeReducibility true in
+attribute [local irreducible] WeilConjectures.integralScalarExtension
+
+set_option allowUnsafeReducibility true in
+attribute [local irreducible] WeilConjectures.sfRationalScalarExtension
+
+/-- The stage-system transition is the rational scalar functor of the construction. -/
+theorem stageTransition_heq (T : Scheme.{u}) (i E : Index l (PadicAlgCl l)) (h : i ≤ E) :
+    HEq ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) T).T h)
+      (rationalScalar l (ULift.{u} (PadicAlgCl l)) (finiteField l i) (finiteField l E)
+        (coefficientInclusion l (PadicAlgCl l) i E h) T) :=
+  (heq_of_eq ((GeneralAlgebraicallyClosedCoefficients.stageSystem_existsUnique l (PadicAlgCl l)
+    T).exists.choose_spec.1 i E h)).trans HEq.rfl
+
+/-- The transition comparison of the stage action agrees on components with the rational
+coefficient comparison of the construction. -/
+theorem stageAction_beta_heq (stage : StageAction l D hl P c) (i E : Index l (PadicAlgCl l))
+    (h : i ≤ E) (A : GeneralAlgebraicallyClosedCoefficients.Stage l (PadicAlgCl l) X i) :
+    HEq ((stage.system.β h).hom.app A)
+      ((P.fields.rationalComparison c (finiteField l i) (finiteField l E)
+        (coefficientInclusion l (PadicAlgCl l) i E h)).q.hom.app A) := by
+  have hF := Functor.comp_heq_of_heq (stage_eq l i X) (stage_eq l i Y) (stage_eq l E Y)
+    (stage_instance_heq l i X) (stage_instance_heq l i Y) (stage_instance_heq l E Y)
+    (stage.finite i) (stageTransition_heq l Y i E h)
+  have hG := Functor.comp_heq_of_heq (stage_eq l i X) (stage_eq l E X) (stage_eq l E Y)
+    (stage_instance_heq l i X) (stage_instance_heq l E X) (stage_instance_heq l E Y)
+    (stageTransition_heq l X i E h) (stage.finite E)
+  exact NatTrans.app_heq_of_heq (stage_eq l i X) (stage_eq l E Y) (stage_instance_heq l i X)
+    (stage_instance_heq l E Y) hF hG _ _
+    (Iso.hom_heq_of_heq (stage_eq l i X) (stage_eq l E Y) (stage_instance_heq l i X)
+      (stage_instance_heq l E Y) hF hG _ _ (stage.scalar i E h)) HEq.rfl
+
+/-- The transition comparison of the stage action at a rationalized integral object is the raw
+localization of the integral coefficient comparison. -/
+theorem stageAction_beta_rationalization_heq (stage : StageAction l D hl P c)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    HEq ((stage.system.β h).hom.app
+        ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K))
+      ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l E) Y).map
+        ((integralComparison l D hl P c i E h).hom.app K)) :=
+  (stageAction_beta_heq l D hl P c stage i E h _).trans
+    (P.fields.rational_normalized c (finiteField l i) (finiteField l E)
+      (coefficientInclusion l (PadicAlgCl l) i E h) K)
+
+/-- Rationalization of the finite stage is raw localization of the coefficient-level inclusion. -/
+theorem rationalization_obj_eq (E : Index l (PadicAlgCl l)) (T : Scheme.{u})
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) T) :
+    (rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l E) T).obj K =
+      (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) T).obj
+        ((PurCompactSupport.finiteTorIntegralInclusion l
+          (Coefficient.{u} l (PadicAlgCl l) E) T).obj K) :=
+  finiteField_localization_obj l E T _
+
+/-- The source of the stage-action transition comparison at a rationalized integral object. -/
+theorem stageAction_beta_source (stage : StageAction l D hl P c)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).T h).obj
+        ((stage.system.Φ i).obj
+          ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K)) =
+      (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+        ((PurCompactSupport.finiteTorIntegralInclusion l
+          (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+            ((integralScalar l D hl P i E h false).functor.obj
+              ((P.ring.operation c (.integral (finiteField l i))).F.obj K))) :=
+  ((congrArg ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).T h).obj
+    (stageAction_obj_rationalization l D hl P c stage i K)).trans
+      (integralStageObject l Y i E h _)).trans
+    (congrArg (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+      (scalar_functor_obj l D hl P i E h false _).symm)
+
+/-- The stage-system transition of a rationalized integral object is the rationalization of its
+integral scalar extension. -/
+theorem stageTransition_rationalization (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X).T h).obj
+        ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K) =
+      (rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l E) X).obj
+        ((integralScalar l D hl P i E h true).functor.obj K) :=
+  (((congrArg ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X).T h).obj
+    (rationalization_obj_eq l i X K)).trans (integralStageObject l X i E h _)).trans
+      (congrArg (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) X).obj
+        (scalar_functor_obj l D hl P i E h true K).symm)).trans
+    (rationalization_obj_eq l E X _).symm
+
+/-- The target of the stage-action transition comparison at a rationalized integral object. -/
+theorem stageAction_beta_target (stage : StageAction l D hl P c)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    (stage.system.Φ E).obj
+        (((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X).T h).obj
+          ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K)) =
+      (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+        ((PurCompactSupport.finiteTorIntegralInclusion l
+          (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+            ((P.ring.operation c (.integral (finiteField l E))).F.obj
+              ((integralScalar l D hl P i E h true).functor.obj K))) :=
+  (congrArg (stage.system.Φ E).obj (stageTransition_rationalization l D hl P i E h K)).trans
+    (stageAction_obj_rationalization l D hl P c stage E _)
+
+/-- The transition comparison of the stage action at a rationalized integral object is the
+coefficient-level raw localization of the integral coefficient comparison. -/
+theorem stageAction_beta_arrowHEq (stage : StageAction l D hl P c)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ArrowHEq ((stage.system.β h).hom.app
+        ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K))
+      ((sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).map
+        ((finiteFieldInclusion l E Y).map ((integralComparison l D hl P c i E h).hom.app K))) :=
+  ⟨(stageAction_beta_source l D hl P c stage i E h K).trans
+      (congrArg (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+        (finiteFieldInclusion_obj l E Y _)),
+    (stageAction_beta_target l D hl P c stage i E h K).trans
+      (congrArg (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+        (finiteFieldInclusion_obj l E Y _)),
+    (stageAction_beta_rationalization_heq l D hl P c stage i E h K).trans
+      (finiteField_localization_map_heq l E Y _)⟩
+
+/-- The realized stage action of the canonical isomorphism to a later stage is the realized
+canonical isomorphism of the image followed by the realized transition comparison. -/
+theorem stageAction_map_isoToStage [NativeGeometry.{u} l] (target : Realization l Y)
+    (stage : StageAction l D hl P c) (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (A : GeneralAlgebraicallyClosedCoefficients.Stage l (PadicAlgCl l) X i) :
+    (sections l Y).mapDerivedCategory.map ((stage.system.functor ⋙ target.J).map
+        (StageSystem.isoToStage
+          (GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X) ⟨i, A⟩ h).hom) =
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (StageSystem.isoToStage
+          (GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y)
+          ⟨i, (stage.system.Φ i).obj A⟩ h).hom) :) ≫
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).ι E).map
+          ((stage.system.β h).hom.app A))) :) := by
+  rw [Functor.comp_map, morphism_map_isoToStage, Functor.map_comp, Functor.map_comp]
+
+/-- The realized transition comparison of the stage action at a rationalized integral object is the
+realized raw localization of the integral coefficient comparison. -/
+theorem stageAction_beta_realized [NativeGeometry.{u} l] (target : Realization l Y)
+    (stage : StageAction l D hl P c) (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ArrowHEq
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).ι E).map
+          ((stage.system.β h).hom.app
+            ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K)))))
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        ((GeneralAlgebraicallyClosedCoefficients.inclusion (l := l) (Ω := PadicAlgCl l)
+          (Y := Y) E).map
+          ((sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).map
+            ((finiteFieldInclusion l E Y).map
+              ((integralComparison l D hl P c i E h).hom.app K)))))) :=
+  (((stageAction_beta_arrowHEq l D hl P c stage i E h K).map
+    ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).ι E)).map
+      target.J).map (sections l Y).mapDerivedCategory
+
+end WeilConjectures.LocallyFiniteAdicCompactSupport
