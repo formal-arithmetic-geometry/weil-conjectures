@@ -12,6 +12,8 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor
 public import WeilConjectures.SixFunctors.Etale.LowerShriek.EtaleMap
 public import WeilConjectures.AlgebraicGeometry.Sites.CohomologyFilteredColimit
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.Coinduce
+public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Additive
+public import WeilConjectures.Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 public import WeilConjectures.CategoryTheory.Sites.CechInjectiveModule
 public import WeilConjectures.AlgebraicGeometry.ZeroDimensionalCohomology
 public import WeilConjectures.AlgebraicGeometry.Curve.Assertions
@@ -153,18 +155,9 @@ noncomputable def Etale.etaleLowerShriekShiftedHomEquiv
     (N : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
     ((Etale.shiftedHomFunctor Λ ((Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) v hv).obj M) q).obj
       N) ≃+ ((Etale.shiftedHomFunctor Λ M q).obj ((v)^*[ModuleCat.{u + 1} Λ].obj N)) :=
-  let i₁ := ((Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) v hv).mapDerivedCategoryPlusSingleFunctor
-    0).app M
-  let i₂ := (Etale.upperStarSingleShiftIso Λ v hv q).app N
-  let adj := Etale.derivedEtaleLowerShriekUpperStarAdjunctionPlus Λ v hv
-  AddEquiv.mk'
-    { toFun f := adj.homEquiv _ _ (i₁.hom ≫ f) ≫ i₂.hom
-      invFun g := i₁.inv ≫ (adj.homEquiv _ _).symm (g ≫ i₂.inv)
-      left_inv f := by simp
-      right_inv g := by simp }
-    (fun a b ↦ by
-      simp only [Equiv.coe_fn_mk, Adjunction.homEquiv_unit]
-      erw [Preadditive.comp_add, Functor.map_add, Preadditive.comp_add, Preadditive.add_comp])
+  (Etale.derivedEtaleLowerShriekUpperStarAdjunctionPlus Λ v hv).homAddEquivOfIso
+    (((Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) v hv).mapDerivedCategoryPlusSingleFunctor
+      0).app M) ((Etale.upperStarSingleShiftIso Λ v hv q).app N)
 
 lemma Etale.etaleLowerShriekShiftedHomEquiv_apply
     (M : Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (q : ℤ)
@@ -183,18 +176,17 @@ noncomputable def Etale.etaleLowerShriekShiftedHomIso
     (M : Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (q : ℤ) :
     Etale.shiftedHomFunctor Λ ((Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) v hv).obj M) q ≅
       (v)^*[ModuleCat.{u + 1} Λ] ⋙ Etale.shiftedHomFunctor Λ M q :=
-  NatIso.ofComponents
-    (fun N ↦ (Etale.etaleLowerShriekShiftedHomEquiv Λ v hv M q N).toAddCommGrpIso)
-    (fun {N N'} g ↦ by
-      ext f
-      change Etale.etaleLowerShriekShiftedHomEquiv Λ v hv M q N'
-          (f ≫ (shiftFunctor _ q).map ((DerivedCategory.Plus.singleFunctor _ 0).map g)) =
-        Etale.etaleLowerShriekShiftedHomEquiv Λ v hv M q N f ≫ (shiftFunctor _ q).map
-          ((DerivedCategory.Plus.singleFunctor _ 0).map ((v)^*[ModuleCat.{u + 1} Λ].map g))
-      rw [Etale.etaleLowerShriekShiftedHomEquiv_apply, Etale.etaleLowerShriekShiftedHomEquiv_apply,
-        ← Category.assoc, Adjunction.homEquiv_naturality_right, Category.assoc, Category.assoc]
-      congr 1
-      exact (Etale.upperStarSingleShiftIso Λ v hv q).hom.naturality g)
+  Functor.isoWhiskerLeft (DerivedCategory.Plus.singleFunctor _ 0)
+      (Functor.isoWhiskerLeft (shiftFunctor _ q)
+        (preadditiveCoyoneda.mapIso
+            (((Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) v hv).mapDerivedCategoryPlusSingleFunctor
+              0).app M).op ≪≫
+          (Etale.derivedEtaleLowerShriekUpperStarAdjunctionPlus Λ v hv).preadditiveCoyonedaObjIso
+            ((DerivedCategory.Plus.singleFunctor _ 0).obj M)) ≪≫
+        (Functor.associator _ _ _).symm) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (Etale.upperStarSingleShiftIso Λ v hv q) _ ≪≫
+    Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ (Functor.associator _ _ _)
 
 end Restriction
 
@@ -243,9 +235,8 @@ theorem Etale.subsingleton_H_forget₂_succ_of_injective (Z : Scheme.{u}) [Compa
     refine ⟨n, fun a ↦ Over.mk (g a), fun k y ↦ ?_, hRg,
       (ofArrows_mem_smallEtaleTopology_iff g).2 hg⟩
     refine compactSpace_and_quasiSeparatedSpace_piObj _ fun l ↦ ?_
-    have := hU (y l)
-    exact ⟨inferInstanceAs (CompactSpace (U (y l)).left),
-      inferInstanceAs (QuasiSeparatedSpace (U (y l)).left)⟩
+    exact ⟨@Scheme.compactSpace_of_isAffine _ (hU (y l)),
+      @quasiSeparatedSpace_of_isAffine _ (hU (y l))⟩
   let T : Z.Etale := MorphismProperty.Over.mk ⊤ (𝟙 Z) (inferInstance : Etale (𝟙 Z))
   have hT : IsTerminal T :=
     MorphismProperty.Over.mkIdTerminal _ Z
