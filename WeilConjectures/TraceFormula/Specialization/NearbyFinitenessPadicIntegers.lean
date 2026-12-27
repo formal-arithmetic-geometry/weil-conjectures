@@ -152,8 +152,7 @@ theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicIntegers (n : ℕ
     ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀) m
   obtain ⟨e⟩ := nonempty_extendScalars_nearbyCycles_iso
     (Profinite.padicIntegersRingObjToResidueField ℓ E.val) M K₀
-    (asIso ((derivedUpperStarExtendScalarsPushHom
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) M.j).app _))
+    (@asIso _ _ _ _ _ hpush)
   have hred := boundedConstructible_nearbyCycles_affineSpace_extendScalars_residueField n E hK₀
   have h₁ := (boundedConstructible _).prop_of_iso e.symm hred
   exact boundedConstructible_of_derivedCompleteIntegers_of_residueField hcΨ (by exact_mod_proofs h₁)
