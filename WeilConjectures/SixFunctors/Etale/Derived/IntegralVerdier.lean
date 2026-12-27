@@ -184,7 +184,8 @@ private lemma iv_point_quotPowLimit {Λ : Type (u + 1)} [CommRing Λ] (I : Ideal
       F.mapDerivedCategorySingleFunctor 0
   let eT : T ⋙ _root_.DerivedCategory.Q ⋙ G ≅
       _root_.DerivedCategory.quotPowFunctor (Spec (.of k)).smallEtaleTopology I :=
-    Functor.isoWhiskerLeft (Ideal.quotPowFunctor I) e
+    Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft (Ideal.quotPowFunctor I) e ≪≫
+      (Functor.associator _ _ _).symm
   let c' : Cone (_root_.DerivedCategory.quotPowFunctor (Spec (.of k)).smallEtaleTopology I) :=
     { pt := (G.mapCone (_root_.DerivedCategory.Q.mapCone c)).pt
       π := (G.mapCone (_root_.DerivedCategory.Q.mapCone c)).π ≫ eT.hom }
@@ -316,6 +317,32 @@ private lemma iv_sheafExtendScalars_map_braiding_hom_δ {Λ Λ' : Type (u + 1)} 
       Functor.OplaxMonoidal.δ (sheafExtendScalars ρ X) F G ≫ (β_ _ _).hom :=
   ((sheafExtendScalarsAdjunction ρ X).leftAdjointOplaxMonoidal_δ_braiding F G).symm
 
+/-- Derived extension of scalars along `ρ` maps the double-dual map `δ_K` relative to `ω` to an
+isomorphism as soon as `Λ'_X` is dualizable and the double-dual map of `L ρ^* K` relative to
+`L ρ^* ω` is an isomorphism. -/
+private lemma iv_isIso_map_toIhomIhom {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ']
+    (ρ : Λ →+* Λ') (X : Scheme.{u})
+    (hρ : IsDualizable (constantSingle (ModuleCat.{u + 1} Λ) X
+      ((ModuleCat.restrictScalars.{u + 1} ρ).obj (𝟙_ (ModuleCat.{u + 1} Λ')))))
+    {ω K : 𝐃(X, Λ)} {W' : 𝐃(X, Λ')}
+    (eω : (sheafExtendScalars ρ X).leftDerivedFunctor.obj ω ≅ W')
+    (h : IsIso (MonoidalClosed.toIhomIhom W' (L(sheafExtendScalars ρ X).obj K))) :
+    IsIso ((sheafExtendScalars ρ X).leftDerivedFunctor.map (MonoidalClosed.toIhomIhom ω K)) := by
+  let := (sheafExtendScalars ρ X).leftDerivedFunctorMonoidal
+  -- An opaque lax braided structure, identified with the monoidal one by an equation: comparing
+  -- the two structures inside `ihomComparison` makes the kernel unfold the derived functor.
+  obtain ⟨_, hB⟩ : ∃ B : (sheafExtendScalars ρ X).leftDerivedFunctor.LaxBraided,
+      B.toLaxMonoidal = Functor.Monoidal.toLaxMonoidal :=
+    ⟨{ braided := (sheafExtendScalars ρ X).leftDerivedFunctor_μ_map_braiding_hom
+        (iv_sheafExtendScalars_map_braiding_hom_δ ρ X) }, rfl⟩
+  have hcomp := isIso_ihomComparison_leftDerivedSheafExtendScalars_of_isDualizable ρ X hρ
+  rw [← hB] at hcomp
+  have (A : 𝐃(X, Λ)) : IsIso (MonoidalClosed.dualComparison _ eω.hom A) := by
+    have := hcomp A ω
+    rw [MonoidalClosed.dualComparison]
+    infer_instance
+  exact (MonoidalClosed.isIso_map_toIhomIhom_iff _ eω.hom K).2 h
+
 /-- Biduality descends from the reduction modulo `ϖ`: if `ω` and `K` are derived complete and the
 derived base change of `K` to `Λ ⧸ (ϖ)` lies in `Dctf`, with the base change of `ω` the dualizing
 complex there, then `δ_K : K ⟶ RHom(RHom(K, ω), ω)` is an isomorphism. -/
@@ -332,20 +359,10 @@ private lemma iv_isIso_derivedHomDoubleDual {Λ : Type (u + 1)} [CommRing Λ] {�
       ((sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)) X).leftDerivedFunctor.obj
         K)) :
     IsIso (derivedHomDoubleDual (ModuleCat.{u + 1} Λ) X ω K) := by
-  let ρ := Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)
-  let Ψ := (sheafExtendScalars ρ X).leftDerivedFunctor
-  let := (sheafExtendScalars ρ X).leftDerivedFunctorMonoidal
-  let : Ψ.Braided := (sheafExtendScalars ρ X).leftDerivedFunctorBraided
-    (iv_sheafExtendScalars_map_braiding_hom_δ ρ X)
-  have hcomp (A B : 𝐃(X, Λ)) : IsIso ((Functor.LaxMonoidal.ihomComparison Ψ A).app B) :=
-    isIso_ihomComparison_leftDerivedSheafExtendScalars_of_isDualizable ρ X
-      (isDualizable_constantSingle_restrictScalars_quotient_span_pow X hϖ 1) A B
-  have (A : 𝐃(X, Λ)) : IsIso (MonoidalClosed.dualComparison Ψ eω.hom A) := by
-    have := hcomp A ω
-    rw [MonoidalClosed.dualComparison]
-    infer_instance
-  have : IsIso (Ψ.map (MonoidalClosed.toIhomIhom ω K)) :=
-    (MonoidalClosed.isIso_map_toIhomIhom_iff Ψ eω.hom K).2
+  have : IsIso (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)) X).map
+      (MonoidalClosed.toIhomIhom ω K)) :=
+    iv_isIso_map_toIhomIhom _ X
+      (isDualizable_constantSingle_restrictScalars_quotient_span_pow X hϖ 1) eω
       (isIso_verdierDualDoubleDual_app _ aX hKc)
   have hDD := derivedComplete_derivedHom (Ideal.span {ϖ}) hϖ rfl
     (K := ((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).obj ω) hω
@@ -353,8 +370,10 @@ private lemma iv_isIso_derivedHomDoubleDual {Λ : Type (u + 1)} [CommRing Λ] {�
   have h : IsIso ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ 1)).map
       (derivedHomDoubleDual (ModuleCat.{u + 1} Λ) X ω K)) := by
     rw [NatIso.isIso_map_iff (reductionModIdealIsoExtendScalarsRestrictScalars _ X)]
-    exact (inferInstance : IsIso ((derivedRestrictScalars ρ X).map
-      (Ψ.map (MonoidalClosed.toIhomIhom ω K))))
+    exact (inferInstance : IsIso
+      ((derivedRestrictScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)) X).map
+        (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)) X).map
+          (MonoidalClosed.toIhomIhom ω K))))
   rwa [pow_one] at h
 
 end Biduality
