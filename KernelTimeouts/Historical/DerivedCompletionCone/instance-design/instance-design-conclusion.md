@@ -14,6 +14,8 @@ This is the counter that `maxHeartbeats` limits.
 2. **Yes, and the same method works for both proofs.** Add instances for `ModuleCat R` that do not have a proof as an argument. DCC then takes **74,654** steps instead of 718,647,938.
 3. **It works as a real source change.** We added three instances to the Weil sources. The original DCC then compiles with unmodified Lean and default limits, in under 5 s including imports.
 
+4. **We do not recommend it as a general fix.** These are shortcut instances. They work only if the new form is used everywhere. When the old and the new form meet, the full cost is back: 718,647,897 steps (section 4).
+
 ## 1. `Preadditive` before `Abelian`
 
 | Version | Steps |
@@ -87,6 +89,26 @@ We added the three instances of B, for a general site, to `GrothendieckAbelian/M
 - The original DCC, unchanged, compiles with unmodified Lean and default limits in under 5 s, imports included. Without the instances the same file fails after 173 s with `(kernel) deterministic timeout`.
 - The final comparison takes 74,654 steps.
 
+## 4. Why it works, and when it does not
+
+**Why it works.** The fix does not make any comparison cheaper. It removes the reason for the comparison.
+
+- Before: the value contains `sheafIsAbelian … (realInlineCone._proof_1 …)`, and the declared type contains `sheafIsAbelian … (hasSheafify_of_essentiallySmall …)`. The two terms differ, so the kernel unfolds them, down to 896 comparisons of groups.
+- After: both contain `abelian_sheaf_moduleCat J R`. There is no proof in this term, so Lean has nothing to replace in the value. The two terms are identical, and the kernel accepts them without unfolding.
+
+The proof is still there, inside the body of the shortcut. As long as the kernel never unfolds the shortcut, it does not see it.
+
+**When it does not work.** We compared `tensorLeft K` elaborated without the new instances with `tensorLeft K` elaborated with them:
+
+| Comparison | Steps | Sheaf-level `homGroup` comparisons |
+| --- | ---: | ---: |
+| old form with A | 718,647,880 | 896 |
+| old form with B | 718,647,897 | 896 |
+
+This is the full cost of DCC. The kernel has to unfold the shortcut, finds the proof written in another way, and continues as before.
+
+The old form is hard to avoid. A lemma stated for a general coefficient category `A`, applied to `A = ModuleCat R`, gives the old form, while a statement written directly for `ModuleCat R` gives the new one. So the shortcuts repair DCC, but they create a new pair of forms that can meet elsewhere. This also holds for A, which carries no data: what matters is that one proof has two forms.
+
 ## Limits
 
 - Only the modules up to `DerivedCategory.Complete.Defs` were rebuilt, at the commit of the DCC reproduction. The rest of the project was not tested with these instances.
@@ -98,4 +120,4 @@ We added the three instances of B, for a general site, to `GrothendieckAbelian/M
 
 - [instance-design.tsv](instance-design.tsv): all runs.
 - [specialised-instances.diff](specialised-instances.diff): the source change of section 3.
-- [repro](repro): one Lean file for each run, and the original DCC for section 3 (`DccOriginal.lean`). The step counts use the kernel observer of [homgroup-provenance](../homgroup-provenance/repro). `preAbelian.lean` is "`Abelian` built on top", `A`/`B` are the two workarounds, `etale` is the small étale site.
+- [repro](repro): one Lean file for each run (`mixed_A.lean` and `mixed_B.lean` for section 4), and the original DCC for section 3 (`DccOriginal.lean`). The step counts use the kernel observer of [homgroup-provenance](../homgroup-provenance/repro). `preAbelian.lean` is "`Abelian` built on top", `A`/`B` are the two workarounds, `etale` is the small étale site.
