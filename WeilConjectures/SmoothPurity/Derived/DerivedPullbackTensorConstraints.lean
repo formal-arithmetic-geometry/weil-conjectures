@@ -1558,7 +1558,8 @@ private theorem commonStageDerivedTensor_obj (W : Scheme.{u})
     (P Q : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
     (commonStageDerivedTensor l Ω W).obj (P, Q) = commonStageTensorObject l Ω W P Q :=
   (scalarUnit_chosen_spec (commonStageDerivedTensor_existsUnique l Ω W)
-    (commonStageDerivedTensor l Ω W) (by unfold commonStageDerivedTensor; rfl)).1 P Q
+    (commonStageDerivedTensor l Ω W)
+    (by exact_by_kernel Eq.refl (commonStageDerivedTensor l Ω W))).1 P Q
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
