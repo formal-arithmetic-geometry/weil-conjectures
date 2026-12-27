@@ -37,7 +37,11 @@ DCC, whole comparison, one run per row:
 | Proofs skipped | Steps | Speed-up | Sheaf-level `homGroup` requests |
 | --- | ---: | ---: | ---: |
 | none | 718,647,938 | 1 | 896 |
-| four `d ≫ d = 0` proofs of the total complex, `mapBifunctorHomologicalComplexObj._proof_1..4` | 143,543 | 5,006 | 0 |
+| the four proofs that something is `0` in the double complex of `K ⊗ L`, `mapBifunctorHomologicalComplexObj._proof_1..4` | 143,543 | 5,006 | 0 |
+| only the two `d = 0` proofs, `_proof_1`, `_proof_2` | 359,515,601 | 2.0 | 448 |
+| only the two `d ≫ d = 0` proofs, `_proof_3`, `_proof_4` | 359,405,790 | 2.0 | 448 |
+| only `_proof_1` | 539,076,969 | 1.3 | 672 |
+| only the commutation proof `_proof_5` | 718,518,435 | 1.0 | 896 |
 | all functor laws in `Functor.uncurry`, `Functor.map₂HomologicalComplex`, `Quotient.lift₂` | 73,812,376 | 9.7 | 92 |
 | group laws | 96,053,370 | 7.5 | 896 |
 | naturality and linearity proofs inside the group operations | 124,400,130 | 5.8 | 896 |
@@ -48,7 +52,7 @@ DCC, whole comparison, one run per row:
 | every proof | 13,503 | 53,221 | 0 |
 
 All runs return `true`.
-SDT gives the same picture: 3.0 for `map_comp`, 9.7 for the functor laws, 7.5 for the group laws and 4,807 for `d ≫ d = 0`.
+SDT gives the same picture: 3.0 for `map_comp`, 9.7 for the functor laws, 7.5 for the group laws and 4,807 for the four proofs of the double complex.
 The existence row was not obtained for SDT, because there the proof on the compared side is a `fun`, which the name filter does not recognize.
 
 The measured factor for `map_comp` is 3.0, not 4.
@@ -60,7 +64,7 @@ The shares overlap and must not be added.
 
 | Proof | Comparisons | Share |
 | --- | ---: | ---: |
-| the four `d ≫ d = 0` proofs together | 4 × 224 | 99.9% |
+| the four proofs of the double complex together | 4 × 224 | 99.9% |
 | `Functor.uncurry._proof_3` | 1 | 67.0% |
 | `HomologicalComplex.instHasTensorOfHasTensorX` | 130 | 58.0% |
 | `Functor.map₂HomologicalComplex._proof_7` | 12 | 42.9% |
@@ -72,18 +76,48 @@ The shares overlap and must not be added.
 ```text
 functor laws, existence of the total complex, compatibility with homotopy
   → their statements contain total complexes
-  → each total complex carries four proofs of d ≫ d = 0
-  → each statement contains an addition of morphisms of sheaves
+  → each is built from a double complex, which carries four proofs of a statement `… = 0`
+  → the right side is the zero morphism, whose instance comes from the group of morphisms of sheaves
   → Preadditive.homGroup
   → group laws, and proofs inside the group operations
 ```
 
 The outer families decide how often a total complex is compared.
-The four `d ≫ d = 0` proofs are the only way from a total complex to a Sheaf-level `homGroup`: when they are skipped, no such request remains.
+These four proofs are the only way from a total complex to a Sheaf-level `homGroup`: when they are skipped, no such request remains.
 The group laws and the proofs inside the operations decide what one `homGroup` costs.
 
 A share is not a saving.
 `ShrinkHoms.instCategory._proof_1` has a share of 8.9%, but skipping it saves 561 steps, because the same comparisons are then made elsewhere.
+
+## 4. The four proofs of the double complex
+
+The tensor product `K ⊗ L` of two complexes is the total complex of a double complex, `Functor.mapBifunctorHomologicalComplexObj`.
+That double complex is built from its objects, its two differentials and five proofs:
+
+| Proof | Statement | Contains `0` | Comparisons in DCC | Sheaf-level `homGroup` requests |
+| --- | --- | --- | ---: | ---: |
+| `_proof_1` | the first differential is `0` between non-adjacent degrees | yes | 224 | 224 |
+| `_proof_2` | the second differential is `0` between non-adjacent degrees | yes | 224 | 224 |
+| `_proof_3` | `d ≫ d = 0` for the first differential | yes | 224 | 224 |
+| `_proof_4` | `d ≫ d = 0` for the second differential | yes | 224 | 224 |
+| `_proof_5` | the two differentials commute | no | not counted | 0 |
+
+Skipping `_proof_5` alone saves 129,503 steps, 0.02% of the check.
+Every comparison of one of the first four proofs makes exactly one Sheaf-level `homGroup` request, and there are no other requests.
+The request comes from the `0` on the right side of the statement:
+
+```text
+_proof_1                                              801,643
+→ its statement `… = 0`                               801,632
+→ the numeral `0`                                     801,204
+→ Limits.HasZeroMorphisms.zero
+→ AddMonoid.toZero
+→ Preadditive.homGroup                                801,044
+```
+
+These are inclusive steps for the first comparison of `_proof_1`. The other parts of the statement, including the differentials, cost less than 1,000 steps.
+
+An earlier version of this report called all four proofs `d ≫ d = 0`. Only two of them are.
 
 ## Files
 

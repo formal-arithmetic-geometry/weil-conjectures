@@ -4,7 +4,7 @@ Scope: `Quot.lift` call 1766461 in the selected `map` comparison (call 589656), 
 
 ## Short answers
 
-1. **Yes, it is all because of chain complexes, more precisely tensor products of two complexes.** Every request comes from the four proofs `d ≫ d = 0` of one double complex, `mapBifunctorHomologicalComplexObj._proof_1` to `_proof_4`. In a kernel that accepts only these proofs without comparing their statements, the whole lift costs 32,325 steps instead of 198,903,973, and there is no request left.
+1. **Yes, it is all because of chain complexes, more precisely tensor products of two complexes.** Every request comes from four proofs in one double complex, `mapBifunctorHomologicalComplexObj._proof_1` to `_proof_4` (`_proof_1` and `_proof_2` state that a differential is `0` between non-adjacent degrees, `_proof_3` and `_proof_4` state `d ≫ d = 0`). In a kernel that accepts only these proofs without comparing their statements, the whole lift costs 32,325 steps instead of 198,903,973, and there is no request left.
 2. **The three parameters expose one shared structure.** All three mention the functor `K ↦ (L ↦ K ⊗ L)` on complexes. Up to the names of bound variables, the 248 requests are only **2** different comparisons, each made 124 times: one for each direction of the double complex.
 3. **The split 128 / 40 / 80 depends on the order of comparison.** Lean compares `β` first, so `β` pays for the part that `f` and `h` also need. Compared alone, `f` makes 168 requests (40 + 128) and `h` makes 208 (80 + 128).
 4. **Aligning `β` alone saves nothing.** Its 128 requests move to `f`, and the total stays at 248.
@@ -19,7 +19,7 @@ Scope: `Quot.lift` call 1766461 in the selected `map` comparison (call 589656), 
 | `h` | homotopic chain maps have equal images | 80: 40 on each side of the equation |
 | no lift above | `Hom` types of the localized category, in `ShrinkHoms.instCategory._proof_1` | 24 |
 
-All of [dcc-map-beta-f-h-counts.tsv](dcc-map-beta-f-h-counts.tsv) consists of the same unit. Whenever a term mentions a complex `K ⊗ L`, Lean compares the double complex behind it, which needs four requests, one for each `d ≫ d = 0`. Usually this happens twice for one mention: once in the proof that the total complex exists, and once in the complex itself.
+All of [dcc-map-beta-f-h-counts.tsv](dcc-map-beta-f-h-counts.tsv) consists of the same unit. Whenever a term mentions a complex `K ⊗ L`, Lean compares the double complex behind it, which needs four requests, one for each of these four proofs. Usually this happens twice for one mention: once in the proof that the total complex exists, and once in the complex itself.
 
 - **`F` and `G`** follow the same path. They differ only in the complex `K`. In each, 8 requests come from the object, 8 from the morphism map and 48 from statements of functor laws (`Quotient.lift₂._proof_2`, `Functor.map₂HomologicalComplex._proof_3` and `_proof_5`).
 - **`f`**: the naturality statement `φ_L ≫ G(g) = F(g) ≫ φ_L'` mentions `K ⊗ L` in its type and on both sides, which gives 32. The component map gives 8.
