@@ -14,6 +14,7 @@ import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.Diagonal
 import WeilConjectures.AlgebraicGeometry.RationalP1.FlatCoefficientExchange
 import all WeilConjectures.AlgebraicGeometry.ProjectiveSpace.Line.ProjectiveLineAutomorphismHyperplane
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Finite.DiagonalFiniteScalarSquares
+import WeilConjectures.Tactic.ExactByKernel
 
 /-! # Pulling back local scalar Chern classes along the first projection
 
@@ -325,7 +326,9 @@ theorem pull_equation_chain (l : ℕ) [Fact l.Prime]
   have : ∀ S : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj l E) S)) :=
     fun S ↦ preservesFiniteLimits_extendScalars_padicIntegersToPadicSubfield l E S
-  exact pull_equation_scalar (padicIntegersRingObjToContinuousMapRingObj l E) Y
+  -- The conclusion differs from the goal only in instance proofs; the elaborator unifier
+  -- would spend over a minute matching them, the kernel checks it at once.
+  exact_by_kernel pull_equation_scalar (padicIntegersRingObjToContinuousMapRingObj l E) Y
     ((family.toRational E).units _) ((family.toRational E).units _)
     (family.toRational E).lineP (family.toRational E).lineW
     (integralPullEndpoint l E (firstProjection Y))
