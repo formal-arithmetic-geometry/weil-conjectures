@@ -1,0 +1,24 @@
+7a8,11
+> public import WeilConjectures.CategoryTheory.GrothendieckAbelian.Sheaf
+> public import Mathlib.Algebra.Category.ModuleCat.AB
+> public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+> public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+130a135,152
+> 
+> /-! ### Instances for `ModuleCat R` without proof arguments -/
+> 
+> namespace CategoryTheory.GrothendieckTopology
+> 
+> noncomputable instance (priority := high) abelian_sheaf_moduleCat {C : Type (u + 1)} [Category.{u} C]
+>     [EssentiallySmall.{u + 1} C] (J : GrothendieckTopology C) (R : Type (u + 1)) [CommRing R] :
+>     Abelian (Sheaf J (ModuleCat.{u + 1} R)) := sheafIsAbelian
+> 
+> noncomputable instance (priority := high) monoidalCategory_sheaf_moduleCat {C : Type (u + 1)} [Category.{u} C]
+>     [EssentiallySmall.{u + 1} C] (J : GrothendieckTopology C) (R : Type (u + 1)) [CommRing R] :
+>     MonoidalCategory (Sheaf J (ModuleCat.{u + 1} R)) := monoidalCategory_sheaf_of_essentiallySmall _ _
+> 
+> noncomputable instance (priority := high) braidedCategory_sheaf_moduleCat {C : Type (u + 1)} [Category.{u} C]
+>     [EssentiallySmall.{u + 1} C] (J : GrothendieckTopology C) (R : Type (u + 1)) [CommRing R] :
+>     BraidedCategory (Sheaf J (ModuleCat.{u + 1} R)) := braidedCategory_sheaf_of_essentiallySmall _ _
+> 
+> end CategoryTheory.GrothendieckTopology
