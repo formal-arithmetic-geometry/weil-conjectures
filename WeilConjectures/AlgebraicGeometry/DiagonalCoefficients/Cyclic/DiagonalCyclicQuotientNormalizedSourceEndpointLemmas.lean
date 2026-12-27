@@ -639,16 +639,7 @@ private theorem cyclic_source_forward
       (DerivedCategory.singleFunctor _ 0).map m
     U.mapDerivedCategory.map (cyclicEvaluationSource l Y n eW sourceIso p) ≫ c =
       (U.mapDerivedCategorySingleFunctor 0).hom.app (cyclic_source_object l Y n) := by
-  dsimp only
-  let U := diagonalForget l (diagonalSurface Y)
-  let V := Mod.forget (D := DiagonalAb (diagonalSurface Y))
-    (condensedRingObj
-      (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) (diagonalSurface Y))
-  let R := derivedScalars (cyclicMap l n) (diagonalSurface Y)
-  let P := diagonalCompletedSource l Y
-  let N := source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y
-  let q := (eW.F.mapDerivedCategorySingleFunctor 0).app P ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso sourceIso
+  intro U V R P N q m c
   let d := Functor.isoWhiskerLeft p.eW.F.mapDerivedCategory
       (Functor.mapDerivedCategoryCompIso
         (diagonalFiniteToPadic l n (diagonalSurface Y)) U) ≪≫
@@ -659,9 +650,6 @@ private theorem cyclic_source_forward
     (diagonalFiniteToPadic l n (diagonalSurface Y)) U V
     (cyclicFiniteUnderlying l Y n p) N p.sourceComparison.iso
     (source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y) p.supported.iso.symm
-  let m := p.eW.underlying.inv.app N ≫
-    (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
-      p.sourceComparison.iso.hom
   let k := (diagonalFiniteToPadic l n (diagonalSurface Y) ⋙ U).map
     p.sourceComparison.iso.inv ≫ (cyclicFiniteUnderlying l Y n p).hom.app N
   have hm : k ≫ m = 𝟙 _ := by
