@@ -5,6 +5,7 @@ Authors: Bin Wu
 -/
 module
 
+public import WeilConjectures.Tactic.HEqCongr
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.UniformizerSquareData.DiagonalCoefficientRouteEquations
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalExtMateSquare
 
@@ -93,108 +94,6 @@ private theorem extSquare_of_hyps
   finiteCoefficient_extSquare_of_endpoints H F G τ P sR sA tR tA β r a η θ hs ht hr ha
 
 end Generic
-
-private theorem endpointSquare_instance
-    (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
-    (E : PadicAlgCl.FiniteIntermediateField l) (π : PadicAlgCl.integers l E) (n : ℕ)
-    (A : Type (u + 1)) [CommRing A]
-    (hA : ((l ^ (n + 1) : ℕ) : A) = 0)
-    (q : UniformizerSquareData l Y E π n A hA) :
-    SourceHyp q.restriction q.cyclicFunctor q.quotientFunctor
-      (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-      (fun s ↦ q.RestrictionNormalized s) q.cyclicSource q.quotientSource q.sourceMap →
-    TargetHyp q.restriction q.cyclicFunctor q.quotientFunctor
-      (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-      (fun s ↦ q.RestrictionNormalized s) q.cyclicTarget q.quotientTarget q.lineMap →
-    RealizedHyp (F := q.cyclicFunctor) q.cyclicSource q.cyclicTarget q.route.initial.delta
-      (q.cyclic.reduce l Y n q.route.initial.delta) →
-    AlgebraicHyp (G := q.quotientFunctor) q.quotientSource q.quotientTarget
-      q.route.initial.delta
-      (finiteRealizedClass (L := quotientLine l E π n) (l ^ (n + 1)) hA Y
-        q.eW q.lineW.endpoint.iso q.sourceComparison.iso q.route.final.delta) →
-    ExtSquare q.restriction (q.cyclic.reduce l Y n q.route.initial.delta)
-      (finiteRealizedClass (L := quotientLine l E π n) (l ^ (n + 1)) hA Y
-        q.eW q.lineW.endpoint.iso q.sourceComparison.iso q.route.final.delta)
-      q.sourceMap q.lineMap :=
-  extSquare_of_hyps q.restriction q.cyclicFunctor q.quotientFunctor
-    (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-    (fun s ↦ q.RestrictionNormalized s)
-    q.cyclicSource q.quotientSource q.cyclicTarget q.quotientTarget q.route.initial.delta
-    (q.cyclic.reduce l Y n q.route.initial.delta)
-    (finiteRealizedClass (L := quotientLine l E π n) (l ^ (n + 1)) hA Y
-      q.eW q.lineW.endpoint.iso q.sourceComparison.iso q.route.final.delta)
-    q.sourceMap q.lineMap
-
-private theorem endpointSquare_source
-    (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
-    (E : PadicAlgCl.FiniteIntermediateField l) (π : PadicAlgCl.integers l E) (n : ℕ)
-    (A : Type (u + 1)) [CommRing A]
-    (hA : ((l ^ (n + 1) : ℕ) : A) = 0)
-    (q : UniformizerSquareData l Y E π n A hA)
-    (h :
-    (∃! i : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight,
-        q.RestrictionNormalized i ∧
-          (q.comparison i).app
-                ((DerivedCategory.singleFunctor
-                    (Modules (Profinite.continuousMapRingObj ℤ_[l]) (diagonalSurface Y)) 0).obj
-                  (source (Profinite.continuousMapRingObj ℤ_[l]) Y)) ≫
-              q.restriction.mapDerivedCategory.map q.quotientSource.hom ≫
-                (q.restriction.mapDerivedCategorySingleFunctor 0).hom.app
-                  ((diagonalImmersion Y)_*[ModuleCat A].obj
-                    (geoCartierConstant A (ProjectiveLine Y))) =
-            q.cyclicSource.hom ≫
-              (DerivedCategory.singleFunctor (Sheaf (Scheme.ProEt.topology (diagonalSurface Y))
-                  (ModuleCat (diagonalResidue l n))) 0).map q.sourceMap)) :
-    SourceHyp (H := q.restriction) (F := q.cyclicFunctor) (G := q.quotientFunctor)
-      (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-      (fun s ↦ q.RestrictionNormalized s) q.cyclicSource q.quotientSource q.sourceMap := h
-
-private theorem endpointSquare_target
-    (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
-    (E : PadicAlgCl.FiniteIntermediateField l) (π : PadicAlgCl.integers l E) (n : ℕ)
-    (A : Type (u + 1)) [CommRing A]
-    (hA : ((l ^ (n + 1) : ℕ) : A) = 0)
-    (q : UniformizerSquareData l Y E π n A hA)
-    (h :
-      (∀ i : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight,
-          q.RestrictionNormalized i →
-            (q.comparison i).app
-                  ((shiftFunctor (DerivedCategory
-                      (Modules (Profinite.continuousMapRingObj ℤ_[l]) (diagonalSurface Y))) 2).obj
-                    ((DerivedCategory.singleFunctor
-                        (Modules (Profinite.continuousMapRingObj ℤ_[l]) (diagonalSurface Y)) 0).obj
-                      (zlLine l (diagonalSurface Y)))) ≫
-                q.restriction.mapDerivedCategory.map q.quotientTarget ≫
-                  (q.restriction.mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app
-                      ((DerivedCategory.singleFunctor
-                          (Sheaf (Scheme.ProEt.topology (diagonalSurface Y)) (ModuleCat A)) 0).obj
-                        (geoCartierLine A (l ^ (n + 1)) hA (diagonalSurface Y))) ≫
-                    (shiftFunctor (DerivedCategory
-                        (Sheaf (Scheme.ProEt.topology (diagonalSurface Y))
-                          (ModuleCat (diagonalResidue l n)))) 2).map
-                      ((q.restriction.mapDerivedCategorySingleFunctor 0).hom.app
-                        (geoCartierLine A (l ^ (n + 1)) hA (diagonalSurface Y))) =
-              q.cyclicTarget ≫
-                (shiftFunctor (DerivedCategory (Sheaf (Scheme.ProEt.topology (diagonalSurface Y))
-                    (ModuleCat (diagonalResidue l n)))) 2).map
-                  ((DerivedCategory.singleFunctor (Sheaf (Scheme.ProEt.topology (diagonalSurface Y))
-                      (ModuleCat (diagonalResidue l n))) 0).map q.lineMap))) :
-    TargetHyp (H := q.restriction) (F := q.cyclicFunctor) (G := q.quotientFunctor)
-      (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
-      (fun s ↦ q.RestrictionNormalized s) q.cyclicTarget q.quotientTarget q.lineMap := h
-
-private theorem endpointSquare_realized
-    (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
-    (E : PadicAlgCl.FiniteIntermediateField l) (π : PadicAlgCl.integers l E) (n : ℕ)
-    (A : Type (u + 1)) [CommRing A]
-    (hA : ((l ^ (n + 1) : ℕ) : A) = 0)
-    (q : UniformizerSquareData l Y E π n A hA)
-    (h :
-        q.cyclicSource.hom ≫
-              Ext.hom (CyclicCartierFrame.reduce l Y n q.cyclic q.route.initial.delta) =
-            q.cyclicFunctor.map q.route.initial.delta ≫ q.cyclicTarget) :
-    RealizedHyp (F := q.cyclicFunctor) q.cyclicSource q.cyclicTarget q.route.initial.delta
-      (q.cyclic.reduce l Y n q.route.initial.delta) := h
 
 private theorem endpointSquare_algebraic
     (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
@@ -292,9 +191,17 @@ theorem UniformizerSquareData.endpointSquare
               Ext.comp (CyclicCartierFrame.reduce l Y n q.cyclic q.route.initial.delta)
                 (Ext.mk₀ q.lineMap) (add_zero 2) :=
   fun hs ht hr ha ↦ endpointSquare_conclusion l Y E π n A hA q
-    (endpointSquare_instance l Y E π n A hA q
-      (endpointSquare_source l Y E π n A hA q hs) (endpointSquare_target l Y E π n A hA q ht)
-      (endpointSquare_realized l Y E π n A hA q hr)
+    (extSquare_of_hyps q.restriction q.cyclicFunctor q.quotientFunctor
+      (fun s : q.quotientRight ≅ q.restriction ⋙ q.cyclicRight ↦ q.comparison s)
+      (fun s ↦ q.RestrictionNormalized s)
+      q.cyclicSource q.quotientSource q.cyclicTarget q.quotientTarget q.route.initial.delta
+      (q.cyclic.reduce l Y n q.route.initial.delta)
+      (finiteRealizedClass (L := quotientLine l E π n) (l ^ (n + 1)) hA Y
+        q.eW q.lineW.endpoint.iso q.sourceComparison.iso q.route.final.delta)
+      q.sourceMap q.lineMap
+      (by delta SourceHyp; exact cast (by heq_congr) hs)
+      (by delta TargetHyp; intro i hi; exact cast (by heq_congr) (ht i hi))
+      (by delta RealizedHyp; exact cast (by heq_congr) hr)
       (endpointSquare_algebraic l Y E π n A hA q ha))
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
