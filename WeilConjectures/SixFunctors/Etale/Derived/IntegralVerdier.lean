@@ -398,6 +398,43 @@ variable (A : Type u') [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{
 
 end IntegralVerdierHomNotation
 
+
+/-- The Tor amplitude of the reductions of the integral Verdier dual, from the finite stage: if
+the derived base change of `ω` to `Λ ⧸ (ϖ)ⁿ⁺¹` is the dualizing complex and the base change of
+`K` lies in `Dᵇc` with Tor amplitude in `[a + 1, b]`, then the reduction of `RHom(K, ω)` has Tor
+amplitude in `[-b - 2d - 1, -a - 1]` measured over `Λ`. -/
+private lemma iv_torAmplitudeIn_reduction_derivedHom {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ}
+    (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : ℕ) [Finite (Λ ⧸ Ideal.span {ϖ} ^ (n + 1))] {k : Type u}
+    [Field k] [IsAlgClosed k] [HasInvertibleExponent (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) (Spec (.of k))]
+    {X : Scheme.{u}} (aX : X ⟶ Spec (.of k)) [IsSeparated aX] [LocallyOfFiniteType aX]
+    [QuasiCompact aX] [HasCompactification aX] (d : ℕ)
+    (hd : topologicalKrullDim X ≤ (d : WithBot ℕ∞)) (a b : ℤ) {ω K : 𝐃(X, Λ)}
+    (eωn : L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj ω ≅
+      dualizingComplex (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) aX)
+    (hKbc : DerivedCategory.boundedConstructible (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)))
+      X (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj K))
+    (hKt' : DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1))) X
+      (a + 1) b (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj K)) :
+    DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} Λ) X (-b - 2 * (d : ℤ) - 1) (-a - 1)
+      ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ (n + 1))).obj
+        (((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).obj ω)) := by
+  have hker : RingHom.ker (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) =
+      Ideal.span {ϖ ^ (n + 1)} := by
+    rw [Ideal.mk_ker]
+    exact Ideal.span_singleton_pow ϖ (n + 1)
+  obtain ⟨e₂⟩ := nonempty_iso_reductionModIdeal_derivedHom (Ideal.span {ϖ}) hϖ rfl (n + 1)
+    (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit Ideal.Quotient.mk_surjective hker
+      X K)
+    (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit Ideal.Quotient.mk_surjective hker
+      X ω)
+  obtain ⟨-, hD⟩ := boundedConstructible_and_torAmplitudeIn_verdierDual_of_isAlgClosed
+    (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) aX d hd hKbc hKt'
+  exact (DerivedCategory.torAmplitudeIn _ X _ _).prop_of_iso
+    (e₂ ≪≫ (derivedRestrictScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).mapIso
+      (((derivedHom (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1))) X).obj
+        (op _)).mapIso eωn)).symm
+    ((torAmplitudeIn_derivedRestrictScalars Ideal.Quotient.mk_surjective hker
+      (pow_mem hϖ (n + 1)) hD).mono (by lia) (by lia))
 /-- The derived base changes of `ω_X` and of `K` to `Λ ⧸ (ϖ)ᵐ`: the first is the dualizing
 complex, the second lies in `Dᵇc` and shifts Tor amplitudes measured over `Λ` by one. -/
 private lemma iv_stage {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
@@ -627,26 +664,9 @@ theorem boundedConstructibleIntegral_derivedHom_dualizing {K : 𝐃(X, Λ)}
     obtain ⟨e₄⟩ := iv_reduction_constant (Spec (.of k)) (Ideal.span {ϖ}) n
     exact ⟨e₂ ≪≫ ((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).mapIso
       ((reductionModIdeal Λ X _).mapIso eω ≪≫ e₃.symm ≪≫ G.mapIso e₄)⟩
-  · have hker : RingHom.ker (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) =
-        Ideal.span {ϖ ^ (n + 1)} := by
-      rw [Ideal.mk_ker]
-      exact Ideal.span_singleton_pow ϖ (n + 1)
-    obtain ⟨⟨eωn⟩, hKn⟩ := hstage n
+  · obtain ⟨⟨eωn⟩, hKn⟩ := hstage n
     obtain ⟨hKbc, hKt'⟩ := hKn a b (hKt n)
-    obtain ⟨e₂⟩ := nonempty_iso_reductionModIdeal_derivedHom (Ideal.span {ϖ}) hϖ rfl (n + 1)
-      (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit Ideal.Quotient.mk_surjective hker
-        X K)
-      (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit Ideal.Quotient.mk_surjective hker
-        X ωX.pt)
-    let e₃ := e₂ ≪≫
-      (derivedRestrictScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).mapIso
-        (((derivedHom (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1))) X).obj
-          (op _)).mapIso eωn)
-    obtain ⟨-, hD⟩ := boundedConstructible_and_torAmplitudeIn_verdierDual_of_isAlgClosed
-      (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) aX d hd hKbc hKt'
-    exact (DerivedCategory.torAmplitudeIn _ X _ _).prop_of_iso e₃.symm
-      ((torAmplitudeIn_derivedRestrictScalars Ideal.Quotient.mk_surjective hker
-        (pow_mem hϖ (n + 1)) hD).mono (by lia) (by lia))
+    exact iv_torAmplitudeIn_reduction_derivedHom hϖ n aX d hd a b eωn hKbc hKt'
   · obtain ⟨⟨eω₁⟩, hK₁⟩ := hstage 0
     exact iv_isIso_derivedHomDoubleDual_of_commRing hϖ aX hωXbc.1 hK.1 eω₁
       ⟨(hK₁ a₀ b₀ (hKab 0).2).1, _, _, (hK₁ a₀ b₀ (hKab 0).2).2⟩
