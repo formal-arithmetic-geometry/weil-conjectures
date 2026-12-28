@@ -315,33 +315,78 @@ private lemma torsorDescentData_hom {X : Scheme.{u}} (T : Sheaf.Torsor X.gmSheaf
         ((modulesPseudofunctor.map (V i₁).hom.op.toLoc).toFunctor.obj (Modules.unitObj X)))
           (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm)) ≫
         (unitDescentData V).hom q (i₁ := i₁) (i₂ := i₂) f₁ f₂ hf₁ hf₂ := rfl
--- Split off from `descentData_pullHom_comm` to keep each kernel check within budget.
-private lemma unitDescentData_hom_eq {X : Scheme.{u}} {ι : Type*} (V : ι → X.Etale)
-    {Y : Scheme.{u}} (q : Y ⟶ X) {i₁ i₂ : ι}
-    (f₁ : Y ⟶ (V i₁).left) (f₂ : Y ⟶ (V i₂).left)
-    (hf₁ : f₁ ≫ (V i₁).hom = q) (hf₂ : f₂ ≫ (V i₂).hom = q) :
-    (unitDescentData V).hom q f₁ f₂ hf₁ hf₂ =
-      ((Cat.Hom.toNatIso (modulesPseudofunctor.mapComp' (V i₁).hom.op.toLoc f₁.op.toLoc
-          q.op.toLoc (by rw [← hf₁]; rfl))).app (Modules.unitObj X)).inv ≫
-        ((Cat.Hom.toNatIso (modulesPseudofunctor.mapComp' (V i₂).hom.op.toLoc f₂.op.toLoc
-          q.op.toLoc (by rw [← hf₂]; rfl))).app (Modules.unitObj X)).hom := by
-  simp only [unitDescentData, Pseudofunctor.DescentData.ofObj_hom,
-    Iso.app_inv, Iso.app_hom, Cat.Hom.toNatIso_inv, Cat.Hom.toNatIso_hom]
+/-- The gluing morphisms of `Pseudofunctor.DescentData.ofObj`, with the two `mapComp'`
+isomorphisms abstracted: keeping them as variables stops the kernel from unfolding them. -/
+private lemma ofObj_hom_eq_of_eq {C : Type*} [Category C]
+    {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat} {ι : Type*} {S : C} {X : ι → C}
+    (f : ∀ i, X i ⟶ S) (M : F.obj (.mk (op S))) {Y : C} (q : Y ⟶ S) {i₁ i₂ : ι}
+    (f₁ : Y ⟶ X i₁) (f₂ : Y ⟶ X i₂) (hf₁ : f₁ ≫ f i₁ = q) (hf₂ : f₂ ≫ f i₂ = q)
+    {e₁ : F.map q.op.toLoc ≅ F.map (f i₁).op.toLoc ≫ F.map f₁.op.toLoc}
+    {e₂ : F.map q.op.toLoc ≅ F.map (f i₂).op.toLoc ≫ F.map f₂.op.toLoc}
+    (he₁ : F.mapComp' (f i₁).op.toLoc f₁.op.toLoc q.op.toLoc (by rw [← hf₁]; rfl) = e₁)
+    (he₂ : F.mapComp' (f i₂).op.toLoc f₂.op.toLoc q.op.toLoc (by rw [← hf₂]; rfl) = e₂) :
+    ((F.toDescentData f).obj M).hom q f₁ f₂ hf₁ hf₂ =
+      ((Cat.Hom.toNatIso e₁).app M).inv ≫ ((Cat.Hom.toNatIso e₂).app M).hom := by
+  subst he₁ he₂
+  rfl
 
-private lemma toDescentData_obj_hom_eq {X : Scheme.{u}} {ι : Type*} (V : ι → X.Etale)
+/-- `pullHom` with the two `mapComp'` isomorphisms abstracted, as in `ofObj_hom_eq_of_eq`. -/
+private lemma pullHom_eq_of_eq {C : Type*} [Category C]
+    {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat} {X₁ X₂ : C} {M₁ : F.obj (.mk (op X₁))}
+    {M₂ : F.obj (.mk (op X₂))} {Y : C} {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂}
+    (φ : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂) {Y' : C}
+    (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁) (hgf₂ : g ≫ f₂ = gf₂)
+    {e₁ : F.map gf₁.op.toLoc ≅ F.map f₁.op.toLoc ≫ F.map g.op.toLoc}
+    {e₂ : F.map gf₂.op.toLoc ≅ F.map f₂.op.toLoc ≫ F.map g.op.toLoc}
+    (he₁ : F.mapComp' f₁.op.toLoc g.op.toLoc gf₁.op.toLoc (by rw [← hgf₁]; rfl) = e₁)
+    (he₂ : F.mapComp' f₂.op.toLoc g.op.toLoc gf₂.op.toLoc (by rw [← hgf₂]; rfl) = e₂) :
+    pullHom φ g gf₁ gf₂ hgf₁ hgf₂ = ((Cat.Hom.toNatIso e₁).app M₁).hom ≫
+      (F.map g.op.toLoc).toFunctor.map φ ≫ ((Cat.Hom.toNatIso e₂).app M₂).inv := by
+  subst he₁ he₂
+  rfl
+
+private lemma descentData_pullHom_comm_of_eq {X : Scheme.{u}} (T : Sheaf.Torsor X.gmSheaf)
+    {ι : Type*} (V : ι → X.Etale) (t : ∀ i, T.sheaf.obj.obj (op (V i)))
     (M : modulesPseudofunctor.obj (.mk (op X)))
+    (φ : descentData T V t ⟶
+      (modulesPseudofunctor.toDescentData (X := fun i ↦ (V i).left)
+        (fun i ↦ (V i).hom)).obj M)
     {Y : Scheme.{u}} (q : Y ⟶ X) {i₁ i₂ : ι}
     (f₁ : Y ⟶ (V i₁).left) (f₂ : Y ⟶ (V i₂).left)
-    (hf₁ : f₁ ≫ (V i₁).hom = q) (hf₂ : f₂ ≫ (V i₂).hom = q) :
-    ((modulesPseudofunctor.toDescentData (X := fun i ↦ (V i).left)
-        (fun i ↦ (V i).hom)).obj M).hom q f₁ f₂ hf₁ hf₂ =
-      ((Cat.Hom.toNatIso (modulesPseudofunctor.mapComp' (V i₁).hom.op.toLoc f₁.op.toLoc
-          q.op.toLoc (by rw [← hf₁]; rfl))).app M).inv ≫
-        ((Cat.Hom.toNatIso (modulesPseudofunctor.mapComp' (V i₂).hom.op.toLoc f₂.op.toLoc
-          q.op.toLoc (by rw [← hf₂]; rfl))).app M).hom := by
-  simp only [Iso.app_inv, Iso.app_hom, Cat.Hom.toNatIso_inv, Cat.Hom.toNatIso_hom]
-  dsimp only [Pseudofunctor.toDescentData, Pseudofunctor.DescentData.ofObj]
-
+    (hf₁ : f₁ ≫ (V i₁).hom = q) (hf₂ : f₂ ≫ (V i₂).hom = q)
+    (e₁ : modulesPseudofunctor.map q.op.toLoc ≅
+      modulesPseudofunctor.map (V i₁).hom.op.toLoc ≫ modulesPseudofunctor.map f₁.op.toLoc)
+    (e₂ : modulesPseudofunctor.map q.op.toLoc ≅
+      modulesPseudofunctor.map (V i₂).hom.op.toLoc ≫ modulesPseudofunctor.map f₂.op.toLoc)
+    (he₁ : modulesPseudofunctor.mapComp' (V i₁).hom.op.toLoc f₁.op.toLoc q.op.toLoc
+      (by rw [← hf₁]; rfl) = e₁)
+    (he₂ : modulesPseudofunctor.mapComp' (V i₂).hom.op.toLoc f₂.op.toLoc q.op.toLoc
+      (by rw [← hf₂]; rfl) = e₂) :
+    smulMor ((modulesPseudofunctor.map q.op.toLoc).toFunctor.obj (Modules.unitObj X))
+        (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm)) ≫
+        pullHom (F := modulesPseudofunctor) (M₁ := Modules.unitObj X) (M₂ := M)
+          (f₁ := (V i₂).hom) (f₂ := (V i₂).hom) (φ.hom i₂) f₂ q q hf₂ hf₂ =
+      pullHom (F := modulesPseudofunctor) (M₁ := Modules.unitObj X) (M₂ := M)
+        (f₁ := (V i₁).hom) (f₂ := (V i₁).hom) (φ.hom i₁) f₁ q q hf₁ hf₁ := by
+  rw [pullHom_eq_of_eq _ _ _ _ _ _ he₂ he₂, pullHom_eq_of_eq _ _ _ _ _ _ he₁ he₁]
+  refine descentData_conjugate_comm (F := modulesPseudofunctor)
+    (V := fun i ↦ (V i).left) (u := fun i ↦ (V i).hom) (i₁ := i₁) (i₂ := i₂)
+    (O := (modulesPseudofunctor.map q.op.toLoc).toFunctor.obj (Modules.unitObj X))
+    (M := (modulesPseudofunctor.map q.op.toLoc).toFunctor.obj M) φ q f₁ f₂ hf₁ hf₂
+    ((Cat.Hom.toNatIso e₁).app (Modules.unitObj X)) ((Cat.Hom.toNatIso e₁).app M)
+    ((Cat.Hom.toNatIso e₂).app (Modules.unitObj X)) ((Cat.Hom.toNatIso e₂).app M)
+    (smulMor (Y := Y) ((modulesPseudofunctor.map f₁.op.toLoc).toFunctor.obj
+      ((modulesPseudofunctor.map (V i₁).hom.op.toLoc).toFunctor.obj (Modules.unitObj X)))
+      (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm)))
+    (smulMor (Y := Y) ((modulesPseudofunctor.map q.op.toLoc).toFunctor.obj (Modules.unitObj X))
+      (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm))) ?_ ?_ ?_
+  · exact (smulMor_naturality (Y := Y) ((Cat.Hom.toNatIso e₁).app (Modules.unitObj X)).hom
+      (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm))).symm
+  · rw [torsorDescentData_hom]
+    exact congrArg _ (ofObj_hom_eq_of_eq (S := X) (X := fun i ↦ (V i).left) (fun i ↦ (V i).hom)
+      (Modules.unitObj X) q f₁ f₂ hf₁ hf₂ he₁ he₂)
+  · exact ofObj_hom_eq_of_eq (S := X) (X := fun i ↦ (V i).left) (fun i ↦ (V i).hom) M q f₁ f₂
+      hf₁ hf₂ he₁ he₂
 
 private lemma descentData_pullHom_comm {X : Scheme.{u}} (T : Sheaf.Torsor X.gmSheaf)
     {ι : Type*} (V : ι → X.Etale) (t : ∀ i, T.sheaf.obj.obj (op (V i)))
@@ -357,28 +402,8 @@ private lemma descentData_pullHom_comm {X : Scheme.{u}} (T : Sheaf.Torsor X.gmSh
         pullHom (F := modulesPseudofunctor) (M₁ := Modules.unitObj X) (M₂ := M)
           (f₁ := (V i₂).hom) (f₂ := (V i₂).hom) (φ.hom i₂) f₂ q q hf₂ hf₂ =
       pullHom (F := modulesPseudofunctor) (M₁ := Modules.unitObj X) (M₂ := M)
-        (f₁ := (V i₁).hom) (f₂ := (V i₁).hom) (φ.hom i₁) f₁ q q hf₁ hf₁ := by
-  let e₁ := Cat.Hom.toNatIso
-    (modulesPseudofunctor.mapComp' (V i₁).hom.op.toLoc f₁.op.toLoc q.op.toLoc
-      (by rw [← hf₁]; rfl))
-  let e₂ := Cat.Hom.toNatIso
-    (modulesPseudofunctor.mapComp' (V i₂).hom.op.toLoc f₂.op.toLoc q.op.toLoc
-      (by rw [← hf₂]; rfl))
-  refine descentData_conjugate_comm (F := modulesPseudofunctor)
-    (V := fun i ↦ (V i).left) (u := fun i ↦ (V i).hom) (i₁ := i₁) (i₂ := i₂)
-    (O := (modulesPseudofunctor.map q.op.toLoc).toFunctor.obj (Modules.unitObj X))
-    (M := (modulesPseudofunctor.map q.op.toLoc).toFunctor.obj M) φ q f₁ f₂ hf₁ hf₂
-    (e₁.app (Modules.unitObj X)) (e₁.app M)
-    (e₂.app (Modules.unitObj X)) (e₂.app M)
-    (smulMor (Y := Y) ((modulesPseudofunctor.map f₁.op.toLoc).toFunctor.obj
-      ((modulesPseudofunctor.map (V i₁).hom.op.toLoc).toFunctor.obj (Modules.unitObj X)))
-      (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm)))
-    (smulMor (Y := Y) ((modulesPseudofunctor.map q.op.toLoc).toFunctor.obj (Modules.unitObj X))
-      (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm))) ?_ ?_ ?_
-  · exact (smulMor_naturality (Y := Y) (e₁.app (Modules.unitObj X)).hom
-      (transitionAt T V t f₁ f₂ (hf₁.trans hf₂.symm))).symm
-  · rw [torsorDescentData_hom, unitDescentData_hom_eq]
-  · exact toDescentData_obj_hom_eq V M q f₁ f₂ hf₁ hf₂
+        (f₁ := (V i₁).hom) (f₂ := (V i₁).hom) (φ.hom i₁) f₁ q q hf₁ hf₁ :=
+  descentData_pullHom_comm_of_eq T V t M φ q f₁ f₂ hf₁ hf₂ _ _ rfl rfl
 
 private lemma etaleIsoTorsorVal_map_eq {X : Scheme.{u}}
     (M : modulesPseudofunctor.obj (.mk (op X)))
