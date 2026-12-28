@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarChernLocalFactorization
 import WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarLocalChernPullbackChain
-import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTrace
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceEndpoint
 import all WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarChernLocalFactorization
 import WeilConjectures.Tactic.ExactByKernel
 

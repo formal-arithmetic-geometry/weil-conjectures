@@ -11,6 +11,9 @@ public import WeilConjectures.AlgebraicGeometry.RationalP1.Second.RationalP1Seco
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientReference
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarChernMaps
 import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTrace
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceShift
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTracePullSquare
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceEndpoint
 
 /-! # Base change of the integral scalar trace along the second projection
 
