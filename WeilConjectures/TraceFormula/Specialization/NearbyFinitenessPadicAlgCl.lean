@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.Specialization.NearbyFinitenessPadicIntegers
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.IntegralModelAmbient
 
 /-!
 
@@ -76,7 +77,7 @@ theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicSubfield (n : ℕ
     ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀) m
   obtain ⟨e₁⟩ := nonempty_extendScalars_nearbyCycles_iso
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) M K₀
-    (asIso ((derivedPushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) M.j).app _))
+    (@asIso _ _ _ _ _ hpush₁)
   have hE := boundedConstructible_derivedExtendScalars_obj _ ℓ E ⟨_, h𝒪⟩
   exact (boundedConstructible _).prop_of_iso e₁ (by exact_mod_proofs hE)
 
@@ -109,7 +110,7 @@ theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicAlgCl_of_padicSub
     ((L((M.ε)^*⟦Profinite.continuousMapRingObj E.val⟧)).obj K₁) m
   obtain ⟨e₂⟩ := nonempty_extendScalars_nearbyCycles_iso
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) M K₁
-    (asIso ((derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) M.j).app _))
+    (@asIso _ _ _ _ _ hpush₂)
   have hℚ := boundedConstructible_derivedExtendScalarsToPadicAlgCl_obj _ ℓ E ⟨_, hK₁⟩
   exact (boundedConstructible _).prop_of_iso e₂ (by exact_mod_proofs hℚ)
 
