@@ -7,7 +7,7 @@ module
 public import WeilConjectures.WeilSheaf.Native.Projection.AdicSheafTensorSquare
 public import WeilConjectures.WeilSheaf.Native.Projection.NativeSheafSquareStatement
 public import WeilConjectures.WeilSheaf.Native.Projection.SheafSquareTransport
-public import WeilConjectures.WeilSheaf.Native.NativePullTensor
+public import WeilConjectures.WeilSheaf.Native.NativePullTotalTensor
 public import WeilConjectures.WeilSheaf.Native.NativeCondensedRealizationUpperStar
 import WeilConjectures.Tactic.ExactModProofs
 
