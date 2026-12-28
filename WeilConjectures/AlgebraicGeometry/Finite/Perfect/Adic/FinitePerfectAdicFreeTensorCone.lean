@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Finite.Perfect.Adic.FinitePerfectAdicCoefficientLimit
+public import WeilConjectures.AlgebraicGeometry.Finite.Perfect.Adic.FinitePerfectAdicTowerData
 import WeilConjectures.Algebra.Homology.Scalar.ScalarExtensionConstraintCoherence
 import Mathlib.Algebra.Category.ModuleCat.Products
 
