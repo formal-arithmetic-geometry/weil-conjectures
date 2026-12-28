@@ -106,10 +106,10 @@ theorem realizationSquare_right
       DerivedCategory.Q.map (((sfIntrinsicModuleEquivalence X A).functor.mapHomologicalComplex
         (.up ℤ)).map (((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ)
           (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f)).app P).app Q)) := by
-  exact realization_chase_rest_of_cancel _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (realizationSquare_core A f CSY TBY CSX TBX μ M₀ hM₀ P Q hP hQ hP' hQ')
-    (realizationSquare_right_factors_naturality A f P Q)
-    (realizationSquare_right_pullback_tensor_cancel A f CSY TBY aY P Q hP hQ hY)
-    (realizationSquare_right_square_μ A f P Q)
+  apply realization_chase_rest_of_comp
+  case hK => exact realizationSquare_core A f CSY TBY CSX TBX μ M₀ hM₀ P Q hP hQ hP' hQ'
+  case h₁₁ =>
+    exact realizationSquare_right_pullback_tensor_factors A f CSY TBY aY P Q hP hQ hY
+  case h₁₂ => exact realizationSquare_right_square_μ A f P Q
 
 end AlgebraicGeometry.ProEtale.SpTowerProjection

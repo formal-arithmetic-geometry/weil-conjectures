@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelDerivedPullback
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationRepresentativesTensor
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareRightSteps
 
 /-!
 # The cancellation step of the level side of the compatibility of the realization square
@@ -90,28 +91,16 @@ theorem realizationSquare_right_pullback_tensor
   simp only [Functor.map_comp] at h
   exact h
 
-/-- `realization_chase_rest` with the cancellation of the tensor comparison and the two squares
-of the realization square already combined. -/
-theorem realization_chase_rest_of_cancel {D : Type*} [Category* D]
-    {s a₁ a₂ t₆ c₁ c₂ c₃ c₄ c₅ c₆ v₁ v₂ w : D}
-    (αi : s ⟶ a₁) (pmY : a₁ ⟶ a₂) (K : a₂ ⟶ t₆) (pCS : a₂ ⟶ c₁) (pTB : c₁ ⟶ c₃)
-    (pfacT : c₃ ⟶ c₂) (Qpt : c₂ ⟶ c₄) (Qan : c₄ ⟶ w) (QFδ : w ⟶ t₆) (pQt : c₃ ⟶ c₅)
-    (pfacF : c₅ ⟶ c₄) (pNμ : a₁ ⟶ c₆) (pfacY : c₆ ⟶ c₅) (NLμ : s ⟶ v₁)
-    (Nε : v₁ ⟶ v₂) (facU : v₂ ⟶ w)
-    (hK : K = pCS ≫ pTB ≫ pfacT ≫ Qpt ≫ Qan ≫ QFδ) (h₁₀ : pfacT ≫ Qpt = pQt ≫ pfacF)
-    (h₁₁ : pmY ≫ pCS ≫ pTB ≫ pQt = pNμ ≫ pfacY)
-    (h₁₂ : αi ≫ pNμ ≫ pfacY ≫ pfacF ≫ Qan = NLμ ≫ Nε ≫ facU) :
-    αi ≫ pmY ≫ K = NLμ ≫ Nε ≫ facU ≫ QFδ := by
-  rw [hK, reassoc_of% h₁₀, reassoc_of% h₁₁, reassoc_of% h₁₂]
-
 /-- A morphism `x` equals `i ≫ y` if `i` has a left inverse `r` with `r ≫ x = y`. -/
 private theorem eq_comp_of_hom_inv_id {D : Type*} [Category* D] {a b c : D} {i : a ⟶ b}
     {r : b ⟶ a} {x : a ⟶ c} {y : b ⟶ c} (hρ : i ≫ r = 𝟙 a) (h : r ≫ x = y) : x = i ≫ y := by
   rw [← h, reassoc_of% hρ]
 
+
 /-- The pullback of the hypothesis `hY` of `realizationSquare_right`, cancelled against the
-tensor comparison of the localization. -/
-theorem realizationSquare_right_pullback_tensor_cancel
+tensor comparison of the localization and followed by the naturality of the comparison of the
+pullback with its derived functor. -/
+theorem realizationSquare_right_pullback_tensor_factors
     (CSY : WeilConjectures.SemilinearSections.Closed.{u + 1, u, u + 1} (ProEt.topology Y)
       (proEtaleConstantRing Y A))
     (TBY : Models.{u + 1, u, u + 1} (ProEt.topology Y) (proEtaleConstantRing Y A) CSY)
@@ -143,14 +132,34 @@ theorem realizationSquare_right_pullback_tensor_cancel
         (⟨((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj P, hP.1⟩,
           ⟨((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj Q,
             hQ.1⟩)) ≫
-      (proEtaleConstantRingPullback A f).mapDerivedCategory.map
-        (DerivedCategory.Q.map ((realizationTotalTensorIso Y A).hom.app (P, Q))) =
+      (proEtaleConstantRingPullback A f).mapDerivedCategoryFactors.hom.app
+        ((totalTensor.{u + 1, u, u + 1} (ProEt.topology Y) (proEtaleConstantRing Y A)).obj
+          (((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj P,
+            ((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj Q)) ≫
+      DerivedCategory.Q.map (((proEtaleConstantRingPullback A f).mapHomologicalComplex
+        (.up ℤ)).map (realizationTotalIso Y A P Q).hom) =
     (proEtaleConstantRingPullback A f).mapDerivedCategory.map
         ((sfIntrinsicModuleEquivalence Y A).functor.mapDerivedCategory.map
           (Functor.LaxMonoidal.μ DerivedCategory.Q P Q)) ≫
       (proEtaleConstantRingPullback A f).mapDerivedCategory.map
-        ((sfIntrinsicModuleEquivalence Y A).functor.mapDerivedCategoryFactors.hom.app (P ⊗ Q)) :=
-  eq_comp_of_hom_inv_id (realizationSquare_right_μ_tensorIso A f P Q hP hQ)
-    (realizationSquare_right_pullback_tensor A f CSY TBY aY P Q hP hQ hY)
+        ((sfIntrinsicModuleEquivalence Y A).functor.mapDerivedCategoryFactors.hom.app (P ⊗ Q)) ≫
+      (proEtaleConstantRingPullback A f).mapDerivedCategoryFactors.hom.app
+        (((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj
+          (P ⊗ Q)) := by
+  rw [realizationSquare_right_factors_naturality A f P Q]
+  exact (reassoc_of% (eq_comp_of_hom_inv_id (realizationSquare_right_μ_tensorIso A f P Q hP hQ)
+    (realizationSquare_right_pullback_tensor A f CSY TBY aY P Q hP hQ hY))) _
 
+/-- The right-hand diagram chase of the compatibility of the realization square, with the
+cancellation of the tensor comparison and the naturality square already combined. -/
+theorem realization_chase_rest_of_comp {D : Type*} [Category* D]
+    {s a₁ a₂ t₆ c₁ c₂ c₃ c₄ c₅ c₆ v₁ v₂ w : D}
+    (αi : s ⟶ a₁) (pmY : a₁ ⟶ a₂) (K : a₂ ⟶ t₆) (pCS : a₂ ⟶ c₁) (pTB : c₁ ⟶ c₃)
+    (pfacT : c₃ ⟶ c₂) (Qpt : c₂ ⟶ c₄) (Qan : c₄ ⟶ w) (QFδ : w ⟶ t₆) (pNμ : a₁ ⟶ c₆)
+    (pfacY : c₆ ⟶ c₅) (pfacF : c₅ ⟶ c₄) (NLμ : s ⟶ v₁) (Nε : v₁ ⟶ v₂) (facU : v₂ ⟶ w)
+    (hK : K = pCS ≫ pTB ≫ pfacT ≫ Qpt ≫ Qan ≫ QFδ)
+    (h₁₁ : pmY ≫ pCS ≫ pTB ≫ pfacT ≫ Qpt = pNμ ≫ pfacY ≫ pfacF)
+    (h₁₂ : αi ≫ pNμ ≫ pfacY ≫ pfacF ≫ Qan = NLμ ≫ Nε ≫ facU) :
+    αi ≫ pmY ≫ K = NLμ ≫ Nε ≫ facU ≫ QFδ := by
+  rw [hK, reassoc_of% h₁₁, reassoc_of% h₁₂]
 end AlgebraicGeometry.ProEtale.SpTowerProjection
