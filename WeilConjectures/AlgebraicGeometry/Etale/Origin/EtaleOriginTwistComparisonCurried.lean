@@ -36,7 +36,9 @@ modules over the pro-étale constant ring. In the form used by
 The statements are elaborated in the instance context of the tower files (the local attributes
 below), and the comparison functor is unfolded by the `rfl` lemmas of the section `Unfold` before
 the final transport: comparing the two spellings of the comparison inside the kernel is much more
-expensive than comparing their small differing leaves.
+expensive than comparing their small differing leaves. These `rfl` lemmas are proved by
+`by exact rfl` rather than a term `rfl`, so that they are elaborated in parallel with the rest of
+the file.
 -/
 
 @[expose] public noncomputable section
@@ -139,26 +141,27 @@ section Unfold
 variable {T A}
 
 theorem comparison_map_eq {X Y : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)} (f : X ⟶ Y) :
-    𝐂.map f = (𝛎 ⋙ 𝐅).mapDerivedCategory.map f := rfl
+    𝐂.map f = (𝛎 ⋙ 𝐅).mapDerivedCategory.map f := by exact rfl
 
 theorem comparison_commShiftIso_hom_app_eq (X : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :
     ((finiteCoefficientIntrinsicComparison T A).mapDerivedCategory.commShiftIso
-      (2 : ℤ)).hom.app X = ((𝛎 ⋙ 𝐅).mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app X := rfl
+      (2 : ℤ)).hom.app X = ((𝛎 ⋙ 𝐅).mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app X := by
+  exact rfl
 
 theorem comparison_singleFunctor_hom_app_eq (L : Sheaf T.smallEtaleTopology 𝐌) :
     ((finiteCoefficientIntrinsicComparison T A).mapDerivedCategorySingleFunctor 0).hom.app L =
-      ((𝛎 ⋙ 𝐅).mapDerivedCategorySingleFunctor 0).hom.app L := rfl
+      ((𝛎 ⋙ 𝐅).mapDerivedCategorySingleFunctor 0).hom.app L := by exact rfl
 
 omit [Finite A] in
 theorem derivedTensorBraiding_app_app_inv_eq
     (N X : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :
-    (((Etale.derivedTensorBraiding 𝐌 T).app N).app X).inv = (β_ N X).inv := rfl
+    (((Etale.derivedTensorBraiding 𝐌 T).app N).app X).inv = (β_ N X).inv := by exact rfl
 
 omit [Finite A] in
 theorem derivedTensorRightShiftIso_hom_app_eq
     (N X : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :
     (Etale.derivedTensorRightShiftIso 𝐌 X 2).hom.app N =
-      (((curriedTensor _).obj N).commShiftIso (2 : ℤ)).hom.app X := rfl
+      (((curriedTensor _).obj N).commShiftIso (2 : ℤ)).hom.app X := by exact rfl
 
 theorem tensorIsoOfIso_hom_app_eq (L : Sheaf T.smallEtaleTopology 𝐌) (hL : ObjectProperty.flat L)
     [PreservesFiniteLimits (tensorRight L)] [PreservesFiniteColimits (tensorRight L)]
@@ -176,7 +179,7 @@ theorem tensorIsoOfIso_hom_app_eq (L : Sheaf T.smallEtaleTopology 𝐌) (hL : Ob
     (N : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :
     (finiteCoefficientIntrinsicDerivedComparisonTensorIsoOfIso T A L hL M i).hom.app N =
       𝐂.map ((DerivedCategory.tensorRightSingleFunctorIso L hL).hom.app N) ≫
-        (Functor.mapDerivedCategorySquareIso i).hom.app N := rfl
+        (Functor.mapDerivedCategorySquareIso i).hom.app N := by exact rfl
 
 end Unfold
 
