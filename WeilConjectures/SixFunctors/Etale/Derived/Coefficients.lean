@@ -9,6 +9,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Constructible
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.AB
 public import WeilConjectures.SixFunctors.Etale.Derived.Tensor
 public import WeilConjectures.SixFunctors.Etale.Derived.TorAmplitude
+public import WeilConjectures.AlgebraicGeometry.Sites.EtaleSheafCategoryInstances
 
 /-!
 # Coefficient-side vocabulary of `D(X_ét, Λ)`
@@ -50,22 +51,8 @@ variable (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u})
 
 section
 
-/-- Sheafification of étale presheaves of `Λ`-modules, as used to build
-`AlgebraicGeometry.Etale.DerivedCategoryModule`. Making it a local instance lets other files
-build exactly the instance terms that appear in `DerivedCategoryModule`. -/
-theorem DerivedCategoryModule.hasSheafify :
-    HasSheafify X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-  inferInstance
-
 attribute [local instance 100000] DerivedCategoryModule.hasSheafify
-
-/-- Étale sheaves of `Λ`-modules form a Grothendieck abelian category, as used to build
-`AlgebraicGeometry.Etale.DerivedCategoryModule`. -/
-theorem DerivedCategoryModule.isGrothendieckAbelian :
-    IsGrothendieckAbelian.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
-  inferInstance
-
-attribute [local instance 100000] DerivedCategoryModule.isGrothendieckAbelian
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- The derived category `D(X_ét, Λ)` of étale sheaves of `Λ`-modules on `X`: the localization of
 the cochain complexes of sheaves of `Λ`-modules on the small étale site at the quasi-isomorphisms

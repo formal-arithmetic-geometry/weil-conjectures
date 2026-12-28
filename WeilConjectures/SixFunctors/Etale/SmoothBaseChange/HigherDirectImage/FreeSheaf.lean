@@ -15,6 +15,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.Coinduce
 public import WeilConjectures.CategoryTheory.Sites.CechInjectiveModule
 public import WeilConjectures.AlgebraicGeometry.ZeroDimensionalCohomology
 public import WeilConjectures.AlgebraicGeometry.Curve.Assertions
+public import WeilConjectures.AlgebraicGeometry.Sites.EtaleSheafCategoryInstances
 
 /-!
 # Free sheaves under extension by zero and pullback, and cohomology
@@ -58,6 +59,13 @@ universe u
 open CategoryTheory Limits Opposite
 
 open scoped CategoryTheory.Functor AlgebraicGeometry.Etale
+
+attribute [local instance 100000] AlgebraicGeometry.Etale.DerivedCategoryModule.hasSheafify
+  AlgebraicGeometry.Etale.DerivedCategoryModule.isGrothendieckAbelian
+  AlgebraicGeometry.Etale.hasExt_sheaf_moduleCat
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
+  AlgebraicGeometry.Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology_addCommGrpCat
+  AlgebraicGeometry.Etale.hasExt_sheaf_addCommGrpCat
 
 namespace AlgebraicGeometry
 

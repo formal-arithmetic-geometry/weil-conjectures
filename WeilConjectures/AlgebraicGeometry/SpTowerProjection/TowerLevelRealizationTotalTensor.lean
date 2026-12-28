@@ -5,7 +5,8 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationDerivedTensor
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationTensorComparison
+public import WeilConjectures.AlgebraicGeometry.SpTowerP1.TowerP1TensorCoordinates
 
 /-!
 # The total tensor comparison of the realization on summands
