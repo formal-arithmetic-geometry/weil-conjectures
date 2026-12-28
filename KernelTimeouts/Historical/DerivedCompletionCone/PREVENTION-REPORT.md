@@ -23,9 +23,10 @@ DCC is `HistoricalR2.realInlineCone` (Lean 4.33.1). **Two units are used, and th
 
 1. **Mathlib, small change:** make `tensorLeft` and `tensorRight` `@[reducible] def` instead of `abbrev`. The kernel then compares arguments first, and tactics still unfold them.
 2. **Mathlib, small change:** give the group in `Preadditive.fullSubcategory` its own `def`.
-3. **Lean kernel, best general fix:** when two applications of the same function are compared, skip the arguments that are proofs. DCC drops from 3.08 billion HB (22 minutes) to 166,475 (well under a second). Over 699 other modules the kernel does 25% less work, and nothing fails.
+3. **In a project, without changing Lean or Mathlib:** give the functor in the statement a name of its own. This is how our DCC file was repaired originally, and it repairs the cause in section 1.
+4. **Lean kernel, best general fix:** when two applications of the same function are compared, skip the arguments that are proofs. DCC drops from 3.08 billion HB (22 minutes) to 166,475 (well under a second). Over 699 other modules the kernel does 25% less work, and nothing fails.
 
-None of these is in Lean 4.37.0-rc2 or current Mathlib as far as we found.
+The changes to Lean and Mathlib (1, 2 and 4) are not in Lean 4.37.0-rc2 or current Mathlib as far as we found.
 
 ## What each fix does
 
@@ -36,6 +37,7 @@ HB for the whole declaration. The last two columns are the reproduction files in
 | **None** | 3,083,299,367 | 70,130,385 | 79,962,266 |
 | **Section 1:** abstract proofs in type and value | 13,817,154 | 376 | 298 |
 | Section 1: abstract in neither | 13,877,506 | 391 | 311 |
+| **Section 1:** name the functor in the statement | 13,813,808 | 906 | 1,137 |
 | Section 1: abstract in the type only | over 1,500 s | 70,130,262 | 79,962,105 |
 | **Section 2:** `@[reducible] def` for `tensorLeft` (reproduction: `def` for the helper) | 13,824,409 | 326,878 | 90,951 |
 | **Section 3:** kernel skips proof arguments | 166,475 | 3,855,686 | 1,096,186 |
@@ -43,7 +45,7 @@ HB for the whole declaration. The last two columns are the reproduction files in
 | Lean issue #16973 (nested projections) | 4,533,682 | 2,582,638 | 880,819 |
 | Skipping proof arguments and #16973 together | 162,977 | 1,560,965 | 260,135 |
 
-About 13.8 million HB remain in DCC after the fixes of sections 1 and 2. This is a different part of the check (about 1.6 s); we did not trace it. The fixes of sections 3 and 4 remove most of it too.
+About 13.8 million HB remain in DCC after the fixes of sections 1 (both sides, neither, or a name) and 2. This is a different part of the check (about 1.6 s); we did not trace it. The fixes of sections 3 and 4 remove most of it too.
 
 **A second real case.** We took the comparison behind SlowDerivedTensor, stated over a general site. It gives the same picture: 113,415 HB when proof arguments are skipped, 3,173,788 with an own `def` for the group and 4,265,343 with #16973. Without a fix it did not finish in 25 minutes.
 
@@ -51,7 +53,26 @@ About 13.8 million HB remain in DCC after the fixes of sections 1 and 2. This is
 
 ### 1. Why does `abstractNestedProofs` change only one side?
 
-**This is what starts the problem.** Lean abstracts proofs only in the value of a definition (`PreDefinition.abstractNestedProofs`). The code has done this since 2020 and we found no stated reason for leaving the type out.
+**This is what starts the problem.**
+
+#### What happened in DCC
+
+The declaration was
+
+```lean
+def realInlineCone (K : …) : Cone (quotPowFunctor J I ⋙ tensorLeft K) :=
+  ((tensorLeft K).mapCone (quotPowCone J I)).extend (ρ_ K).inv
+```
+
+1. `tensorLeft K` occurs in the declared type and in the value. It contains the monoidal structure of the derived category, and that contains proofs, for example of `HasSheafify J (ModuleCat R)`.
+2. After elaboration both occurrences are the same. Then Lean moves the proofs in the value into auxiliary theorems `realInlineCone._proof_1`, `_proof_2` and so on. The declared type keeps the original proofs.
+3. The kernel infers the type of the value and compares it with the declared type. The two functors are now the same up to proofs, but no longer the same term. So the kernel cannot stop at once and has to compare them piece by piece.
+
+The source looks completely harmless: the same expression is written twice, and Lean makes the two copies differ.
+
+#### Why only the value
+
+Lean abstracts proofs only in the value of a definition (`PreDefinition.abstractNestedProofs`). The code has done this since 2020 and we found no stated reason for leaving the type out.
 
 Doing both sides was tried twice, and dropped because other things broke, not because it was unsound:
 
@@ -62,9 +83,54 @@ What matters is that both sides agree. Abstracting neither works as well as abst
 
 In DCC the proofs that differ and matter are two: `realInlineCone._proof_1`, a proof of `HasSheafify J (ModuleCat R)`, and `realInlineCone._proof_3`, a proof of `IsGrothendieckAbelian (ModuleCat R)`. Aligning only one of them saves almost nothing.
 
+#### The fix in our project: name the functor
+
+```lean
+def derivedCompletionDiagram (K : …) : ℕᵒᵖ ⥤ DerivedCategory … :=
+  quotPowFunctor J I ⋙ tensorLeft K
+
+def derivedCompletionCone (K : …) : Cone (derivedCompletionDiagram J I K) :=
+  ((tensorLeft K).mapCone (quotPowCone J I)).extend (ρ_ K).inv
+```
+
+**Why it works.** The name moves the functor out of a type and into a value:
+
+1. The body of `derivedCompletionDiagram` is a value, so Lean abstracts its proofs, into `derivedCompletionDiagram._proof_1` and so on.
+2. The declared type of the cone now contains only the name and `J`, `I`, `K`. No proof is left there that could stay unabstracted.
+3. When Lean abstracts the proofs in the value of the cone, it finds that these theorems already exist and uses them again. The value contains `derivedCompletionDiagram._proof_1`, not a new `derivedCompletionCone._proof_1`.
+4. The kernel unfolds the name once and gets the same term on both sides.
+
+So `abstractNestedProofs` still works on values only, but now both copies come from a value.
+
+| Final comparison of DCC | Steps |
+| --- | ---: |
+| functor written out in the type | 718,647,938 |
+| functor named, with `def`, `@[reducible] def` or `abbrev` | **118** |
+| control: functor named with `def`, but the proofs in its body left unabstracted | 718,647,942 |
+| control: a second declaration states the cone with the functor written out again, and its value is the named cone | 718,647,942 |
+
+- **The name does not work as a barrier.** An `abbrev` is just as good, and the first control shows that a `def` does not help when the proofs differ. What helps is that both sides use the same auxiliary theorems. This is the difference from section 2, where the `def` stops the comparison although the proofs differ.
+- **All later statements must use the name.** The second control shows that the full cost returns as soon as one statement writes the functor out again.
+- With the name, a file with the two definitions compiles in about 12 s with an unchanged Lean.
+
 ### 2. Should `tensorLeft` be a `def`?
 
-**Yes.** `tensorLeft X` is an `abbrev` for `(curriedTensor C).obj X`. The kernel unfolds it on both sides before looking at the arguments, and the whole monoidal structure comes with it.
+**Yes.**
+
+#### What happened in DCC
+
+After section 1 the kernel has `tensorLeft K` on both sides, over two monoidal structures that differ only in proofs. `tensorLeft K` is an `abbrev` for `(curriedTensor C).obj K`.
+
+1. For an `abbrev` the kernel unfolds first and does not look at the arguments. So the name `tensorLeft` is gone at once.
+2. `(curriedTensor C).obj K` evaluates to a functor written out field by field: `obj`, `map`, `map_id`, `map_comp`.
+3. Each field mentions the tensor product, so the kernel opens the monoidal structure: from the derived category to the homotopy category, then to complexes, and to the double complex behind `K ⊗ L`.
+4. There it meets the proofs of section 3 and the groups of section 4.
+
+The kernel never asks the simple question whether the two monoidal structures are equal.
+
+#### How the fix prevents it
+
+With a `def`, the kernel sees the same function on both sides and compares its arguments first. The two monoidal structures are again the same function, applied to arguments that differ only in proofs. For each of these the kernel compares two short statements, such as `HasSheafify J (ModuleCat R)`, which agree. The comparison ends after 535 steps, and no functor, complex or group is opened.
 
 `@[reducible] def` is enough. In Lean, `abbrev` does two things: it makes tactics unfold the name, and it tells the kernel to unfold it early. `@[reducible] def` keeps the first and drops the second. This is also the fix that was used for SlowDerivedTensor.
 
@@ -75,6 +141,12 @@ One could also define `tensorLeft` first and build `curriedTensor` from it. That
 ### 3. Why does the kernel compare proofs, and which ones matter?
 
 **It does not need to.** The kernel compares two applications of the same constructor argument by argument, and proofs such as `map_comp` are among the arguments. It never compares the two proofs themselves. It compares the statements they prove (`is_def_eq_proof_irrel`), in full.
+
+#### What happened in DCC
+
+Once `tensorLeft` is open, the kernel compares two functors field by field. Take `map_comp`. Its statement `map (f ≫ g) = map f ≫ map g` contains three tensor products of morphisms, each between total complexes. To compare the two statements, the kernel opens these complexes, and each of them has proofs among its own fields, such as `d ≫ d = 0`. Their statements contain morphisms of sheaves and a zero, so the kernel opens the group structure as well, which again has proofs among its fields: the group laws.
+
+So one proof leads to a statement with several objects, each object has more proofs, and the numbers multiply. None of this can change the answer, because two proofs of the same statement are always equal.
 
 To see what this costs, we let a modified kernel accept chosen proofs without comparing their statements. The numbers are steps for the final comparison of DCC. The proofs fall into two groups.
 
@@ -130,11 +202,28 @@ These four proofs stay the main cost even when all proofs of 3a are skipped: the
 
 Skipping the statements of proof arguments covers 3a and 3b at once. **It is not needed for soundness, by the following argument.** Both applications are already type-checked, and their other arguments are being compared anyway. If those are equal, the expected types of the proof argument are equal too, so the two proofs are equal by proof irrelevance. The argument is ours and has not been reviewed by the Lean developers.
 
+**How it prevents the problem in DCC.** The kernel still opens `tensorLeft` and the monoidal structure, but at each level it compares only the data: objects, maps and differentials. These agree quickly. The statements of `map_comp`, of `d ≫ d = 0` and of the group laws are never opened, so nothing multiplies.
+
 We patched the kernel this way (about 10 lines). It is the most effective general fix we have. A related change, [lean4#15103](https://github.com/leanprover/lean4/pull/15103), avoids reducing the proofs but still compares their statements.
 
 ### 4. Can the group in `fullSubcategory` be changed?
 
-**Yes. The most useful change is to give the group its own `def`:**
+**Yes.**
+
+#### What happened in DCC
+
+Sheaves are a full subcategory of presheaves, so the group of morphisms between two sheaves comes from `Preadditive.fullSubcategory`. There the group is written directly inside the instance, as a structure with all its fields.
+
+1. In `d ≫ d = 0` the kernel has to compare two zeros. Each is the `zero` field of such a group.
+2. To compare the same field of two structures, the kernel first compares the two structures.
+3. The group has no name, so both sides unfold to the full list of fields: zero, addition, negation, subtraction, multiples, and every law. The kernel compares all of them.
+4. The statement of each law mentions the operations again. One comparison of two groups costs about 800,000 steps, and DCC does 896 of them.
+
+Only `zero` was needed, and the two zeros are obviously equal.
+
+#### How the fix prevents it
+
+**Give the group its own `def`:**
 
 ```lean
 @[implicit_reducible]
@@ -147,7 +236,7 @@ instance fullSubcategory (Z : ObjectProperty C) : Preadditive Z.FullSubcategory 
   ...
 ```
 
-The two groups are then two applications of the same `def`, and the kernel compares `P` and `Q` instead of all fields and laws. The new instance equals the old one by `rfl`.
+In step 3 the kernel now sees the same function `fullSubcategoryHomGroup` on both sides. It compares `Z`, `P` and `Q`, which agree, and stops. No field and no law is opened. The proofs of section 3 are still compared, but each `= 0` is now cheap. The new instance equals the old one by `rfl`.
 
 Smaller improvements are possible inside the group, without a new name. They are in Appendix B.
 
@@ -169,7 +258,7 @@ We replayed the same 700 modules, chosen at random from 3,048 Mathlib and Weil m
 
 | Section | Known before the first version | Added since | Still open |
 | --- | --- | --- | --- |
-| 1 | The one-sided abstraction, the two proofs that differ, aligning them fixes DCC | Why both sides were not done; "neither" works as well; "type only" is as bad; what the two proofs state | An elaborator change that leaves shared proofs alone |
+| 1 | The one-sided abstraction, the two proofs that differ, aligning them fixes DCC, naming the functor fixes DCC | Why the name works, with two controls; why both sides were not done; "neither" works as well; "type only" is as bad; what the two proofs state | An elaborator change that leaves shared proofs alone |
 | 2 | A regular `tensorLeft` fixes DCC | `@[reducible] def` is enough | Building Mathlib with the change |
 | 3 | The cost of `map` and `map_comp` | All 896 group comparisons come from four proofs of the double complex; proof arguments can be skipped, tested on DCC and 700 modules | Review by the Lean developers; the full Mathlib build |
 | 4 | Where the group and `Function.Injective.addGroup` come from | A named `def` works | Building Mathlib with the change |
@@ -182,7 +271,7 @@ There are two reproduction files, Grid and Layers, and a second version of each,
 
 | Section | Can the reproduction show it? | Measured |
 | --- | --- | --- |
-| 1. One-sided abstraction | **Yes.** One proof, `StableZero (zerosOf paEval)`, is abstracted in the value only | aligned: under 400 HB instead of 70 to 80 million |
+| 1. One-sided abstraction | **Yes.** One proof, `StableZero (zerosOf paEval)`, is abstracted in the value only | aligned: under 400 HB instead of 70 to 80 million; with a name in the statement: 906 and 1,137 |
 | 2. `@[reducible] def` instead of `abbrev` | **Yes**, one word (`middleObjects`, `diagrams`) | first table, row "Section 2" |
 | 3a. Other proofs are an improvement | **Partly.** Group laws and proofs inside the operations: yes. There are no functors, so `map_comp`, existence and homotopy have no counterpart | table below |
 | 3b. `d ≫ d = 0` causes the disaster | **Yes, in the `ZeroInProof` files.** In the original files this proof saves only 1 to 2% | table below |
@@ -214,6 +303,8 @@ So the `ZeroInProof` files show the same picture as DCC: skipping proofs inside 
 - The 700 modules are a sample.
 
 ## Files
+
+Section 1, the name for the functor: [`prevention/wrapper/`](prevention/wrapper/).
 
 [`prevention/`](prevention/) has the kernel patch with one switch per change, the DCC, SlowDerivedTensor and reproduction sources, all results, and the per-module numbers.
 
