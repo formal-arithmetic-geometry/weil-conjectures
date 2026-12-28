@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.TraceFormula.Primitive.PrimitiveQuotientScalarModelExistence
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 import WeilConjectures.SmoothPurity.ScalarExtensionTower.ScalarExtensionTowerCoherence
 import WeilConjectures.TraceFormula.Supporting.QuotientSystemMixedCoherence
 import all WeilConjectures.AlgebraicGeometry.VaryingRing.VaryingRingOperations

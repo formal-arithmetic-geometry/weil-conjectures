@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.TraceFormula.Supporting.QuotientSystemMixedCoherenceData
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 
 /-! # A component of strict quotient-system coherence
 
