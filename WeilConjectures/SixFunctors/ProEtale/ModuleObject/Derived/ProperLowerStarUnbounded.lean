@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.HomologyPropertyWindow
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProperLowerStarUniformBound
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.CompactConstructibleEllAdic
 
 /-!
 # Proper direct image of unbounded complexes with ind-constructible cohomology
