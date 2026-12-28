@@ -86,6 +86,34 @@ private theorem unit_isIso_of_resolution
     infer_instance
   exact IsIso.of_isIso_comp_right _ (R.R.map (DerivedCategory.Q.map j))
 
+/-- `unit_isIso_of_resolution` for a functor `G` with models as in
+`Scheme.quasiIso_map_of_models`, stated over abstract categories so that the instances of the
+models are never compared with the concrete ones inside a large goal. -/
+private theorem unit_isIso_of_models
+    {M A B M' A' B' : Type*}
+    [Category M] [Category A] [Category B] [Category M'] [Category A'] [Category B']
+    [Abelian M] [Abelian A] [Abelian B] [Abelian M'] [Abelian A'] [Abelian B']
+    [HasDerivedCategory.{u} A] [HasDerivedCategory.{u} B] [HasKInjectiveResolutions A]
+    (G : A ⥤ B) [G.Additive] (R : DiagonalRightDerived G)
+    (FM : M ⥤ M') (FA : A ⥤ A') (FB : B ⥤ B')
+    [FM.Additive] [FA.Additive] [FB.Additive]
+    [FA.PreservesHomology] [FB.PreservesHomology] [FB.ReflectsIsomorphisms]
+    [FM.PreservesKInjectiveComplexes] [FA.PreservesKInjectiveComplexes]
+    (r : M' ⥤ A') (p : A' ⥤ B') [r.Additive] [p.Additive]
+    (H : M ⥤ A) [H.Additive]
+    (α : FM ⋙ r ≅ H ⋙ FA) (β : FA ⋙ p ≅ G ⋙ FB)
+    (h : ∀ (I : CochainComplex M' ℤ), I.IsKInjective →
+      ∀ (J : CochainComplex A' ℤ), J.IsKInjective →
+      ∀ j : (r.mapHomologicalComplex (.up ℤ)).obj I ⟶ J,
+      QuasiIso j → QuasiIso ((p.mapHomologicalComplex (.up ℤ)).map j))
+    (I : CochainComplex M ℤ) [I.IsKInjective] :
+    IsIso (R.η.app ((H.mapHomologicalComplex (.up ℤ)).obj I)) := by
+  apply unit_isIso_of_resolution G R
+  intro J hJ j hj
+  have : J.IsKInjective := hJ
+  have : QuasiIso j := hj
+  exact Scheme.quasiIso_map_of_models FM FA FB r p H G α β h I J j
+
 private def comparisonInverse
     {M C D : Type*} [Category M] [Category C] [Category D]
     (e : C ≌ D) (r : M ⥤ C) (H : M ⥤ D) (a : r ⋙ e.functor ≅ H) :
@@ -128,14 +156,19 @@ private def constantSectionsIso (X : Scheme.{u}) (A : Type (u + 1)) [CommRing A]
     ext V x
     rfl
 
-private theorem completed_resolution_quasiIso (l : ℕ) [Fact l.Prime]
-    {X S : Scheme.{u}} (f : X ⟶ S)
-    (I : CochainComplex (DiagonalCompleted l X) ℤ) [I.IsKInjective]
-    (J : CochainComplex (DiagonalMod l X) ℤ) [J.IsKInjective]
-    (j : ((diagonalCompletedRestriction l X).mapHomologicalComplex (.up ℤ)).obj I ⟶ J)
-    [QuasiIso j] :
-    QuasiIso (((lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) f).mapHomologicalComplex
-       (.up ℤ)).map j) := by
+private theorem completed_unit_isIso (l : ℕ) [Fact l.Prime]
+    {X S : Scheme.{u}}
+    [DiagonalTraceLocalizations l X] [DiagonalTraceLocalizations l S]
+    (f : X ⟶ S)
+    (Rf : DiagonalRightDerived
+      (lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) f))
+    (I : CochainComplex (DiagonalCompleted l X) ℤ) (hI : I.IsKInjective) :
+    IsIso (Rf.η.app (((diagonalCompletedRestriction l X).mapHomologicalComplex
+      (.up ℤ)).obj I)) := by
+  have : I.IsKInjective := hI
+  have : IsGrothendieckAbelian.{u + 1} (DiagonalMod l X) :=
+    GrothendieckTopology.isGrothendieckAbelian_sheaf_proEtTopology
+      (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) X
   let A := ULift.{u + 1} ℤ_[l]
   let RX := scalarRing (Scheme.ProEt.topology X) A
   let RS := scalarRing (Scheme.ProEt.topology S) A
@@ -189,7 +222,8 @@ private theorem completed_resolution_quasiIso (l : ℕ) [Fact l.Prime]
     scalarDirectImageIso (Scheme.ProEt.topology X) (Scheme.ProEt.topology S)
       (Scheme.proEtaleBaseChange f) A _ _ _ _ _ hb
   let β : EX.inv ⋙ p ≅ G ⋙ ES.inv := inverseSquare EX ES p G β₀
-  apply Scheme.quasiIso_map_of_models (𝟭 _) EX.inv ES.inv r p H G α β ?_ I J j
+  refine unit_isIso_of_models (M := DiagonalCompleted l X) (A := DiagonalMod l X)
+    (B := DiagonalMod l S) _ Rf (𝟭 _) EX.inv ES.inv r p H α β ?_ I
   intro I hI J hJ j hj
   have : I.IsKInjective := hI
   have : J.IsKInjective := hJ
@@ -200,19 +234,26 @@ private theorem completed_resolution_quasiIso (l : ℕ) [Fact l.Prime]
     (Scheme.ProEt.topology S) (Scheme.ProEt.topology X)
     (Scheme.proEtaleBaseChange f) (Scheme.purTwistZlCompletion X l) RX RS a b I J j
 
-private theorem tower_resolution_quasiIso (l : ℕ) [Fact l.Prime]
+private theorem tower_unit_isIso (l : ℕ) [Fact l.Prime]
     (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
-    {X S : Scheme.{u}} (f : X ⟶ S) (rX : Restriction l E X)
-    (I : CochainComplex (Systems X (Arings l E X)) ℤ) [I.IsKInjective]
-    (J : CochainComplex (DiagonalSystems l X) ℤ) [J.IsKInjective]
-    (j : ((rX.F).mapHomologicalComplex (.up ℤ)).obj I ⟶ J) [QuasiIso j] :
-    QuasiIso (((diagonalTraceSystemPush l f).mapHomologicalComplex (.up ℤ)).map j) := by
+    {X S : Scheme.{u}}
+    [DiagonalTraceLocalizations l X] [DiagonalTraceLocalizations l S]
+    (f : X ⟶ S) (rX : Restriction l E X)
+    (Rt : DiagonalRightDerived (diagonalTraceSystemPush l f))
+    (I : CochainComplex (Systems X (Arings l E X)) ℤ) (hI : I.IsKInjective) :
+    IsIso (Rt.η.app ((rX.F.mapHomologicalComplex (.up ℤ)).obj I)) := by
+  have : I.IsKInjective := hI
+  have : IsGrothendieckAbelian.{u + 1} (DiagonalMod l X) :=
+    GrothendieckTopology.isGrothendieckAbelian_sheaf_proEtTopology
+      (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) X
+  have : IsGrothendieckAbelian.{u + 1} (DiagonalSystems l X) :=
+    CategoryTheory.RingedStrictTowerProof.tower_grothendieck (DiagonalMod l X)
   obtain ⟨RX, RS, a, b, ex, es, ⟨α₀⟩, ⟨β⟩⟩ :=
     diagonalTrace_restriction_ringedModels l E f rX
   let FA := ex.inverse
   let FB := es.inverse
-  have : FA.IsEquivalence := inferInstanceAs ex.inverse.IsEquivalence
-  have : FB.IsEquivalence := inferInstanceAs es.inverse.IsEquivalence
+  have : FA.IsEquivalence := ex.isEquivalence_inverse
+  have : FB.IsEquivalence := es.isEquivalence_inverse
   have : FA.Additive := FA.additive_of_preserves_binary_products
   have : FB.Additive := FB.additive_of_preserves_binary_products
   have : FA.PreservesHomology := inferInstance
@@ -233,12 +274,12 @@ private theorem tower_resolution_quasiIso (l : ℕ) [Fact l.Prime]
     ((sheafCompose (WeilConjectures.coefficientSequenceTopology (Scheme.ProEt.topology S))
       (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map b)
   let H := rX.F
-  let G := diagonalTraceSystemPush l f
   have : r.Additive := by dsimp only [r]; infer_instance
   have : p.Additive :=
     WeilConjectures.CompactSupportCondensedRealization.scalarSitePushforward_additive _ _
   let α : (𝟭 _) ⋙ r ≅ H ⋙ FA := comparisonInverse ex r H α₀
-  apply Scheme.quasiIso_map_of_models (𝟭 _) FA FB r p H G α β ?_ I J j
+  refine unit_isIso_of_models (M := Systems X (Arings l E X)) (A := DiagonalSystems l X)
+    (B := DiagonalSystems l S) _ Rt (𝟭 _) FA FB r p H α β ?_ I
   intro I hI J hJ j hj
   have : I.IsKInjective := hI
   have : J.IsKInjective := hJ
@@ -269,29 +310,8 @@ theorem diagonalTrace_restrictedPush_acyclic (l : ℕ) [Fact l.Prime]
         IsIso (Rt.η.app ((rX.F.mapHomologicalComplex (.up ℤ)).obj I))) ∧
     (∀ I : CochainComplex (DiagonalCompleted l X) ℤ, I.IsKInjective →
       IsIso (Rf.η.app (((diagonalCompletedRestriction l X).mapHomologicalComplex
-        (.up ℤ)).obj I))) := by
-  constructor
-  · intro I hI
-    have : I.IsKInjective := hI
-    have : IsGrothendieckAbelian.{u + 1} (DiagonalMod l X) :=
-      GrothendieckTopology.isGrothendieckAbelian_sheaf_proEtTopology
-        (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) X
-    have : IsGrothendieckAbelian.{u + 1} (DiagonalSystems l X) :=
-      CategoryTheory.RingedStrictTowerProof.tower_grothendieck (DiagonalMod l X)
-    apply unit_isIso_of_resolution _ Rt
-    intro J hJ j hj
-    have : J.IsKInjective := hJ
-    have : QuasiIso j := hj
-    exact tower_resolution_quasiIso l (ULift.{u} (Padic l)) f rX I J j
-  · intro I hI
-    have : I.IsKInjective := hI
-    have : IsGrothendieckAbelian.{u + 1} (DiagonalMod l X) :=
-      GrothendieckTopology.isGrothendieckAbelian_sheaf_proEtTopology
-        (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) X
-    apply unit_isIso_of_resolution _ Rf
-    intro J hJ j hj
-    have : J.IsKInjective := hJ
-    have : QuasiIso j := hj
-    exact completed_resolution_quasiIso l f I J j
+        (.up ℤ)).obj I))) :=
+  ⟨fun I hI ↦ tower_unit_isIso l (ULift.{u} (Padic l)) f rX Rt I hI,
+    fun I hI ↦ completed_unit_isIso l f Rf I hI⟩
 
 end AlgebraicGeometry.ProEtale.DiagonalTrace

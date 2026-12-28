@@ -10,6 +10,8 @@ public import WeilConjectures.AlgebraicGeometry.RationalP1.First.FirstSectionKer
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Second.RationalP1SecondPretraceData
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientReference
 import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTrace
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceShift
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceEndpoint
 
 /-! # Base change of the integral scalar trace -/
 @[expose] public noncomputable section
