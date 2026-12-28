@@ -78,7 +78,6 @@ import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafificatio
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.CategoryTheory.Monoidal.Preadditive
-public import WeilConjectures.AlgebraicGeometry.Residue.ResidueLissePerfectLift
 
 /-! # Computing a perfect model before and after finite reduction
 

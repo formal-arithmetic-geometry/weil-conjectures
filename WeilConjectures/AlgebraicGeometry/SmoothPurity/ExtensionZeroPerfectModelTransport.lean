@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Completed.CompletedExtensionZeroComparison
+public import WeilConjectures.AlgebraicGeometry.Integral.IntegralStratifiedPerfectCharacterization
 
 import WeilConjectures.AlgebraicGeometry.Complete.CompleteCompactSupportProetale
 import WeilConjectures.AlgebraicGeometry.Strict.Tower.StrictTowerExchangeMateNormalization
@@ -15,8 +16,6 @@ import WeilConjectures.Algebra.Homology.SmoothPurity.KFlatSupplement
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import WeilConjectures.AlgebraicGeometry.ModuleSheavesColimitsForgetful
 import all WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleOperationsSupplement
-public import WeilConjectures.AlgebraicGeometry.Residue.ResidueLissePerfectLift
-public import WeilConjectures.AlgebraicGeometry.IntegralStratifiedPerfectModels
 
 /-! # Transport of a single local model across open extension by zero
 

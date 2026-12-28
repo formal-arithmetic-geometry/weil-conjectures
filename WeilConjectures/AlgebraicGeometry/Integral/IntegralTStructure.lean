@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Triangulated.TStructure.Heart
 
 import WeilConjectures.AlgebraicGeometry.Pbc.PbcUniformCompleteTriangulated
 import WeilConjectures.AlgebraicGeometry.Integral.IntegralStratifiedPerfectCharacterization
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Perfect
 import WeilConjectures.Mathlib.CategoryTheory.Triangulated.TStructure.SpectralObject
 
 /-! # The bounded standard integral t-structure

@@ -8,6 +8,7 @@ public import WeilConjectures.AlgebraicGeometry.FiniteP1ArbitraryBaseIntegrals
 public import WeilConjectures.AlgebraicGeometry.SfP1IntegralTransportData
 import WeilConjectures.AlgebraicGeometry.FiniteEtaleTateLocalLine
 import WeilConjectures.SixFunctors.ProjectiveLinePresentedKernelIntegrals
+import WeilConjectures.AlgebraicGeometry.SfDiagonalKernelIntegrals
 
 /-! # Adjunction for the normalized finite trace over arbitrary bases
 
