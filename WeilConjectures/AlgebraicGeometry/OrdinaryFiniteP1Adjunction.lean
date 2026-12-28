@@ -7,6 +7,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1Data
 import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteClassComparison
 import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1DiagonalUnit
+public import WeilConjectures.AlgebraicGeometry.EtaleFiniteTwistPullback
 
 /-!
 # Ordinary etale projective-line adjunction for finite coefficients

@@ -10,7 +10,6 @@ public import WeilConjectures.AlgebraicGeometry.Modules.Ext
 
 
 public import WeilConjectures.Topology.OpenModuleCohomology
-public import WeilConjectures.Topology.RingedSpaceModuleCohomology
 import WeilConjectures.AlgebraicGeometry.SchemeModulesEnoughInjectives
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 

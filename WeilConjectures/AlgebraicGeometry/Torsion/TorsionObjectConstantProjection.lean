@@ -18,6 +18,7 @@ import WeilConjectures.AlgebraicGeometry.Fixed.FixedExponentDerivedCoproducts
 import WeilConjectures.AlgebraicGeometry.Etale.Derived.EtaleDerivedTensorDirectSums
 import WeilConjectures.SixFunctors.Etale.Derived.ConstantTensorProjection
 import WeilConjectures.CategoryTheory.DerivedModuleFreeGeneration
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Ordinary
 
 /-!
 # Constant-module projection for bounded torsion objects

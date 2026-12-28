@@ -14,6 +14,7 @@ import WeilConjectures.AlgebraicGeometry.Integral.Residue.IntegralResidueFiniteC
 import WeilConjectures.CategoryTheory.Ringed.RingedDerivedRestrictionGeneralSupplement
 import WeilConjectures.Mathlib.CategoryTheory.Sites.ConstantSheaf
 import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import WeilConjectures.AlgebraicGeometry.Residue.ResidueLissePerfectLift
 
 /-! # Finite perfect charts under normalized residue coefficients
 

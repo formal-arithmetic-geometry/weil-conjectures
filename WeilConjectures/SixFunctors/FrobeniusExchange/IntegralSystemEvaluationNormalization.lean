@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.ProEtale.Intrinsic.ProEtaleIntri
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 import WeilConjectures.CategoryTheory.Right.RightDerivedMateIndependence
 import all WeilConjectures.AlgebraicGeometry.VaryingRing.VaryingRingOperations
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 
 /-! # Normalized right-derived evaluation of strict integral systems
 

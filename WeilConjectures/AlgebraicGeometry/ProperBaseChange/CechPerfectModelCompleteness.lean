@@ -166,6 +166,7 @@ import all WeilConjectures.AlgebraicGeometry.Constant.ConstantModelStratificatio
 import all WeilConjectures.AlgebraicGeometry.ProEtale.Ring.ProEtaleRingSheafChangeAdjunctionSupplement
 import all WeilConjectures.AlgebraicGeometry.Integral.IntegralCriterionReductionsSupplement
 import WeilConjectures.AlgebraicGeometry.Completed.Koszul.CompletedKoszulConstantTransport
+public import WeilConjectures.AlgebraicGeometry.Residue.ResidueLissePerfectLift
 
 /-! # Perfect constant complexes in the intrinsic coefficient presentation
 

@@ -9,6 +9,7 @@ public import WeilConjectures.SixFunctors.OpenSemilinearTensor.OpenSemilinearTen
 import Mathlib.CategoryTheory.Sites.CoverLifting
 import Mathlib.CategoryTheory.Sites.CoverPreserving
 import Mathlib.CategoryTheory.Sites.Equivalence
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 
 /-! # Coefficient transport for the ordinary open operations
 

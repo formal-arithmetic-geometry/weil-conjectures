@@ -13,6 +13,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.TensorProduct
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import WeilConjectures.FromJoel.CategoryTheory.Abelian.Flat.Basic
 public import WeilConjectures.SmoothPurity.Integral.IntegralOperationsWellDefinedSupplement
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 
 /-! # Strict quotient expressions and their actual transition adjoints
 

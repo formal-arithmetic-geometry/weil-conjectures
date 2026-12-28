@@ -10,6 +10,7 @@ import all WeilConjectures.TraceFormula.Integral.IntegralComparisonRealizationMo
 import all WeilConjectures.SmoothPurity.Integral.IntegralOperationsWellDefinedSupplement
 import all WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 import all WeilConjectures.CategoryTheory.DerivedExactSquareComposition
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 
 /-! # The finite component of a strict normalized pullback comparison
 

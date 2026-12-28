@@ -7,7 +7,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.Topology.OpenModuleCohomology
-public import WeilConjectures.Topology.RingedSpaceModuleCohomology
 
 /-!
 # Module cohomology and open module cohomology at the whole space

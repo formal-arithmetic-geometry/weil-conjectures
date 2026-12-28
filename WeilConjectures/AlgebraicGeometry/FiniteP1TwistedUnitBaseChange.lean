@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1Arrows
 import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteTwistTransportUniqueness
+public import WeilConjectures.AlgebraicGeometry.EtaleFiniteTwistPullback
 
 /-! # Exchange for the twisted projective-line unit
 -/
