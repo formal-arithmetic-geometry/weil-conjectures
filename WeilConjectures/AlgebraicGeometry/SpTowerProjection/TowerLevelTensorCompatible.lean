@@ -5,7 +5,10 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareChase
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareLeft
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareRight
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorIso
 
 /-!
 # Compatibility of the level tensor products with the pro-étale ones
