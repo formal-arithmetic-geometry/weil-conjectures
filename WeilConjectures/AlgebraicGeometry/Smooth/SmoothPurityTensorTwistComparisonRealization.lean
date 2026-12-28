@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTensorTwistComparisonSides
+public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTwistShiftHomComparison
 
 /-!
 # The level twist comparison through the tensor isomorphism of the comparison

@@ -6,7 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTensorTwistComparisonCurried
-public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTwistComparisonCurried
+public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTwistShiftHom
 
 /-!
 # The pieces of the level twist comparison as pieces of the generic twist comparison
