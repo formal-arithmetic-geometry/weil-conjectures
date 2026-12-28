@@ -5,8 +5,6 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.TraceFormula.Integral.IntegralPullbackComposition
-public import WeilConjectures.PoincareDuality.Integral.IntegralPullbackSystemModels
 public import WeilConjectures.TraceFormula.Primitive.PrimitiveQuotientScalarModelExistence
 import WeilConjectures.SmoothPurity.ScalarExtensionTower.ScalarExtensionTowerCoherence
 import WeilConjectures.TraceFormula.Supporting.QuotientSystemMixedCoherence

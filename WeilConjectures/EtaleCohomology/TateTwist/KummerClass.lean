@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.TwistPullback
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerClass
 
 /-!
 # Naturality of the Kummer classes

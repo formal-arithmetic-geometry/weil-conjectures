@@ -13,6 +13,7 @@ import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
 import all WeilConjectures.SmoothPurity.Integral.Twist.IntegralTwistDerivedScalar
 import WeilConjectures.AlgebraicGeometry.Integral.IntegralStratifiedPerfectCharacterization
 import WeilConjectures.AlgebraicGeometry.Pbc.PbcUniformCompleteTriangulated
+public import WeilConjectures.AlgebraicGeometry.Pbc.PbcScalarRestriction
 
 /-! # The recorded Tate twists in the PBC finite-stage coordinates
 

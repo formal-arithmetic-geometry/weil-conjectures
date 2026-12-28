@@ -15,6 +15,8 @@ public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1CoordinateKernel
 public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1AdjunctionOfIntegrals
 public import WeilConjectures.AlgebraicGeometry.Normalized.NormalizedTateLineComparison
 public import WeilConjectures.EtaleCohomology.TateTwist.Normalized
+public import WeilConjectures.SixFunctors.Etale.Derived.Stability.DirectImage
+public import WeilConjectures.SixFunctors.Etale.Derived.Stability.Generation
 
 /-!
 # The level adjunctions of the projective line

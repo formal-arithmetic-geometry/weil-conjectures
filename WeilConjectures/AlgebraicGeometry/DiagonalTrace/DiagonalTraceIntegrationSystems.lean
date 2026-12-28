@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceSources
+public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Presentation.DiagonalTowerTracePresentations
 public import WeilConjectures.CategoryTheory.SixFunctors.SingleTowerEvaluationFaithful
 import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Supported.DiagonalTraceSupportedSourceExistence
 import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceLimitWitnessExistence

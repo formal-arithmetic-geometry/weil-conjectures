@@ -7,6 +7,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1Arrows
 import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteTwistTransportUniqueness
 import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import WeilConjectures.AlgebraicGeometry.EtaleFiniteTwistPullback
 
 /-! # Coherence of the shifted finite Tate line
 -/

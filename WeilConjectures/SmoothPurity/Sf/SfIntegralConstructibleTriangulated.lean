@@ -9,7 +9,6 @@ public import WeilConjectures.SmoothPurity.Sf.SfIntegralConstructible
 public import WeilConjectures.SmoothPurity.Sf.SfDerivedComplete
 public import Mathlib.CategoryTheory.Triangulated.Subcategory
 import WeilConjectures.AlgebraicGeometry.Pbc.PbcCompletedPullbackActualSupplement
-import WeilConjectures.SmoothPurity.Completed.CompletedCoefficientPresentationTransport
 import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import Mathlib.CategoryTheory.Localization.Bousfield
 import Mathlib.CategoryTheory.Adjunction.Reflective
@@ -17,6 +16,7 @@ import WeilConjectures.AlgebraicGeometry.ProEtale.Bounded.ProEtaleBoundedConstru
 import WeilConjectures.AlgebraicGeometry.Intrinsic.IntrinsicFiniteTorsionConstructibility
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 import Mathlib.CategoryTheory.Shift.ShiftSequence
+import WeilConjectures.ProperBaseChange.IntegralCoefficientCompletenessTransportSupplement
 
 /-!
 # Triangulation of the intrinsic integral constructible category

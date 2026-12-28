@@ -10,7 +10,7 @@ public import WeilConjectures.ConstructibleSheaf.GenericConstancy
 public import WeilConjectures.ConstructibleSheaf.Pullback
 public import WeilConjectures.SixFunctors.Etale.Derived.LeftDerivedUpperStarSingle
 public import WeilConjectures.SixFunctors.Etale.Derived.LocallyConstantInvertible
-public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMapsComposition
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompositionCoherence
 
 /-!
 # Smooth duality is local: descent and composition

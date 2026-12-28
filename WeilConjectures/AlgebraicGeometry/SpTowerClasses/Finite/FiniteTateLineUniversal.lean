@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassSystems
-public import WeilConjectures.AlgebraicGeometry.Tate.TateTwistLocallyFree
 
 import all WeilConjectures.AlgebraicGeometry.Tate.TateInverseLimitBaseChangeSupplement
 

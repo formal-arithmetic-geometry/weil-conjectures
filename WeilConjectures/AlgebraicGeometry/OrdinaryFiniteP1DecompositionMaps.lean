@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.AlgebraicGeometry.FiniteEtaleTwistLine
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1Arrows
+public import WeilConjectures.AlgebraicGeometry.EtaleFiniteTwistPullback
 
 /-! # Canonical arrows for the inverse-twist projective-line decomposition
 

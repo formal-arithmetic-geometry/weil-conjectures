@@ -5,7 +5,6 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.Finite.Perfect.Adic.FinitePerfectAdicTowerExtraction
 public import WeilConjectures.CategoryTheory.Triangulated.DerivedLimit
 import WeilConjectures.Algebra.Homology.DerivedCategory.TowerLimit
 import WeilConjectures.CategoryTheory.Triangulated.DerivedLimitProducts
@@ -30,6 +29,8 @@ import Mathlib.CategoryTheory.Sites.EpiMono
 import Mathlib.CategoryTheory.Sites.Abelian
 import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+public import WeilConjectures.AlgebraicGeometry.Finite.Perfect.FinitePerfectQuotientModelData
+public import WeilConjectures.AlgebraicGeometry.ProEtaleOperations
 
 /-! # Termwise epimorphic completed-module complex towers
 

@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.CategoryTheory.RingedDerivedComparisons.RingedDerivedComparisonData
-import WeilConjectures.CategoryTheory.RingedDerivedComparisons.RingedDerivedTensorDiagrams
 
 /-! # Symmetric monoidal coherence of the canonical derived tensor comparison
 

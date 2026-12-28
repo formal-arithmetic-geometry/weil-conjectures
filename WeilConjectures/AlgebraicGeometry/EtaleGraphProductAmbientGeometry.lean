@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bin Wu
 -/
 module
-public import WeilConjectures.AlgebraicGeometry.EtaleGraphProductInterchange
 
+public import WeilConjectures.AlgebraicGeometry.EtaleGraphProductGeometry
 /-! # Proper ambient part of the product interchange grid
 
 ## References

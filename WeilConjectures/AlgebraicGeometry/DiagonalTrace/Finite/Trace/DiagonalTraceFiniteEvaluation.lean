@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceSources
+public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Presentation.DiagonalTowerTracePresentations
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceScalarComparisons
 import all WeilConjectures.CategoryTheory.RingedStrictTowerHomotopyLimit

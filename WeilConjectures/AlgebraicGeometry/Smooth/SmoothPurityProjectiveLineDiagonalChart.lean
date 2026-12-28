@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineDiagonal
+public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLowerShriekCompactification
 
 /-!
 # The fibre square of the projective line as a projective line over itself
