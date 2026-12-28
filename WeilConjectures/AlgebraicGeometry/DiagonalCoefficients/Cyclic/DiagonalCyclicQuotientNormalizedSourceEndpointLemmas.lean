@@ -8,14 +8,9 @@ module
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Cyclic.DiagonalCyclicQuotientAugmentation
 import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.Coefficient.DiagonalTraceCoefficientProjection
 import all WeilConjectures.AlgebraicGeometry.Supported.SupportedIntegralGeneratorSections
-import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientUnitNormalization
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.UniformizerSquareData.DiagonalOrdinarySourceNormalization
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedOrdinaryUnit
-import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Finite
-import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFunctor
+import WeilConjectures.Tactic.HEqCongr
 
 /-! # Auxiliary lemmas for the cyclic normalized source endpoint
 
@@ -183,7 +178,7 @@ private theorem scalar_unit_endpoint
     change adj.homEquiv _ _ d.iso.hom = _ at hd
     erw [Adjunction.homEquiv_unit] at hd
     exact hd
-  exact exact_scalar_unit R U L adj M N d.iso.hom d.semilinear.hom hd
+  exact cast (by heq_congr) (exact_scalar_unit R U L adj M N d.iso.hom d.semilinear.hom hd)
 
 private theorem exact_underlying_single
     {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
@@ -540,6 +535,31 @@ private theorem exact_square_single
   erw [← Functor.mapDerivedCategoryCompIso_hom_app_singleFunctor]
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
 
+-- `exact_square_single` preceded by the inverse comparison for `U`, which cancels.
+private theorem exact_square_single_cancel
+    {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
+    [Abelian A] [Abelian B] [Abelian C] [Abelian D]
+    [HasDerivedCategory A] [HasDerivedCategory B]
+    [HasDerivedCategory C] [HasDerivedCategory D]
+    (U : A ⥤ B) (V : B ⥤ D) (F : A ⥤ C) (R : C ⥤ D)
+    [U.Additive] [V.Additive] [F.Additive] [R.Additive]
+    [PreservesFiniteLimits U] [PreservesFiniteColimits U]
+    [PreservesFiniteLimits V] [PreservesFiniteColimits V]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits R] [PreservesFiniteColimits R]
+    (e : U ⋙ V ≅ F ⋙ R) (M : A) :
+    V.mapDerivedCategory.map ((U.mapDerivedCategorySingleFunctor 0).inv.app M) ≫
+      ((Functor.mapDerivedCategoryCompIso U V) ≪≫
+        Functor.mapDerivedCategoryNatIso e ≪≫
+          (Functor.mapDerivedCategoryCompIso F R).symm).hom.app
+            ((DerivedCategory.singleFunctor A 0).obj M) ≫
+      R.mapDerivedCategory.map ((F.mapDerivedCategorySingleFunctor 0).hom.app M) ≫
+      (R.mapDerivedCategorySingleFunctor 0).hom.app (F.obj M) =
+    (V.mapDerivedCategorySingleFunctor 0).hom.app (U.obj M) ≫
+      (DerivedCategory.singleFunctor D 0).map (e.hom.app M) := by
+  rw [exact_square_single U V F R e M, ← CategoryTheory.Functor.map_comp_assoc,
+    Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
+
 private theorem completed_underlying_single
     (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
     [DiagonalTraceLocalizations l (diagonalSurface Y)]
@@ -556,13 +576,8 @@ private theorem completed_underlying_single
     (U.mapDerivedCategorySingleFunctor 0).hom.app (Z.obj P) ≫
       (DerivedCategory.singleFunctor _ 0).map (eW.underlying.inv.app P) := by
   dsimp only
-  erw [show (cyclicCompletedUnderlying l Y eW).hom.app (diagonalCompletedDomain l Y) ≫
-      _ ≫ _ = _ from exact_square_single _ _ _ _ eW.underlying.symm
-        (diagonalCompletedSource l Y)]
-  simp only [← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id_app,
-    CategoryTheory.Functor.map_id,
-    Category.id_comp]
-  rfl
+  exact cast (by heq_congr) (exact_square_single_cancel _ _ _ _ eW.underlying.symm
+    (diagonalCompletedSource l Y))
 
 private theorem mapped_source_transport
     {A B C : Type*} [Category A] [Category B] [Category C]
@@ -618,16 +633,7 @@ private theorem cyclic_source_forward
       (DerivedCategory.singleFunctor _ 0).map m
     U.mapDerivedCategory.map (cyclicEvaluationSource l Y n eW sourceIso p) ≫ c =
       (U.mapDerivedCategorySingleFunctor 0).hom.app (cyclic_source_object l Y n) := by
-  dsimp only
-  let U := diagonalForget l (diagonalSurface Y)
-  let V := Mod.forget (D := DiagonalAb (diagonalSurface Y))
-    (condensedRingObj
-      (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) (diagonalSurface Y))
-  let R := derivedScalars (cyclicMap l n) (diagonalSurface Y)
-  let P := diagonalCompletedSource l Y
-  let N := source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y
-  let q := (eW.F.mapDerivedCategorySingleFunctor 0).app P ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso sourceIso
+  intro U V R P N q m c
   let d := Functor.isoWhiskerLeft p.eW.F.mapDerivedCategory
       (Functor.mapDerivedCategoryCompIso
         (diagonalFiniteToPadic l n (diagonalSurface Y)) U) ≪≫
@@ -638,9 +644,6 @@ private theorem cyclic_source_forward
     (diagonalFiniteToPadic l n (diagonalSurface Y)) U V
     (cyclicFiniteUnderlying l Y n p) N p.sourceComparison.iso
     (source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y) p.supported.iso.symm
-  let m := p.eW.underlying.inv.app N ≫
-    (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
-      p.sourceComparison.iso.hom
   let k := (diagonalFiniteToPadic l n (diagonalSurface Y) ⋙ U).map
     p.sourceComparison.iso.inv ≫ (cyclicFiniteUnderlying l Y n p).hom.app N
   have hm : k ≫ m = 𝟙 _ := by
@@ -655,7 +658,7 @@ private theorem cyclic_source_forward
     (V.mapDerivedCategory.map p.supported.iso.hom)
     ((V.mapDerivedCategorySingleFunctor 0).hom.app N)
     ((U.mapDerivedCategorySingleFunctor 0).hom.app (cyclic_source_object l Y n))
-    k m hf hm
+    k m (cast (by heq_congr) hf) hm
   have htransport := mapped_source_transport
     (p.eW.F.mapDerivedCategory ⋙
       (diagonalFiniteToPadic l n (diagonalSurface Y)).mapDerivedCategory)
