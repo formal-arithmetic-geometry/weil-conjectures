@@ -93,40 +93,34 @@ def ProjectionTotalTensorSquare
         (Iso.refl (condensedRealization k₀ l Y ⋙ R)) (.up ℤ)).symm).symm
     (fun A B ↦ (R.mapCochainComplexμIso A B).inv) P T
 
-/-- The tensor squares of `AlgebraicGeometry.ProEtaleWeilSheaf.ProjectionTotalTensorSquare` on the
-summand of bidegree `(p, q)` of the total tensor complex in degree `n`. -/
-private def ProjectionTotalTensorSquareSummand
-    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) (n p q : ℤ)
-    (hpq : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n) : Prop :=
-  (condensedRealization k₀ l Z).map
-      (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
-        (ComplexShape.up ℤ) p q n hpq)) ≫
-    (condensedRealization k₀ l Z).map ((t.hom.app (P, T)).f n) ≫
-      ((condensedRealizationTotalTensorIso k₀ l Z).hom.app
-          ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
-            (L.mapHomologicalComplex (ComplexShape.up ℤ)).obj T)).f n ≫
-        ((Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
-            (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
-              (ComplexShape.up ℤ)).symm).hom.app P ⊗ₘ
-          (Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
-            (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
-              (ComplexShape.up ℤ)).symm).hom.app T).f n =
-  (condensedRealization k₀ l Z).map
-      (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
-        (ComplexShape.up ℤ) p q n hpq)) ≫
-    a.inv.app (((Functor.uncurry.obj (nativeTensorTotal k₀ l Y)).obj (P, T)).X n) ≫
-      R.map (((condensedRealizationTotalTensorIso k₀ l Y).hom.app (P, T)).f n) ≫
-        (R.mapCochainComplexμIso
-            (((condensedRealization k₀ l Y).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-            (((condensedRealization k₀ l Y).mapHomologicalComplex (ComplexShape.up ℤ)).obj T)).inv.f
-          n
-
 /-- The total tensor square holds if it holds on each summand. -/
 private lemma projectionTotalTensorSquare_of_summand
     (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ)
     (h : ∀ (n p q : ℤ)
       (hpq : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n),
-      ProjectionTotalTensorSquareSummand k₀ l L R t a P T n p q hpq) :
+      (condensedRealization k₀ l Z).map
+          (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+            (ComplexShape.up ℤ) p q n hpq)) ≫
+        (condensedRealization k₀ l Z).map ((t.hom.app (P, T)).f n) ≫
+          ((condensedRealizationTotalTensorIso k₀ l Z).hom.app
+              ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
+                (L.mapHomologicalComplex (ComplexShape.up ℤ)).obj T)).f n ≫
+            ((Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
+                (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
+                  (ComplexShape.up ℤ)).symm).hom.app P ⊗ₘ
+              (Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
+                (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
+                  (ComplexShape.up ℤ)).symm).hom.app T).f n =
+      (condensedRealization k₀ l Z).map
+          (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+            (ComplexShape.up ℤ) p q n hpq)) ≫
+        a.inv.app (((Functor.uncurry.obj (nativeTensorTotal k₀ l Y)).obj (P, T)).X n) ≫
+          R.map (((condensedRealizationTotalTensorIso k₀ l Y).hom.app (P, T)).f n) ≫
+            (R.mapCochainComplexμIso
+                (((condensedRealization k₀ l Y).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
+                (((condensedRealization k₀ l Y).mapHomologicalComplex
+                  (ComplexShape.up ℤ)).obj T)).inv.f
+              n) :
     ProjectionTotalTensorSquare k₀ l L R t a P T := by
   unfold ProjectionTotalTensorSquare PullTensorSquareWithComparison
   simp only [Iso.symm_inv]
@@ -163,8 +157,29 @@ private lemma projectionTotalTensorSquareSummand_of_squares
       (nativeOpenSheafTensor k₀ l Y) (nativeOpenSheafTensor k₀ l Z) mu
       (condensedRealizationSheafTensorIso k₀ l Y) (condensedRealizationSheafTensorIso k₀ l Z) a
       (P.X p) (T.X q)) :
-    ProjectionTotalTensorSquareSummand k₀ l L R t a P T n p q hpq := by
-  unfold ProjectionTotalTensorSquareSummand
+    (condensedRealization k₀ l Z).map
+        (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+          (ComplexShape.up ℤ) p q n hpq)) ≫
+      (condensedRealization k₀ l Z).map ((t.hom.app (P, T)).f n) ≫
+        ((condensedRealizationTotalTensorIso k₀ l Z).hom.app
+            ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
+              (L.mapHomologicalComplex (ComplexShape.up ℤ)).obj T)).f n ≫
+          ((Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
+              (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
+                (ComplexShape.up ℤ)).symm).hom.app P ⊗ₘ
+            (Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
+              (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
+                (ComplexShape.up ℤ)).symm).hom.app T).f n =
+    (condensedRealization k₀ l Z).map
+        (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+          (ComplexShape.up ℤ) p q n hpq)) ≫
+      a.inv.app (((Functor.uncurry.obj (nativeTensorTotal k₀ l Y)).obj (P, T)).X n) ≫
+        R.map (((condensedRealizationTotalTensorIso k₀ l Y).hom.app (P, T)).f n) ≫
+          (R.mapCochainComplexμIso
+              (((condensedRealization k₀ l Y).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
+              (((condensedRealization k₀ l Y).mapHomologicalComplex
+                (ComplexShape.up ℤ)).obj T)).inv.f
+            n := by
   have hcomp (A : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) (i : ℤ) :=
     Functor.projection_complex_square_hom_app_f L (condensedRealization k₀ l Z)
       (condensedRealization k₀ l Y) R a A i
