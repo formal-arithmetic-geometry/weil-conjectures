@@ -60,12 +60,12 @@ open CategoryTheory Limits Opposite
 
 open scoped CategoryTheory.Functor AlgebraicGeometry.Etale
 
-attribute [local instance 100000] AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_moduleCat
-  AlgebraicGeometry.Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology_moduleCat_of_commRing
-  AlgebraicGeometry.Scheme.hasExt_sheaf_smallEtaleTopology_moduleCat
+attribute [local instance 100000] AlgebraicGeometry.Etale.DerivedCategoryModule.hasSheafify
+  AlgebraicGeometry.Etale.DerivedCategoryModule.isGrothendieckAbelian
+  AlgebraicGeometry.Etale.hasExt_sheaf_moduleCat
   AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
   AlgebraicGeometry.Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology_addCommGrpCat
-  AlgebraicGeometry.Scheme.hasExt_sheaf_smallEtaleTopology_addCommGrpCat
+  AlgebraicGeometry.Etale.hasExt_sheaf_addCommGrpCat
 
 namespace AlgebraicGeometry
 

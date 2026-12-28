@@ -126,7 +126,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance] AlgebraicGeometry.cartierEtaleAbSheafify
+attribute [local instance] AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
   WeilConjectures.sfAbSheafify AlgebraicGeometry.cartierEtaleModuleSheafify
   AlgebraicGeometry.cartierProModuleSheafify
 
