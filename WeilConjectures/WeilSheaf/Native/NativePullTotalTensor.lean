@@ -38,7 +38,7 @@ namespace NativeRestrictionDescentProof
 `R(P^p ⊗ T^q)` of `R Tot(P ⊗ T)` in degree `n = p + q`, the comparison `t` is the sheaf
 comparison `r` followed by the summand insertion `iA`. -/
 def RestrictionTotalSummands {A B : Type a} [Category.{b} A] [Category.{b} B]
-    [Preadditive A] [Preadditive B] (R : B ⥤ A) [R.Additive] (SA : A × A ⥤ A) (SB : B × B ⥤ B)
+    [Abelian A] [Abelian B] (R : B ⥤ A) [R.Additive] (SA : A × A ⥤ A) (SB : B × B ⥤ B)
     (TA : CochainComplex A ℤ ⥤ CochainComplex A ℤ ⥤ CochainComplex A ℤ)
     (TB : CochainComplex B ℤ ⥤ CochainComplex B ℤ ⥤ CochainComplex B ℤ)
     (iA : ∀ P T (p q n : ℤ), p + q = n → (SA.obj (P.X p, T.X q) ⟶ ((TA.obj P).obj T).X n))
