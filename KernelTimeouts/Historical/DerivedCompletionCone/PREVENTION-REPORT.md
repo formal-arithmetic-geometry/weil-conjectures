@@ -194,6 +194,17 @@ These proofs make the problem larger, in two independent ways:
 
 Rows of the same kind overlap, so their factors cannot be multiplied. The two bold groups are independent, and their factors nearly multiply (37 × 34 ≈ 1,260).
 
+**How the factor 3.0 for `map_comp` fits with its cost.** `map_comp` costs 2.2 times as much as `map`. Skipping it leaves `map` and a small rest, so the whole check becomes about 1 + 2.2 = 3.2 times faster, or 3.0 with the rest included:
+
+| Part of the final comparison | Steps |
+| --- | ---: |
+| `map` | 218,155,978 |
+| `map_comp` | 481,226,499 |
+| everything else | 19,265,461 |
+| total | 718,647,938 |
+| total without `map_comp`, computed | 237,421,439 |
+| total without `map_comp`, measured | 237,421,700 |
+
 #### 3b. The four proofs of the double complex: these cause the disaster
 
 `K ⊗ L` is the total complex of a double complex, `Functor.mapBifunctorHomologicalComplexObj`. Four of its proofs state that something is `0`:
