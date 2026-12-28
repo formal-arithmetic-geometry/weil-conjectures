@@ -93,6 +93,29 @@ None of these definitions removes the main cause, the 896 requests that come fro
 
 These are measurements in a diagnostic kernel. Mathlib was not rebuilt with a different definition, so nothing is known about other files.
 
+## 6. Can the group of `C` be used directly?
+
+Not in current Mathlib: the two `Hom`s are no longer the same type. A morphism of a full subcategory is a structure with one field `hom`.
+`(X ⟶ Y) = (X.obj ⟶ Y.obj)` fails by `rfl`, and `Preadditive.homGroup X.obj Y.obj` is rejected with a type mismatch.
+
+Before Mathlib PR [#26446](https://github.com/leanprover-community/mathlib4/pull/26446) (December 2025) they were the same type, and Mathlib used the direct definition:
+
+```lean
+homGroup P Q := @Preadditive.homGroup C _ _ P.obj Q.obj
+```
+
+The PR made morphisms a structure to prevent "certain defeq abuse". The direct definition is still accepted for a category whose `Hom` is literally that of `C`.
+
+| Definition | One `homGroup` | Whole DCC check | Possible now |
+| --- | ---: | ---: | --- |
+| Mathlib now | 801,905 | 718,647,938 | yes |
+| all operations written with `homMk` | 605,918 | 543,060,591 | yes |
+| inherited, nothing replaced | 317,881 | 284,996,452 | yes |
+| direct, the group of `C` itself | about 291,000 | about 261 million (estimate) | no |
+
+The last row is not a run. 291,266 is the measured cost of the group of `C` for this pair, and 261 million is 896 times that.
+`repro/FullSubcategoryHom.lean` checks the statements of this section.
+
 ## Files
 
 - `explicit-zero.tsv`: all comparisons, for the four definitions.
