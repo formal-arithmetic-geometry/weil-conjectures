@@ -7,8 +7,9 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarChernLocalFactorization
 import WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarLocalChernPullbackChain
-import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTrace
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceEndpoint
 import all WeilConjectures.AlgebraicGeometry.RationalP1.Scalar.RationalP1ScalarChernLocalFactorization
+import WeilConjectures.Tactic.ExactByKernel
 
 /-! # Pullback of the local scalar Chern classes
 
@@ -50,7 +51,7 @@ private theorem pullTheta_eq (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u 
       CondensedRing.leftDerivedUpperStarComp Λ (firstProjection Y)
         (ProjectiveLine Y ↘ Y) =
       ambientPullbackComparison Λ (square Y) := by
-  rw [derivedCongr_eq]
+  rw [leftDerivedFunctorNatIso_upperStarCongr]
   unfold ambientPullbackComparison condensedAmbientPullbackComparison
     moduleObjectDerivedPullback
   rfl
@@ -125,7 +126,20 @@ theorem scalar_local_chern_pullback
   have h₃ := pull_equation_parts
     (derivedUpper (Profinite.continuousMapRingObj.{u} E.val) (firstProjection Y))
     (derivedUpper (Profinite.continuousMapRingObj.{u} E.val) (secondProjection Y))
-    h₂ ha hq h2
+    (x := extendLocalChern (padicIntegersRingObjToContinuousMapRingObj l E) (ProjectiveLine Y)
+      ((family.toRational E).units (ProjectiveLine Y)) (family.toRational E).lineP
+      (extendLocalChern (integralMap l E) (ProjectiveLine Y)
+        ((family.toIntegral E).units (ProjectiveLine Y)) (family.toIntegral E).lineP
+        (realizeLocalChern l (ProjectiveLine Y) r.eP z)))
+    (ℓ := (nativeRationalEndpoint l E (firstProjection Y)).shift)
+    (y := extendLocalChern (padicIntegersRingObjToContinuousMapRingObj l E) (diagonalSurface Y)
+      ((family.toRational E).units (diagonalSurface Y)) (family.toRational E).lineW
+      (extendLocalChern (integralMap l E) (diagonalSurface Y)
+        ((family.toIntegral E).units (diagonalSurface Y)) (family.toIntegral E).lineW
+        (realizeLocalChern l (diagonalSurface Y) r.eW w)))
+    -- `h₂` agrees with the pattern only up to instance proofs, which the elaborator unifier
+    -- would spend about a minute matching; the kernel checks it at once.
+    (by exact_by_kernel h₂) ha hq h2
   have hs := rationalPullEndpoint_shift l E (firstProjection Y)
   unfold firstLineComparisonForTrace scalarQLocalChern scalarP2LocalChern
   rw [← hs]

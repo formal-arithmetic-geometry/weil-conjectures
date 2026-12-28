@@ -43,6 +43,8 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over
 
+attribute [local irreducible] DerivedCategory instCategoryDerivedCategory
+
 /-- The coefficients `𝒪_E ⧸ ℓⁿ` of the étale sheaves. -/
 local macro "𝐀" : term => do
   let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
@@ -203,6 +205,37 @@ lemma etaleReduction_map_inv_projectionComparison_comp_upperStarComp {f : X ⟶ 
     ← Functor.map_comp, ← Functor.map_comp]
   rfl
 
+/-- The exceptional projection morphism along a compactification `X ⟶[i] P ⟶[p] Y` of `f` is the
+projection morphism of `Rp_*` followed by the inverse of the projection comparison of `i_!` and
+the identification `i^* p^* ≅ f^*`. -/
+lemma homMk_exceptionalProjectionMorphismOfCompactification_eq_comp {f : X ⟶ Y}
+    (c : Compactification f.left)
+    (T : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (B : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    ObjectProperty.homMk
+      (X := (PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.val
+        c).obj T ⊗ B)
+      (Y := (PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.val
+        c).obj (T ⊗ (boundedConstructibleUpperStar _ ℓ f).obj B))
+      (exceptionalProjectionMorphismOfCompactification _ c T.obj B.obj) =
+      (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val
+        c.overG).projectionMorphism
+          ((boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).obj T) B ≫
+      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val c.overG).map
+        (inv ((boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ ℓ
+          c.overI).projectionComparison T ((boundedConstructibleUpperStar _ ℓ c.overG).obj B)) ≫
+        (boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map
+          (T ◁ (eqToIso (congrArg (boundedConstructibleUpperStar _ ℓ) c.overI_overG.symm) ≪≫
+            boundedConstructibleUpperStarComp _ ℓ c.overI c.overG).inv.app B)) := by
+  open PadicIntegersRingObj in
+  rw [homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection ℓ E c T B]
+  unfold ExchangeFormalism.shriekProjection
+  refine congrArg₂ (· ≫ ·) rfl (congrArg _ (congrArg₂ (· ≫ ·) rfl ?_))
+  exact congrArg (fun e : boundedConstructibleUpperStar _ ℓ f ≅
+      boundedConstructibleUpperStar _ ℓ c.overG ⋙ boundedConstructibleUpperStar _ ℓ c.overI ↦
+        (boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map (T ◁ e.inv.app B))
+    (PadicIntegersRingObj.exchangeFormalism_pbComp'_compactification ℓ E c)
+
 /-- **The reduction modulo `ℓⁿ` of the exceptional projection morphism along a
 compactification**: through the comparison `etaleReductionShriekIso` of `red` with the
 compactly supported direct images along `c`, the comparison of `red` with the pullback and the
@@ -227,29 +260,7 @@ theorem etaleReduction_map_exceptionalProjectionMorphismOfCompactification {f : 
       (etaleReductionShriekIso ℓ E n c).hom.app T ▷ (etaleReduction ℓ E.val n Y).obj B ≫
       ((Etale.projectionMapOfCompactification
         (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) c).app _).app _ := by
-  have hPF : ObjectProperty.homMk
-      (X := (PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.val
-        c).obj T ⊗ B)
-      (Y := (PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.val
-        c).obj (T ⊗ (boundedConstructibleUpperStar _ ℓ f).obj B))
-      (exceptionalProjectionMorphismOfCompactification _ c T.obj B.obj) =
-      (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val
-        c.overG).projectionMorphism
-          ((boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).obj T) B ≫
-      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val c.overG).map
-        (inv ((boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ ℓ
-          c.overI).projectionComparison T ((boundedConstructibleUpperStar _ ℓ c.overG).obj B)) ≫
-        (boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map
-          (T ◁ (eqToIso (congrArg (boundedConstructibleUpperStar _ ℓ) c.overI_overG.symm) ≪≫
-            boundedConstructibleUpperStarComp _ ℓ c.overI c.overG).inv.app B)) := by
-    open PadicIntegersRingObj in
-    rw [homMk_exceptionalProjectionMorphismOfCompactification_eq_shriekProjection ℓ E c T B]
-    unfold ExchangeFormalism.shriekProjection
-    refine congrArg₂ (· ≫ ·) rfl (congrArg _ (congrArg₂ (· ≫ ·) rfl ?_))
-    exact congrArg (fun e : boundedConstructibleUpperStar _ ℓ f ≅
-        boundedConstructibleUpperStar _ ℓ c.overG ⋙ boundedConstructibleUpperStar _ ℓ c.overI ↦
-          (boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map (T ◁ e.inv.app B))
-      (PadicIntegersRingObj.exchangeFormalism_pbComp'_compactification ℓ E c)
+  have hPF := homMk_exceptionalProjectionMorphismOfCompactification_eq_comp ℓ E c T B
   -- the projection maps of `Rg_*` along `c.g` and along `c.overG.left`
   have hRPMeq : Etale.rightDerivedLowerStarProjectionMap 𝐀 c.g =
       Etale.rightDerivedLowerStarProjectionMap 𝐀 c.overG.left := rfl
@@ -331,7 +342,7 @@ theorem etaleReduction_map_exceptionalProjectionMorphismOfCompactification {f : 
       ((Etale.derivedOpenImmersionLowerShriekProjectionIso 𝐀 c.overI.left).inv.app
         ((etaleReduction ℓ E.val n X).obj T)).app
         (L(Etale.upperStar 𝐀 c.overG.left).obj ((etaleReduction ℓ E.val n Y).obj B)) := by
-    rw [hOpenEq]
+    rewrite [hOpenEq]
     rfl
   have hCPapp : (Etale.leftDerivedUpperStarComp 𝐀 c.i c.g f.left c.comm).symm.hom.app
         ((etaleReduction ℓ E.val n Y).obj B) =

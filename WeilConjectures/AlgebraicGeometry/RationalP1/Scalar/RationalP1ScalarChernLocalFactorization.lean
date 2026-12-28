@@ -10,7 +10,7 @@ import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Completed.DiagonalComplet
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedModelChernAdjunct
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Scalar.DiagonalScalarRegularUnitPush
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalCanonicalUnitPush
-import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTrace
+import all WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstScalarTraceEndpoint
 
 /-! # Local classes underlying the scalar Chern adjuncts
 -/
