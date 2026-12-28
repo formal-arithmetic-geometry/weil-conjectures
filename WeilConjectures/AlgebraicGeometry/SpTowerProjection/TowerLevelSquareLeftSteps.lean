@@ -64,7 +64,15 @@ theorem realizationSquare_left_factors_naturality
     (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory.map
         (DerivedCategory.Q.map (((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ)
           (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f)).app P).app Q)) ≫
-      (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategoryFactors.hom.app _ =
+      (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategoryFactors.hom.app
+        ((Functor.uncurry.obj ((MonoidalCategory.curriedTensor
+          (Sheaf (ProEt.topology X)
+            (ModuleCat.{u + 1} (ULift.{u + 1, u} A)))).map₂HomologicalComplex
+            (.up ℤ) (.up ℤ) (.up ℤ))).obj
+          (((ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f).mapHomologicalComplex
+            (.up ℤ)).obj P,
+           ((ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f).mapHomologicalComplex
+            (.up ℤ)).obj Q)) =
     (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategoryFactors.hom.app
         (((ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f).mapHomologicalComplex
           (.up ℤ)).obj (P ⊗ Q)) ≫
