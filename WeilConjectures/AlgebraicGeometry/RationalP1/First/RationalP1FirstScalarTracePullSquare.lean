@@ -58,6 +58,7 @@ import all WeilConjectures.CategoryTheory.Sites.MonObj
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedPullbackCompatibility
 import all WeilConjectures.AlgebraicGeometry.RationalP1.NormalizedScalarChernModel
 import WeilConjectures.CategoryTheory.Adjunction.ExchangeRightPaste
+import WeilConjectures.Tactic.ExactByKernel
 import all WeilConjectures.CategoryTheory.SmoothPurity.CompactSupportIdentityCalculus
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.SixFunctors.DerivedExchangeExactNormalization
 public import WeilConjectures.SixFunctors.Supporting.ModCondensedCachedInstances
@@ -72,11 +73,8 @@ after the shift by `2`.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.defeqAttrib.useBackward true
 set_option synthInstance.maxSize 4096
 set_option maxSynthPendingDepth 10
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types true
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped CategoryTheory.Obj CategoryTheory.Functor
@@ -229,11 +227,26 @@ private theorem ordinary_endpoint_square
   apply (((Mod.extendRestrictAdjunction (coefficientMap a S)).comp
     (CondensedRing.upperStarLowerStarAdjunction Λ' f)).homEquiv _ _).injective
   rw [Adjunction.comp_homEquiv]
-  dsimp only [Equiv.trans_apply]
+  dsimp only
+  erw [Equiv.trans_apply, Equiv.trans_apply]
   -- Reassociate the two transpositions into the order of the composite adjunction.
-  rw [Adjunction.homEquiv_naturality_left]
+  erw [Adjunction.homEquiv_naturality_left]
   unfold CondensedRing.pullIso
-  rw [Adjunction.homEquiv_homEquiv_pullIsoOfComapIso_inv]
+  suffices hs : (Mod.extendRestrictAdjunction (coefficientMap a S)).homEquiv M _
+        (((Mod.extendRestrictAdjunction (coefficientMap a S)).homEquiv M M').symm cS.hom ≫
+          (CondensedRing.upperStarLowerStarAdjunction Λ' f).homEquiv M' N' e'.iso.hom) =
+      (CondensedRing.upperStarLowerStarAdjunction Λ f).homEquiv _ _
+          ((Mod.extendRestrictAdjunction (coefficientMap a X)).homEquiv _ _
+            ((Mod.extendScalars (coefficientMap a X)).map e.iso.hom ≫
+              ((Mod.extendRestrictAdjunction (coefficientMap a X)).homEquiv N N').symm cX.hom)) ≫
+        (CondensedRing.comapLowerStarIso a f).inv.app N' by
+    exact_by_kernel hs.trans (Adjunction.homEquiv_homEquiv_pullIsoOfComapIso_inv
+      (Mod.extendRestrictAdjunction (coefficientMap a X))
+      (Mod.extendRestrictAdjunction (coefficientMap a S))
+      (CondensedRing.upperStarLowerStarAdjunction Λ f)
+      (CondensedRing.upperStarLowerStarAdjunction Λ' f) (CondensedRing.comapLowerStarIso a f) M
+      ((Mod.extendScalars (coefficientMap a X)).map e.iso.hom ≫
+        ((Mod.extendRestrictAdjunction (coefficientMap a X)).homEquiv N N').symm cX.hom)).symm
   rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply,
     Adjunction.homEquiv_naturality_left, Equiv.apply_symm_apply,
     Adjunction.homEquiv_naturality_right]
@@ -307,7 +320,8 @@ private theorem comparison_endpoint_paste
   simp only [Functor.map_comp] at hh
   rw [hh, ← reassoc_of% hg]
 
--- Normalize both scalar endpoints and paste the exact single comparisons.
+/-- The derived pullback comparison `derivedPullIso a f` forms a commutative square with
+the derived endpoint maps of `e`, `e'` and the scalar extension endpoints `cS`, `cX`. -/
 theorem endpoint_pull_square
     {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
     [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
@@ -418,7 +432,7 @@ private theorem shifted_pull_square
   simp only [Functor.map_comp] at hh
   rw [hh, ← reassoc_of% he]
 
--- Transport the normalized endpoint square through the specified shift structures.
+/-- The square of `endpoint_pull_square` still commutes after shifting all endpoints by `2`. -/
 theorem endpoint_pull_square_shift
     {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
     [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
@@ -436,7 +450,7 @@ theorem endpoint_pull_square_shift
       (cX.shift a) := by
   have := derivedPull_commShift a f
   unfold PullEndpointSquare PullEndpoint.shift
-  rw [pullbackShift_eq, pullbackShift_eq]
+  rw [derivedUpper_commShiftIso_eq, derivedUpper_commShiftIso_eq]
   have h := shifted_pull_square _ _ _ _ (derivedPullIso a f) cS.iso.hom cX.iso.hom
     e.derived e'.derived (endpoint_pull_square a f cS cX e e' hr) (2 : ℤ)
   coefficient_finish h

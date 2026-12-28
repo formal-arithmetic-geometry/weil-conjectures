@@ -149,7 +149,7 @@ private theorem oppositeComparison_eq
       CondensedRing.leftDerivedUpperStarComp Λ (secondProjection Y)
         (ProjectiveLine Y ↘ Y) =
       (condensedAmbientPullbackComparison Λ (square Y)).symm := by
-  rw [derivedCongr_eq]
+  rw [leftDerivedFunctorNatIso_upperStarCongr]
   unfold condensedAmbientPullbackComparison square
   simp only [Iso.trans_symm, Iso.symm_symm_eq, trace_eqToIso_symm, Iso.trans_assoc]
 
@@ -303,7 +303,7 @@ private theorem oppositeExchange_eq
         CondensedRing.leftDerivedUpperStarComp Λ (secondProjection Y)
           (ProjectiveLine Y ↘ Y) =
         condensedAmbientPullbackComparison Λ (oppositeSquare Y) := by
-    rw [derivedCongr_eq]
+    rw [leftDerivedFunctorNatIso_upperStarCongr]
     unfold condensedAmbientPullbackComparison oppositeSquare
     rfl
   have hh := congrArg

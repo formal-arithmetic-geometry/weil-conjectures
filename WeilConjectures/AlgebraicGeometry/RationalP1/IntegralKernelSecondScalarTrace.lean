@@ -85,7 +85,7 @@ private theorem squareExchange_eq
         CondensedRing.leftDerivedUpperStarComp Λ (firstProjection Y)
           (ProjectiveLine Y ↘ Y) =
         condensedAmbientPullbackComparison Λ (square Y) := by
-    rw [derivedCongr_eq]
+    rw [leftDerivedFunctorNatIso_upperStarCongr]
     unfold condensedAmbientPullbackComparison square
     rfl
   have hh := congrArg

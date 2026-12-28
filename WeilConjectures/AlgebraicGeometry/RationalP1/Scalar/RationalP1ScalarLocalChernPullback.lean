@@ -51,7 +51,7 @@ private theorem pullTheta_eq (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u 
       CondensedRing.leftDerivedUpperStarComp Λ (firstProjection Y)
         (ProjectiveLine Y ↘ Y) =
       ambientPullbackComparison Λ (square Y) := by
-  rw [derivedCongr_eq]
+  rw [leftDerivedFunctorNatIso_upperStarCongr]
   unfold ambientPullbackComparison condensedAmbientPullbackComparison
     moduleObjectDerivedPullback
   rfl

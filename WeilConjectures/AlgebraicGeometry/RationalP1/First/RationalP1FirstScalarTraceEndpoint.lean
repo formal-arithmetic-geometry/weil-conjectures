@@ -72,11 +72,8 @@ endpoints, with their shifts by `2`.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.defeqAttrib.useBackward true
 set_option synthInstance.maxSize 4096
 set_option maxSynthPendingDepth 10
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types true
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped CategoryTheory.Obj CategoryTheory.Functor
@@ -216,7 +213,8 @@ private def nativeUnitPullEndpoint
     erw [CondensedRing.homEquiv_εIso_inv_hom Λ f]
     exact hu
 
--- Compare the normalized degree-zero unit with the native monoidal unit map.
+/-- The derived map of a unit pull endpoint for `ℙ¹_Y → Y` is the native unit isomorphism
+`scalarUnitPullIso`. -/
 theorem unitPullEndpoint_eq
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj Λ] [IsCommMonObj Λ] (Y : Scheme.{u})
@@ -245,7 +243,9 @@ theorem unitPullEndpoint_eq
 
 end NativeUnits
 
-theorem derivedCongr_eq
+/-- The left derived functors of the pullbacks along equal morphisms `f = g` are identified by
+the derived natural isomorphism of `upperStarCongr`, which is `eqToIso`. -/
+theorem leftDerivedFunctorNatIso_upperStarCongr
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj Λ] [IsCommMonObj Λ] {X S : Scheme.{u}}
     (f g : X ⟶ S) (h : f = g) :

@@ -71,11 +71,8 @@ pullback of modules.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.defeqAttrib.useBackward true
 set_option synthInstance.maxSize 4096
 set_option maxSynthPendingDepth 10
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types true
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped CategoryTheory.Obj CategoryTheory.Functor
@@ -137,7 +134,9 @@ private def trace_scalar_shift
 
 attribute [local instance] trace_pull_shift trace_push_shift trace_scalar_shift
 
-theorem pullbackShift_eq
+/-- The shift structure on `derivedUpper Λ f` agrees with the one on
+`moduleObjectDerivedPullback Λ f`. -/
+theorem derivedUpper_commShiftIso_eq
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj Λ] [IsCommMonObj Λ] {X S : Scheme.{u}} (f : X ⟶ S) (i : ℤ) :
     (letI := derivedUpperCommShift Λ f;
@@ -176,6 +175,6 @@ private theorem nativePullEndpointShift_formula
           ((singlePullback Λ f M).hom ≫
             (DerivedCategory.singleFunctor (Modules Λ X) 0).map e.iso.hom) := by
   unfold nativePullEndpointShift PullEndpoint.shift PullEndpoint.derived
-  rw [pullbackShift_eq]
+  rw [derivedUpper_commShiftIso_eq]
 
 end AlgebraicGeometry.ProEtale.RationalP1
