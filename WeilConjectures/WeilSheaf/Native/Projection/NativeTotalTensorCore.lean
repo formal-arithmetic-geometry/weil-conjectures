@@ -78,6 +78,17 @@ variable
       Functor.uncurry.obj (nativeTensorTotal k₀ l Z))
   (a : condensedRealization k₀ l Y ⋙ R ≅ L ⋙ condensedRealization k₀ l Z)
 
+/-- `AlgebraicGeometry.ProEtaleWeilSheaf.condensedRealizationTotalTensorIso`, with its target stated
+through the tensor product of cochain complexes. -/
+def condensedRealizationTotalTensorMonoidalIso (X : Scheme.{u})
+    [X.Over (Spec (CommRingCat.of k₀))] :
+    Functor.uncurry.obj (nativeTensorTotal k₀ l X) ⋙
+        (condensedRealization k₀ l X).mapHomologicalComplex (.up ℤ) ≅
+      ((condensedRealization k₀ l X).mapHomologicalComplex (.up ℤ)).prod
+          ((condensedRealization k₀ l X).mapHomologicalComplex (.up ℤ)) ⋙
+        Functor.uncurry.obj (curriedTensor _) :=
+  condensedRealizationTotalTensorIso k₀ l X
+
 /-- The total tensor square with the pullback functors left abstract. -/
 def ProjectionTotalTensorSquare
     (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) : Prop :=
@@ -87,7 +98,8 @@ def ProjectionTotalTensorSquare
     (R.mapHomologicalComplex (.up ℤ))
     (Functor.uncurry.obj (nativeTensorTotal k₀ l Y))
     (Functor.uncurry.obj (nativeTensorTotal k₀ l Z)) t
-    (condensedRealizationTotalTensorIso k₀ l Y) (condensedRealizationTotalTensorIso k₀ l Z)
+    (condensedRealizationTotalTensorMonoidalIso k₀ l Y)
+    (condensedRealizationTotalTensorMonoidalIso k₀ l Z)
     (Functor.mapHomologicalComplexCompIso a.symm (.up ℤ) ≪≫
       (Functor.mapHomologicalComplexCompIso
         (Iso.refl (condensedRealization k₀ l Y ⋙ R)) (.up ℤ)).symm).symm
