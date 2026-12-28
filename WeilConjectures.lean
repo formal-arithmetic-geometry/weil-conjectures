@@ -12822,6 +12822,7 @@ public import WeilConjectures.AlgebraicGeometry.Sites.EtaleQuasicoherent
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleRepresentableDescentGlue
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleRigidity
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleSectionContinuity
+public import WeilConjectures.AlgebraicGeometry.Sites.EtaleSheafCategoryInstances
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleStructureSheaf
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleTopologicalInvariance
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleTopologicalInvariance.Coprod
