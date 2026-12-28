@@ -52,7 +52,6 @@ import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 import Mathlib.CategoryTheory.Adjunction.Basic
 import Mathlib.CategoryTheory.Adjunction.Mates
 import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 
 /-!
 # Ordinary scalar and geometric interchange on strict quotient systems
