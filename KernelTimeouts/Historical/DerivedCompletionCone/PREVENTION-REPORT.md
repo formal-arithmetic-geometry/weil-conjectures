@@ -113,6 +113,28 @@ So `abstractNestedProofs` still works on values only, but now both copies come f
 - **All later statements must use the name.** The second control shows that the full cost returns as soon as one statement writes the functor out again.
 - With the name, a file with the two definitions compiles in about 12 s with an unchanged Lean.
 
+#### Where does the comparison stop?
+
+`tensorLeft` is still an `abbrev`, so one may ask whether the kernel still opens everything and is only faster at it. It does not. We recorded all 34 comparisons of the 118 steps:
+
+1. The last one compares `quotPowFunctor J I ⋙ tensorLeft K` with `derivedCompletionDiagram J I K`. The kernel unfolds the name once.
+2. Before it unfolds anything else, the kernel always checks whether the two terms are literally the same. Here they are, so it stops.
+3. `tensorLeft`, the monoidal structure and the groups are never opened. The trace is the same for `abbrev` and `def`.
+
+The other 33 comparisons are about the category itself. Two proofs still differ there, and both are settled at once by comparing two short statements.
+
+**What if the kernel has to open `tensorLeft`, but no proof differs?** We forced this by writing `id K` for `K` on one side of the diagram's body. The two sides are then no longer literally the same, but all proofs agree.
+
+| Comparison of the two diagrams | Steps | Comparisons | `homGroup` comparisons |
+| --- | ---: | ---: | ---: |
+| literally the same | 1 | 1 | 0 |
+| `K` against `id K`, all proofs agree | 3,652 | 363 | 0 |
+| DCC, two proofs differ | 718,647,938 | 43,909,377 | 896 |
+
+In the second row the kernel does unfold `tensorLeft` and compares `obj`, `map` and the functor laws, so an `abbrev` does open more. But each time it reaches the derived tensor functor itself (`totalLeftDerived`), the two sides are literally the same and it stops there. In DCC the two proofs sit inside that functor. The two sides are then not literally the same, and the kernel goes on into the complexes and the groups.
+
+So a mismatch does harm in two ways: it starts the comparison, and it removes the places where the comparison would stop.
+
 ### 2. Should `tensorLeft` be a `def`?
 
 **Yes.**
