@@ -55,6 +55,18 @@ theorem realization_chase_left {s t₁ t₂ t₃ t₄ t₅ t₆ u₁ u₂ v₁ v
     Nφ ≫ mX₁ ≫ Ne ≫ Fc ≫ Ti ≫ Qt = NLμ ≫ Nε ≫ facU ≫ QFδ := by
   rw [← reassoc_of% h₁, ← h₁', ← h₄, ← h₂, ← reassoc_of% h₃, reassoc_of% hρ]
 
+/-- The left-hand diagram chase of the compatibility of the realization square, with the last two
+squares already combined. -/
+theorem realization_chase_left_of_comp {s t₁ t₂ t₃ t₄ t₅ t₆ u₁ u₂ v₁ v₂ w : D}
+    (Nφ : s ⟶ t₁) (mX₁ : t₁ ⟶ t₂) (Ne : t₂ ⟶ t₃) (Fc : t₃ ⟶ t₄) (Ti : t₄ ⟶ t₅) (Qt : t₅ ⟶ t₆)
+    (NTe NTe' : t₁ ⟶ u₁) (mX₂ : u₁ ⟶ t₃) (Nμ : u₁ ⟶ u₂) (Nρ : u₂ ⟶ u₁) (facT : u₂ ⟶ t₆)
+    (NLμ : s ⟶ v₁) (Nε : v₁ ⟶ v₂) (facU : v₂ ⟶ w) (QFδ : w ⟶ t₆)
+    (h₁ : NTe' ≫ mX₂ = mX₁ ≫ Ne) (h₁' : NTe = NTe') (hρ : Nμ ≫ Nρ = 𝟙 u₁)
+    (h₂ : Nρ ≫ mX₂ ≫ Fc ≫ Ti ≫ Qt = facT)
+    (h₃ : Nφ ≫ NTe ≫ Nμ ≫ facT = NLμ ≫ Nε ≫ facU ≫ QFδ) :
+    Nφ ≫ mX₁ ≫ Ne ≫ Fc ≫ Ti ≫ Qt = NLμ ≫ Nε ≫ facU ≫ QFδ := by
+  rw [← reassoc_of% h₁, ← h₁', ← h₃, ← h₂, reassoc_of% hρ]
+
 /-- The right-hand diagram chase of the compatibility of the realization square. -/
 theorem realization_chase_right {s a₁ a₂ a₃ t₂ t₃ t₄ t₅ t₆ b₁ b₂ b₃ c₁ c₂ c₃ c₄ c₅ c₆ v₁
       v₂ w : D}

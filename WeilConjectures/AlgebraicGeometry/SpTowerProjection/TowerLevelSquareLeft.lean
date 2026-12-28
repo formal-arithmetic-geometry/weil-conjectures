@@ -94,11 +94,13 @@ theorem realizationSquare_left
             (.up ℤ)).obj (P ⊗ Q)) ≫
       DerivedCategory.Q.map (((sfIntrinsicModuleEquivalence X A).functor.mapHomologicalComplex
         (.up ℤ)).map (((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ)
-          (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f)).app P).app Q)) :=
-  realization_chase_left _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (aX.hom.naturality (Prod.mkHom (upperStarQIso A f P).hom (upperStarQIso A f Q).hom))
-    (realizationSquare_left_tensorHom A f P Q)
-    (realizationSquare_left_μ_tensorIso A f P Q hP' hQ') h₂
-    (realizationSquare_left_comparison A f P Q) (realizationSquare_left_factors_naturality A f P Q)
+          (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f)).app P).app Q)) := by
+  apply realization_chase_left_of_comp
+  case h₁ =>
+    exact aX.hom.naturality (Prod.mkHom (upperStarQIso A f P).hom (upperStarQIso A f Q).hom)
+  case h₁' => exact realizationSquare_left_tensorHom A f P Q
+  case hρ => exact realizationSquare_left_μ_tensorIso A f P Q hP' hQ'
+  case h₂ => exact h₂
+  case h₃ => exact realizationSquare_left_comparison_factors A f P Q hP' hQ'
 
 end AlgebraicGeometry.ProEtale.SpTowerProjection
