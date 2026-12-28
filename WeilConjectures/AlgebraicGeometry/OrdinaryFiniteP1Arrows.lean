@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bin Wu
 -/
 module
-public import WeilConjectures.AlgebraicGeometry.EtaleFiniteTwistPullback
 public import WeilConjectures.AlgebraicGeometry.EtaleInverseImageModulesExact
 public import WeilConjectures.AlgebraicGeometry.EtaleSinglePullbackComparisons
 public import WeilConjectures.AlgebraicGeometry.ExactUnboundedExchange

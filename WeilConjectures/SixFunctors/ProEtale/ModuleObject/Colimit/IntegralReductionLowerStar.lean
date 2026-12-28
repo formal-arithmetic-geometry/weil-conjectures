@@ -7,6 +7,8 @@ module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReductionOpenLowerStar
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReductionRestrictConstructibleProof
+public import WeilConjectures.CategoryTheory.Shift.RestrictFullyFaithful
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructibleTriangulatedBasic
 
 /-!
 # The pushforward on bounded constructible `𝒪_E ⧸ ℓⁿ`-complexes

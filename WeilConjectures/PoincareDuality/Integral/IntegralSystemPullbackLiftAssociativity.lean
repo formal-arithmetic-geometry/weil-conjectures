@@ -5,7 +5,8 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.SmoothPurity.Integral.IntegralPullbackSystemComparison
+public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
+public import WeilConjectures.SmoothPurity.Finite.FinitePullbackTensorConstruction
 
 /-! # Associativity of a fully faithful integral lift
 

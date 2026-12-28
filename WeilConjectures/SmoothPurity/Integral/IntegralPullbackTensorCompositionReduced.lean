@@ -5,13 +5,13 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.SmoothPurity.Derived.DerivedPullbackTensorConstraints
 public import WeilConjectures.SmoothPurity.Integral.IntegralSystemReductionFullyFaithful
 public import WeilConjectures.SmoothPurity.Integral.IntegralPullbackSystemComparison
 import WeilConjectures.SmoothPurity.CompletedQuotient.CompletedComparisonQuotientRealization
 public import WeilConjectures.TraceFormula.Integral.IntegralPullbackComposition
 import WeilConjectures.SmoothPurity.Integral.IntegralCanonicalPullbackTensorReduction
 import WeilConjectures.SmoothPurity.Integral.IntegralSystemCompositionIdentification
+public import WeilConjectures.PoincareDuality.Derived.DerivedPullbackTensorFiniteConstraints
 
 /-! # Reduced integral pullback/tensor composition coherence
 

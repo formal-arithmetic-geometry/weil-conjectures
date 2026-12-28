@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Ordinary.OrdinarySupportedCartierKummerSupplement
+public import WeilConjectures.AlgebraicGeometry.SupportedCartierBoundaryExistence
 
 /-! # The uniquely normalized ordinary Cartier class -/
 

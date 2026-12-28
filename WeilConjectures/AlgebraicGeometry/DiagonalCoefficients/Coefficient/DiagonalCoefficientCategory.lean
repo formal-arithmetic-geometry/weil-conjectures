@@ -7,7 +7,6 @@ module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.ShortExactPullback
 public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerTraceModels
-public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerTrace
 public import WeilConjectures.AlgebraicGeometry.Geo.GeoCartierCanonicalClass
 public import WeilConjectures.AlgebraicGeometry.ComparisonForgetScalars
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleSiteComparisonSupplement
@@ -29,6 +28,7 @@ public import WeilConjectures.CategoryTheory.SixFunctors.InternalSectionScalarAd
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficients
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Coherence
 public import WeilConjectures.CategoryTheory.Adjunction.ExchangeMate
+public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceSources
 
 /-! # Normalized diagonal coefficient diagrams
 

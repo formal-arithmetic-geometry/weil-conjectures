@@ -80,7 +80,6 @@ public import WeilConjectures.SixFunctors.ProEtale.Adic.DerivedLowerStarDerivedL
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.ConstantSheaf
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.UpperStar
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.EtaleOriginHomology
-public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Perfect
 public import WeilConjectures.SixFunctors.ProEtale.GaloisEvaluation
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 

@@ -7,6 +7,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.EtaleGraphProductAmbientPasting
 import WeilConjectures.AlgebraicGeometry.EtaleGraphProductShrinkLift
 import WeilConjectures.AlgebraicGeometry.EtaleGraphProductShrinkSquare
+public import WeilConjectures.AlgebraicGeometry.EtaleGraphProductInterchange
 
 /-! # Shrinking the three supports in the product interchange grid
 

@@ -5,7 +5,7 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.DeligneLaumon.CommonStagePullbackCompComponent
+public import WeilConjectures.DeligneLaumon.CommonStagePullbackCompData
 
 /-! # Localization of the finite-stage common pullback compositor
 

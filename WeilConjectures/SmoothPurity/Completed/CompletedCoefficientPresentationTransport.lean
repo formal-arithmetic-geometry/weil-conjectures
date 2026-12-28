@@ -17,7 +17,6 @@ public import WeilConjectures.SmoothPurity.IntegralOnSlice.DerivedCompleteOnSlic
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import WeilConjectures.AlgebraicGeometry.Bounded.BoundedConstructibleTowerSupplement
 public import WeilConjectures.TraceFormula.Supporting.FiniteFreeCompletedScalarComparison
-public import WeilConjectures.AlgebraicGeometry.Pbc.PbcScalarExtension
 public import WeilConjectures.SmoothPurity.Sf.SfIntegralConstructible
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleCohomologicalSupport
 public import WeilConjectures.AlgebraicGeometry.Intrinsic.IntrinsicFiniteTorsionConstructibility
@@ -65,6 +64,7 @@ import Mathlib.RingTheory.Flat.CategoryTheory
 import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFromResolvingClass
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 import all WeilConjectures.AlgebraicGeometry.Completed.Adic.CompletedAdicCoefficientDatumSupplement
+public import WeilConjectures.AlgebraicGeometry.Pbc.PbcScalarTensor
 
 /-! # Completed coefficient presentation and tensor transport
 

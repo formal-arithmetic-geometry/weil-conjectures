@@ -15,7 +15,6 @@ import WeilConjectures.SixFunctors.Etale.Derived.Coefficients
 import WeilConjectures.AlgebraicGeometry.IsConstructibleEtaleModuleSheaf
 import WeilConjectures.AlgebraicGeometry.ProEtale.Constructible.ProEtaleConstructibleSheaf
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import WeilConjectures.AlgebraicGeometry.Finite.Ring.FiniteRingConstructibleDerivedOrigin
 
 /-! # Consecutive normalized arrows for actual finite levels
 
