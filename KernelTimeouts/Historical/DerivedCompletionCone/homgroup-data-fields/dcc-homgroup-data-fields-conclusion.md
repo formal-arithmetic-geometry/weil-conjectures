@@ -92,6 +92,22 @@ The second copy costs 193,866 steps without `add_comm`, which occurs only once.
 Alone, their numeral `0` makes the checker open an `AddMonoid` with its laws. In the whole comparison these have already been compared.
 Costs measured alone must therefore not be added.
 
+### What exactly is compared the second time
+
+The statements of the laws, not their proofs. After elaboration, `{ zero := Z.homMk 0, __ := g }` with `g := InducedCategory.homEquiv.addCommGroup` is:
+
+```lean
+{ toAddSemigroup := g.toAddSemigroup,          -- first copy: the kernel compares all of g here
+  zero           := Z.homMk 0,
+  zero_add       := fullSubcategory._proof_3 …, -- second copy starts here
+  add_zero       := fullSubcategory._proof_4 …,
+  …
+  add_comm       := fullSubcategory._proof_12 … }
+```
+
+`_proof_3` is a new theorem with the statement `∀ a, 0 + a = a`. Its `+` is written as a projection of `g`. The law `zero_add` inside `g` has the same meaning, but its `+` is written as the operation `homEquiv.add`.
+The kernel compares the statement of `_proof_3` on the two sides, which differ in `P1` and `P3` inside the group instance. The earlier comparison is for a different pair of terms, so the cache does not apply.
+
 ## 5. The source: replacing `zero`
 
 Mathlib defines the group on morphisms of a full subcategory as follows (`CategoryTheory/Preadditive/Basic.lean`):
