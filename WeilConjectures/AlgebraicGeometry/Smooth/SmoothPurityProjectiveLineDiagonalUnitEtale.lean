@@ -13,6 +13,8 @@ public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.EtaleLowerShriekCompactification
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginBaseChangeComparison
 public import WeilConjectures.CategoryTheory.Monoidal.KernelUnitComparisonChase
+public import WeilConjectures.SixFunctors.Etale.Derived.Stability.DirectImage
+public import WeilConjectures.SixFunctors.Etale.Derived.Stability.Generation
 public import WeilConjectures.EtaleCohomology.TateTwist.Normalized
 
 /-!
