@@ -76,10 +76,6 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry
 
-/-- Etale sheafification for integral coefficients (Stacks, Tag 00WJ). -/
-theorem cartierEtaleAbSheafify (Z : Scheme.{u}) :
-    HasSheafify Z.smallEtaleTopology AddCommGrpCat.{u + 1} := inferInstance
-
 /-- Etale sheafification for fixed module coefficients (Stacks, Tag 00WJ). -/
 theorem cartierEtaleModuleSheafify (A : Type (u + 1)) [CommRing A] (Z : Scheme.{u}) :
     HasSheafify Z.smallEtaleTopology (ModuleCat.{u + 1} A) := inferInstance
@@ -94,7 +90,7 @@ theorem cartierEtaleAbHasExt (Z : Scheme.{u}) :
 
 end AlgebraicGeometry
 
-attribute [local instance] AlgebraicGeometry.cartierEtaleAbSheafify
+attribute [local instance] AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
   WeilConjectures.sfAbSheafify AlgebraicGeometry.cartierEtaleModuleSheafify
   AlgebraicGeometry.cartierProModuleSheafify
 

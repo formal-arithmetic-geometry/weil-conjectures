@@ -220,7 +220,7 @@ namespace AlgebraicGeometry
 
 end AlgebraicGeometry
 
-attribute [local instance] AlgebraicGeometry.cartierEtaleAbSheafify
+attribute [local instance] AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
   WeilConjectures.sfAbSheafify AlgebraicGeometry.cartierEtaleModuleSheafify
   AlgebraicGeometry.cartierProModuleSheafify
 

@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerBoundaryComparison
 public import WeilConjectures.Mathlib.Algebra.Group.Equiv.Defs
+public import WeilConjectures.AlgebraicGeometry.Sites.EtaleSheafCategoryInstances
 
 /-!
 # Base change of the Kummer coefficients
@@ -216,26 +217,6 @@ lemma exists_eq_zsmul_id_zmod (n : ℕ)
   change (b • g.hom (ULift.up 1)).down =
     (m • (b • (ULift.up (1 : ZMod n) : ULift.{u + 1} (ZMod n)))).down
   simp [← hm, mul_comm]
-
-section Instances
-
-/-! The `HasExt` instances of the étale sheaf categories, as lemmas applied to variables, used as
-local instances below. Instance synthesis otherwise produces `IsGrothendieckAbelian.hasExt` applied
-to the (non-atomic) sheaf category; inside definitions this proof is abstracted into an auxiliary
-lemma stating the unfolded `HasExt`, which the kernel can only compare with the original by
-unfolding the derived category constructions. -/
-
-/-- `HasExt` for étale sheaves of `Λ`-modules, as a lemma to be used as a local instance. -/
-lemma hasExt_sheaf_moduleCat (X : Scheme.{u}) :
-    HasExt.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
-  inferInstance
-
-/-- `HasExt` for abelian étale sheaves, as a lemma to be used as a local instance. -/
-lemma hasExt_sheaf_addCommGrpCat (X : Scheme.{u}) :
-    HasExt.{u + 1} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
-  inferInstance
-
-end Instances
 
 attribute [local instance high] hasExt_sheaf_moduleCat hasExt_sheaf_addCommGrpCat
 
