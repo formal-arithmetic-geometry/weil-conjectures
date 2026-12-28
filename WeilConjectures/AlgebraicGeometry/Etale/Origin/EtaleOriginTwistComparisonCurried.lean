@@ -6,7 +6,6 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTwistComparison
-public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginTwistShiftHom
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginProjectionComparison
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTwistPullbackComparison
 public import WeilConjectures.CategoryTheory.Adjunction.TensorIsoOfIsoComp
@@ -331,40 +330,5 @@ theorem comparison_tensorTwist_eq_curriedTensorIso_of_realization
     (by transport_exact hκc') (by transport_exact hsq) (by transport_exact hV)
     (by transport_exact hR') (by transport_exact hδ) hK (by transport_exact hx)
     (by transport_exact hm)
-
-/-- `comparison_tensorTwist_eq_curriedTensorIso_of_realization`, in terms of
-`comparisonTwistShiftHom` and `comparisonTensorShiftHom`. -/
-theorem comparisonTwistShiftHom_eq_comparisonTensorShiftHom
-    (CS : WeilConjectures.SemilinearSections.Closed.{u + 1, u, u + 1} (ProEt.topology T)
-      (proEtaleConstantRing T A))
-    (TB : WeilConjectures.SemilinearSections.Models.{u + 1, u, u + 1} (ProEt.topology T)
-      (proEtaleConstantRing T A) CS)
-    (a : Functor.uncurry.obj (ProEtale.derivedTensor 𝐌 T) ⋙ 𝐅.mapDerivedCategory ≅
-      (𝐅.mapDerivedCategory.prod 𝐅.mapDerivedCategory) ⋙ CS.tensor)
-    (L : Sheaf T.smallEtaleTopology 𝐌) (hL : ObjectProperty.flat L)
-    [PreservesFiniteLimits (tensorRight L)] [PreservesFiniteColimits (tensorRight L)]
-    [PreservesFiniteLimits (tensorRight (𝛎.obj L))]
-    [PreservesFiniteColimits (tensorRight (𝛎.obj L))]
-    (M : proEtaleRingModules T (proEtaleConstantRing T A))
-    [(SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
-      (A := proEtaleConstantRing T A) M).Additive]
-    [PreservesFiniteLimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
-      (A := proEtaleConstantRing T A) M)]
-    [PreservesFiniteColimits (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
-      (A := proEtaleConstantRing T A) M)]
-    (j : (finiteCoefficientIntrinsicComparison T A).obj L ≅ M)
-    (hR : RealizationTwistCompatible T A CS TB a (𝛎.obj L)
-      (ProEtale.flat_comparisonUpperStar_obj hL) M j)
-    (K : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌))
-    (eK : K ≅ ((DerivedCategory.singleFunctor _ 0).obj L)⟦(2 : ℤ)⟧)
-    (N : DerivedCategory (Sheaf T.smallEtaleTopology 𝐌)) :
-    comparisonTwistShiftHom T A CS TB L hL M j K eK N =
-      comparisonTensorShiftHom T A CS a L M j K eK N := by
-  unfold comparisonTwistShiftHom comparisonTwistShiftHom₁ comparisonTwistShiftHom₂
-    comparisonTensorShiftHom comparisonTwistTensorHom comparisonTwistBraidingHom
-    comparisonTwistShiftRightHom comparisonCommShiftHom comparisonSingleShiftHom
-  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
-  simp only [Category.assoc]
-  exact comparison_tensorTwist_eq_curriedTensorIso_of_realization T A CS TB a L hL M j hR K eK N
 
 end AlgebraicGeometry.ProEtale

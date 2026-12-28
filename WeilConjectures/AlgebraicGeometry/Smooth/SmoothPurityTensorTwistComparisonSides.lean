@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTensorTwistComparisonPieces
+public import WeilConjectures.CategoryTheory.Functor.TwistComparisonAssembly
 
 /-!
 # The parts of the level twist comparison as parts of the generic twist comparison
