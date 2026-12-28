@@ -14,7 +14,7 @@ import all WeilConjectures.AlgebraicGeometry.Cartier.CartierProIntegralScalar
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
-attribute [local instance] AlgebraicGeometry.cartierEtaleAbSheafify
+attribute [local instance] AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
   WeilConjectures.sfAbSheafify AlgebraicGeometry.cartierEtaleModuleSheafify
   AlgebraicGeometry.cartierProModuleSheafify
 universe u

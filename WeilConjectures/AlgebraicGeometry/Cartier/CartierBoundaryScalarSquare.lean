@@ -109,7 +109,7 @@ import WeilConjectures.AlgebraicGeometry.RawModuleScalarComparison.RawModuleScal
 @[expose] public noncomputable section
 set_option autoImplicit false
 universe u
-attribute [local instance] AlgebraicGeometry.cartierEtaleAbSheafify
+attribute [local instance] AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat
   WeilConjectures.sfAbSheafify AlgebraicGeometry.cartierEtaleModuleSheafify
   AlgebraicGeometry.cartierProModuleSheafify AlgebraicGeometry.cartierEtaleAbHasExt
   AlgebraicGeometry.ProEtale.geoCartierIntegralExt AlgebraicGeometry.Etale.hasExt_sheaf_moduleCat
