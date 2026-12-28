@@ -223,8 +223,10 @@ noncomputable def descentData :
     unfold smulMor
     rw [pullHom_smulHom, transitionAt_comp]
     · congr 1
+      -- `Eq.refl` as in the goal: with `rfl` the proofs differ and the kernel unfolds
+      -- `DescentData.hom` instead of comparing arguments
       exact (unitDescentData V).pullHom_hom g q q' hq f₁ f₂ hf₁
-        hf₂ (g ≫ f₁) (g ≫ f₂) rfl rfl
+        hf₂ (g ≫ f₁) (g ≫ f₂) (Eq.refl _) (Eq.refl _)
     · rw [hf₁, hf₂]
   hom_self Y q i g hg := by
     rw [transitionAt_self, smulMor_one, Category.id_comp,
