@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareChase
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareDiagramChase
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelSquareLeftSteps
 
 /-!
