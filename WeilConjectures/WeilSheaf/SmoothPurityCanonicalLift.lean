@@ -7,6 +7,7 @@ module
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalCriterion
 public import WeilConjectures.WeilSheaf.SmoothPurityReductionComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.LiftMorphisms
+import WeilConjectures.Tactic.ExactByKernel
 
 /-! # Reconstruction of the canonical integral smooth orientation
 
@@ -71,7 +72,7 @@ theorem exists_isIntegralSmoothOrientation_of_compatible
     X.left)).ι
   obtain ⟨φ, hφ⟩ := exists_derivedReduction_map_eq
     (K := K.obj) hW
-    (fun n ↦ (canonicalAmbientIntegralOrientationIso ℓ E f d (n + 1)).hom) h
+    (fun n ↦ (canonicalAmbientIntegralOrientationIso ℓ E f d (n + 1)).hom) (by exact_by_kernel h)
   let g : K ⟶ W := (ObjectProperty.fullyFaithfulι _).preimage φ
   have hg : ι.map g = φ := (ObjectProperty.fullyFaithfulι _).map_preimage _
   refine ⟨g, isIntegralSmoothOrientation_of_reduction_map_eq ℓ E f d g (fun n ↦ ?_)⟩
