@@ -13,6 +13,7 @@ public import WeilConjectures.SmoothPurity.IntegralAffineLineTrace
 public import WeilConjectures.SmoothPurity.RationalPurityComposition
 public import WeilConjectures.TateTwist.IntegralShiftAddReduction
 public import WeilConjectures.WeilSheaf.SmoothPurityOrientationBaseChange
+import WeilConjectures.Tactic.ExactByKernel
 import WeilConjectures.Tactic.TransportExact
 
 /-!
@@ -244,7 +245,10 @@ theorem etaleReduction_map_upperShriekTensorMap_upperShriek_unit (f : X ⟶ Y) (
   rw [reassoc_of% etaleReduction_map_upperShriekTensorMap ℓ E n f,
     ← tensorHom_comp_whiskerLeft_assoc]
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
-  exact (Etale.dualizingComplexTensorMap_naturality' f.left _).symm
+  exact_by_kernel (Etale.dualizingComplexTensorMap_naturality'
+    (Λ := integersModPowCoeff.{u} ℓ E.val n) f.left
+    ((etaleReductionUpperShriekIso ℓ E.val n g).hom.app (𝟙_ _) ≫
+      (Etale.rightDerivedUpperShriek _ g.left).map (etaleReductionUnitIso ℓ E.val n Z).hom)).symm
 
 /-- The reduction of the identification `𝒪_{E,X}(d + e)[2(d + e)] ≅ f^*(𝒪_{E,Y}(e)[2e]) ⊗
 𝒪_{E,X}(d)[2d]` of the Tate twists, through the identifications `red(𝒪_E(m)[2m]) ≅ Λ(m)[2m]` and
@@ -337,16 +341,7 @@ theorem etaleReduction_map_smoothOrientationComp (f : X ⟶ Y) (g : Y ⟶ Z) (d 
   dsimp only [PadicIntegersRingObj.boundedConstructibleTateTwist]
   rw [reassoc_of% hC]
   refine congrArg (_ ≫ ·) ?_
-  refine Eq.trans ?_ (hcomp.symm.trans ?_)
-  rotate_left
-  · rfl
-  refine congrArg₂ (· ≫ ·) (by rfl) ?_
-  refine congrArg₂ (· ≫ ·) (by rfl) ?_
-  refine congrArg₂ (· ≫ ·) (by rfl) ?_
-  refine congrArg₂ (· ≫ ·) (by rfl) ?_
-  refine congrArg₂ (· ≫ ·) (by rfl) ?_
-  refine congrArg₂ (· ≫ ·) (by rfl) ?_
-  congr 1
+  transport_exact hcomp.symm
 
 open PadicIntegersRingObj in
 attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over in
@@ -434,8 +429,8 @@ theorem smoothOrientation_comp (f : X ⟶ Y) (g : Y ⟶ Z) (d e : ℕ)
       (smoothOrientation ℓ E f d ⊗ₘ
         (boundedConstructibleUpperStar 𝐎 ℓ f).map (smoothOrientation ℓ E g e)) ≫
       upperShriekTensorMap ℓ E f ((boundedConstructibleUpperShriek ℓ E.val g).obj (𝟙_ _)) ≫
-      (boundedConstructibleUpperShriekComp_padicIntegers ℓ E.val f g).inv.app (𝟙_ _) :=
-  (eq_smoothOrientation_of_isIntegralSmoothOrientation ℓ E (f ≫ g) (d + e)
+      (boundedConstructibleUpperShriekComp_padicIntegers ℓ E.val f g).inv.app (𝟙_ _) := by
+  exact_by_kernel (eq_smoothOrientation_of_isIntegralSmoothOrientation ℓ E (f ≫ g) (d + e)
     (isIntegralSmoothOrientation_comp ℓ E f g d e)).symm
 
 /-- **Composition of the integral purity isomorphisms.** For `f : X ⟶ Y` and `g : Y ⟶ Z` smooth
