@@ -137,9 +137,13 @@ theorem isIso_boundedConstructibleBaseChange_prodMap_of_isOpenImmersion (j : U �
   refine isIso_boundedConstructibleBaseChange_padicAlgCl_of_integral ℓ _ hsq fun E K₀ ↦ ?_
   have hΛ := ProEtale.natCast_eq_zero_residueFieldCoeff.{u} ℓ E.val
   refine isIso_boundedConstructibleBaseChange_integral_app_of_reduction ℓ E.val _ hsq K₀ ?_
-  exact ProEtale.isIso_derivedBaseChangeMap_app_of_isOpenImmersion_of_field _ Y.hom X.hom j.left
-    hW hsq ℓ hℓ hΛ _ (ProEtale.boundedConstructible_derivedReduction_obj U.left ℓ E.val _
-        K₀.property)
+  have key := ProEtale.isIso_derivedBaseChangeMap_app_of_isOpenImmersion_of_field _ Y.hom X.hom
+    j.left hW hsq ℓ hℓ hΛ _ (ProEtale.boundedConstructible_derivedReduction_obj U.left ℓ E.val _
+      K₀.property)
+  have hS : ModuleCat.isGrothendieckAbelian_of_commRing (ResidueFieldCoeff ℓ E.val) =
+      instIsGrothendieckAbelianModuleCat _ := proof_irrel _ _
+  rw [hS] at key
+  exact key
 
 /-- Base change along a product projection for a proper morphism `p`: the square
 `commSq_prodMap_snd p` is cartesian, so its base change morphism is an isomorphism by proper base
