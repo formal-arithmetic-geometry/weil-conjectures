@@ -17,9 +17,12 @@ import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Finite.DiagonalFin
 set_option autoImplicit false
 set_option Elab.async false
 set_option synthInstance.maxSize 4096
--- The derived comparison APIs use the standard sheaf Abelian structure.
+-- The derived comparison APIs, including `finite_single_comparison_square`, use the standard
+-- sheaf Abelian structure; the cached `fixedAbelian` would make every comparison with them unfold
+-- the derived category.
 attribute [-instance] AlgebraicGeometry.ProEtale.diagonalModuleSheafAbelian
-  AlgebraicGeometry.ProEtale.diagonalAbSheafAbelian in
+  AlgebraicGeometry.ProEtale.diagonalAbSheafAbelian
+  CategoryTheory.ConstantScalarRestriction.fixedAbelian in
 section
 attribute [local instance 100000] AlgebraicGeometry.Etale.ordinaryFiniteDerivedCategoryInstance
 universe u
