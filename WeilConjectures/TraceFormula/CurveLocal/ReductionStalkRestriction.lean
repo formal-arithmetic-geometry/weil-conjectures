@@ -8,6 +8,8 @@ module
 public import WeilConjectures.TraceFormula.CurveLocal.ReductionCoefficientDatum
 public import WeilConjectures.TraceFormula.CurveLocal.ReductionExchangeRestriction
 public import WeilConjectures.TraceFormula.CurveLocal.StalkExchangeRestriction
+import WeilConjectures.Tactic.ExactByKernel
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 
@@ -153,8 +155,23 @@ theorem exists_reduction_stalk_integralSupportedRestriction [IsAlgClosed k]
           (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
         (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
           (prod.snd : X ⨯ X ⟶ X)).obj N))
-  exact exists_map_comp_eq_of_iso_of_factorization (etaleReductionGeometricStalkIso ℓ z E.val n)
-    _ h₁.choose_spec.choose_spec.1 h₁.choose_spec.choose_spec.2 h₂.choose_spec.choose_spec
+  obtain ⟨s₁, β, hβ, h₁⟩ := h₁
+  obtain ⟨e, s', h₂⟩ := h₂
+  exact_by_kernel exists_map_comp_eq_of_iso_of_factorization
+    (etaleReductionGeometricStalkIso ℓ z E.val n)
+    ((CategoryTheory.mateEquiv
+      (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val
+        (ofGraph K (frobeniusIterate Φ m) v).support)
+      (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val F.d)
+      (TwoSquare.mk _ _ _ _ (F.lowerShriekBaseChangeIsoIntegral E).inv)).app
+        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
+          (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
+        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
+          (prod.snd : X ⨯ X ⟶ X)).obj N))
+    hβ (s := s₁) (ρ := Etale.exchangeRestriction (integersModPowCoeff ℓ E.val n) hsq _)
+    (by transport_exact h₁) (e := e) (s' := s')
+    (ρ' := (reductionCoefficientDatum ℓ hΦ hm v F z E M N hM n).supportedRestriction)
+    (by transport_exact h₂)
 
 end Correspondence
 
