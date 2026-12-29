@@ -204,53 +204,6 @@ private theorem finite_unit_comparison_hom (A : Type (u + 1)) [CommRing A]
   unfold finiteUnitComparison
   rw [Iso.trans_hom, Functor.mapIso_hom]
 
-private theorem finite_constant_pullback_raw (A : Type (u + 1)) [CommRing A]
-    {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (ho : (comparisonUpperStarCompUpperStarIso (ModuleCat.{u + 1} A) f).hom.app
-    (Etale.ordinaryFiniteConstant A Y) ≫ (comparisonUpperStar (ModuleCat.{u + 1} A) X).map
-    ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).hom.app (ModuleCat.of A A)) ≫
-    (finiteConstantComparison A X).hom =
-      (upperStar (ModuleCat.{u + 1} A) f).map (finiteConstantComparison A Y).hom ≫
-        Functor.OplaxMonoidal.η (upperStar (ModuleCat.{u + 1} A) f)) :
-    (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} A) f).hom.app
-      ((comparisonUpperStar (ModuleCat.{u + 1} A) Y).mapDerivedCategory.obj
-      ((Etale.ordinaryFiniteSingleFunctor A Y).obj (Etale.ordinaryFiniteConstant A Y))) ≫
-    (Functor.mapDerivedCategoryCompIso (comparisonUpperStar (ModuleCat.{u + 1} A) Y) (upperStar
-      (ModuleCat.{u + 1} A) f)).hom.app ((Etale.ordinaryFiniteSingleFunctor A Y).obj
-      (Etale.ordinaryFiniteConstant A Y)) ≫
-    (Functor.mapDerivedCategoryNatIso (comparisonUpperStarCompUpperStarIso (ModuleCat.{u + 1} A)
-      f)).hom.app ((Etale.ordinaryFiniteSingleFunctor A Y).obj (Etale.ordinaryFiniteConstant A Y)) ≫
-    (Functor.mapDerivedCategoryCompIso (Etale.upperStar (ModuleCat.{u + 1} A) f)
-      (comparisonUpperStar (ModuleCat.{u + 1} A) X)).inv.app ((Etale.ordinaryFiniteSingleFunctor A
-      Y).obj (Etale.ordinaryFiniteConstant A Y)) ≫
-    (comparisonUpperStar (ModuleCat.{u + 1} A) X).mapDerivedCategory.map
-      ((Etale.leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} A) f).inv.app
-      ((Etale.ordinaryFiniteSingleFunctor A Y).obj (Etale.ordinaryFiniteConstant A Y))) ≫
-    (comparisonUpperStar (ModuleCat.{u + 1} A) X).mapDerivedCategory.map
-    ((Functor.compIsoApp (Functor.isoWhiskerLeft (Etale.ordinaryFiniteSingleFunctor A Y)
-      (Etale.leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} A) f) ≪≫
-      (Etale.ordinaryFiniteSingleExactPullbackIso A f)) (Etale.ordinaryFiniteConstant A Y)).hom ≫
-      (Etale.ordinaryFiniteSingleFunctor A X).map ((Scheme.upperStarConstantSheafIso (ModuleCat.{u +
-      1} A) f).hom.app (ModuleCat.of A A))) ≫
-    (Functor.compIsoApp (finiteSingleComparison A X) (Etale.ordinaryFiniteConstant A X)).hom ≫
-      (DerivedCategory.singleFunctor (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} A)) 0).map
-      (finiteConstantComparison A X).hom =
-    (geoP1Pullback A f).map ((Functor.compIsoApp (finiteSingleComparison A Y)
-      (Etale.ordinaryFiniteConstant A Y)).hom ≫
-    (DerivedCategory.singleFunctor (Sheaf (Scheme.ProEt.topology Y) (ModuleCat.{u + 1} A)) 0).map
-      (finiteConstantComparison A Y).hom) ≫
-    (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} A) f).hom.app
-      ((DerivedCategory.singleFunctor (Sheaf (Scheme.ProEt.topology Y) (ModuleCat.{u + 1} A)) 0).obj
-      (geoCartierConstant A Y)) ≫
-    (Functor.compIsoApp ((upperStar (ModuleCat.{u + 1} A) f).mapDerivedCategorySingleFunctor 0)
-      (geoCartierConstant A Y)).hom ≫
-    (DerivedCategory.singleFunctor (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} A)) 0).map
-      (Functor.OplaxMonoidal.η (upperStar (ModuleCat.{u + 1} A) f)) := by
-  exact finite_single_comparison_square A f (Etale.ordinaryFiniteConstant A Y)
-    (finiteConstantComparison A Y) (finiteConstantComparison A X)
-    ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).hom.app (ModuleCat.of A A))
-    (Functor.OplaxMonoidal.η (upperStar (ModuleCat.{u + 1} A) f)) ho
-
 /-- The finite unit comparison intertwines the canonical constant pullback with
 its degree-zero pro-etale pullback. -/
 theorem finite_constant_pullback_comparison (A : Type (u + 1)) [CommRing A]
@@ -273,7 +226,10 @@ theorem finite_constant_pullback_comparison (A : Type (u + 1)) [CommRing A]
     rw [ordinary_constant_pullback_unit]
     simp only [← (upperStar (ModuleCat.{u + 1} A) f).map_comp_assoc, Iso.inv_hom_id, (upperStar
       (ModuleCat.{u + 1} A) f).map_id, Category.id_comp]
-  have ht := finite_constant_pullback_raw A f ho
+  have ht := finite_single_comparison_square A f (Etale.ordinaryFiniteConstant A Y)
+    (finiteConstantComparison A Y) (finiteConstantComparison A X)
+    ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).hom.app (ModuleCat.of A A))
+    (Functor.OplaxMonoidal.η (upperStar (ModuleCat.{u + 1} A) f)) ho
   with_reducible
     simpa only [unit_pullback_hom, pull_comparison_hom, finite_unit_comparison_hom,
       ordinary_unit_hom_cached, proetale_single_hom, Etale.ordinaryFiniteSinglePullbackIso,
