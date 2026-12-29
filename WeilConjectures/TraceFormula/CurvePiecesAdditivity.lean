@@ -8,6 +8,7 @@ module
 public import WeilConjectures.TraceFormula.PieceAdditivity
 public import WeilConjectures.TraceFormula.IntegralPointThickening
 public import WeilConjectures.TraceFormula.StalkFrobeniusGraph
+import WeilConjectures.Tactic.ExactByKernel
 
 /-!
 
@@ -63,9 +64,15 @@ correspondence of its Frobenius structure map. -/
 lemma closedPieceCoeff_eq_graphClosedPieceCoeff (K : WeilBoundedConstructible ℓ Φ) (m : ℕ)
     (x : RationalPoint X) (hx : x ≫ frobeniusIterate Φ m = x) :
     K.closedPieceCoeff m x hx =
-      Correspondence.graphClosedPieceCoeff K.carrier (K.iterateStr m).hom hx :=
-  Correspondence.ProperPushforwardDiagram.pushforwardCoeff_congr _ _
-    (by rw [stalkFrobenius_eq_graphStalkMap]; rfl) _ _ _ _ _ _
+      Correspondence.graphClosedPieceCoeff K.carrier (K.iterateStr m).hom hx := by
+  exact_by_kernel Correspondence.ProperPushforwardDiagram.pushforwardCoeff_congr (C := point k)
+    (A := (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x).obj K.carrier)
+    (𝟙 _) (𝟙 _) (congrArg (fun w ↦
+      (boundedConstructibleUpperStarId (Profinite.padicAlgClRingObj ℓ) ℓ (point k)).hom.app _ ≫ w ≫
+        (boundedConstructibleUpperShriekId ℓ (point k)).inv.app _)
+      (stalkFrobenius_eq_graphStalkMap K m x hx))
+    x (𝟙 X) (frobeniusIterate Φ m) x (K.closedPieceDiagram m x hx).w₁
+    (K.closedPieceDiagram m x hx).w₂
 
 /-- **The closed piece coefficient of a Weil object is compatible with the unit**: for `x` fixed by
 `Φ_m`, the closed piece coefficient `u^Z = [x, x]_! F_{x,m}` satisfies `u^Z ∘ LΦ_m^* η = η ∘ φ_m`
