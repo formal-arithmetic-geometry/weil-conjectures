@@ -27475,6 +27475,7 @@ public import WeilConjectures.WeilSheaf.Native.NativePullDerivedTensorKFlat
 public import WeilConjectures.WeilSheaf.Native.NativePullKFlat
 public import WeilConjectures.WeilSheaf.Native.NativePullSheafTensor
 public import WeilConjectures.WeilSheaf.Native.NativePullTensor
+public import WeilConjectures.WeilSheaf.Native.NativePullTotalTensor
 public import WeilConjectures.WeilSheaf.Native.NativeRestrictionForgetTotalModel
 public import WeilConjectures.WeilSheaf.Native.NativeRingedForgetTensorChainComparison
 public import WeilConjectures.WeilSheaf.Native.NativeStandardHomRepresentatives
