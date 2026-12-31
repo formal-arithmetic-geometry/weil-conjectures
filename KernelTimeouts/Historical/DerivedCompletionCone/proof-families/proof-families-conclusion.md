@@ -37,7 +37,8 @@ DCC, whole comparison, one run per row:
 | Proofs skipped | Steps | Speed-up | Sheaf-level `homGroup` requests |
 | --- | ---: | ---: | ---: |
 | none | 718,647,938 | 1 | 896 |
-| the four proofs that something is `0` in the double complex of `K ⊗ L`, `mapBifunctorHomologicalComplexObj._proof_1..4` | 143,543 | 5,006 | 0 |
+| the four proofs that something is `0` in the double complex of `K ⊗ L`, `mapBifunctorHomologicalComplexObj._proof_1..4` | 272,948 | 2,633 | 0 |
+| these four and the commutation proof `_proof_5` | 143,543 | 5,006 | 0 |
 | only the two `d = 0` proofs, `_proof_1`, `_proof_2` | 359,515,601 | 2.0 | 448 |
 | only the two `d ≫ d = 0` proofs, `_proof_3`, `_proof_4` | 359,405,790 | 2.0 | 448 |
 | only `_proof_1` | 539,076,969 | 1.3 | 672 |
@@ -52,7 +53,9 @@ DCC, whole comparison, one run per row:
 | every proof | 13,503 | 53,221 | 0 |
 
 All runs return `true`.
-SDT gives the same picture: 3.0 for `map_comp`, 9.7 for the functor laws, 7.5 for the group laws and 4,807 for the four proofs of the double complex.
+SDT gives the same picture: 3.0 for `map_comp`, 9.7 for the functor laws, 7.5 for the group laws and 4,807 for the five proofs of the double complex.
+
+An earlier version of this table gave 143,543 steps for the four proofs. In that run the fifth proof was skipped too. The 4,807 of SDT most likely has the same problem; we did not run it again.
 The existence row was not obtained for SDT, because there the proof on the compared side is a `fun`, which the name filter does not recognize.
 
 The measured factor for `map_comp` is 3.0, not 4.

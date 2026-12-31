@@ -218,7 +218,10 @@ Rows of the same kind overlap, so their factors cannot be multiplied. The two bo
 | --- | ---: | ---: | ---: |
 | `_proof_1`, `_proof_2` | 359,515,601 | 2.0 | 448 |
 | `_proof_3`, `_proof_4` (`d ≫ d = 0`) | 359,405,790 | 2.0 | 448 |
-| **all four** | 143,543 | 5,006 | 0 |
+| **all four** | 272,948 | 2,633 | 0 |
+| all four and `_proof_5` (the differentials commute) | 143,543 | 5,006 | 0 |
+
+An earlier version of this table gave 143,543 steps for the four proofs. In that run the fifth proof was skipped too.
 
 **Why they are so harmful.**
 

@@ -15,7 +15,25 @@ We would leave out the traces from `whiskerRight` to `Quot.lift`, the call numbe
 
 ## 2. DCC from Mathlib in one file
 
-**Yes, and in far fewer than 100,000 lines:** [`standalone/DccStandalone.lean`](standalone/DccStandalone.lean) has 2,948 lines and imports only Mathlib.
+**Yes, and in far fewer than 100,000 lines.** There are two files. Both import only Mathlib, and both have the same slow comparison as the project.
+
+| | [`DccStandaloneNoSorry.lean`](standalone/DccStandaloneNoSorry.lean) | [`DccStandalone.lean`](standalone/DccStandalone.lean) |
+| --- | ---: | ---: |
+| Lines | 14,926 | 2,948 |
+| Results that are `sorry` | **0** | 4 |
+| Time to compile | about 6 minutes | about 2 minutes |
+| Slow comparison: steps | 718,647,893 | 718,647,893 |
+| Slow comparison: number of comparisons | 43,909,377 | 43,909,377 |
+| Slow comparison: sheaf `homGroup` | 896 | 896 |
+
+### The version without `sorry`
+
+- `#print axioms realInlineCone` gives only `propext`, `Classical.choice` and `Quot.sound`.
+- A script made it from the last revision of the project on Lean 4.33.1, where the four missing results are proved. The proofs are the reason for the extra 12,000 lines.
+- **One instance had to be put back to its old form.** That revision already contains a fix of the slow check: since 23 October (`5ab8ded1c89`) the derived tensor product and its whiskerings are separate constants in `MonoidalCategory (DerivedMonoidal L W)`. With them the comparison costs 53,074 HB. The file has the old one-line definition with `ofBifunctor`, and then the slow comparison is back.
+- This is one more way to avoid the problem, next to those in section 5.
+
+### The short version
 
 | | Lines |
 | --- | ---: |
@@ -33,7 +51,7 @@ We would leave out the traces from `whiskerRight` to `Quot.lift`, the call numbe
 
 - The slow declaration is added with `debug.skipKernelTC`, so that the file compiles. Without that option the kernel check runs.
 - A script made the file from 34 modules of the project. It is not polished: it still has the module names as headings and more imports than needed.
-- Four results are `sorry`, as in the revision of the project that we used for DCC: K-injective resolutions, the derived monoidal structure, sheafification, and a flat separator. All four are propositions, so they do not add data to the comparison. For a public version one may want to fill them from the current project.
+- Four results are `sorry`, as in the older revision of the project that we used for DCC: K-injective resolutions, the derived monoidal structure, sheafification, and a flat separator. All four are propositions, so they do not add data to the comparison.
 - We did not try to make it shorter by hand.
 
 ## 3. Diagnostic scripts
@@ -63,7 +81,7 @@ final comparison: 79961918 (result: true)
 | [`proof-families/repro/observer.patch`](proof-families/repro/observer.patch) | Records the comparisons above each `homGroup`, with their cost; can also skip chosen proofs (`KQ_SKIPN`). This gave the numbers of section 3 of the report |
 | [`homgroup-provenance/repro/`](homgroup-provenance/repro/) | `parse.py` prints the path from the top to one `homGroup`; `cost.py` splits its cost into operations and laws |
 
-**The second group is not ready for readers.** The patch and scripts contain the names `homGroup` and `realInlineCone` and some call numbers of DCC. For the presentation we suggest one cleaned version: a single patch with the constant to look for as a parameter, and one script that does the grouping of section 4. It would work for DCC and for the reproduction. This is not written yet.
+**For readers: [`KernelTimeouts/DefeqTrace/`](../../DefeqTrace/README.md).** One patch and one script, without any names from DCC. They do the work of the table above: the path with the unfolded `abbrev`s and structure fields, the proofs abstracted on one side, the cost by name (section 4, step 2), where a name comes from (step 4), and the test (step 5). Checked on DCC, Grid and Layers. The files in the table are the originals and stay as evidence.
 
 ## 4. How we found `homGroup`
 
@@ -71,7 +89,7 @@ final comparison: 79961918 (result: true)
 2. **Group by name instead.** For each comparison we took the constant at the head of the two terms and added up the cost of everything below it. To count nothing twice, a comparison inside another one with the same name was not counted again. One name covered almost everything: `Preadditive.homGroup`, with 98.2% of the calls ([report](../SlowDerivedTensor/EXPERIMENTS-SDT-TENSOR-DOMINANT-COSTS.md)).
 3. **Check it on DCC** (16 December). In the four large comparisons of `map`, `homGroup` covers 679,285,312 of 680,131,516 steps ([report](EXPERIMENTS-DCC-INTRINSIC-COST-AND-CONTEXTUAL-REPETITION.md)).
 4. **Go upwards** (27 December). For each of the 896 sheaf `homGroup` comparisons we listed what is above it. Every one lies in one of four proofs of the double complex, in the `0` of the statement.
-5. **Test the cause.** We let the kernel accept these four proofs without comparing their statements: 143,543 steps instead of 718,647,938, and no sheaf `homGroup` comparison left.
+5. **Test the cause.** We let the kernel accept these four proofs without comparing their statements: 272,948 steps instead of 718,647,938, and no sheaf `homGroup` comparison left.
 
 **What is useful elsewhere:**
 

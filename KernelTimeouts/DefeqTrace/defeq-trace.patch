@@ -1,0 +1,258 @@
+--- a/src/kernel/type_checker.cpp
++++ b/src/kernel/type_checker.cpp
+@@ -4,8 +4,14 @@
+ 
+ Author: Leonardo de Moura
+ */
++#include <algorithm>
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++#include <unordered_map>
+ #include <utility>
+ #include <vector>
++#include "runtime/interrupt.h"
+ #include <limits>
+ #include <climits>
+ #include <cstdlib>
+@@ -416,6 +422,150 @@
+     return e;
+ }
+ 
++/* ---- Trace of definitional equality checks (diagnostics only) ----
++   Traces every call of `Lean.Kernel.isDefEq`. Costs are kernel steps, the unit of `maxHeartbeats`.
++     DEFEQ_TRACE=PREFIX   write PREFIX.<run>.{names,proofs,tree}.tsv for the run-th call
++     DEFEQ_MIN=N          tree: write the comparisons that cost at least N steps (default 1000);
++                          calls that cost less than N steps in total are not written at all
++     DEFEQ_NAME=C         tree: also write every comparison of two terms with head constant C (outermost ones only),
++                          and everything above it
++     DEFEQ_STOP=N         give up after N steps; the files then describe the part that was done
++     DEFEQ_SKIP=A,B,...   accept two proofs without comparing their statements if the name of the head constant
++                          of the first one contains A or B or ... This is the only option that changes the check. */
++struct dt_stat { size_t count = 0, outer = 0, cost = 0, self = 0, active = 0, depth = 0; };
++struct dt_name_hash { size_t operator()(name const & n) const { return n.hash(); } };
++struct dt_frame {
++    size_t id, parent, start, first, below; char kind; unsigned arg; optional<expr> parent_fn;
++    expr const * t; expr const * s; dt_stat * stat; bool keep; std::vector<name> unfolded;
++};
++typedef std::unordered_map<name, dt_stat, dt_name_hash> dt_stats;
++struct dt_trace {
++    std::string prefix; size_t min_steps, stop, start, calls = 0; optional<name> target; FILE * tree = nullptr;
++    std::vector<dt_frame> stack; dt_stats names, proofs;
++};
++static thread_local dt_trace * g_dt = nullptr;
++static unsigned g_dt_run = 0;
++static thread_local char g_dt_kind = 0; static thread_local unsigned g_dt_arg = 0; static thread_local expr const * g_dt_fn = nullptr;
++
++/* How the next comparison is reached from the current one: 'a' argument of an application, 's' statements of two proofs. */
++struct dt_next {
++    dt_next(char k, unsigned i = 0, expr const * f = nullptr) { g_dt_kind = k; g_dt_arg = i; g_dt_fn = f; }
++    ~dt_next() { g_dt_kind = 0; }
++};
++
++static name dt_head(expr const & e) {
++    static name fn("fun"), pi("forall"), so("Sort"), fv("variable"), li("literal"), ot("other");
++    expr const & f = get_app_fn(e);
++    switch (f.kind()) {
++    case expr_kind::Const: return const_name(f);
++    case expr_kind::Proj: return name(name(proj_sname(f), "field"), proj_idx(f).is_small() ? proj_idx(f).get_small_value() : 0);
++    case expr_kind::Lambda: return fn;
++    case expr_kind::Pi: return pi;
++    case expr_kind::Sort: return so;
++    case expr_kind::FVar: return fv;
++    case expr_kind::Lit: return li;
++    default: return ot;
++    }
++}
++
++static size_t dt_env(char const * v, size_t d) { char const * s = std::getenv(v); return s ? strtoull(s, nullptr, 10) : d; }
++
++static void dt_write_stats(std::string const & file, char const * what, dt_stats const & m) {
++    FILE * f = fopen(file.c_str(), "w"); if (!f) return;
++    fprintf(f, "%s\tcount\toutermost\tcost\town_cost\tdepth\n", what);
++    for (auto const & p : m)
++        fprintf(f, "%s\t%zu\t%zu\t%zu\t%zu\t%.1f\n", p.first.to_string().c_str(), p.second.count, p.second.outer, p.second.cost, p.second.self, double(p.second.depth) / p.second.outer);
++    fclose(f);
++}
++
++LEAN_EXPORT void defeq_trace_open() {
++    char const * p = std::getenv("DEFEQ_TRACE"); if (!p || g_dt) return;
++    g_dt = new dt_trace(); g_dt->prefix = std::string(p) + "." + std::to_string(++g_dt_run);
++    g_dt->min_steps = dt_env("DEFEQ_MIN", 1000); g_dt->stop = dt_env("DEFEQ_STOP", 0); g_dt->start = get_heartbeat_steps();
++    if (char const * c = std::getenv("DEFEQ_NAME")) g_dt->target = optional<name>(string_to_name(c));
++}
++
++LEAN_EXPORT void defeq_trace_close() {
++    if (!g_dt) return;
++    dt_trace * d = g_dt; g_dt = nullptr;
++    if (get_heartbeat_steps() - d->start >= d->min_steps) {
++        dt_write_stats(d->prefix + ".names.tsv", "head", d->names);
++        dt_write_stats(d->prefix + ".proofs.tsv", "first_proof =?= second_proof", d->proofs);
++    }
++    if (d->tree) fclose(d->tree);
++    delete d;
++}
++
++static void dt_write(dt_frame const & f, size_t cost) {
++    if (!g_dt->tree) {
++        g_dt->tree = fopen((g_dt->prefix + ".tree.tsv").c_str(), "w"); if (!g_dt->tree) return;
++        fprintf(g_dt->tree, "id\tparent\tcost\town_cost\tcomparisons\treached\tof\tleft\tright\tsame\tunfolded\n");
++    }
++    std::string how = f.kind == 'a' ? "arg " + std::to_string(f.arg) : f.kind == 's' ? "statement" : "reduced", u;
++    for (name const & n : f.unfolded) u += (u.empty() ? "" : ",") + n.to_string();
++    fprintf(g_dt->tree, "%zu\t%zu\t%zu\t%zu\t%zu\t%s\t%s\t%s\t%s\t%d\t%s\n", f.id, f.parent, cost, cost - f.below, g_dt->calls - f.first,
++            how.c_str(), f.parent_fn ? dt_head(*f.parent_fn).to_string().c_str() : "-", dt_head(*f.t).to_string().c_str(), dt_head(*f.s).to_string().c_str(),
++            is_equal(*f.t, *f.s) ? 1 : 0, u.c_str());
++}
++
++struct dt_scope {
++    bool m_on;
++    dt_scope(expr const & t, expr const & s):m_on(g_dt != nullptr) {
++        if (!m_on) return;
++        dt_trace & d = *g_dt; size_t now = get_heartbeat_steps();
++        static name diff("(different heads)");
++        name h = dt_head(t); bool same = h == dt_head(s);
++        dt_stat & st = d.names[same ? h : diff];
++        st.count++; if (st.active++ == 0) { st.outer++; st.depth += d.stack.size(); }
++        bool hit = same && d.target && h == *d.target && st.active == 1;
++        d.calls++;
++        d.stack.push_back(dt_frame{d.calls, d.stack.empty() ? 0 : d.stack.back().id, now, d.calls - 1, 0, g_dt_kind, g_dt_arg,
++                                   g_dt_kind == 'a' && g_dt_fn ? some_expr(*g_dt_fn) : none_expr(), &t, &s, &st, false, {}});
++        g_dt_kind = 0;
++        if (hit) for (size_t i = d.stack.size(); i-- > 0 && !d.stack[i].keep; ) d.stack[i].keep = true;
++        if (d.stop && now - d.start > d.stop) { leave(); throw exception("DEFEQ_STOP"); }
++    }
++    void leave() {
++        m_on = false;
++        dt_trace & d = *g_dt; dt_frame & f = d.stack.back();
++        size_t cost = get_heartbeat_steps() - f.start;
++        f.stat->self += cost - f.below; if (--f.stat->active == 0) f.stat->cost += cost;
++        if (f.keep || cost >= d.min_steps) dt_write(f, cost);
++        d.stack.pop_back(); if (!d.stack.empty()) d.stack.back().below += cost;
++    }
++    ~dt_scope() { if (m_on) leave(); }
++};
++
++/* Two proofs with different head constants, e.g. a proof and the auxiliary theorem `_proof_1` made from it. */
++struct dt_proof_scope {
++    dt_stat * m_st = nullptr; size_t m_start = 0;
++    dt_proof_scope(expr const & t, expr const & s) {
++        if (!g_dt) return;
++        name a = dt_head(t), b = dt_head(s); if (a == b) return;
++        m_st = &g_dt->proofs[name(a.to_string() + " =?= " + b.to_string())];
++        m_st->count++; if (m_st->active++ == 0) { m_st->outer++; m_st->depth += g_dt->stack.size(); } m_start = get_heartbeat_steps();
++    }
++    ~dt_proof_scope() { if (m_st && --m_st->active == 0) m_st->cost += get_heartbeat_steps() - m_start; }
++};
++
++static void dt_unfolded(environment const & env, expr const & e) {
++    if (!g_dt || g_dt->stack.empty()) return;
++    std::vector<name> & u = g_dt->stack.back().unfolded; name n = dt_head(e);
++    if (env.get(n).get_hints().is_abbrev()) n = name(n, "(abbrev)");
++    if (u.size() < 40 && std::find(u.begin(), u.end(), n) == u.end()) u.push_back(n);
++}
++
++static bool dt_skip(expr const & proof) {
++    static char const * v = std::getenv("DEFEQ_SKIP"); if (!v || !g_dt) return false;
++    std::string n = dt_head(proof).to_string(), l(v);
++    for (size_t i = 0; i <= l.size(); ) {
++        size_t j = l.find(',', i); if (j == std::string::npos) j = l.size();
++        if (j > i && n.find(l.substr(i, j - i)) != std::string::npos) return true;
++        i = j + 1;
++    }
++    return false;
++}
++
+ /* Auxiliary method for `reduce_proj` */
+ optional<expr> type_checker::reduce_proj_core(expr c, name const & sname, unsigned idx) {
+     if (is_string_lit(c))
+@@ -590,6 +740,7 @@
+     if (is_app(e)) {
+         expr f0 = get_app_fn(e);
+         if (auto f  = unfold_definition_core(f0)) {
++            dt_unfolded(env(), f0);
+             buffer<expr> args;
+             get_app_rev_args(e, args);
+             return some_expr(mk_rev_app(*f, args));
+@@ -597,7 +748,9 @@
+             return none_expr();
+         }
+     } else {
+-        return unfold_definition_core(e);
++        auto r = unfold_definition_core(e);
++        if (r) dt_unfolded(env(), e);
++        return r;
+     }
+ }
+ 
+@@ -862,6 +1015,7 @@
+     This method is used to implement an optimization in the method \c is_def_eq. */
+ bool type_checker::is_def_eq_args(expr t, expr s) {
+     while (is_app(t) && is_app(s)) {
++        dt_next next('a', get_app_num_args(t) - 1, &get_app_fn(t));
+         if (!is_def_eq(app_arg(t), app_arg(s)))
+             return false;
+         t = app_fn(t);
+@@ -917,6 +1071,7 @@
+         if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {
+             unsigned i = 0;
+             for (; i < t_args.size(); i++) {
++                dt_next next('a', i, &t_fn);
+                 if (!is_def_eq(t_args[i], s_args[i]))
+                     break;
+             }
+@@ -934,7 +1089,10 @@
+     expr t_type = infer_type(t);
+     if (!is_prop(t_type))
+         return l_undef;
++    if (dt_skip(t)) return l_true;
++    dt_proof_scope proofs(t, s);
+     expr s_type = infer_type(s);
++    dt_next next('s');
+     return to_lbool(is_def_eq(t_type, s_type));
+ }
+ 
+@@ -1169,6 +1327,7 @@
+ }
+ 
+ bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
++    dt_scope trace(t, s);
+     scope_rec_depth guard;
+     check_system("is_definitionally_equal", /* do_check_interrupted */ true);
+     lbool r = quick_is_def_eq(t, s);
+--- a/src/library/elab_environment.cpp
++++ b/src/library/elab_environment.cpp
+@@ -45,9 +45,13 @@
+     return environment(lean_elab_environment_to_kernel_env(to_obj_arg()));
+ }
+ 
++void defeq_trace_open(); void defeq_trace_close();
++struct defeq_trace_scope { defeq_trace_scope() { defeq_trace_open(); } ~defeq_trace_scope() { defeq_trace_close(); } };
++
+ extern "C" LEAN_EXPORT lean_object * lean_kernel_is_def_eq(lean_object * obj_env, lean_object * lctx, lean_object * a, lean_object * b) {
+     elab_environment env(obj_env);
+     return catch_kernel_exceptions<object*>([&]() {
++        defeq_trace_scope trace;
+         return lean_box(type_checker(env.to_kernel_env(), local_ctx(lctx)).is_def_eq(expr(a), expr(b)));
+     });
+ }
+--- a/src/runtime/interrupt.cpp
++++ b/src/runtime/interrupt.cpp
+@@ -26,6 +26,7 @@
+ }
+ 
+ void inc_heartbeat() { g_heartbeat++; }
++LEAN_EXPORT size_t get_heartbeat_steps() { return g_heartbeat; }
+ 
+ void reset_heartbeat() { g_heartbeat = 0; }
+ 
+--- a/src/runtime/interrupt.h
++++ b/src/runtime/interrupt.h
+@@ -41,6 +41,7 @@
+ };
+ 
+ LEAN_EXPORT void check_heartbeat();
++LEAN_EXPORT size_t get_heartbeat_steps();
+ 
+ /** \brief Threshold on the kernel type checker's recursion depth. `scope_rec_depth` throws a
+     `stack_space_exception` when a thread exceeds the limit. `0` means unlimited (the default).
