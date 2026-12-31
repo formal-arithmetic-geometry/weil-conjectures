@@ -47,7 +47,8 @@ DEFEQ_TRACE=out/test DEFEQ_SKIP=nameOfProof lean -DmaxHeartbeats=0 MyFile.lean
 | `DEFEQ_MIN` | Record single comparisons from this cost on (default 1000). The tables by name always count everything |
 | `DEFEQ_NAME` | Also record every comparison of two terms with this head constant, and all comparisons above it |
 | `DEFEQ_STOP` | Stop after this many steps. The files then describe the part that was done. Useful when the full check takes too long |
-| `DEFEQ_SKIP` | Parts of names, separated by commas. Accept two proofs without comparing their statements if the name of the first contains one of them. **This is the only variable that changes the check** |
+| `DEFEQ_SKIP` | Parts of names, separated by commas. Accept two proofs without comparing their statements if the name of the first contains one of them. With `$` at the end, the name has to end with that part (`_proof_1$` does not match `_proof_10`). **Changes the check** |
+| `DEFEQ_SUBST` | `A:B` unfolds the constant `A` to the value of `B`. This tests another definition of the same type, for example of a Mathlib instance, without rebuilding anything. **Changes the check** |
 
 ## What to look for
 
@@ -104,6 +105,8 @@ With `--name CategoryTheory.Preadditive.homGroup`:
 ```
 
 With `DEFEQ_SKIP` set to these four names, 272,948 steps are left.
+
+[`standalone/diagnostics/`](../Historical/DerivedCompletionCone/standalone/diagnostics/README.md) has all DCC measurements made with this tool, with a script that repeats them.
 
 **A quick example without Mathlib:** the reproductions [Layers](../Historical/DerivedCompletionCone/repro/polished/SlowReproductionLayers.lean) and [Grid](../Historical/DerivedCompletionCone/repro/polished/SlowReproductionGrid.lean) take seconds. The same steps lead to `ZeroDiagram.RawPA.homGroup`, with 98.9% and 96.7% of the cost.
 

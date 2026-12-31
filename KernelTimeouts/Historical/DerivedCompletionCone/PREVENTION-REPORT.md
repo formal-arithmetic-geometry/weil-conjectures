@@ -7,6 +7,8 @@ DCC is `HistoricalR2.realInlineCone` (Lean 4.33.1). **Two units are used, and th
 - **HB**: the allocation count from `IO.getNumHeartbeats`, for checking the whole declaration in a fresh kernel. DCC needs 3,083,299,367.
 - **Steps**: kernel steps, which is what `maxHeartbeats` limits, for the final comparison of the inferred type with the declared type. DCC needs 718,647,938. Section 3 and Appendix B use steps.
 
+**All DCC measurements were repeated on the standalone file without `sorry`, with the same conclusions:** [standalone results](standalone/diagnostics/README.md). The scripts for each section are listed under [Files](#files).
+
 ## Summary
 
 **The blow-up needs three things at once.** Removing any one of them is enough.
@@ -38,7 +40,7 @@ HB for the whole declaration. The last two columns are the reproduction files in
 | **Section 1:** abstract proofs in type and value | 13,817,154 | 376 | 298 |
 | Section 1: abstract in neither | 13,877,506 | 391 | 311 |
 | **Section 1:** name the functor in the statement | 13,813,808 | 906 | 1,137 |
-| Section 1: abstract in the type only | over 1,500 s | 70,130,262 | 79,962,105 |
+| Section 1: abstract in the type only | [3,083,532,627](standalone/diagnostics/README.md) (standalone file) | 70,130,262 | 79,962,105 |
 | **Section 2:** `@[reducible] def` for `tensorLeft` (reproduction: `def` for the helper) | 13,824,409 | 326,878 | 90,951 |
 | **Section 3:** kernel skips proof arguments | 166,475 | 3,855,686 | 1,096,186 |
 | **Section 4:** own `def` for the group | 3,433,706 | 2,995,864 | 999,665 |
@@ -47,7 +49,7 @@ HB for the whole declaration. The last two columns are the reproduction files in
 
 About 13.8 million HB remain in DCC after the fixes of sections 1 (both sides, neither, or a name) and 2. This is a different part of the check (about 1.6 s); we did not trace it. The fixes of sections 3 and 4 remove most of it too.
 
-**A second real case.** We took the comparison behind SlowDerivedTensor, stated over a general site. It gives the same picture: 113,415 HB when proof arguments are skipped, 3,173,788 with an own `def` for the group and 4,265,343 with #16973. Without a fix it did not finish in 25 minutes.
+**A second real case.** We took the comparison behind SlowDerivedTensor, stated over a general site. It gives the same picture: 113,415 HB when proof arguments are skipped, 3,173,788 with an own `def` for the group and 4,265,343 with #16973. Without a fix it did not finish in 25 minutes in the project; on the [standalone file](standalone/diagnostics/README.md) it needs 3,067,749,704.
 
 ## Causes and fixes
 
@@ -340,6 +342,19 @@ So the `ZeroInProof` files show the same picture as DCC: skipping proofs inside 
 
 ## Files
 
+**Scripts for each section.** "Original" is what this report was measured with. "Standalone" is the same experiment on the file without `sorry`; [`run.sh`](standalone/diagnostics/run.sh) runs it, and the [results](standalone/diagnostics/README.md) name the run behind every number.
+
+| Section | Original | Standalone |
+| --- | --- | --- |
+| Kernel changes (3, 4, Appendix A) | [kernel-switches.patch](prevention/kernel-switches.patch), [Dcc.lean](prevention/Dcc.lean) | [Dcc.lean](standalone/diagnostics/Dcc.lean) |
+| 1, abstract proofs | [Dcc.lean](prevention/Dcc.lean) | [Dcc.lean](standalone/diagnostics/Dcc.lean) |
+| 1, name the functor | [wrapper/](prevention/wrapper/) | [DccNamedDef.lean](standalone/diagnostics/DccNamedDef.lean), [DccNamedReducibleDef.lean](standalone/diagnostics/DccNamedReducibleDef.lean), [DccNamedAbbrev.lean](standalone/diagnostics/DccNamedAbbrev.lean), [WhereItStops.lean](standalone/diagnostics/WhereItStops.lean) |
+| 2, `tensorLeft` | [DccRd.lean](prevention/DccRd.lean) | [DccReducible.lean](standalone/diagnostics/DccReducible.lean), [StepsReducible.lean](standalone/diagnostics/StepsReducible.lean) |
+| 3, which proofs matter | [Fam.lean and observer.patch](proof-families/repro/) | [Steps.lean](standalone/diagnostics/Steps.lean), [defeq-trace.patch](../../DefeqTrace/README.md) |
+| 4, the group | [DccF.lean](prevention/DccF.lean) | [DccGroup.lean](standalone/diagnostics/DccGroup.lean) |
+| Second real case | [Sdt.lean](prevention/Sdt.lean) | [Sdt.lean](standalone/diagnostics/Sdt.lean) |
+| Appendix B | [Zero.lean and observer.patch](explicit-zero/repro/) | [Zero.lean](standalone/diagnostics/Zero.lean), [Steps.lean](standalone/diagnostics/Steps.lean) |
+
 What to present, with a one-file version of DCC, diagnostic scripts and the kernel patches as separate files: [PRESENTATION.md](PRESENTATION.md).
 
 Section 1, the name for the functor: [`prevention/wrapper/`](prevention/wrapper/).
@@ -358,7 +373,7 @@ We patched the kernel to compare the structure and the arguments first. The effe
 
 | HB | DCC | Second real case | Grid (900 targets) | Layers (128 targets) |
 | --- | ---: | ---: | ---: | ---: |
-| none | 3,083,299,367 | not finished in 25 min | 70,130,385 | 79,962,266 |
+| none | 3,083,299,367 | 3,067,749,704 (standalone file) | 70,130,385 | 79,962,266 |
 | `@[reducible] def` for `tensorLeft` (section 2) | 13,824,409 | – | 326,878 | 90,951 |
 | arguments of projections first | 84,353 | 189,684 | 1,270,844 | 232,031 |
 

@@ -28,6 +28,7 @@ We would leave out the traces from `whiskerRight` to `Quot.lift`, the call numbe
 
 ### The version without `sorry`
 
+- All DCC measurements of the prevention report were repeated on this file: [results and scripts](standalone/diagnostics/README.md).
 - `#print axioms realInlineCone` gives only `propext`, `Classical.choice` and `Quot.sound`.
 - A script made it from the last revision of the project on Lean 4.33.1, where the four missing results are proved. The proofs are the reason for the extra 12,000 lines.
 - **One instance had to be put back to its old form.** That revision already contains a fix of the slow check: since 23 October (`5ab8ded1c89`) the derived tensor product and its whiskerings are separate constants in `MonoidalCategory (DerivedMonoidal L W)`. With them the comparison costs 53,074 HB. The file has the old one-line definition with `ofBifunctor`, and then the slow comparison is back.

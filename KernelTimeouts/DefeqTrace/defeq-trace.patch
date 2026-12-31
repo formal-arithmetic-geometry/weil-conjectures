@@ -15,7 +15,7 @@
  #include <limits>
  #include <climits>
  #include <cstdlib>
-@@ -416,6 +422,150 @@
+@@ -416,6 +422,161 @@
      return e;
  }
  
@@ -28,7 +28,9 @@
 +                          and everything above it
 +     DEFEQ_STOP=N         give up after N steps; the files then describe the part that was done
 +     DEFEQ_SKIP=A,B,...   accept two proofs without comparing their statements if the name of the head constant
-+                          of the first one contains A or B or ... This is the only option that changes the check. */
++                          of the first one contains A or B or ... (`A$`: ends with A). This changes the check.
++     DEFEQ_SUBST=A:B      unfold the constant A to the value of B, to test another definition with the same type.
++                          This changes the check. */
 +struct dt_stat { size_t count = 0, outer = 0, cost = 0, self = 0, active = 0, depth = 0; };
 +struct dt_name_hash { size_t operator()(name const & n) const { return n.hash(); } };
 +struct dt_frame {
@@ -157,16 +159,34 @@
 +    std::string n = dt_head(proof).to_string(), l(v);
 +    for (size_t i = 0; i <= l.size(); ) {
 +        size_t j = l.find(',', i); if (j == std::string::npos) j = l.size();
-+        if (j > i && n.find(l.substr(i, j - i)) != std::string::npos) return true;
++        std::string p = l.substr(i, j - i);
++        if (!p.empty() && p.back() == '$') { p.pop_back(); if (n.size() >= p.size() && n.compare(n.size() - p.size(), p.size(), p) == 0) return true; }
++        else if (!p.empty() && n.find(p) != std::string::npos) return true;
 +        i = j + 1;
 +    }
 +    return false;
 +}
 +
++static name dt_subst(name const & n) {
++    static char const * v = std::getenv("DEFEQ_SUBST"); if (!v || !g_dt) return n;
++    static std::string l(v); static size_t j = l.find(':'); if (j == std::string::npos) return n;
++    static name a = string_to_name(l.substr(0, j)), b = string_to_name(l.substr(j + 1));
++    return n == a ? b : n;
++}
++
  /* Auxiliary method for `reduce_proj` */
  optional<expr> type_checker::reduce_proj_core(expr c, name const & sname, unsigned idx) {
      if (is_string_lit(c))
-@@ -590,6 +740,7 @@
+@@ -555,7 +716,7 @@
+ optional<constant_info> type_checker::is_delta(expr const & e) const {
+     expr const & f = get_app_fn(e);
+     if (is_constant(f)) {
+-        if (optional<constant_info> info = env().find(const_name(f)))
++        if (optional<constant_info> info = env().find(dt_subst(const_name(f))))
+             if (info->has_value() && length(const_levels(f)) == info->get_num_lparams())
+                 return info;
+     }
+@@ -590,6 +751,7 @@
      if (is_app(e)) {
          expr f0 = get_app_fn(e);
          if (auto f  = unfold_definition_core(f0)) {
@@ -174,7 +194,7 @@
              buffer<expr> args;
              get_app_rev_args(e, args);
              return some_expr(mk_rev_app(*f, args));
-@@ -597,7 +748,9 @@
+@@ -597,7 +759,9 @@
              return none_expr();
          }
      } else {
@@ -185,7 +205,7 @@
      }
  }
  
-@@ -862,6 +1015,7 @@
+@@ -862,6 +1026,7 @@
      This method is used to implement an optimization in the method \c is_def_eq. */
  bool type_checker::is_def_eq_args(expr t, expr s) {
      while (is_app(t) && is_app(s)) {
@@ -193,7 +213,7 @@
          if (!is_def_eq(app_arg(t), app_arg(s)))
              return false;
          t = app_fn(t);
-@@ -917,6 +1071,7 @@
+@@ -917,6 +1082,7 @@
          if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {
              unsigned i = 0;
              for (; i < t_args.size(); i++) {
@@ -201,7 +221,7 @@
                  if (!is_def_eq(t_args[i], s_args[i]))
                      break;
              }
-@@ -934,7 +1089,10 @@
+@@ -934,7 +1100,10 @@
      expr t_type = infer_type(t);
      if (!is_prop(t_type))
          return l_undef;
@@ -212,7 +232,7 @@
      return to_lbool(is_def_eq(t_type, s_type));
  }
  
-@@ -1169,6 +1327,7 @@
+@@ -1169,6 +1338,7 @@
  }
  
  bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
