@@ -337,6 +337,8 @@ So the `ZeroInProof` files show the same picture as DCC: skipping proofs inside 
 
 ## Files
 
+What to present, with a one-file version of DCC, diagnostic scripts and the kernel patches as separate files: [PRESENTATION.md](PRESENTATION.md).
+
 Section 1, the name for the functor: [`prevention/wrapper/`](prevention/wrapper/).
 
 [`prevention/`](prevention/) has the kernel patch with one switch per change, the DCC, SlowDerivedTensor and reproduction sources, all results, and the per-module numbers.

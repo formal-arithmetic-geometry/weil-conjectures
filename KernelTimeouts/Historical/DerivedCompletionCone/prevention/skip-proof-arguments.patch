@@ -1,0 +1,46 @@
+--- a/src/kernel/type_checker.cpp
++++ b/src/kernel/type_checker.cpp
+@@ -862,7 +862,7 @@
+     This method is used to implement an optimization in the method \c is_def_eq. */
+ bool type_checker::is_def_eq_args(expr t, expr s) {
+     while (is_app(t) && is_app(s)) {
+-        if (!is_def_eq(app_arg(t), app_arg(s)))
++        if (!is_proof_arg(app_arg(t), app_arg(s)) && !is_def_eq(app_arg(t), app_arg(s)))
+             return false;
+         t = app_fn(t);
+         s = app_fn(s);
+@@ -870,6 +870,15 @@
+     return !is_app(t) && !is_app(s);
+ }
+ 
++/** \brief Return true if `t` and `s`, the same argument of two applications of one function, are proofs.
++    Both applications are well typed and the caller compares their other arguments, so the types of `t` and `s`
++    are instances of one binder type. The two proofs are then equal by proof irrelevance, and their types
++    need no separate comparison. */
++bool type_checker::is_proof_arg(expr const & t, expr const & s) {
++    if (is_eqp(t, s)) return false;
++    return is_prop(infer_type(t));
++}
++
+ /** \brief Try to solve (fun (x : A), B) =?= s by trying eta-expansion on s */
+ bool type_checker::try_eta_expansion_core(expr const & t, expr const & s) {
+     if (is_lambda(t) && !is_lambda(s)) {
+@@ -917,7 +926,7 @@
+         if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {
+             unsigned i = 0;
+             for (; i < t_args.size(); i++) {
+-                if (!is_def_eq(t_args[i], s_args[i]))
++                if (!is_proof_arg(t_args[i], s_args[i]) && !is_def_eq(t_args[i], s_args[i]))
+                     break;
+             }
+             if (i == t_args.size())
+--- a/src/kernel/type_checker.h
++++ b/src/kernel/type_checker.h
+@@ -90,6 +90,7 @@
+     lbool quick_is_def_eq(expr const & t, expr const & s);
+     lbool is_def_eq_offset(expr const & t, expr const & s);
+     bool is_def_eq_args(expr t, expr s);
++    bool is_proof_arg(expr const & t, expr const & s);
+     bool try_eta_expansion_core(expr const & t, expr const & s);
+     bool try_eta_expansion(expr const & t, expr const & s) {
+         return try_eta_expansion_core(t, s) || try_eta_expansion_core(s, t);
