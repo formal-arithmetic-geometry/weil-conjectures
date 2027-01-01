@@ -88,8 +88,11 @@ Not in the original report. At `uncurry.obj F =?= uncurry.obj F'` the kernel unf
 | unchanged | 718,647,893 | 43,909,377 | 3,083,199,247 |
 | test in the kernel: compare the arguments of `uncurry.obj` first | 3,220,947 | 198,072 | 28,299,111 |
 | **change in the source: [`uncurryObj.patch`](uncurryObj.patch)** | **3,220,880** | 198,049 | **27,564,719** |
+| **change in Mathlib: [`uncurryObj-mathlib.patch`](uncurryObj-mathlib.patch)**, DCC file unchanged | **3,220,922** | 198,050 | **27,565,708** |
 
-The patch is for `DccStandaloneNoSorry.lean`. It adds `uncurryObj F := uncurry.obj F` as an `@[implicit_reducible] def` and uses it in `leftDerived₂`. One proof needs one more line; the rest of the file compiles unchanged and without new axioms. To repeat the last row, apply the patch, compile the file, and run [Steps.lean](Steps.lean) and [Dcc.lean](Dcc.lean) with it. `run.sh` does not include these runs.
+**The change in Mathlib** moves the content of the `obj` field of `uncurry` into a definition `uncurryObj`, as Mathlib already does for `curry` and `curryObj`. It is for the Mathlib commit of this file (Lean 4.33.1). All of Mathlib compiles; outside `Currying.lean` nothing had to be changed.
+
+**The change in the source.** The first patch is for `DccStandaloneNoSorry.lean`. It adds `uncurryObj F := uncurry.obj F` as an `@[implicit_reducible] def` and uses it in `leftDerived₂`. One proof needs one more line; the rest of the file compiles unchanged and without new axioms. To repeat these rows, apply one of the patches, compile the file (and Mathlib, for the second patch), and run [Steps.lean](Steps.lean) and [Dcc.lean](Dcc.lean) with it. `run.sh` does not include these runs.
 
 It has not been measured on the second real case.
 
