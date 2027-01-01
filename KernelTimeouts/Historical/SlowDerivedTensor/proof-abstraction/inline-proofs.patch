@@ -1,0 +1,48 @@
+--- a/src/kernel/type_checker.cpp
++++ b/src/kernel/type_checker.cpp
+@@ -723,6 +723,33 @@
+     return none_constant_info();
+ }
+ 
++static bool dt_inl_on() { static bool b = std::getenv("DEFEQ_INLINE") != nullptr; return b; }
++static bool dt_inl_name(name const & n) {
++    static std::string l(std::getenv("DEFEQ_INLINE")); std::string t = n.to_string(); size_t i = 0;
++    while (i <= l.size()) { size_t j = l.find(',', i); if (j == std::string::npos) j = l.size();
++        if (j > i && t.find(l.substr(i, j - i)) != std::string::npos) return true; i = j + 1; }
++    return false;
++}
++static expr dt_hb(expr const & e) {
++    buffer<expr> args; expr f = get_app_args(e, args); unsigned i = 0;
++    while (is_lambda(f) && i < args.size()) { f = binding_body(f); i++; }
++    f = instantiate_rev(f, i, args.data());
++    return mk_app(f, args.size() - i, args.data() + i);
++}
++static expr dt_inline(environment const & env, expr const & e) {
++    return replace(e, [&](expr const & s, unsigned) {
++        expr const & f = get_app_fn(s);
++        if (is_constant(f) && dt_inl_name(const_name(f))) {
++            optional<constant_info> c = env.find(const_name(f));
++            if (c && c->is_theorem()) {
++                buffer<expr> args; get_app_args(s, args);
++                expr b = instantiate_value_lparams(*c, const_levels(f));
++                return some_expr(dt_inline(env, dt_hb(mk_app(b, args))));
++            }
++        }
++        return none_expr();
++    });
++}
+ optional<expr> type_checker::unfold_definition_core(expr const & e) {
+     if (is_constant(e)) {
+         if (auto d = is_delta(e)) {
+@@ -736,9 +763,11 @@
+                 if (it != m_st->m_unfold.end())
+                     return some_expr(it->second);
+                 expr result = instantiate_value_lparams(*d, us);
++                if (dt_inl_on()) result = dt_inline(env(), result);
+                 m_st->m_unfold.insert(mk_pair(e, result));
+                 return some_expr(result);
+             } else {
++                if (dt_inl_on()) return some_expr(dt_inline(env(), instantiate_value_lparams(*d, us)));
+                 return some_expr(instantiate_value_lparams(*d, us));
+             }
+         }
