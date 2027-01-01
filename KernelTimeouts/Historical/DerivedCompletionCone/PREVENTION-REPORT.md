@@ -42,6 +42,7 @@ HB for the whole declaration. The last two columns are the reproduction files in
 | **Section 1:** name the functor in the statement | 13,813,808 | 906 | 1,137 |
 | Section 1: abstract in the type only | [3,083,532,627](standalone/diagnostics/README.md) (standalone file) | 70,130,262 | 79,962,105 |
 | **Section 2:** `@[reducible] def` for `tensorLeft` (reproduction: `def` for the helper) | 13,824,409 | 326,878 | 90,951 |
+| [Own `def` for `uncurry.obj F`](standalone/diagnostics/README.md#uncurryobj-unfolded-before-its-argument-is-compared) in `leftDerived₂` (added later; standalone file) | 27,564,719 | – | – |
 | **Section 3:** kernel skips proof arguments | 166,475 | 3,855,686 | 1,096,186 |
 | **Section 4:** own `def` for the group | 3,433,706 | 2,995,864 | 999,665 |
 | Lean issue #16973 (nested projections) | 4,533,682 | 2,582,638 | 880,819 |

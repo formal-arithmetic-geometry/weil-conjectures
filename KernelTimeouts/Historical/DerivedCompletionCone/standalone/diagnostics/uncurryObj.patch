@@ -1,0 +1,30 @@
+--- a/DccStandaloneNoSorry.lean
++++ b/DccStandaloneNoSorry.lean
+@@ -5141,6 +5141,9 @@
+   left_inv _ := rfl
+   right_inv _ := rfl
+ 
++@[implicit_reducible]
++def uncurryObj (F : C₁ ⥤ C₂ ⥤ H) : C₁ × C₂ ⥤ H := uncurry.obj F
++
+ variable (LF : D₁ ⥤ D₂ ⥤ H) (F : C₁ ⥤ C₂ ⥤ H)
+   {L₁ : C₁ ⥤ D₁} {L₂ : C₂ ⥤ D₂}
+   (α : (((whiskeringLeft₂ H).obj L₁).obj L₂).obj LF ⟶ F)
+@@ -5164,7 +5167,8 @@
+ variable [HasLeftDerivedFunctor₂ F W₁ W₂]
+ 
+ noncomputable def leftDerived₂ : D₁ ⥤ D₂ ⥤ H :=
+-    curry.obj ((uncurry.obj F).totalLeftDerived (L₁.prod L₂) (W₁.prod W₂))
++    haveI : (uncurryObj F).HasLeftDerivedFunctor (W₁.prod W₂) := ‹HasLeftDerivedFunctor₂ F W₁ W₂›
++    curry.obj ((uncurryObj F).totalLeftDerived (L₁.prod L₂) (W₁.prod W₂))
+ 
+ noncomputable def leftDerivedCounit₂ :
+     (((whiskeringLeft₂ H).obj L₁).obj L₂).obj (leftDerived₂ F L₁ L₂ W₁ W₂) ⟶ F :=
+@@ -5181,6 +5185,7 @@
+       (((uncurry.obj F).totalLeftDerived (L₁.prod L₂) (W₁.prod W₂)))) ?_).1 inferInstance
+   ext
+   simp [leftDerivedCounit₂]
++  exact Category.id_comp _
+ 
+ end
+ 

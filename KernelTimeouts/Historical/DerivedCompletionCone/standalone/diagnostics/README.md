@@ -79,6 +79,20 @@ Steps for the final comparison.
 
 This is the only step count that differs by more than 90. The comparison still ends at the arguments of `tensorLeft`, and no `homGroup` is reached.
 
+## `uncurry.obj`: unfolded before its argument is compared
+
+Not in the original report. At `uncurry.obj F =?= uncurry.obj F'` the kernel unfolds at once, because the head is the projection `Functor.obj`. All fields of the uncurried functor are then compared. It does this although `F` and `F'` were already found equal, for 3.2 million steps, in the statement of another argument.
+
+| | Steps | Comparisons | HB, whole declaration |
+| --- | ---: | ---: | ---: |
+| unchanged | 718,647,893 | 43,909,377 | 3,083,199,247 |
+| test in the kernel: compare the arguments of `uncurry.obj` first | 3,220,947 | 198,072 | 28,299,111 |
+| **change in the source: [`uncurryObj.patch`](uncurryObj.patch)** | **3,220,880** | 198,049 | **27,564,719** |
+
+The patch is for `DccStandaloneNoSorry.lean`. It adds `uncurryObj F := uncurry.obj F` as an `@[implicit_reducible] def` and uses it in `leftDerived₂`. One proof needs one more line; the rest of the file compiles unchanged and without new axioms. To repeat the last row, apply the patch, compile the file, and run [Steps.lean](Steps.lean) and [Dcc.lean](Dcc.lean) with it. `run.sh` does not include these runs.
+
+It has not been measured on the second real case.
+
 ## Section 3: which proofs matter
 
 Steps for the final comparison when the kernel accepts some proofs without comparing their statements.
