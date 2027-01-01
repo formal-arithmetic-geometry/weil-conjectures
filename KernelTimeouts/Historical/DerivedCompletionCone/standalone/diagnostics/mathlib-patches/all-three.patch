@@ -1,0 +1,81 @@
+diff --git a/Mathlib/CategoryTheory/Functor/Currying.lean b/Mathlib/CategoryTheory/Functor/Currying.lean
+index 7824fb6c39..8672cad525 100644
+--- a/Mathlib/CategoryTheory/Functor/Currying.lean
++++ b/Mathlib/CategoryTheory/Functor/Currying.lean
+@@ -32,21 +32,27 @@ universe v₁ v₂ v₃ v₄ v₅ u₁ u₂ u₃ u₄ u₅
+ variable {B : Type u₁} [Category.{v₁} B] {C : Type u₂} [Category.{v₂} C] {D : Type u₃}
+   [Category.{v₃} D] {E : Type u₄} [Category.{v₄} E] {H : Type u₅} [Category.{v₅} H]
+ 
++/-- The object level part of the uncurrying functor. (See `uncurry` for the functorial version.)
++-/
++@[implicit_reducible]
++def uncurryObj (F : C ⥤ D ⥤ E) : C × D ⥤ E where
++  obj := fun X => (F.obj X.1).obj X.2
++  map := fun {X} {Y} f => (F.map f.1).app X.2 ≫ (F.obj Y.1).map f.2
++  map_comp := fun f g => by
++    simp only [prod_comp_fst, prod_comp_snd, Functor.map_comp, NatTrans.comp_app,
++      Category.assoc]
++    slice_lhs 2 3 => rw [← NatTrans.naturality]
++    rw [Category.assoc]
++
+ /-- The uncurrying functor, taking a functor `C ⥤ (D ⥤ E)` and producing a functor `(C × D) ⥤ E`.
+ -/
+-@[simps, implicit_reducible]
++@[implicit_reducible, simps! obj_obj obj_map map_app]
+ def uncurry : (C ⥤ D ⥤ E) ⥤ C × D ⥤ E where
+-  obj F :=
+-    { obj := fun X => (F.obj X.1).obj X.2
+-      map := fun {X} {Y} f => (F.map f.1).app X.2 ≫ (F.obj Y.1).map f.2
+-      map_comp := fun f g => by
+-        simp only [prod_comp_fst, prod_comp_snd, Functor.map_comp, NatTrans.comp_app,
+-          Category.assoc]
+-        slice_lhs 2 3 => rw [← NatTrans.naturality]
+-        rw [Category.assoc] }
++  obj F := uncurryObj F
+   map T :=
+     { app := fun X => (T.app X.1).app X.2
+       naturality := fun X Y f => by
++        dsimp only [uncurryObj]
+         simp only [Category.assoc]
+         slice_lhs 2 3 => rw [NatTrans.naturality]
+         slice_lhs 1 2 => rw [← NatTrans.comp_app, NatTrans.naturality, NatTrans.comp_app]
+diff --git a/Mathlib/CategoryTheory/Monoidal/Category.lean b/Mathlib/CategoryTheory/Monoidal/Category.lean
+index d0e018d986..1801005b47 100644
+--- a/Mathlib/CategoryTheory/Monoidal/Category.lean
++++ b/Mathlib/CategoryTheory/Monoidal/Category.lean
+@@ -819,22 +819,29 @@ theorem rightAssocTensor_map {X Y} (f : X ⟶ Y) :
+     (rightAssocTensor C).map f = f.1 ⊗ₘ f.2.1 ⊗ₘ f.2.2 :=
+   rfl
+ 
+-/-- The tensor product bifunctor `C ⥤ C ⥤ C` of a monoidal category. -/
++variable {C} in
++/-- The object level part of `curriedTensor`: tensoring on the left with a fixed object. -/
+ @[simps, implicit_reducible]
++def curriedTensorObj (X : C) : C ⥤ C where
++  obj Y := X ⊗ Y
++  map g := X ◁ g
++
++/-- The tensor product bifunctor `C ⥤ C ⥤ C` of a monoidal category. -/
++@[implicit_reducible, simps! obj_obj obj_map map_app]
+ def curriedTensor : C ⥤ C ⥤ C where
+-  obj X :=
+-    { obj := fun Y => X ⊗ Y
+-      map := fun g => X ◁ g }
++  obj X := curriedTensorObj X
+   map f :=
+     { app := fun Y => f ▷ Y }
+ 
+ variable {C}
+ 
+ /-- Tensoring on the left with a fixed object, as a functor. -/
+-abbrev tensorLeft (X : C) : C ⥤ C := (curriedTensor C).obj X
++@[reducible]
++def tensorLeft (X : C) : C ⥤ C := (curriedTensor C).obj X
+ 
+ /-- Tensoring on the right with a fixed object, as a functor. -/
+-abbrev tensorRight (X : C) : C ⥤ C := (curriedTensor C).flip.obj X
++@[reducible]
++def tensorRight (X : C) : C ⥤ C := (curriedTensor C).flip.obj X
+ 
+ variable (C)
+ 

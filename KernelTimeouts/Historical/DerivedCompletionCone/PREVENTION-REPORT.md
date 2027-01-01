@@ -159,7 +159,9 @@ With a `def`, the kernel sees the same function on both sides and compares its a
 
 `@[reducible] def` is enough. In Lean, `abbrev` does two things: it makes tactics unfold the name, and it tells the kernel to unfold it early. `@[reducible] def` keeps the first and drops the second. This is also the fix that was used for SlowDerivedTensor.
 
-One could also define `tensorLeft` first and build `curriedTensor` from it. That should help in one more case, when someone writes `(curriedTensor C).obj X` directly. We did not test it.
+One could also define `tensorLeft` first and build `curriedTensor` from it. That also covers the case when someone writes `(curriedTensor C).obj X` directly.
+
+**Both changes were tested in Mathlib itself** (Lean 4.33.1). All of Mathlib compiles without further changes, and the unchanged DCC file takes 557 and 607 steps: [results and patches](standalone/diagnostics/README.md#the-fixes-as-changes-in-mathlib).
 
 **The general rule:** an `abbrev` whose body is a field of a large structure should be a `@[reducible] def`. `tensorRight` has the same shape.
 
@@ -298,7 +300,7 @@ We replayed the same 700 modules, chosen at random from 3,048 Mathlib and Weil m
 | Section | Known before the first version | Added since | Still open |
 | --- | --- | --- | --- |
 | 1 | The one-sided abstraction, the two proofs that differ, aligning them fixes DCC, naming the functor fixes DCC | Why the name works, with two controls; why both sides were not done; "neither" works as well; "type only" is as bad; what the two proofs state | An elaborator change that leaves shared proofs alone |
-| 2 | A regular `tensorLeft` fixes DCC | `@[reducible] def` is enough | Building Mathlib with the change |
+| 2 | A regular `tensorLeft` fixes DCC | `@[reducible] def` is enough; [Mathlib compiles with the change](standalone/diagnostics/README.md#the-fixes-as-changes-in-mathlib) | – |
 | 3 | The cost of `map` and `map_comp` | All 896 group comparisons come from four proofs of the double complex; proof arguments can be skipped, tested on DCC and 700 modules | Review by the Lean developers; the full Mathlib build |
 | 4 | Where the group and `Function.Injective.addGroup` come from | A named `def` works | Building Mathlib with the change |
 | Appendix A | The traces from `whiskerRight` down | The kernel fix works on DCC but harms other modules | A fix in Mathlib at this place |
@@ -336,7 +338,7 @@ So the `ZeroInProof` files show the same picture as DCC: skipping proofs inside 
 
 ## Limits
 
-- The Mathlib changes were tested by swapping the definition in the kernel or in a local copy, not by rebuilding Mathlib. Proofs that rely on the current form may need repair.
+- The Mathlib changes of section 4 and Appendix B were tested by swapping the definition in the kernel or in a local copy, not by rebuilding Mathlib. Proofs that rely on the current form may need repair.
 - "Abstract in both" and "neither" were made by rewriting the finished declaration, not by changing the elaborator.
 - Section 3 and Appendix B come from a diagnostic kernel. The rows that skip chosen proofs show where the cost is; they are not proposals for Lean.
 - The 700 modules are a sample.

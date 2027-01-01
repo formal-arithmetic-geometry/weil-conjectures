@@ -1,0 +1,26 @@
+diff --git a/Mathlib/CategoryTheory/Monoidal/Category.lean b/Mathlib/CategoryTheory/Monoidal/Category.lean
+index d0e018d986..f3b7c65146 100644
+--- a/Mathlib/CategoryTheory/Monoidal/Category.lean
++++ b/Mathlib/CategoryTheory/Monoidal/Category.lean
+@@ -819,12 +819,17 @@ theorem rightAssocTensor_map {X Y} (f : X ⟶ Y) :
+     (rightAssocTensor C).map f = f.1 ⊗ₘ f.2.1 ⊗ₘ f.2.2 :=
+   rfl
+ 
+-/-- The tensor product bifunctor `C ⥤ C ⥤ C` of a monoidal category. -/
++variable {C} in
++/-- The object level part of `curriedTensor`: tensoring on the left with a fixed object. -/
+ @[simps, implicit_reducible]
++def curriedTensorObj (X : C) : C ⥤ C where
++  obj Y := X ⊗ Y
++  map g := X ◁ g
++
++/-- The tensor product bifunctor `C ⥤ C ⥤ C` of a monoidal category. -/
++@[implicit_reducible, simps! obj_obj obj_map map_app]
+ def curriedTensor : C ⥤ C ⥤ C where
+-  obj X :=
+-    { obj := fun Y => X ⊗ Y
+-      map := fun g => X ◁ g }
++  obj X := curriedTensorObj X
+   map f :=
+     { app := fun Y => f ▷ Y }
+ 

@@ -1,0 +1,19 @@
+diff --git a/Mathlib/CategoryTheory/Monoidal/Category.lean b/Mathlib/CategoryTheory/Monoidal/Category.lean
+index d0e018d986..aa66f23812 100644
+--- a/Mathlib/CategoryTheory/Monoidal/Category.lean
++++ b/Mathlib/CategoryTheory/Monoidal/Category.lean
+@@ -831,10 +831,12 @@ def curriedTensor : C ⥤ C ⥤ C where
+ variable {C}
+ 
+ /-- Tensoring on the left with a fixed object, as a functor. -/
+-abbrev tensorLeft (X : C) : C ⥤ C := (curriedTensor C).obj X
++@[reducible]
++def tensorLeft (X : C) : C ⥤ C := (curriedTensor C).obj X
+ 
+ /-- Tensoring on the right with a fixed object, as a functor. -/
+-abbrev tensorRight (X : C) : C ⥤ C := (curriedTensor C).flip.obj X
++@[reducible]
++def tensorRight (X : C) : C ⥤ C := (curriedTensor C).flip.obj X
+ 
+ variable (C)
+ 

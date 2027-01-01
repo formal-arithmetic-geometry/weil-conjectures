@@ -96,6 +96,22 @@ Not in the original report. At `uncurry.obj F =?= uncurry.obj F'` the kernel unf
 
 It has not been measured on the second real case.
 
+## The fixes as changes in Mathlib
+
+Each row is Mathlib (the commit of this file, Lean 4.33.1) with the patch, compiled completely. `DccStandaloneNoSorry.lean` is unchanged and compiles in every case.
+
+| Change in Mathlib | Steps | Comparisons | HB, whole declaration | Other changes needed in Mathlib |
+| --- | ---: | ---: | ---: | --- |
+| none | 718,647,893 | 43,909,377 | 3,083,199,247 | |
+| [`tensorLeft`, `tensorRight` as `@[reducible] def`](mathlib-patches/tensorLeft.patch) | 557 | 190 | 13,819,019 | none |
+| [`curriedTensorObj`](mathlib-patches/curriedTensorObj.patch), a `def` for the `obj` field of `curriedTensor` | 607 | 191 | 13,817,430 | none |
+| [`uncurryObj`](uncurryObj-mathlib.patch), a `def` for the `obj` field of `uncurry` | 3,220,922 | 198,050 | 27,565,708 | one line in a proof in the same file |
+| [all three](mathlib-patches/all-three.patch) | 557 | 190 | 13,812,904 | the same line |
+
+- The first two stop the comparison at the entrance, `tensorLeft X`. They work on the functor `tensorLeft X`, not on a comparison that starts at the object `X ⊗ Y`.
+- `uncurryObj` stops it inside `X ⊗ Y`.
+- Only DCC was measured.
+
 ## Section 3: which proofs matter
 
 Steps for the final comparison when the kernel accepts some proofs without comparing their statements.
