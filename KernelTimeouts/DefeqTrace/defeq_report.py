@@ -4,12 +4,15 @@
   defeq_report.py PREFIX.RUN               summary: expensive path, cost by name, pairs of different proofs
   defeq_report.py PREFIX.RUN --name C      for the comparisons of two terms with head C: which proofs they come from
                                            (needs a run with DEFEQ_NAME=C)
+  defeq_report.py PREFIX.RUN --splits      only the comparisons where the cost splits over several parts
 """
 import argparse, collections, csv, os, sys
 
 csv.field_size_limit(1 << 30)
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("run"); ap.add_argument("--name"); ap.add_argument("--rows", type=int, default=15)
+ap.add_argument("--splits", action="store_true"); ap.add_argument("--keep", type=float, default=0.9, help="--splits: go on without printing while one part has this share")
+ap.add_argument("--min", type=float, default=0.05, help="--splits: smallest share of the total that is printed")
 ap.add_argument("--depth", type=int, default=60, help="length of the expensive path")
 a = ap.parse_args()
 
@@ -44,6 +47,26 @@ if a.name:
     print("They occur in the statements of these proofs (closest proof above):\n\n  count          cost   share  proof")
     for p, w in sorted(where.items(), key=lambda x: -x[1][1])[:a.rows]: print(f"{w[0]:7} {w[1]:13,} {w[1]/total:7.1%}  {p}")
     sys.exit()
+
+if a.splits:
+    print(f"Total: {total:,} steps. Comparisons where no single part has {a.keep:.0%} of the cost; parts from {a.min:.0%} of the total on.\n")
+    def show(n, indent):
+        skipped, last = 0, None
+        while True:
+            r = tree[n]; ks = sorted(kids[n], key=lambda k: -tree[k]["cost"])
+            u = [x for x in r["unfolded"].split(",") if x]
+            if u: last = u[0].replace(".(abbrev)", " (abbrev)")
+            if not ks or tree[ks[0]]["cost"] < a.keep * r["cost"]: break
+            n = ks[0]; skipped += 1
+        pad = "    " * indent
+        print(f"{pad}{r['cost']/total:6.1%}  {heads(r)}  [comparisons skipped above: {skipped}{'; last unfolded: ' + last if last else ''}]")
+        for k in ks:
+            if tree[k]["cost"] < a.min * total: break
+            print(f"{pad}        {tree[k]['cost']/r['cost']:4.0%} of it: {reached(tree[k])}, {heads(tree[k])}")
+        for k in ks:
+            if tree[k]["cost"] < a.min * total: break
+            show(k, indent + 1)
+    show(1, 0); sys.exit()
 
 print(f"Total: {total:,} steps, {int(tree[1]['comparisons']):,} comparisons\n")
 print("1. The most expensive path (at each step the most expensive comparison below)\n\n   share  comparison  [how it is reached; definitions unfolded there]")

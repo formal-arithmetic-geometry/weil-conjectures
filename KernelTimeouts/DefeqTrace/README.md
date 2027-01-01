@@ -60,6 +60,24 @@ DEFEQ_TRACE=out/test DEFEQ_SKIP=nameOfProof lean -DmaxHeartbeats=0 MyFile.lean
 | **The statements of two proofs were compared** | Table 1: `[statement of the proof]` |
 | **One construction takes most of the cost** | Table 2, next section |
 
+## Finding the important points on the way
+
+Most steps of the most expensive path change nothing: one comparison leads to one other, and the cost stays the same. The important points are those where **the cost splits**. This prints only them:
+
+```
+python3 defeq_report.py out/run.1 --splits --min 0.1
+```
+
+It follows the most expensive part without printing while this part has at least 90% of the cost (`--keep`). Parts below `--min` of the total are left out. For DCC it starts with
+
+```
+ 99.6%  CategoryTheory.Functor.mk  [comparisons skipped above: 11; last unfolded: CategoryTheory.Functor.obj (abbrev)]
+         67% of it: arg 7 of CategoryTheory.Functor.mk, fun
+         30% of it: arg 5 of CategoryTheory.Functor.mk, fun
+```
+
+and then shows `Eq`, `CategoryStruct.comp` and `Quot.lift`. Arguments 5 and 7 of `Functor.mk` are `map` and `map_comp`. To see what was unfolded just above such a point, look at table 1.
+
 ## Finding the construction: how we found `homGroup`
 
 Following the most expensive comparison downwards (table 1) shows how the kernel gets into the problem. It does not show what the time is spent on: after some levels the cost is split over many comparisons, and each is cheap. In DCC the most expensive single one costs 22 steps by itself.
