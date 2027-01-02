@@ -25,3 +25,12 @@ The 6.4 million steps given elsewhere for the `whiskerLeft` factor are almost al
 Values that the kernel takes from its cache are not listed.
 
 To repeat the `whiskerLeft` trace, build Lean with [`defeq-trace.patch`](../../../../DefeqTrace/defeq-trace.patch) and run [`Steps.lean`](../diagnostics/Steps.lean) as in [`run.sh`](../diagnostics/run.sh), with `DEFEQ_MIN=1 DEFEQ_STOP=29000000`. This takes less than two minutes. The list of names needs an extra print statement, which is not in the published patch.
+
+## The 34 objects in the `map` field
+
+[map-field-objects.tsv](map-field-objects.tsv) lists every place in the `map` field where the four proofs of a double complex are compared. An object `X ⊗ Z` has two halves, which the kernel can compare separately:
+
+- **double complex**: the double complex itself;
+- **coproducts**: the instance which says that the coproducts for the total complex exist. Its statement contains the double complex again.
+
+Each half contains 4 `homGroup` comparisons and costs 3.2 million steps. There are 68 halves, so 34 objects. `Z1`, `Z2`, ... are the variables that the kernel introduced, numbered in order of appearance.
